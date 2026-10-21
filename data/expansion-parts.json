@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "domain": "expansion-parts",
+  "reviewed_on": "2026-10-21",
+  "components": [
+    {
+      "id": "mcp23017-e-sp",
+      "name": "MCP23017-E/SP",
+      "manufacturer": "Microchip Technology",
+      "entity_type": "exact_part",
+      "category": "gpio_expander",
+      "description": "I2C register-controlled digital expansion with interrupt-on-change; current direction limitation matters.",
+      "aliases": [
+        "MCP23017",
+        "I2C IO扩展",
+        "端口扩展芯片"
+      ],
+      "ecosystem_tags": [
+        "i2c",
+        "gpio-expansion",
+        "through-hole"
+      ],
+      "specs": {
+        "digital_outputs": "16 positions",
+        "digital_inputs": "At most 14: GPA7 and GPB7 are output-only in current DS20001952E",
+        "addressing": "Three address straps; up to eight device addresses",
+        "interrupts": "Configurable INTA/INTB with interrupt-on-change"
+      },
+      "interfaces": [
+        "I2C",
+        "digital GPIO",
+        "interrupt outputs"
+      ],
+      "package_notes": "Exact -E/SP variant: 28-lead SPDIP, 300 mil body; other suffixes use different footprints.",
+      "sourcing": {
+        "channels": [
+          "LCSC / 立创商城 search",
+          "Authorized distributor search",
+          "Taobao verified seller search"
+        ],
+        "search_terms": [
+          "MCP23017-E/SP",
+          "MCP23017 IO扩展 DIP28"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Share SDA/SCL with unique address straps; optionally connect INTA/INTB to MCU interrupts."
+        ],
+        "required_external_parts": [
+          "Local supply decoupling",
+          "Suitable SDA/SCL pull-ups per electrical segment",
+          "Defined address and RESET levels"
+        ],
+        "pitfalls": [
+          "Do not allocate GPA7/GPB7 as inputs under current specification.",
+          "No native ADC or autonomous PWM; bus reads introduce latency."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-MCP23S17-16-Bit-IO-Expander-with-Serial-Interface-DS20001952.pdf",
+          "title": "MCP23017/MCP23S17 datasheet DS20001952E (2026)",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Page1 direction restriction and interrupts",
+            "Addressing/reset/interface description",
+            "Page40 exact -E/SP ordering and package"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "MCP23017 marking and 28-lead package"
+        ],
+        "ambiguities": [
+          "MCP23S17 uses SPI; package suffix and authenticity require confirmation."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sn74hc595n",
+      "name": "SN74HC595N",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "logic",
+      "description": "Latched serial-to-parallel digital output expansion with cascade output.",
+      "aliases": [
+        "74HC595",
+        "串入并出移位寄存器",
+        "移位寄存器输出扩展"
+      ],
+      "ecosystem_tags": [
+        "shift-register",
+        "gpio-expansion",
+        "through-hole"
+      ],
+      "specs": {
+        "outputs": "Eight parallel three-state outputs",
+        "supply": "2–6 V operating range",
+        "registers": "Separate shift and storage clocks; active-high output disable"
+      },
+      "interfaces": [
+        "serial data",
+        "shift clock",
+        "latch clock",
+        "output enable"
+      ],
+      "package_notes": "N variant is 16-lead PDIP; SN74HC595D/PW have different footprints.",
+      "sourcing": {
+        "channels": [
+          "LCSC / 立创商城 search",
+          "Authorized distributor search",
+          "Taobao verified seller search"
+        ],
+        "search_terms": [
+          "SN74HC595N",
+          "74HC595 DIP16 输出扩展"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Controller data and shift/latch clocks update QA–QH; QH-prime can feed the next register."
+        ],
+        "required_external_parts": [
+          "One 100 nF local VCC bypass capacitor per IC",
+          "Defined OE/SRCLR levels",
+          "Load resistors or separate power drivers as required"
+        ],
+        "pitfalls": [
+          "Output-only; no input capture, ADC or autonomous PWM.",
+          "Check guaranteed VIH against MCU VOH at the chosen supply; HC and HCT differ.",
+          "OE disables outputs without clearing stored data."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+          "title": "SNx4HC595 datasheet SCLS041J",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Page1 exact N package and register behavior",
+            "Section6.3 logic thresholds",
+            "Section10 local bypass recommendation"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "74HC595 marking and 16-lead DIP"
+        ],
+        "ambiguities": [
+          "74HCT595 has different input thresholds; generic marketplace marking does not establish TI origin."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sn74hct595pw",
+      "name": "SN74HCT595PW",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "logic",
+      "description": "TTL-threshold latched output expansion, useful when controlling a 5 V logic output bank.",
+      "aliases": [
+        "74HCT595",
+        "HCT移位寄存器",
+        "TTL电平输出扩展"
+      ],
+      "ecosystem_tags": [
+        "shift-register",
+        "gpio-expansion",
+        "ttl-input"
+      ],
+      "specs": {
+        "supply": "4.5–5.5 V operating range",
+        "input_high": "VIH minimum 2 V",
+        "input_low": "VIL maximum 0.8 V",
+        "outputs": "Eight latched parallel three-state outputs"
+      },
+      "interfaces": [
+        "serial data",
+        "shift clock",
+        "latch clock",
+        "output enable"
+      ],
+      "package_notes": "PW variant is 16-lead TSSOP; not a through-hole breadboard part.",
+      "sourcing": {
+        "channels": [
+          "LCSC / 立创商城 search",
+          "Authorized distributor search"
+        ],
+        "search_terms": [
+          "SN74HCT595PW",
+          "74HCT595 TSSOP16"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use data, shift clock and latch clock; verify MCU guaranteed VOH/VOL against TTL thresholds."
+        ],
+        "required_external_parts": [
+          "One 100 nF local bypass capacitor per IC",
+          "Defined OE/SRCLR levels",
+          "Appropriate output load circuitry"
+        ],
+        "pitfalls": [
+          "Supply is not 3.3 V rated.",
+          "Outputs follow its supply-domain levels; do not return 5 V signals into unprotected 3.3 V inputs.",
+          "No inputs, ADC or independent PWM generators."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/sn74hct595.pdf",
+          "title": "SN74HCT595 datasheet SCLS880A",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Page1 supply/thresholds and PW package",
+            "Register, OE and cascade behavior",
+            "Section10 100nF bypass recommendation"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "HCT595 marking; small 16-lead surface-mount package"
+        ],
+        "ambiguities": [
+          "HC595 is not electrically interchangeable across arbitrary supply/logic combinations."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "mcp3008-i-p",
+      "name": "MCP3008-I/P",
+      "manufacturer": "Microchip Technology",
+      "entity_type": "exact_part",
+      "category": "data_conversion",
+      "description": "SPI ADC for adding multiple analog input selections to a controller.",
+      "aliases": [
+        "MCP3008",
+        "SPI模数转换",
+        "八通道ADC"
+      ],
+      "ecosystem_tags": [
+        "spi",
+        "adc",
+        "through-hole"
+      ],
+      "specs": {
+        "resolution": "10 bits",
+        "inputs": "Eight single-ended selections or four pseudo-differential pairs; one converter",
+        "supply": "2.7–5.5 V",
+        "sampling": "Up to 200 ksps at 5 V; 75 ksps at 2.7 V, aggregate"
+      },
+      "interfaces": [
+        "SPI"
+      ],
+      "package_notes": "Exact -I/P variant: industrial-temperature 16-lead PDIP; -I/SL is SOIC.",
+      "sourcing": {
+        "channels": [
+          "LCSC / 立创商城 search",
+          "Authorized distributor search",
+          "Taobao verified seller search"
+        ],
+        "search_terms": [
+          "MCP3008-I/P",
+          "MCP3008 DIP16 SPI ADC"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Connect SPI clock/DIN/DOUT and dedicated CS; provide a defined VREF and connect both AGND/DGND appropriately."
+        ],
+        "required_external_parts": [
+          "Local bypass: datasheet section6.4 recommends 1 uF",
+          "Reference and input conditioning appropriate to accuracy/bandwidth"
+        ],
+        "pitfalls": [
+          "Channels are multiplexed, not simultaneous.",
+          "Input source impedance/acquisition time and supply-domain logic must be checked."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/21295d.pdf",
+          "title": "MCP3004/MCP3008 datasheet DS21295D",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Page1 conversion specifications and supply-dependent sample rates",
+            "Sections6.4/6.5 bypass/ground guidance",
+            "Page37 exact -I/P ordering"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "MCP3008-I/P marking and 16-lead DIP"
+        ],
+        "ambiguities": [
+          "MCP3004 has fewer channels; board-mounted variants may use different packages."
+        ],
+        "requires_confirmation": true
+      }
+    }
+  ],
+  "connection_patterns": []
+}

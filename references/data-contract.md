@@ -1,0 +1,95 @@
+# Data contract
+
+## Component catalogue files
+
+`data/*.json` files containing `components` are loaded as catalogue documents. Metadata, taxonomy, source directory and build architectures live in separate files without a `components` key. The CLI `validate` checks all component documents and cross-file IDs before retrieval.
+
+Each catalogue has `schema_version: 1`, `domain`, `reviewed_on` (ISO date), nonempty `components`, and optional `connection_patterns`. Each component stores:
+
+- `id`: stable lowercase hyphenated identifier. Unique across the package.
+- `name`, `manufacturer`, `entity_type`: one of `exact_part`, `family`, `module`, `development_board`. A root chip identifier can still require a package/flash/temperature ordering suffix; describe that in `package_notes`.
+- `category`, `description`, `aliases`, `ecosystem_tags`, `interfaces`.
+- `specs`: source-supported selection facts. Store unknowns as omitted fields, not guessed values. Current values are human-readable strings; calculations must extract and verify the necessary numerical contract.
+- `package_notes`: package, suffix and board identity caveats.
+- `sourcing`: `channels`, `search_terms`, `availability`, `checked_on`. Seed availability is `not_checked` with a null check date.
+- `connections`: `summary`, `required_external_parts`, `pitfalls`, `pinout_status: datasheet_required`. This schema intentionally contains no physical pin-to-pad mapping.
+- `sources`: nonempty source objects with `url`, `title`, `kind`, `accessed_on`, and `supports` (which claims the source supports). Optional `retrieval_status`, revision/page and notes can preserve access limitations.
+- `evidence_level`: `manufacturer_documented` or `supplier_documented`, describing origin rather than complete design verification.
+- `identification`: `visible_clues`, `ambiguities`, `requires_confirmation: true`. These are candidate-match aids, not unique visual signatures.
+
+All shipped records include `source.retrieval_status`: `page_read`, `supplier_listing_read`, `document_text_read`, `document_excerpt_read`, `search_index_only`, or `blocked`. The last two must not be presented as inspected full datasheets. A read/excerpt state establishes access to relevant source material, not validation of every sentence, all pin mappings or an assembled circuit. Preserve this field in future imports even though the validator also accepts older schema-1 records without it.
+
+In v0.6, a supplied retrieval state must be one of those values. Missing legacy states are surfaced as not recorded. `evidence_summary` distinguishes source origin, access status and the specific claims independently rechecked in `catalog-audit.json`; it never certifies the whole record. The audit covers all original records structurally and a finite primary-source sample factually. Search results include these qualifications.
+
+## Finished devices in v0.6
+
+Optional `finished_device` records add `identity` (model, SKU where known, revision scope), documented capabilities, variant checks, firmware compatibility/preservation, non-destructive `first_use`, Windows `programming`, interface limitations, synthesized project recipes and unresolved facts. Store `verification_status: documentation_reviewed_not_hardware_tested` and a real `reviewed_on` date.
+
+`claim_checks` link each checked claim to registered component source URLs, an ISO `checked_on` date and `supported`, `unresolved` or `inferred` status. Supported means the recorded source supports that claim; it is not independent physical testing. Guides expose the access status for each claim's sources, including indexed-only evidence. Recipe steps are labelled `engineering_synthesis_not_physically_tested`. Unknown SKU, pin mapping or installed firmware remains unknown; a similar enclosure or controller is insufficient.
+
+Use `search_finished_devices` for candidates and `get_device_guide` for overview, identify, first_use, programming, firmware, interfaces or projects sections. A finished-device guide is distinct from an exact GPIO allocation profile. Product-name words appearing in exclusion notes can affect lexical ranking; read variant restrictions before selecting any result.
+
+Patterns store `id`, `title`, `applies_to` (existing component IDs), `prerequisites`, `connections` (`from`, `to`, `note`), `checks`, `pitfalls`, and source objects. These are conditional logical templates. Exact physical endpoints and all support requirements must be resolved before use.
+
+Add a reviewed JSON document with:
+
+```text
+python scripts/hardware_agent.py import <reviewed-file.json> --name <unique-slug>
+python scripts/hardware_agent.py validate
+```
+
+Import rejects malformed documents, duplicate IDs, unknown pattern references and overwrite attempts. It does not verify that a URL contains the asserted claim. Updates to existing records require editing/reviewing that source file, followed by validation; the tool never silently overwrites a known device.
+
+## Bench and project state
+
+State lives at `HARDWARE_AGENT_STATE` if set, otherwise `<current-working-directory>/work/hardware-agent-state`. Set an absolute directory shared by your desired chats when persistent cross-project bench inventory is useful. No state directory is created by read-only searches.
+
+`record_observation` accepts:
+
+```json
+{
+  "description": "Small board with shielded radio and two rows of headers",
+  "text_markings": ["partial marking only"],
+  "candidate_component_ids": [],
+  "evidence_refs": ["local-photo-reference-or-purchase-link"],
+  "notes": "Rear pins and revision not visible"
+}
+```
+
+It returns an observation ID with `status: unconfirmed`. Caller-supplied confidence or status cannot promote it to inventory. Actual confirmation uses that ID, a valid component ID, quantity and `confirmation_note`. The model must obtain real user confirmation/evidence before invoking it; the storage layer cannot authenticate whether a model's statement accurately represents a user. Confirmed identity is still `electrically_untested`. Retrying the same confirmation does not double-count stock.
+
+`save_project` requires a lowercase `project_id` and a `project` object containing `requirements`. Useful fields include `component_ids`, `decisions`, `connection_plan`, `source_refs`, `firmware`, `measurements`, `unresolved`, and `next_step`. New revisions are appended, preserving previous decisions. Project files are JSON; attached binaries stay in ordinary local files referenced by path. Do not put credentials in project notes.
+
+Bench updates use an OS-released cross-process lock around the full read/modify/write transaction and atomic file replacement. Writers wait for a bounded interval and report a busy state rather than overwriting a concurrent update. Project revisions use separate unique files. Share an absolute state directory across local chats when desired; this is not a network or multi-user database.
+
+## Engineering layer in v0.2
+
+`circuit-blocks.json` stores complete logical topologies with required/conditional part quantities and roles, net endpoints, equations, worked assumptions, checks, failure modes and source records. `board-profiles.json` stores exact board revisions, physical header positions, capabilities, bus-function routes, resource reservations and PWM sharing. `engineering-checklists.json` stores scoped evidence requirements for project stages.
+
+The pin allocator evaluates those recorded profiles, including named peripheral instances and their reservations. It does not infer a new board layout, driver support or electrical compatibility. `circuit-blocks.json` still uses logical component terminals; board profiles establish only the dev-board header map. A final assembly plan must resolve both ends of each connection and conditional support networks.
+
+Project revisions now include a locked monotonic `revision_sequence`, so equal-resolution or backwards system timestamps do not change which revision is latest. Existing timestamp-only revisions remain readable.
+
+## Exact component wiring contracts still to add
+
+Add physical pin mappings only as a separate evidence-bearing contract for the exact ordering code, package, module/board revision and drawing view. It should identify supply pins, pin direction/type, voltage domains, pin multiplexing, support networks and the applicable document page/figure. A future EasyEDA adapter can convert that contract into symbols, nets and pad mappings, then read the result back for comparison. The current board profiles provide specific dev-board header mappings; exact component-pad/CAD mappings and EasyEDA control are not implemented.
+
+## Camera evidence in v0.3
+
+Camera JPEGs and JSON metadata live under `<state>/camera`, outside inventory observations. Generated capture IDs select only registered files, with size/dimension/hash checks and original capture time. Metadata records the delivered resolution, requested resolution, backend, advisory quality measurements and provenance. Capture time is the host's UTC time after a successful frame read, not an independently measured sensor exposure timestamp.
+
+Crops reference parent/root capture IDs and retain the original capture time; derivation time does not imply a new observation. `is_live=false` applies to every saved image. Camera snapshots and quality scores do not confirm identity, electrical state or wiring. `record_observation.evidence_refs` can reference image/capture IDs, but observations remain unconfirmed until the existing confirmation workflow is satisfied.
+
+The MCP camera tools return image content as well as metadata. The dependency-free CLI returns metadata; its host must actually open the image before claiming to have inspected it. Native voice and image reasoning belong to the chat host, not the local Python catalogue.
+
+## Bench sessions in v0.4
+
+Generated session IDs select JSON records under `<state>/bench-sessions`. They store phase, selected camera, optional project slug, creation/activity time, idle timeout and monotonic mode version. The OS-released bench lock serializes changes across writers; atomic replacement prevents partial records. Sessions are isolated by ID and are never adopted as a global/current session on startup.
+
+Expiry is computed on reads and does not run a timer. Inactive/stopped/expired phases cannot authorize an inspection. Status reads do not refresh activity; an explicit mode choice or inspection attempt does. The host retains the session ID in its conversation. Locks protect state, not physical camera ownership or already-running capture. The controller does not perform image understanding, keyword detection or background monitoring.
+
+## Camera consent in v0.5
+
+Session records add a monotonic privacy_version and an expiry-revocation marker. The actual grant map is in-memory per running controller; consent is never restored from JSON. Each grant binds session ID to the current privacy version. Explicit off, inactive phase transitions, selected-device changes and expiry revoke earlier versions. On/off also advance the mode version so an in-flight frame cannot be treated as a new authorized result after off/on.
+
+The command interface checks exact normalized camera on/off syntax. It cannot independently verify who spoke or whether the model faithfully represented human intent. The native host must preserve that boundary. Public probe/capture wrappers require authorized session IDs even when the adapter environment flag is set. Stored image/crop retrieval remains possible after off because it opens no camera and does not revoke already-shared pixels.

@@ -1,0 +1,3201 @@
+{
+  "schema_version": 1,
+  "domain": "power-interfaces",
+  "reviewed_on": "2026-10-21",
+  "components": [
+    {
+      "id": "ch340-family",
+      "name": "CH340 family",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "usb_bridge",
+      "description": "USB-to-UART bridge family for programming ports and serial instruments.",
+      "aliases": [
+        "CH340G",
+        "CH340C",
+        "CH340N",
+        "CH340K",
+        "WCH (Nanjing Qinheng)"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "function": "USB serial bridge; features depend on suffix"
+      },
+      "interfaces": [
+        "USB",
+        "UART"
+      ],
+      "package_notes": "Suffix-specific packages and oscillator requirements; do not share one footprint across the family.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "CH340 family",
+          "CH340 family 数据手册",
+          "CH340 family 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "USB data connects to bridge; UART side connects at the target logic level."
+        ],
+        "required_external_parts": [
+          "Supply bypass parts from exact datasheet",
+          "Oscillator only where required by chosen suffix"
+        ],
+        "pitfalls": [
+          "CH340G/C/N/K and other suffixes differ.",
+          "Adapter power selection does not prove UART signal voltage."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.wch-ic.com/downloads/CH340DS1_PDF.html",
+          "title": "WCH CH340 datasheet download",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "datasheet entry; open page requires JavaScript; corroborating indexed manufacturer product descriptions"
+          ],
+          "retrieval_status": "blocked"
+        },
+        {
+          "url": "https://www.wch-ic.com/products/productsCenter/mcuInterface?categoryId=1",
+          "title": "WCH USB IC product selection",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch343-family",
+      "name": "CH343 family",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "usb_bridge",
+      "description": "USB serial bridges with low-voltage UART options.",
+      "aliases": [
+        "CH343",
+        "WCH (Nanjing Qinheng)"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "uart_baud": "up to 6 Mbaud, variant and driver conditions apply",
+        "uart_signal_levels": "5 V / 3.3 V / 2.5 V / 1.8 V options"
+      },
+      "interfaces": [
+        "USB",
+        "UART"
+      ],
+      "package_notes": "Choose suffix and official package drawing before library use.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "CH343 family",
+          "CH343 family 数据手册",
+          "CH343 family 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Set UART I/O voltage to match the target."
+        ],
+        "required_external_parts": [
+          "Exact reference power and bypass network"
+        ],
+        "pitfalls": [
+          "Supported signal-voltage choices are not permission to apply them to every pin.",
+          "Driver and interface mode affect capabilities."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.wch-ic.com/downloads/CH343SER_ZIP.html",
+          "title": "WCH CH343 and CH9102 official download descriptions",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch9102-family",
+      "name": "CH9102 family",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "usb_bridge",
+      "description": "USB-to-UART bridges with RS-485 control and GPIO functions.",
+      "aliases": [
+        "CH9102F",
+        "CH9102X",
+        "WCH (Nanjing Qinheng)"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "uart_baud": "up to 4 Mbaud",
+        "uart_signal_range": "1.8 V to 5 V supported signal levels"
+      },
+      "interfaces": [
+        "USB",
+        "UART",
+        "GPIO"
+      ],
+      "package_notes": "Official description lists QFN24 and QFN28; suffix controls package.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "CH9102 family",
+          "CH9102 family 数据手册",
+          "CH9102 family 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use UART signals for MCU communication; add a transceiver for an RS-485 electrical bus."
+        ],
+        "required_external_parts": [
+          "Bypass network",
+          "RS-485 transceiver when needed"
+        ],
+        "pitfalls": [
+          "RS-485 direction control is not an integrated RS-485 line driver."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.wch-ic.com/downloads/CH343SER_ZIP.html",
+          "title": "WCH CH343 and CH9102 official download descriptions",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch224-family",
+      "name": "CH224 family including CH224K",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "usb_pd_controller",
+      "description": "Type-C power sink protocol IC family; useful for negotiated input power.",
+      "aliases": [
+        "CH224K",
+        "PD诱骗芯片",
+        "WCH (Nanjing Qinheng)"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "function": "USB PD power sink protocol; capabilities vary by suffix"
+      },
+      "interfaces": [
+        "USB-C CC",
+        "USB PD"
+      ],
+      "package_notes": "Variant-specific packages; retrieve CH224K-specific pin and configuration tables.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "CH224 family including CH224K",
+          "CH224 family including CH224K 数据手册",
+          "CH224 family including CH224K 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Route connector CC signals to the selected controller using its reference design.",
+          "Condition negotiated VBUS for the downstream load."
+        ],
+        "required_external_parts": [
+          "Variant-specific configuration and supply network",
+          "Input protection and downstream regulator as required"
+        ],
+        "pitfalls": [
+          "Newer family EPR/PPS/I2C features must not be assigned automatically to CH224K.",
+          "A trigger is not a DC regulator or a guarantee that a source offers a requested voltage."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.wch-ic.com/products/productsCenter/mcuInterface?categoryId=1",
+          "title": "WCH USB IC product selection",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "search_index_only"
+        },
+        {
+          "url": "https://www.wch-ic.com/downloads/CH224DS1_PDF.html",
+          "title": "WCH CH224 datasheet download",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "variant-specific datasheet entry; full document must be retrieved before wiring"
+          ],
+          "retrieval_status": "blocked"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "xl1509-family",
+      "name": "XL1509",
+      "manufacturer": "XLSEMI",
+      "entity_type": "family",
+      "category": "voltage_regulator",
+      "description": "Non-synchronous buck regulator with fixed and adjustable output versions.",
+      "aliases": [
+        "XL1509-ADJE1",
+        "XL1509-5.0E1"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "4.5 V to 40 V in cited XL1509 datasheet",
+        "switching_frequency": "150 kHz",
+        "output_options": "3.3 V / 5 V / 12 V / adjustable"
+      },
+      "interfaces": [
+        "analog feedback",
+        "enable"
+      ],
+      "package_notes": "SOP8; fixed and adjustable versions need exact order code.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "XL1509",
+          "XL1509 数据手册",
+          "XL1509 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "VIN feeds switching stage; SW needs the specified inductor and rectifier path; FB senses regulated output."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Schottky rectifier",
+          "Input and output capacitors",
+          "Feedback network for adjustable version"
+        ],
+        "pitfalls": [
+          "XL1509S is a distinct 32 V family; do not transfer limits.",
+          "Use recommended operating limits, capacitor ESR and thermal design."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL1509-CN.pdf",
+          "title": "XLSEMI XL1509 Chinese datasheet Rev 1.2",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "xl1509s-family",
+      "name": "XL1509S",
+      "manufacturer": "XLSEMI",
+      "entity_type": "family",
+      "category": "voltage_regulator",
+      "description": "Buck regulator family whose similar name must be distinguished from XL1509.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "4.5 V to 32 V",
+        "switching_frequency": "150 kHz",
+        "nominal_output_class": "2 A class; application and thermal conditions apply"
+      },
+      "interfaces": [
+        "analog feedback",
+        "enable"
+      ],
+      "package_notes": "SOP8; verify complete orderable suffix.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "XL1509S",
+          "XL1509S 数据手册",
+          "XL1509S 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Build the buck stage from this family's reference schematic."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Rectifier",
+          "Input/output capacitors",
+          "Variant-specific feedback components"
+        ],
+        "pitfalls": [
+          "The S suffix changes the cited voltage rating; visual name similarity is insufficient."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL1509S-EN.pdf",
+          "title": "XLSEMI XL1509S datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "xl4015",
+      "name": "XL4015",
+      "manufacturer": "XLSEMI",
+      "entity_type": "exact_part",
+      "category": "voltage_regulator",
+      "description": "Buck converter IC for higher-current low-voltage supplies.",
+      "aliases": [
+        "XL4015E1",
+        "XL4015降压模块"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "8 V to 36 V",
+        "switching_frequency": "180 kHz",
+        "advertised_output_capability": "5 A, with application and thermal design"
+      },
+      "interfaces": [
+        "analog feedback"
+      ],
+      "package_notes": "TO263-5L power package.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "XL4015",
+          "XL4015 数据手册",
+          "XL4015 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use reference buck power stage and feedback path."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Schottky diode",
+          "Input/output capacitors",
+          "Feedback divider"
+        ],
+        "pitfalls": [
+          "A marketplace XL4015 module is a separate PCB with its own thermal limits.",
+          "CC/CV modules add circuitry; the IC alone is not that complete module."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL4015-EN.pdf",
+          "title": "XLSEMI XL4015 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "me6211-family",
+      "name": "ME6211 family",
+      "manufacturer": "Nanjing Microne (Micro One)",
+      "entity_type": "family",
+      "category": "voltage_regulator",
+      "description": "Low-dropout linear regulators for small digital and analog rails.",
+      "aliases": [
+        "ME6211C33M5G-N"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "selection_table_current": "500 mA class",
+        "selection_table_output_options": "0.8 V to 5.0 V"
+      },
+      "interfaces": [
+        "enable on applicable variants"
+      ],
+      "package_notes": "Many SOT23, SOT89 and leadless options; exact suffix defines pinout and output.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "ME6211 family",
+          "ME6211 family 数据手册",
+          "ME6211 family 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use input-to-output LDO topology and datasheet-specific bypassing."
+        ],
+        "required_external_parts": [
+          "Datasheet-specified input/output capacitors"
+        ],
+        "pitfalls": [
+          "Selection-table VIN maximum is not substituted for a recommended operating range.",
+          "Compute dissipation from voltage drop and current.",
+          "A familiar short top marking is not a unique identifier."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.microne.com.cn/en/ldo-linear-regulator",
+          "title": "Microne official LDO selection table",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sgm2019-family",
+      "name": "SGM2019",
+      "manufacturer": "SGMICRO",
+      "entity_type": "family",
+      "category": "voltage_regulator",
+      "description": "Low-noise RF LDO retained for identifying existing boards.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "2.5 V to 5.5 V",
+        "output_current": "300 mA",
+        "lifecycle": "Not Recommended for New Designs per official page"
+      },
+      "interfaces": [
+        "enable"
+      ],
+      "package_notes": "SC70-5 and SOT-23-5.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "SGM2019",
+          "SGM2019 数据手册",
+          "SGM2019 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Follow voltage variant and reference capacitor requirements."
+        ],
+        "required_external_parts": [
+          "Input/output bypass capacitors",
+          "Divider for adjustable variant"
+        ],
+        "pitfalls": [
+          "Prefer evaluating the manufacturer's recommended successors for new designs."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.sg-micro.com/product/SGM2019",
+          "title": "SGMICRO SGM2019 product and lifecycle information",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sgm2036s-family",
+      "name": "SGM2036S",
+      "manufacturer": "SGMICRO",
+      "entity_type": "family",
+      "category": "voltage_regulator",
+      "description": "Low-input-voltage LDO with fixed and adjustable variants.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "1.6 V to 5.5 V",
+        "output_current": "300 mA",
+        "fixed_output_range": "0.75 V to 5.0 V"
+      },
+      "interfaces": [
+        "enable"
+      ],
+      "package_notes": "XTDFN-1x1-4L, SOT-23-5 or SC70-5 variants.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "SGM2036S",
+          "SGM2036S 数据手册",
+          "SGM2036S 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Connect input, regulated output and ground with local capacitors; control enable deliberately."
+        ],
+        "required_external_parts": [
+          "Datasheet-specified ceramic capacitors",
+          "Feedback resistors for adjustable variant"
+        ],
+        "pitfalls": [
+          "Output automatic discharge matters when another source can energize the rail."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.sg-micro.com/product/SGM2036S",
+          "title": "SGMICRO SGM2036S product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sgm62110",
+      "name": "SGM62110",
+      "manufacturer": "SGMICRO",
+      "entity_type": "exact_part",
+      "category": "voltage_regulator",
+      "description": "Programmable buck-boost converter for a rail whose source crosses the desired output voltage.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "2.2 V to 5.5 V",
+        "output_range": "1.8 V to 5.2 V",
+        "configuration": "I2C"
+      },
+      "interfaces": [
+        "I2C",
+        "VSEL"
+      ],
+      "package_notes": "WLCSP-2.21x1.40-15B; assembly capability must match.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "SGM62110",
+          "SGM62110 数据手册",
+          "SGM62110 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use inductor power stage and configure voltage through documented controls."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Input/output capacitors",
+          "I2C pull-up network as required"
+        ],
+        "pitfalls": [
+          "Available current depends on input/output conditions.",
+          "Power-up default and I2C changes must be included in the rail sequence."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.sg-micro.com/product/SGM62110",
+          "title": "SGMICRO SGM62110 product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sy8089a1aac",
+      "name": "SY8089A1AAC",
+      "manufacturer": "Silergy",
+      "entity_type": "exact_part",
+      "category": "voltage_regulator",
+      "description": "Compact synchronous buck converter for low-voltage power rails.",
+      "aliases": [
+        "SY8089A1",
+        "SY8089"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "2.5 V to 5.5 V",
+        "switching_frequency": "1.5 MHz",
+        "output_current_class": "2 A"
+      },
+      "interfaces": [
+        "analog feedback",
+        "enable"
+      ],
+      "package_notes": "SOT23-5.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "SY8089A1AAC",
+          "SY8089A1AAC 数据手册",
+          "SY8089A1AAC 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use its inductor, capacitor and feedback reference design."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Input/output capacitors",
+          "Feedback components"
+        ],
+        "pitfalls": [
+          "SY8089A1 and E1 documents describe different operating modes; suffix matters.",
+          "Do not infer current capability from an unverified carrier-board listing."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.silergy.com/zh/productsview/SY8089A1AAC",
+          "title": "Silergy SY8089A1AAC product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sc8815",
+      "name": "SC8815",
+      "manufacturer": "Southchip",
+      "entity_type": "exact_part",
+      "category": "battery_charger",
+      "description": "I2C-controlled bidirectional buck-boost charging controller for multi-cell battery designs.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "2.7 V to 36 V",
+        "battery_configuration": "1 to 6 series cells",
+        "power_switches": "external MOSFETs"
+      },
+      "interfaces": [
+        "I2C",
+        "interrupt"
+      ],
+      "package_notes": "32-pin QFN 4x4.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "SC8815",
+          "SC8815 数据手册",
+          "SC8815 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "MCU configures charging/discharging parameters; external power stage transfers energy."
+        ],
+        "required_external_parts": [
+          "External MOSFET bridge",
+          "Inductor",
+          "Current-sense and compensation networks",
+          "Pack protection appropriate to the cells"
+        ],
+        "pitfalls": [
+          "A charging controller does not establish cell balancing or full pack protection.",
+          "Output-current headlines depend on external MOSFETs, magnetics and cooling."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.southchip.com/product/SC8815",
+          "title": "Southchip SC8815 product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "sc8721a",
+      "name": "SC8721A",
+      "manufacturer": "Southchip",
+      "entity_type": "exact_part",
+      "category": "voltage_regulator",
+      "description": "I2C programmable four-switch buck-boost regulator with integrated power switches.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "2.7 V to 22 V",
+        "output_range": "0.7 V to 22 V"
+      },
+      "interfaces": [
+        "I2C",
+        "analog feedback"
+      ],
+      "package_notes": "QFN-21 4x4 in cited brief.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "SC8721A",
+          "SC8721A 数据手册",
+          "SC8721A 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use reference buck-boost magnetics and program required regulation limits."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Capacitors",
+          "Feedback and VIN regulation networks"
+        ],
+        "pitfalls": [
+          "Buck-boost regulation is not automatically battery charge management.",
+          "Obtain full datasheet and exact variant before implementation."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://cn.southchip.com/upload/file/SC8721A_datasheet_brief_en.pdf",
+          "title": "Southchip SC8721A brief datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "indexed official brief describes converter, ranges, I2C and package; direct PDF fetch failed"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "eta6095",
+      "name": "ETA6095",
+      "manufacturer": "ETA Solutions",
+      "entity_type": "exact_part",
+      "category": "battery_charger",
+      "description": "Single-inductor Li-ion switching charger with reverse boost OTG mode.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "battery": "4.2 V Li-ion",
+        "charging_capability": "up to 2.5 A",
+        "boost_output": "5 V up to 1.5 A",
+        "usb_operating_range": "4.5 V to 5.5 V"
+      },
+      "interfaces": [
+        "OTG control",
+        "charge status"
+      ],
+      "package_notes": "DFN2x3-8.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "ETA6095",
+          "ETA6095 数据手册",
+          "ETA6095 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use ISET network for charge current; OTG selects reverse boost operation."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Local bypass capacitors",
+          "ISET resistor"
+        ],
+        "pitfalls": [
+          "Charger and OTG modes require explicit power-flow design.",
+          "Confirm cell charge-current limit; do not default to IC maximum."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.eta-semi.com/wp-content/uploads/2022/03/ETA6095_V1.9.pdf",
+          "title": "ETA6095 V1.9 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "eta6986",
+      "name": "ETA6986",
+      "manufacturer": "ETA Solutions",
+      "entity_type": "exact_part",
+      "category": "battery_charger",
+      "description": "Single-inductor charger and boost PMIC with temperature-sensor input.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "charge_capability": "up to 5 A",
+        "boost_capability": "5 V up to 3 A",
+        "normal_input_range": "4.5 V to 5.5 V"
+      },
+      "interfaces": [
+        "charge status",
+        "NTC",
+        "mode control"
+      ],
+      "package_notes": "QFN3x3-20.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "ETA6986",
+          "ETA6986 数据手册",
+          "ETA6986 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Set cell termination voltage and current from exact reference network; include NTC sensing."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Input/output capacitors",
+          "NTC thermistor",
+          "Current and termination setting components"
+        ],
+        "pitfalls": [
+          "20 V input standoff is not a 20 V normal charging range.",
+          "Floating VTERM can select a different charge voltage; cell chemistry must match."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.eta-semi.com/wp-content/uploads/2022/03/ETA6986_V1.3.pdf",
+          "title": "ETA6986 V1.3 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ip5306-family",
+      "name": "IP5306 family",
+      "manufacturer": "Injoinic",
+      "entity_type": "family",
+      "category": "power_management",
+      "description": "Integrated power-bank charger/boost SoC, relevant to compact battery-powered assemblies.",
+      "aliases": [
+        "IP5306-I2C"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "function": "battery charging plus regulated power-bank output"
+      },
+      "interfaces": [
+        "key input",
+        "LED status",
+        "I2C only on confirmed variants"
+      ],
+      "package_notes": "ESOP8 in manufacturer comparison; confirm version.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "IP5306 family",
+          "IP5306 family 数据手册",
+          "IP5306 family 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use manufacturer application circuit for battery, inductor and output."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Input/output capacitors",
+          "Cell and protection appropriate to application"
+        ],
+        "pitfalls": [
+          "Do not assume every IP5306-labelled chip supports the same I2C register interface.",
+          "Light-load behavior and always-on operation need exact-variant verification."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.injoinic.com/api/static/uploads/20250528/20250528180813_6836e08d3eb50.pdf",
+          "title": "Injoinic official IP5306 document and product comparison",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "indexed official manufacturer document describes IP5306 power-bank SoC; direct fetch timed out"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ip2312-4v35",
+      "name": "IP2312-4V35",
+      "manufacturer": "Injoinic",
+      "entity_type": "exact_part",
+      "category": "battery_charger",
+      "description": "Supplier-documented single-cell synchronous buck charger; preserve voltage suffix during sourcing.",
+      "aliases": [
+        "IP2312"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "function": "single-cell synchronous buck charging",
+        "input_class": "5 V input according to linked supplier description"
+      },
+      "interfaces": [
+        "charge status"
+      ],
+      "package_notes": "ESOP-8 according to listing.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "IP2312-4V35",
+          "IP2312-4V35 数据手册",
+          "IP2312-4V35 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact voltage-variant datasheet before selecting a cell or circuit."
+        ],
+        "required_external_parts": [
+          "Datasheet-specified inductor and capacitors",
+          "Charge-current setting network"
+        ],
+        "pitfalls": [
+          "Do not use a 4V35 order code with a cell that cannot accept that termination voltage.",
+          "A supplier page is provisional evidence; retrieve and verify the manufacturer datasheet."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.lcsc.com/product-detail/DC-DC-Converters_INJOINIC-IP2312-4V35_C605433.html",
+          "title": "LCSC IP2312-4V35 listing",
+          "kind": "supplier_listing",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "part identity, ESOP-8 package and single-cell synchronous buck charger description"
+          ],
+          "retrieval_status": "supplier_listing_read"
+        }
+      ],
+      "evidence_level": "supplier_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tp4056",
+      "name": "TP4056",
+      "manufacturer": "Top Power ASIC",
+      "entity_type": "exact_part",
+      "category": "battery_charger",
+      "description": "Linear constant-current/constant-voltage charger for one lithium-ion cell.",
+      "aliases": [
+        "TP4056充电板"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "charge_current_class": "1 A",
+        "cell_count": "single-cell Li-ion"
+      },
+      "interfaces": [
+        "charge status",
+        "temperature sense"
+      ],
+      "package_notes": "SOP8/MSOP8 according to manufacturer catalogue.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TP4056",
+          "TP4056 数据手册",
+          "TP4056 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use manufacturer charging reference circuit and set current for the cell."
+        ],
+        "required_external_parts": [
+          "Current-programming network",
+          "Input/output capacitors",
+          "Separate pack protection where required"
+        ],
+        "pitfalls": [
+          "A TP4056 charger IC is not a complete battery protection board.",
+          "Generic modules can include extra protection ICs or omit them; inspect actual PCB.",
+          "Thermal dissipation can reduce charge current."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://toppwr.com/eproduct/",
+          "title": "Top Power official battery charger catalogue",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "fd6288",
+      "name": "FD6288",
+      "manufacturer": "Fortior Technology",
+      "entity_type": "exact_part",
+      "category": "motor_driver",
+      "description": "Three independent half-bridge gate drivers for external MOSFET motor power stages.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "gate_supply": "5 V to 20 V",
+        "logic_compatibility": "3.3 V and 5 V",
+        "high_side_operation": "up to +250 V"
+      },
+      "interfaces": [
+        "PWM logic",
+        "MOSFET gate outputs"
+      ],
+      "package_notes": "Retrieve selected suffix package drawing.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "FD6288",
+          "FD6288 数据手册",
+          "FD6288 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "PWM drives gate-driver inputs; gate outputs drive an external MOSFET bridge."
+        ],
+        "required_external_parts": [
+          "Power MOSFETs",
+          "Bootstrap and bypass networks",
+          "Gate components",
+          "Current sensing and fault strategy"
+        ],
+        "pitfalls": [
+          "Gate-driver source/sink current is not motor current.",
+          "Driver voltage ratings do not make a breadboard high-voltage assembly suitable.",
+          "Check deadtime, bootstrap refresh and MOSFET gate limits."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://fortiortech.com/en/product/hvic/hvic/fd6288",
+          "title": "Fortior FD6288 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "eg2133",
+      "name": "EG2133",
+      "manufacturer": "EG Micro",
+      "entity_type": "exact_part",
+      "category": "motor_driver",
+      "description": "Three-phase half-bridge gate driver for external switching devices.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "high_side_class": "300 V floating supply class",
+        "logic_compatibility": "3.3 V and 5 V"
+      },
+      "interfaces": [
+        "HIN",
+        "LIN",
+        "gate outputs"
+      ],
+      "package_notes": "TSSOP20.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "EG2133",
+          "EG2133 数据手册",
+          "EG2133 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact driver truth table and external bridge reference design."
+        ],
+        "required_external_parts": [
+          "External MOSFETs/IGBTs",
+          "Bootstrap network",
+          "Supply bypassing",
+          "Gate components"
+        ],
+        "pitfalls": [
+          "Official product table and prose differ at the low end of VCC; resolve with datasheet.",
+          "LIN is described as active-low; do not assume both input polarities match."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://egmicro.com/products/detail/?lang=zh&name=EG2133",
+          "title": "EG Micro EG2133 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tcan332",
+      "name": "TCAN332",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "interface_transceiver",
+      "description": "CAN physical-layer transceiver for MCUs that already provide a CAN controller.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "supply": "3.3 V",
+        "classic_can_rate": "up to 1 Mbps"
+      },
+      "interfaces": [
+        "CAN TXD/RXD",
+        "CANH/CANL"
+      ],
+      "package_notes": "Verify selected SOIC/SOT package and suffix.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TCAN332",
+          "TCAN332 数据手册",
+          "TCAN332 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "MCU CAN TX/RX connects to logic side; differential bus connects to CANH/CANL."
+        ],
+        "required_external_parts": [
+          "Local bypass capacitor",
+          "Bus termination at topology endpoints",
+          "Connector protection based on environment"
+        ],
+        "pitfalls": [
+          "A transceiver does not add a CAN protocol controller.",
+          "Do not assign G-suffix timing specifications to the base part."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TCAN332",
+          "title": "TI TCAN332 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "thvd1450",
+      "name": "THVD1450",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "interface_transceiver",
+      "description": "Industrial RS-485/RS-422 line-transceiver option for differential serial wiring.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "supply": "3 V to 5.5 V",
+        "failsafe": "open, short and idle-bus failsafe"
+      },
+      "interfaces": [
+        "UART-side logic",
+        "RS-485 differential pair"
+      ],
+      "package_notes": "Check SOIC/VSSOP/VSON option.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "THVD1450",
+          "THVD1450 数据手册",
+          "THVD1450 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Connect UART through transceiver and manage transmit enable."
+        ],
+        "required_external_parts": [
+          "Bypass capacitor",
+          "Endpoint termination when required",
+          "Surge/ESD design based on cable environment"
+        ],
+        "pitfalls": [
+          "Cable polarity names vary between vendors.",
+          "Fail-safe receivers and external biasing must be evaluated for the whole bus."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/THVD1450",
+          "title": "TI THVD1450 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "drv8833",
+      "name": "DRV8833",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "motor_driver",
+      "description": "Dual integrated H-bridge for small motors, bipolar steppers or other inductive loads.",
+      "aliases": [
+        "DRV8833 双路 电机驱动"
+      ],
+      "ecosystem_tags": [
+        "actuation",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "motor_supply_range": "2.7 V to 10.8 V",
+        "bridges": "two",
+        "current_caveat": "RMS rating differs between PWP/RTY and PW packages"
+      },
+      "interfaces": [
+        "PWM/GPIO",
+        "fault",
+        "sleep"
+      ],
+      "package_notes": "16-pin PWP/PW/RTY variants with materially different thermal capability.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "DRV8833",
+          "DRV8833 数据手册",
+          "DRV8833 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "MCU drives logic; motor winding connects between a bridge's two outputs.",
+          "Motor across bridge outputs; host drives IN pins.",
+          "Handle nSLEEP and local motor-supply bypass."
+        ],
+        "required_external_parts": [
+          "VM bypass and bulk capacitance",
+          "Current-sense configuration",
+          "Thermal copper",
+          "Bulk and ceramic capacitance",
+          "Current sense parts as needed"
+        ],
+        "pitfalls": [
+          "Check stall current, not only running current.",
+          "Carrier boards may change sense resistors or omit accessible current limiting.",
+          "Peak-current number is not continuous carrier-board rating.",
+          "Motor stall current and regeneration must fit supply/thermal limits."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/DRV8833",
+          "title": "TI DRV8833 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+          "title": "Texas Instruments DRV8833 datasheet revision E",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Identity and stated specifications; connection constraints where described"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tps2113a",
+      "name": "TPS2113A",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "power_management",
+      "description": "Two-input power multiplexer for selecting between suitable low-voltage supplies.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_operating_range": "2.8 V to 5.5 V",
+        "function": "reverse and cross-conduction blocking"
+      },
+      "interfaces": [
+        "selection controls",
+        "power inputs/output"
+      ],
+      "package_notes": "TSSOP-8 or SON-8.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TPS2113A",
+          "TPS2113A 数据手册",
+          "TPS2113A 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Two independent sources feed IN1/IN2; OUT feeds the system."
+        ],
+        "required_external_parts": [
+          "Bypass capacitors",
+          "Current-limit and control network"
+        ],
+        "pitfalls": [
+          "This is power-source selection, not a battery charger.",
+          "Current limit is package and application dependent."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TPS2113A",
+          "title": "TI TPS2113A official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "bq2970-family",
+      "name": "BQ2970 / BQ297xx",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "family",
+      "category": "protection",
+      "description": "Single-cell Li-ion/Li-polymer fault protection controller using external FETs.",
+      "aliases": [
+        "BQ297xx"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "protection_functions": "overcharge, over-discharge, current and short-circuit detection",
+        "thresholds": "factory programmed by exact device code"
+      },
+      "interfaces": [
+        "CHG/DSG FET control"
+      ],
+      "package_notes": "6-pin DSE package; verify orderable code.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "BQ2970 / BQ297xx",
+          "BQ2970 / BQ297xx 数据手册",
+          "BQ2970 / BQ297xx 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Monitor cell and switch charge/discharge path with the specified external FET arrangement."
+        ],
+        "required_external_parts": [
+          "External back-to-back protection FETs",
+          "Filter components"
+        ],
+        "pitfalls": [
+          "A protection controller does not perform CC/CV charging.",
+          "Thresholds and delays vary by exact code."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/BQ2970",
+          "title": "TI BQ2970 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "iso7721",
+      "name": "ISO7721",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "isolation",
+      "description": "Dual-channel digital isolator with one channel in each direction.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "channel_directions": "one each way",
+        "default_output": "high normally; F suffix changes default low"
+      },
+      "interfaces": [
+        "digital logic"
+      ],
+      "package_notes": "Isolation ratings differ by D/DW/DWV and B variants.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "ISO7721",
+          "ISO7721 数据手册",
+          "ISO7721 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Power each side in its own domain and route logic across the barrier."
+        ],
+        "required_external_parts": [
+          "Supply decoupling on both domains",
+          "Isolated supply if galvanic isolation is required"
+        ],
+        "pitfalls": [
+          "Connecting grounds across the barrier defeats intended galvanic separation.",
+          "Package, creepage and insulation requirements determine suitability."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/ISO7721",
+          "title": "TI ISO7721 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tca9406",
+      "name": "TCA9406",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "level_translator",
+      "description": "Bidirectional SDA/SCL voltage translator for I2C buses.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "a_supply": "1.65 V to 3.6 V",
+        "b_supply": "2.3 V to 5.5 V",
+        "constraint": "VCCA must be less than or equal to VCCB"
+      },
+      "interfaces": [
+        "I2C",
+        "OE"
+      ],
+      "package_notes": "SM8/US8/DSBGA options.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TCA9406",
+          "TCA9406 数据手册",
+          "TCA9406 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "SDA and SCL pass between matching A/B channels powered by their respective rails."
+        ],
+        "required_external_parts": [
+          "Supply bypassing",
+          "Additional pull-ups only if bus calculations require them"
+        ],
+        "pitfalls": [
+          "Internal pull-ups already exist; evaluate total resistance and capacitance.",
+          "Translator behavior must be checked before using for another signalling type."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TCA9406",
+          "title": "TI TCA9406 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tps22918",
+      "name": "TPS22918",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "power_management",
+      "description": "Load switch with controllable slew and discharge behavior.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "1 V to 5.5 V",
+        "current_class": "2 A"
+      },
+      "interfaces": [
+        "ON",
+        "CT",
+        "QOD"
+      ],
+      "package_notes": "SOT-23 package option; consult orderable drawing.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TPS22918",
+          "TPS22918 数据手册",
+          "TPS22918 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Place switch between source rail and load; set turn-on and discharge behavior deliberately."
+        ],
+        "required_external_parts": [
+          "Input/output bypassing",
+          "Timing and discharge components as selected"
+        ],
+        "pitfalls": [
+          "A load switch is not automatically an eFuse or battery protection controller.",
+          "Account for inrush and back-powered load rails."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TPS22918",
+          "title": "TI TPS22918 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tlc5947",
+      "name": "TLC5947",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "led_driver",
+      "description": "Multi-channel constant-current sink LED driver with internal PWM.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "channels": "24",
+        "pwm_resolution": "12 bits",
+        "current_setting": "one external resistor sets channel current"
+      },
+      "interfaces": [
+        "serial data",
+        "clock",
+        "latch",
+        "blank"
+      ],
+      "package_notes": "32-pin HTSSOP or VQFN.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TLC5947",
+          "TLC5947 数据手册",
+          "TLC5947 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Serial controls set channel brightness; LED cathodes connect to current-sink outputs."
+        ],
+        "required_external_parts": [
+          "Current-set resistor",
+          "Logic bypassing",
+          "Suitable LED supply"
+        ],
+        "pitfalls": [
+          "Output voltage and total package dissipation constrain LED strings and current."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TLC5947",
+          "title": "TI TLC5947 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tpd2eusb30",
+      "name": "TPD2EUSB30",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "protection",
+      "description": "Low-capacitance two-channel ESD protection array for high-speed interface lines.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "channels": "two",
+        "typical_io_capacitance": "0.7 pF"
+      },
+      "interfaces": [
+        "protected signal lines"
+      ],
+      "package_notes": "Small surface-mount package; verify footprint.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TPD2EUSB30",
+          "TPD2EUSB30 数据手册",
+          "TPD2EUSB30 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Place protection at connector with short ground return per layout guidance."
+        ],
+        "required_external_parts": [
+          "Ground return and connector layout"
+        ],
+        "pitfalls": [
+          "ESD protection is not overvoltage regulation.",
+          "A protection rating does not substitute for complete system testing."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TPD2EUSB30",
+          "title": "TI TPD2EUSB30 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "max485",
+      "name": "MAX485",
+      "manufacturer": "Analog Devices",
+      "entity_type": "exact_part",
+      "category": "interface_transceiver",
+      "description": "Single-driver/single-receiver RS-485/RS-422 transceiver used in legacy and module designs.",
+      "aliases": [
+        "MAX485模块",
+        "Analog Devices (Maxim Integrated)"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "supply": "single 5 V",
+        "data_rate_class": "up to 2.5 Mbps for MAX485; family variants differ"
+      },
+      "interfaces": [
+        "UART-side logic",
+        "RS-485"
+      ],
+      "package_notes": "PDIP, SOIC and microMAX variants by order code.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "MAX485",
+          "MAX485 数据手册",
+          "MAX485 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use UART TX/RX and direction control through the transceiver."
+        ],
+        "required_external_parts": [
+          "Bypass capacitor",
+          "Bus termination/bias as designed"
+        ],
+        "pitfalls": [
+          "A 5 V receiver output may not be suitable for a 3.3 V MCU input.",
+          "A board sold as MAX485 can use another compatible-marketed device; confirm actual IC."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.analog.com/en/products/max485.html",
+          "title": "Analog Devices MAX485 official product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tb6612fng",
+      "name": "TB6612FNG",
+      "manufacturer": "Toshiba",
+      "entity_type": "exact_part",
+      "category": "motor_driver",
+      "description": "Dual brushed-DC motor H-bridge with PWM, brake and standby controls.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "logic_supply_range": "2.7 V to 5.5 V",
+        "motor_supply_operating_range": "2.5 V to 13.5 V"
+      },
+      "interfaces": [
+        "IN1/IN2",
+        "PWM",
+        "STBY"
+      ],
+      "package_notes": "SSOP24.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TB6612FNG",
+          "TB6612FNG 数据手册",
+          "TB6612FNG 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Separate logic and motor supplies; connect each motor across its bridge outputs."
+        ],
+        "required_external_parts": [
+          "Local supply capacitors",
+          "Motor supply bulk capacitance",
+          "Thermal design"
+        ],
+        "pitfalls": [
+          "The 15 V maximum on the front page is an absolute rating, not the operating ceiling.",
+          "Peak pulse current is not continuous motor-current capability."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://toshiba.semicon-storage.com/info/docget.jsp?did=10660&prodName=TB6612FNG",
+          "title": "Toshiba TB6612FNG datasheet 2026-05-13",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ap2112-family",
+      "name": "AP2112",
+      "manufacturer": "Diodes Incorporated",
+      "entity_type": "family",
+      "category": "voltage_regulator",
+      "description": "CMOS LDO family with enable and fixed/adjustable output options.",
+      "aliases": [
+        "AP2112K-3.3"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "current_class": "600 mA",
+        "function": "LDO with enable and output discharge"
+      },
+      "interfaces": [
+        "enable"
+      ],
+      "package_notes": "SO-8/SOT25/SOT89-5 ordering variants; verify exact code.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "AP2112",
+          "AP2112 数据手册",
+          "AP2112 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Supply VIN and use required input/output capacitance around selected voltage variant."
+        ],
+        "required_external_parts": [
+          "Input/output capacitors",
+          "Feedback divider on adjustable version"
+        ],
+        "pitfalls": [
+          "AP2112K-3.3 is an exact order-code choice; do not substitute arbitrary 1117-family pinouts.",
+          "Thermal limit may constrain useful load current."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.diodes.com/datasheet/download/AP2112.pdf",
+          "title": "Diodes AP2112 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "mp1584",
+      "name": "MP1584",
+      "manufacturer": "Monolithic Power Systems",
+      "entity_type": "exact_part",
+      "category": "voltage_regulator",
+      "description": "Buck converter useful for identifying existing adjustable modules.",
+      "aliases": [
+        "MP1584EN",
+        "MP1584降压模块"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "input_range": "4.5 V to 28 V",
+        "frequency_range": "100 kHz to 1.5 MHz programmable",
+        "lifecycle": "Not Recommended for New Designs"
+      },
+      "interfaces": [
+        "analog feedback",
+        "enable"
+      ],
+      "package_notes": "SOIC8E.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "MP1584",
+          "MP1584 数据手册",
+          "MP1584 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use its non-synchronous buck reference stage and compensation."
+        ],
+        "required_external_parts": [
+          "Inductor",
+          "Rectifier",
+          "Input/output capacitors",
+          "Compensation and feedback components"
+        ],
+        "pitfalls": [
+          "MPS is Monolithic Power Systems; it is not MaxLinear or XLSEMI.",
+          "A generic MP1584 module's rating depends on actual parts and heat dissipation."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.monolithicpower.com/en/products/power-management/switching-converters-controllers/step-down-buck/converters/mp1584.html",
+          "title": "MPS MP1584 product and lifecycle information",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "cp2102n-family",
+      "name": "CP2102N",
+      "manufacturer": "Silicon Labs",
+      "entity_type": "family",
+      "category": "usb_bridge",
+      "description": "USB-to-UART bridge family used as a documented reference for programmable serial ports.",
+      "aliases": [
+        "CP2102N-A02"
+      ],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "vio_range": "1.71 V to VDD on variants exposing VIO",
+        "vdd_operating_range": "3.0 V to 3.6 V"
+      },
+      "interfaces": [
+        "USB",
+        "UART",
+        "GPIO"
+      ],
+      "package_notes": "QFN20/QFN24/QFN28 variants; not all expose VIO.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "CP2102N",
+          "CP2102N 数据手册",
+          "CP2102N 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Match target logic using VIO where present; route USB and UART sides separately."
+        ],
+        "required_external_parts": [
+          "Power bypassing",
+          "VBUS sense divider or documented equivalent",
+          "Reset network"
+        ],
+        "pitfalls": [
+          "The VBUS sense input is not the VREGIN supply pin.",
+          "Without VIO pin, logic reference equals VDD."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+          "title": "Silicon Labs CP2102N datasheet Rev 1.5",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tusb320lai",
+      "name": "TUSB320LAI",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "usb_typec_controller",
+      "description": "Type-C configuration-channel controller for attachment, orientation and current-mode detection.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "supply_range": "2.7 V to 5 V",
+        "control": "I2C or GPIO",
+        "function": "Type-C CC logic; no PD voltage negotiation"
+      },
+      "interfaces": [
+        "CC1/CC2",
+        "I2C/GPIO"
+      ],
+      "package_notes": "12-pin X2QFN.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor enquiry",
+          "LCSC exact-MPN search",
+          "China marketplace discovery; seller and exact variant require verification"
+        ],
+        "search_terms": [
+          "TUSB320LAI",
+          "TUSB320LAI 数据手册",
+          "TUSB320LAI 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Route CC1 and CC2 independently; select UFP mode for a sink and implement VBUS detection."
+        ],
+        "required_external_parts": [
+          "Bypass capacitor",
+          "VBUS detection resistor",
+          "Control configuration network"
+        ],
+        "pitfalls": [
+          "Type-C attachment/current detection is distinct from USB PD negotiation.",
+          "Check active-low enable and power-up sequence."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/product/TUSB320LAI",
+          "title": "TI TUSB320LAI product",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Readable IC top marking and package; inspect both sides of any carrier board."
+        ],
+        "ambiguities": [
+          "A marketplace title or visual resemblance does not establish exact manufacturer, suffix, pinout or authenticity."
+        ],
+        "requires_confirmation": true
+      }
+    }
+  ],
+  "connection_patterns": [
+    {
+      "id": "usb-uart-levels",
+      "title": "USB-to-UART connection and logic reference",
+      "applies_to": [
+        "cp2102n-family"
+      ],
+      "prerequisites": [
+        "Exact package and power mode confirmed",
+        "Target UART voltage known"
+      ],
+      "connections": [
+        {
+          "from": "Bridge TX",
+          "to": "MCU UART RX",
+          "note": "Match logic thresholds."
+        },
+        {
+          "from": "MCU UART TX",
+          "to": "Bridge RX",
+          "note": "Output must meet receiver limits."
+        },
+        {
+          "from": "Bridge GND",
+          "to": "Target signal GND",
+          "note": "Shared reference for this non-isolated link."
+        },
+        {
+          "from": "VIO where exposed",
+          "to": "Selected logic supply",
+          "note": "Variants without VIO reference logic to VDD."
+        },
+        {
+          "from": "USB VBUS",
+          "to": "VBUS sense through documented divider",
+          "note": "VBUS sense is distinct from VREGIN."
+        }
+      ],
+      "checks": [
+        "Check powered-off behavior and both signal directions",
+        "Match serial settings"
+      ],
+      "pitfalls": [
+        "Do not infer UART voltage from adapter power jumper."
+      ],
+      "sources": [
+        {
+          "url": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+          "title": "CP2102N Rev 1.5 sections 2, 3 and 4",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "usb-c-sink-cc",
+      "title": "USB-C sink with a CC controller",
+      "applies_to": [
+        "tusb320lai"
+      ],
+      "prerequisites": [
+        "Sink-only port intended",
+        "Exact TUSB320LAI reference circuit checked"
+      ],
+      "connections": [
+        {
+          "from": "Connector CC1",
+          "to": "Controller CC1",
+          "note": "Independent trace."
+        },
+        {
+          "from": "Connector CC2",
+          "to": "Controller CC2",
+          "note": "Independent trace."
+        },
+        {
+          "from": "PORT",
+          "to": "UFP configuration",
+          "note": "Use documented low-state selection."
+        },
+        {
+          "from": "Connector VBUS",
+          "to": "VBUS_DET through specified resistor",
+          "note": "Use exact reference value; not a direct wire."
+        },
+        {
+          "from": "Controller current-mode status",
+          "to": "System input-current policy",
+          "note": "Limit load to detected available power."
+        }
+      ],
+      "checks": [
+        "Implement supply, enable and startup requirements",
+        "Verify both cable orientations"
+      ],
+      "pitfalls": [
+        "CC1 and CC2 must not be shorted.",
+        "This pattern does not negotiate a PD voltage."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/tusb320lai.pdf",
+          "title": "TUSB320LAI Rev D UFP applications",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "rs485-bus",
+      "title": "RS-485 bus termination, bias and direction",
+      "applies_to": [
+        "thvd1450",
+        "max485"
+      ],
+      "prerequisites": [
+        "Receiver logic levels and cable impedance known",
+        "Bus topology and fail-safe strategy selected"
+      ],
+      "connections": [
+        {
+          "from": "UART TX/RX",
+          "to": "Transceiver driver input/receiver output",
+          "note": "Verify logic levels and exact pin names."
+        },
+        {
+          "from": "Direction control",
+          "to": "Driver/receiver enables",
+          "note": "Use correct active polarities."
+        },
+        {
+          "from": "Differential pair",
+          "to": "Twisted-pair bus trunk",
+          "note": "Confirm vendor A/B polarity."
+        },
+        {
+          "from": "Trunk endpoints",
+          "to": "Termination across pair",
+          "note": "Match cable impedance; commonly 120 ohms at each end."
+        },
+        {
+          "from": "Designed bias network",
+          "to": "Bus at chosen point",
+          "note": "Calculate fail-safe noise margin and loading."
+        }
+      ],
+      "checks": [
+        "Keep stubs short",
+        "Assess ground potential and common-mode limits"
+      ],
+      "pitfalls": [
+        "Do not add termination at every node.",
+        "Multiple module bias networks can overload the bus."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/an/slla272d/slla272d.pdf",
+          "title": "TI The RS-485 Design Guide Rev D",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "i2c-voltage-translation",
+      "title": "I2C across two voltage domains",
+      "applies_to": [
+        "tca9406"
+      ],
+      "prerequisites": [
+        "VCCA <= VCCB and both within recommended ranges",
+        "Bus capacitance and existing pull-ups known"
+      ],
+      "connections": [
+        {
+          "from": "Low-voltage SDA/SCL",
+          "to": "SDA_A/SCL_A",
+          "note": "Preserve channel correspondence."
+        },
+        {
+          "from": "High-voltage SDA/SCL",
+          "to": "SDA_B/SCL_B",
+          "note": "Preserve channel correspondence."
+        },
+        {
+          "from": "Low/high supplies",
+          "to": "VCCA/VCCB",
+          "note": "Decouple each."
+        },
+        {
+          "from": "OE",
+          "to": "Valid enable control",
+          "note": "Referenced to VCCA; obey datasheet."
+        }
+      ],
+      "checks": [
+        "Include internal pull-ups when calculating total resistance",
+        "Measure rise time and low-level voltage"
+      ],
+      "pitfalls": [
+        "A breakout can already contain pull-ups.",
+        "Do not interchange voltage domains blindly."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/tca9406.pdf",
+          "title": "TCA9406 Rev G application and supply sections",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "charger-protector-roles",
+      "title": "Single-cell charger and pack-protection roles",
+      "applies_to": [
+        "tp4056",
+        "bq2970-family"
+      ],
+      "prerequisites": [
+        "Cell chemistry and charge limits confirmed",
+        "Exact protection threshold code and FET arrangement selected"
+      ],
+      "connections": [
+        {
+          "from": "Cell positive/negative",
+          "to": "Protector cell-sense nodes",
+          "note": "Follow reference filtering."
+        },
+        {
+          "from": "Protector outputs",
+          "to": "Charge/discharge FET gates",
+          "note": "External FETs interrupt faulty current paths."
+        },
+        {
+          "from": "Charger battery connection",
+          "to": "Protected pack terminals",
+          "note": "Review complete return path against both datasheets."
+        }
+      ],
+      "checks": [
+        "Verify charging regulation and protection independently",
+        "Do not bypass protection through another connector"
+      ],
+      "pitfalls": [
+        "A charger is not the same function as a protector.",
+        "This is a role pattern, not a validated combined schematic."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/bq2970.pdf",
+          "title": "BQ297xx Rev I application and external FET selection",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://toppwr.com/eproduct/",
+          "title": "Top Power official battery charger catalogue",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ]
+    },
+    {
+      "id": "small-motor-hbridge",
+      "title": "Driving an inductive load with DRV8833",
+      "applies_to": [
+        "drv8833"
+      ],
+      "prerequisites": [
+        "Motor stall current and supply range known",
+        "Package thermal capability selected"
+      ],
+      "connections": [
+        {
+          "from": "MCU controls",
+          "to": "AIN/BIN logic inputs",
+          "note": "Use driver truth table for drive/brake/coast."
+        },
+        {
+          "from": "Motor winding",
+          "to": "Corresponding OUT1/OUT2",
+          "note": "Each winding spans one bridge."
+        },
+        {
+          "from": "Motor supply",
+          "to": "VM and local bypass/bulk capacitors",
+          "note": "Account for energy returning during braking."
+        },
+        {
+          "from": "AISEN/BISEN",
+          "to": "Current-sense network or documented ground option",
+          "note": "Follow current-regulation design."
+        }
+      ],
+      "checks": [
+        "Set sleep/fault behavior",
+        "Check supply excursions and temperature under stall"
+      ],
+      "pitfalls": [
+        "Peak-current ratings are not continuous ratings.",
+        "Motor supply wiring and capacitor placement affect transients."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+          "title": "DRV8833 Rev E sections 5, 8, 9 and 10",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "xl1509-buck-stage",
+      "title": "XL1509 buck power-stage relationships",
+      "applies_to": [
+        "xl1509-family"
+      ],
+      "prerequisites": [
+        "Exact fixed/adjustable variant selected",
+        "Input/output/load and thermal targets defined"
+      ],
+      "connections": [
+        {
+          "from": "Input supply",
+          "to": "VIN with local input capacitor",
+          "note": "Use rated input voltage and short power loop."
+        },
+        {
+          "from": "SW",
+          "to": "Inductor to regulated output",
+          "note": "SW is not a regulated output pin."
+        },
+        {
+          "from": "Rectifier",
+          "to": "SW-to-ground catch path",
+          "note": "Polarity and ratings from reference schematic."
+        },
+        {
+          "from": "Regulated output",
+          "to": "Output capacitor and feedback sense",
+          "note": "ADJ uses selected divider."
+        }
+      ],
+      "checks": [
+        "Verify inductor saturation and capacitor requirements",
+        "Keep feedback away from switching noise"
+      ],
+      "pitfalls": [
+        "Do not copy XL1509S limits.",
+        "IC current claims do not characterize a generic module."
+      ],
+      "sources": [
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL1509-CN.pdf",
+          "title": "XLSEMI XL1509 Chinese datasheet Rev 1.2",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "device function and published parameters"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "isolated-digital-link",
+      "title": "Digital isolation with separately powered domains",
+      "applies_to": [
+        "iso7721"
+      ],
+      "prerequisites": [
+        "Isolation requirement and package chosen",
+        "Both domain supplies available"
+      ],
+      "connections": [
+        {
+          "from": "Domain 1 supply/ground",
+          "to": "VCC1/GND1",
+          "note": "Local bypass capacitor."
+        },
+        {
+          "from": "Domain 2 supply/ground",
+          "to": "VCC2/GND2",
+          "note": "Local bypass capacitor."
+        },
+        {
+          "from": "Logic signals",
+          "to": "Correctly directed isolator channels",
+          "note": "Check default output suffix."
+        }
+      ],
+      "checks": [
+        "Maintain barrier spacing throughout PCB and connectors",
+        "Use isolated power when galvanic isolation is required"
+      ],
+      "pitfalls": [
+        "An external ground wire across domains defeats galvanic separation.",
+        "Isolation rating depends on package and exact suffix."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/iso7721.pdf",
+          "title": "ISO772x Rev G supply and layout guidance",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "logical connections and implementation cautions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    }
+  ]
+}

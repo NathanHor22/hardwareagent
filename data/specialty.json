@@ -1,0 +1,1222 @@
+{
+  "schema_version": 1,
+  "domain": "specialty",
+  "reviewed_on": "2026-10-21",
+  "scope_note": "13 additional discovery records for memory, FPGA, vision, voice and alternative MCU ecosystems. Current stock/prices and pin-level schematics are unverified.",
+  "components": [
+    {
+      "id": "gd25q64e",
+      "name": "GD25Q64E",
+      "manufacturer": "GigaDevice/兆易创新",
+      "entity_type": "family",
+      "category": "memory",
+      "description": "Serial NOR Flash for firmware, assets and persistent data.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "spi-nor",
+        "storage"
+      ],
+      "specs": {
+        "capacity": "64 Mbit / 8 MiB",
+        "supply": "2.7–3.6 V",
+        "page_size": "256 bytes",
+        "sector_size": "4 KiB"
+      },
+      "interfaces": [
+        "SPI",
+        "Dual SPI",
+        "Quad SPI"
+      ],
+      "package_notes": "Several SOP/USON/WSON/BGA choices; GD25Q64E is a device stem.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "GD25Q64E",
+          "GD25Q64E 数据手册",
+          "GD25Q64E 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "64 Mbit is 8 MiB, not 64 MB.",
+          "Quad mode repurposes WP#/HOLD# as data I/O and requires correct QE state.",
+          "Erase/program operations and protection configuration need firmware support."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://download.gigadevice.com/Datasheet/DS-00484-GD25Q64E-Rev1.6.pdf",
+          "title": "GigaDevice GD25Q64E datasheet rev1.6",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "64 Mbit density, 2.7–3.6 V supply, SPI modes and signal functions"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "GD25Q64E marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "xt25f64fssigt",
+      "name": "XT25F64FSSIGT",
+      "manufacturer": "XTX/芯天下",
+      "entity_type": "exact_part",
+      "category": "memory",
+      "description": "Exact SOP8 serial NOR Flash option for storage or boot firmware.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "spi-nor",
+        "storage"
+      ],
+      "specs": {
+        "capacity": "64 Mbit",
+        "supply": "2.7–3.6 V",
+        "temperature": "-40 to +85 °C"
+      },
+      "interfaces": [
+        "SPI",
+        "Dual SPI",
+        "Quad SPI"
+      ],
+      "package_notes": "SOP8, 208 mil per manufacturer order row.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "XT25F64FSSIGT",
+          "XT25F64FSSIGT 数据手册",
+          "XT25F64FSSIGT 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "A matching capacity and footprint do not guarantee boot-ROM, command or protection-bit compatibility.",
+          "Manufacturer migration notes exist; read the appropriate one before substituting for GD/Winbond/Macronix."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.xtxtech.com/Products/info.aspx?productModel=XT25F64FSSIGT",
+          "title": "XTX XT25F64FSSIGT official product record",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact ordering code, density, supply, temperature, package and SPI modes"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "XT25F64FSSIGT marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "fm24c02b",
+      "name": "FM24C02B",
+      "manufacturer": "Fudan Microelectronics/复旦微",
+      "entity_type": "family",
+      "category": "memory",
+      "description": "Small I2C EEPROM for settings or identification data.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "eeprom",
+        "i2c"
+      ],
+      "specs": {
+        "capacity": "2 Kbit",
+        "supply": "1.7–3.6 V",
+        "bus_clock_max": "1 MHz per selector"
+      },
+      "interfaces": [
+        "I2C"
+      ],
+      "package_notes": "Resolve the complete order code or board revision before selecting a footprint or wiring.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "FM24C02B",
+          "FM24C02B 数据手册",
+          "FM24C02B 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "FM24C02A/B/C have different listed limits; retain the suffix.",
+          "Confirm address pins, page boundaries, write timing and write protection from the exact datasheet."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://eng.fmsh.com/ea78de2e-2f5a-e700-2221-7101cff37d8d/",
+          "title": "Fudan official EEPROM selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Individual device-row density, interface, supply, speed and lifecycle labels"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "FM24C02B marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "fm24c256a",
+      "name": "FM24C256A",
+      "manufacturer": "Fudan Microelectronics/复旦微",
+      "entity_type": "family",
+      "category": "memory",
+      "description": "Larger I2C EEPROM candidate for configuration and small logs.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "eeprom",
+        "i2c"
+      ],
+      "specs": {
+        "capacity": "256 Kbit",
+        "supply": "1.7–5.5 V",
+        "bus_clock_max": "1 MHz per selector"
+      },
+      "interfaces": [
+        "I2C"
+      ],
+      "package_notes": "Resolve the complete order code or board revision before selecting a footprint or wiring.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "FM24C256A",
+          "FM24C256A 数据手册",
+          "FM24C256A 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "Apply bus pull-ups to a voltage compatible with every attached device.",
+          "Maximum clock can depend on voltage and operating conditions; inspect the electrical table."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://eng.fmsh.com/ea78de2e-2f5a-e700-2221-7101cff37d8d/",
+          "title": "Fudan official EEPROM selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Individual device-row density, interface, supply, speed and lifecycle labels"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "FM24C256A marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "fm25640",
+      "name": "FM25640",
+      "manufacturer": "Fudan Microelectronics/复旦微",
+      "entity_type": "family",
+      "category": "memory",
+      "description": "SPI EEPROM alternative where the host already uses SPI.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "eeprom",
+        "spi"
+      ],
+      "specs": {
+        "capacity": "64 Kbit",
+        "supply": "1.7–5.5 V",
+        "bus_clock_max": "20 MHz per selector"
+      },
+      "interfaces": [
+        "SPI"
+      ],
+      "package_notes": "Resolve the complete order code or board revision before selecting a footprint or wiring.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "FM25640",
+          "FM25640 数据手册",
+          "FM25640 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "SPI EEPROM and SPI NOR Flash are different memory types with different commands and write behavior.",
+          "Do not infer a JEDEC Flash driver will operate this device."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://eng.fmsh.com/ea78de2e-2f5a-e700-2221-7101cff37d8d/",
+          "title": "Fudan official EEPROM selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Individual device-row density, interface, supply, speed and lifecycle labels"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "FM25640 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "w800",
+      "name": "W800",
+      "manufacturer": "WinnerMicro/联盛德",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "Non-Arm wireless MCU option with Wi-Fi and dual-mode Bluetooth.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "winner-micro",
+        "xt804",
+        "wireless"
+      ],
+      "specs": {
+        "core": "32-bit XT804 with DSP and FPU",
+        "maximum_clock": "240 MHz",
+        "flash": "2 MB",
+        "ram": "288 KB",
+        "radio": "2.4 GHz 802.11 b/g/n and BT/BLE 4.2"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "SDIO",
+        "I2C",
+        "I2S",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "QFN32, 4 × 4 mm.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "W800",
+          "W800 数据手册",
+          "W800 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "Select the exact W80x SDK target; sibling chips differ in pin mux and radio resources.",
+          "Use its documented RF/clock/power design for a bare chip."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://doc.winnermicro.net/download/soc_pdf/w800/chip_specification.pdf",
+          "title": "WinnerMicro W800 chip specification",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "XT804 core, clock, memory, radios, package and peripherals"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "W800 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "w806",
+      "name": "W806",
+      "manufacturer": "WinnerMicro/联盛德",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "XT804 control MCU with richer exposed I/O and no integrated radio.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "winner-micro",
+        "xt804",
+        "control"
+      ],
+      "specs": {
+        "core": "32-bit XT804 with DSP and FPU",
+        "maximum_clock": "240 MHz",
+        "flash": "1 MB",
+        "ram": "288 KB"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "SDIO",
+        "I2C",
+        "I2S",
+        "ADC",
+        "PWM",
+        "LCD",
+        "Touch sensing"
+      ],
+      "package_notes": "QFN56, 6 × 6 mm.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "W806",
+          "W806 数据手册",
+          "W806 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "W806 is not a Wi-Fi replacement for W800.",
+          "Manufacturer pages differ on total versus available GPIO counts; exact multiplexing needs the package datasheet."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.winnermicro.com/html/1/156/248/571.html",
+          "title": "WinnerMicro W806 official product record",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, memory, package and peripheral overview"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://doc.winnermicro.net/w800/en/2.3-beta.2/soc_guides/index.html",
+          "title": "WinnerMicro W80x SoC comparison",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "W806 is MCU without RF; W800/W806 are distinct SDK targets"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "W806 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tang-nano-9k",
+      "name": "Tang Nano 9K",
+      "manufacturer": "Sipeed/矽速",
+      "entity_type": "development_board",
+      "category": "fpga_board",
+      "description": "Small Gowin FPGA development board for HDL and custom digital interfaces.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "fpga",
+        "gowin",
+        "hdl"
+      ],
+      "specs": {
+        "fpga": "Gowin GW1NR-9",
+        "lut4": "8640",
+        "onboard_spi_flash": "32 Mbit",
+        "sip_psram": "64 Mbit"
+      },
+      "interfaces": [
+        "USB JTAG/UART bridge",
+        "FPGA GPIO",
+        "Display connectors",
+        "microSD"
+      ],
+      "package_notes": "Board, not a bare FPGA order code.",
+      "sourcing": {
+        "channels": [
+          "Sipeed official store links",
+          "Sipeed Taobao/AliExpress (verify store and board revision)"
+        ],
+        "search_terms": [
+          "Tang Nano 9K",
+          "Tang Nano 9K 数据手册",
+          "Tang Nano 9K 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "Logic functions are configured in HDL; this is not a drop-in MCU firmware target.",
+          "Verify each I/O bank voltage and constraints file before connecting peripherals."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://dl.sipeed.com/fileList/TANG/Nano%209K/1_Specification/Sipeed_Tang_nano_9K_Datasheet_ENV1.0.pdf",
+          "title": "Sipeed Tang Nano 9K datasheet v1.0",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Board identity, GW1NR-9, logic resources, memory and onboard debugger"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Tang Nano 9K marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "tang-nano-20k",
+      "name": "Tang Nano 20K",
+      "manufacturer": "Sipeed/矽速",
+      "entity_type": "development_board",
+      "category": "fpga_board",
+      "description": "Gowin FPGA board with SDRAM and display/audio resources.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "fpga",
+        "gowin",
+        "hdl"
+      ],
+      "specs": {
+        "fpga": "Gowin GW2AR-18",
+        "lut4": "20736",
+        "sip_sdram": "64 Mbit",
+        "onboard_qspi_flash": "64 Mbit per datasheet v1.3"
+      },
+      "interfaces": [
+        "USB JTAG/UART/I2C/SPI bridge",
+        "FPGA GPIO",
+        "Display connector",
+        "microSD",
+        "Speaker interface"
+      ],
+      "package_notes": "Board revisions v3920/v3921 are discussed in the cited document.",
+      "sourcing": {
+        "channels": [
+          "Sipeed official store links",
+          "Sipeed Taobao/AliExpress (verify store and board revision)"
+        ],
+        "search_terms": [
+          "Tang Nano 20K",
+          "Tang Nano 20K 数据手册",
+          "Tang Nano 20K 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "Older Sipeed comparison tables list different Flash capacity; use the exact board revision and BOM.",
+          "FPGA I/O bank constraints and timing closure are part of a working connection design."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://dl.sipeed.com/fileList/TANG/Nano_20K/1_Datasheet/Sipeed%20Tang%20nano%2020K%20Datasheet%20V1.3-en_US.pdf",
+          "title": "Sipeed Tang Nano 20K datasheet v1.3",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Board identity, GW2AR-18, logic resources, SDRAM, Flash and debugger"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Tang Nano 20K marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "maixcam2",
+      "name": "MaixCAM2",
+      "manufacturer": "Sipeed/矽速",
+      "entity_type": "development_board",
+      "category": "vision_board",
+      "description": "AI vision/audio computer for camera applications and deployment of trained models.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "vision",
+        "maixpy",
+        "linux",
+        "edge-ai"
+      ],
+      "specs": {
+        "soc": "Axera AX630C",
+        "cpu": "Two Arm Cortex-A53 cores at 1.2 GHz, plus E907 RISC-V core",
+        "memory_options": "1 GB or 4 GB LPDDR4",
+        "storage": "32 GB eMMC plus TF-card slot per product table",
+        "npu": "12.8 TOPS INT4 / 3.2 TOPS INT8 (vendor rating)"
+      },
+      "interfaces": [
+        "USB 2.0 host/device",
+        "MIPI camera/display",
+        "I2C",
+        "SPI",
+        "UART",
+        "ADC",
+        "PWM",
+        "Wi-Fi/Bluetooth"
+      ],
+      "package_notes": "Complete device and core-board/accessory variants exist.",
+      "sourcing": {
+        "channels": [
+          "Sipeed official store links",
+          "Sipeed Taobao/AliExpress (verify configuration)"
+        ],
+        "search_terms": [
+          "MaixCAM2",
+          "MaixCAM2 数据手册",
+          "MaixCAM2 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "TOPS is a vendor compute rating, not a guarantee of recognition accuracy or end-to-end frame rate.",
+          "Confirm RAM, camera, display, battery and core-board configuration when ordering.",
+          "Camera connector shape alone does not establish sensor or cable compatibility."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://wiki.sipeed.com/hardware/en/maixcam/maixcam2.html",
+          "title": "Sipeed MaixCAM2 official hardware overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "AX630C, CPU, memory options, NPU rating, storage and expansion interfaces"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "MaixCAM2 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "vc-02",
+      "name": "VC-02",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "entity_type": "module",
+      "category": "voice_module",
+      "description": "Offline command-recognition module based on Unisound US516P6.",
+      "aliases": [
+        "Ai-Thinker/安信可"
+      ],
+      "ecosystem_tags": [
+        "offline-speech",
+        "voice",
+        "unisound"
+      ],
+      "specs": {
+        "chip": "Unisound US516P6",
+        "module_supply": "3.6–5 V",
+        "uart_logic": "3.3 V",
+        "local_commands": "Up to 150 per cited specification"
+      },
+      "interfaces": [
+        "UART",
+        "I2C",
+        "SPI",
+        "PWM",
+        "GPIO",
+        "Microphone input",
+        "Speaker output"
+      ],
+      "package_notes": "SMD-20, module distinct from VC-02-Kit.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "VC-02",
+          "VC-02 数据手册",
+          "VC-02 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Supply sized for the module's documented peak load",
+          "Microphone and speaker appropriate to the reference circuit",
+          "Logic-level conversion if host differs"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "Module VCC rating does not mean the UART accepts 5 V.",
+          "The selected firmware determines recognized commands and output protocol.",
+          "Current pin table marks DAC_R/DAC_L reserved and unsupported; do not rely only on a general chip feature list."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://aithinker-static.oss-cn-shenzhen.aliyuncs.com/docs/Public%20Document%20Center/VoiceModule/vc/Specification/VC-02_V1.0.2%20Specification-20260421.pdf",
+          "title": "Ai-Thinker VC-02 specification v1.0.2 (2026-04-21)",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "US516P6, offline speech, supply, interface levels, package and UART"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "VC-02 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "hlk-v20",
+      "name": "HLK-V20",
+      "manufacturer": "Hi-Link / 海凌科",
+      "entity_type": "module",
+      "category": "voice_module",
+      "description": "Offline Chinese/English voice-control module with configurable commands.",
+      "aliases": [
+        "Hi-Link/海凌科"
+      ],
+      "ecosystem_tags": [
+        "offline-speech",
+        "voice",
+        "hi-link"
+      ],
+      "specs": {
+        "processing": "32-bit RISC at 240 MHz",
+        "flash": "2 MB",
+        "audio_input": "One analog microphone"
+      },
+      "interfaces": [
+        "UART",
+        "GPIO",
+        "PWM",
+        "I2C",
+        "SPI",
+        "I2S",
+        "DAC"
+      ],
+      "package_notes": "Resolve the complete order code or board revision before selecting a footprint or wiring.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "HLK-V20",
+          "HLK-V20 数据手册",
+          "HLK-V20 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "HLK-V20 and HLK-V20S firmware/pin assignments must be checked separately.",
+          "Recognition claims depend on the acoustic environment; prototype with the intended enclosure and microphone.",
+          "Retrieve the module specification before assigning supply or I/O limits."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.hlktech.com/cn/Goods-98.html",
+          "title": "Hi-Link HLK-V20 official product page",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Offline command role, language support, clock, memory and peripherals"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "HLK-V20 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ci1302",
+      "name": "CI1302",
+      "manufacturer": "Chipintelli/启英泰伦",
+      "entity_type": "family",
+      "category": "speech_soc",
+      "description": "Specialized speech-recognition chip with dual differential audio inputs.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "offline-speech",
+        "voice",
+        "chipintelli"
+      ],
+      "specs": {
+        "audio_input": "Two differential channels per official CI1302 table",
+        "uart_count": "3 per official CI1302 table"
+      },
+      "interfaces": [
+        "UART",
+        "Audio ADC"
+      ],
+      "package_notes": "SSOP24, 8.6 × 6.0 mm per exact selector row.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688/AliExpress (search candidates; verify exact item and seller)"
+        ],
+        "search_terms": [
+          "CI1302",
+          "CI1302 数据手册",
+          "CI1302 模块"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the exact datasheet or board schematic to confirm power, ground and signal assignment.",
+          "Verify host logic levels, bus protocol and start-up state before wiring."
+        ],
+        "required_external_parts": [
+          "Documented power supply and local decoupling",
+          "Compatible host/programming connection"
+        ],
+        "pitfalls": [
+          "Logical functions in this record do not specify physical pins.",
+          "The page repeats newer-family headline features above the CI13XX table; this record does not transfer those CPU/memory/supply claims to CI1302.",
+          "Fetch the exact current CI1302 datasheet and reference design; a previously indexed PDF link returned 404."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://crm.chipintelli.com/en/chip/index.html?category_id=189",
+          "title": "Chipintelli official chip selector, CI1302 row",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "CI1302 identity, audio channels, UART count, package and module/EVK ecosystem"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "CI1302 marking, complete suffix or board label."
+        ],
+        "ambiguities": [
+          "Package appearance does not prove exact variant, authenticity or operating condition."
+        ],
+        "requires_confirmation": true
+      }
+    }
+  ],
+  "connection_patterns": [
+    {
+      "id": "gd25q64e-basic-spi",
+      "title": "GD25Q64E standard SPI storage interface (partial pattern)",
+      "applies_to": [
+        "gd25q64e"
+      ],
+      "prerequisites": [
+        "Exact package selected; host logic compatible with Flash supply.",
+        "Firmware supports this Flash command set."
+      ],
+      "connections": [
+        {
+          "from": "Host SPI clock",
+          "to": "SCLK",
+          "note": "Use a clock meeting the selected operating mode."
+        },
+        {
+          "from": "Host MOSI",
+          "to": "SI/IO0",
+          "note": "Standard SPI input."
+        },
+        {
+          "from": "Host MISO",
+          "to": "SO/IO1",
+          "note": "Standard SPI output."
+        },
+        {
+          "from": "Host chip-select",
+          "to": "CS#",
+          "note": "Keep inactive high, including startup."
+        },
+        {
+          "from": "Supply/ground",
+          "to": "VCC/VSS",
+          "note": "Apply documented decoupling."
+        }
+      ],
+      "checks": [
+        "Define WP#/HOLD# for the selected mode.",
+        "Check write/erase completion and protection state."
+      ],
+      "pitfalls": [
+        "Quad mode changes signal roles; this is a standard-SPI pattern only."
+      ],
+      "sources": [
+        {
+          "url": "https://download.gigadevice.com/Datasheet/DS-00484-GD25Q64E-Rev1.6.pdf",
+          "title": "GigaDevice GD25Q64E datasheet rev1.6",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "64 Mbit density, 2.7–3.6 V supply, SPI modes and signal functions"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "fudan-i2c-eeprom-bus",
+      "title": "Fudan I2C EEPROM bus planning (partial pattern)",
+      "applies_to": [
+        "fm24c02b",
+        "fm24c256a"
+      ],
+      "prerequisites": [
+        "Exact device datasheet obtained for address pins, write-protect and addressing protocol."
+      ],
+      "connections": [
+        {
+          "from": "Host SDA",
+          "to": "EEPROM SDA",
+          "note": "Open-drain data bus."
+        },
+        {
+          "from": "Host SCL",
+          "to": "EEPROM SCL",
+          "note": "Clock bus."
+        },
+        {
+          "from": "SDA/SCL pull-up network",
+          "to": "Compatible bus rail",
+          "note": "Size using capacitance, timing and sink limits."
+        },
+        {
+          "from": "Host ground",
+          "to": "EEPROM ground",
+          "note": "Common signal reference."
+        }
+      ],
+      "checks": [
+        "Check all bus voltage limits and address conflicts.",
+        "Handle device write-cycle timing."
+      ],
+      "pitfalls": [
+        "An I2C response does not identify capacity or page layout."
+      ],
+      "sources": [
+        {
+          "url": "https://eng.fmsh.com/ea78de2e-2f5a-e700-2221-7101cff37d8d/",
+          "title": "Fudan official EEPROM selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Individual device-row density, interface, supply, speed and lifecycle labels"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+          "title": "NXP I2C-bus specification and user manual",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "SDA/SCL bus topology, open-drain signaling and pull-up sizing"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "vc02-host-uart",
+      "title": "VC-02 host UART control (partial pattern)",
+      "applies_to": [
+        "vc-02"
+      ],
+      "prerequisites": [
+        "Firmware command protocol confirmed.",
+        "Host UART levels compatible with 3.3 V module I/O."
+      ],
+      "connections": [
+        {
+          "from": "Host TX",
+          "to": "VC-02 UART RX",
+          "note": "Cross transmit/receive."
+        },
+        {
+          "from": "Host RX",
+          "to": "VC-02 UART TX",
+          "note": "Use the documented application UART."
+        },
+        {
+          "from": "Host ground",
+          "to": "VC-02 ground",
+          "note": "Common reference."
+        },
+        {
+          "from": "Regulated module supply",
+          "to": "VC-02 VCC",
+          "note": "Follow module power guidance."
+        }
+      ],
+      "checks": [
+        "Verify peak supply capacity.",
+        "Confirm UART format and firmware command mapping."
+      ],
+      "pitfalls": [
+        "Do not apply module VCC voltage to UART signals.",
+        "Microphone/speaker circuits still require the exact reference design."
+      ],
+      "sources": [
+        {
+          "url": "https://aithinker-static.oss-cn-shenzhen.aliyuncs.com/docs/Public%20Document%20Center/VoiceModule/vc/Specification/VC-02_V1.0.2%20Specification-20260421.pdf",
+          "title": "Ai-Thinker VC-02 specification v1.0.2 (2026-04-21)",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "US516P6, offline speech, supply, interface levels, package and UART"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    }
+  ]
+}

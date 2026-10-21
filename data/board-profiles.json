@@ -1,0 +1,2361 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-21",
+  "capability_conventions": {
+    "adc": "Usable default ADC allocation; ESP ADC1 only.",
+    "adc2_conditional": "Physical ADC2 route exists but requires an explicit mode/Wi-Fi compatibility review.",
+    "pwm": "Hardware PWM route exists; channel/timer/slice limits must also be allocated.",
+    "interrupt": "GPIO input interrupt support; not a promise of lossless high-rate edge capture.",
+    "bus_functions": "Fixed numbered pinmux names on RP2040; generic GPIO-matrix signal names on Espressif. Peripheral instance limits still apply.",
+    "header": "Main-header physical number on Pico; named schematic connector and pin (J1.N/J3.N) on Espressif.",
+    "peripheral_limits": "Total usable hardware instances before reserved_peripherals; SPI excludes memory-only controllers."
+  },
+  "profiles": [
+    {
+      "id": "raspberry-pi-pico-rp2040-r3",
+      "name": "Raspberry Pi Pico (original RP2040, non-wireless)",
+      "board_revision": "Pico R3 / official original Pico header layout; excludes Pico W/Pico 2",
+      "processor": "RP2040",
+      "logic_voltage_v": 3.3,
+      "source_urls": [
+        "https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf",
+        "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
+        "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html",
+        "https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/pico.h"
+      ],
+      "notes": [
+        "Only the 26 user GPIOs on the 40-pin main header are listed. Physical numbers refer to that header, viewed using the official diagram.",
+        "GP23/24/25/29 serve SMPS mode/VBUS sensing/onboard LED/VSYS sensing, verified in official SDK boards/pico.h; they are not user header pins. ADC_VREF (35), RUN (30), power and ground are not general GPIO and are omitted.",
+        "USB data uses dedicated RP2040 USB signals. Separate SWD pads preserve debug access without taking a listed GPIO.",
+        "Hardware UART/I2C/SPI alternatives are fixed pinmux options, not independently instantiated peripherals. Each input signal must be selected on only one GPIO.",
+        "PWM channels A/B share one slice counter, divider, wrap and hence frequency. GPIOs differing by 16 can alias the same slice AND channel; they cannot carry independent duty cycles.",
+        "ADC hardware channels 0/1/2 are on GP26/27/28, with a shared ADC converter; no true DAC is provided by this profile.",
+        "Sources: Pico-R3-A4-Pinout is a one-page official diagram; all physical mappings additionally verified in the readable original-Pico symbol in Hardware design with RP2040 Figure 30, PDF p30. RP2040 Table 2 defines fixed alternate functions; SDK PWM API documents channel aliasing."
+      ],
+      "peripheral_limits": {
+        "i2c": 2,
+        "uart": 2,
+        "spi": 2
+      },
+      "peripheral_instances": {
+        "i2c": [
+          "i2c0",
+          "i2c1"
+        ],
+        "uart": [
+          "uart0",
+          "uart1"
+        ],
+        "spi": [
+          "spi0",
+          "spi1"
+        ]
+      },
+      "pwm_limits": {
+        "slices": 8,
+        "channels_per_slice": 2,
+        "independent_frequency_groups": 8
+      },
+      "pins": [
+        {
+          "gpio": "GP0",
+          "board_label": "GP0",
+          "header": "1",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_tx",
+            "i2c0_sda",
+            "spi0_miso",
+            "pwm0_a"
+          ],
+          "pwm_slice": 0,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP1",
+          "board_label": "GP1",
+          "header": "2",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_rx",
+            "i2c0_scl",
+            "spi0_cs",
+            "pwm0_b"
+          ],
+          "pwm_slice": 0,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP2",
+          "board_label": "GP2",
+          "header": "4",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_cts",
+            "i2c1_sda",
+            "spi0_sck",
+            "pwm1_a"
+          ],
+          "pwm_slice": 1,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP3",
+          "board_label": "GP3",
+          "header": "5",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_rts",
+            "i2c1_scl",
+            "spi0_mosi",
+            "pwm1_b"
+          ],
+          "pwm_slice": 1,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP4",
+          "board_label": "GP4",
+          "header": "6",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_tx",
+            "i2c0_sda",
+            "spi0_miso",
+            "pwm2_a"
+          ],
+          "pwm_slice": 2,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP5",
+          "board_label": "GP5",
+          "header": "7",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_rx",
+            "i2c0_scl",
+            "spi0_cs",
+            "pwm2_b"
+          ],
+          "pwm_slice": 2,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP6",
+          "board_label": "GP6",
+          "header": "9",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_cts",
+            "i2c1_sda",
+            "spi0_sck",
+            "pwm3_a"
+          ],
+          "pwm_slice": 3,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP7",
+          "board_label": "GP7",
+          "header": "10",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_rts",
+            "i2c1_scl",
+            "spi0_mosi",
+            "pwm3_b"
+          ],
+          "pwm_slice": 3,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP8",
+          "board_label": "GP8",
+          "header": "11",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_tx",
+            "i2c0_sda",
+            "spi1_miso",
+            "pwm4_a"
+          ],
+          "pwm_slice": 4,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP9",
+          "board_label": "GP9",
+          "header": "12",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_rx",
+            "i2c0_scl",
+            "spi1_cs",
+            "pwm4_b"
+          ],
+          "pwm_slice": 4,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP10",
+          "board_label": "GP10",
+          "header": "14",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_cts",
+            "i2c1_sda",
+            "spi1_sck",
+            "pwm5_a"
+          ],
+          "pwm_slice": 5,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP11",
+          "board_label": "GP11",
+          "header": "15",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_rts",
+            "i2c1_scl",
+            "spi1_mosi",
+            "pwm5_b"
+          ],
+          "pwm_slice": 5,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP12",
+          "board_label": "GP12",
+          "header": "16",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_tx",
+            "i2c0_sda",
+            "spi1_miso",
+            "pwm6_a"
+          ],
+          "pwm_slice": 6,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP13",
+          "board_label": "GP13",
+          "header": "17",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_rx",
+            "i2c0_scl",
+            "spi1_cs",
+            "pwm6_b"
+          ],
+          "pwm_slice": 6,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP14",
+          "board_label": "GP14",
+          "header": "19",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_cts",
+            "i2c1_sda",
+            "spi1_sck",
+            "pwm7_a"
+          ],
+          "pwm_slice": 7,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP15",
+          "board_label": "GP15",
+          "header": "20",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_rts",
+            "i2c1_scl",
+            "spi1_mosi",
+            "pwm7_b"
+          ],
+          "pwm_slice": 7,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP16",
+          "board_label": "GP16",
+          "header": "21",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_tx",
+            "i2c0_sda",
+            "spi0_miso",
+            "pwm0_a"
+          ],
+          "pwm_slice": 0,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP17",
+          "board_label": "GP17",
+          "header": "22",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_rx",
+            "i2c0_scl",
+            "spi0_cs",
+            "pwm0_b"
+          ],
+          "pwm_slice": 0,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP18",
+          "board_label": "GP18",
+          "header": "24",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_cts",
+            "i2c1_sda",
+            "spi0_sck",
+            "pwm1_a"
+          ],
+          "pwm_slice": 1,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP19",
+          "board_label": "GP19",
+          "header": "25",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart0_rts",
+            "i2c1_scl",
+            "spi0_mosi",
+            "pwm1_b"
+          ],
+          "pwm_slice": 1,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP20",
+          "board_label": "GP20",
+          "header": "26",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_tx",
+            "i2c0_sda",
+            "spi0_miso",
+            "pwm2_a"
+          ],
+          "pwm_slice": 2,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP21",
+          "board_label": "GP21",
+          "header": "27",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_rx",
+            "i2c0_scl",
+            "spi0_cs",
+            "pwm2_b"
+          ],
+          "pwm_slice": 2,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP22",
+          "board_label": "GP22",
+          "header": "29",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart1_cts",
+            "i2c1_sda",
+            "spi0_sck",
+            "pwm3_a"
+          ],
+          "pwm_slice": 3,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP26",
+          "board_label": "GP26",
+          "header": "31",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC input must remain within the permitted analog range; analog mode precludes simultaneous digital use."
+          ],
+          "resources": [],
+          "bus_functions": [
+            "uart1_cts",
+            "i2c1_sda",
+            "spi1_sck",
+            "pwm5_a",
+            "adc0_ch0"
+          ],
+          "pwm_slice": 5,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP27",
+          "board_label": "GP27",
+          "header": "32",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC input must remain within the permitted analog range; analog mode precludes simultaneous digital use."
+          ],
+          "resources": [],
+          "bus_functions": [
+            "uart1_rts",
+            "i2c1_scl",
+            "spi1_mosi",
+            "pwm5_b",
+            "adc0_ch1"
+          ],
+          "pwm_slice": 5,
+          "pwm_channel": "b",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        },
+        {
+          "gpio": "GP28",
+          "board_label": "GP28",
+          "header": "34",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "pio"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC input must remain within the permitted analog range; analog mode precludes simultaneous digital use."
+          ],
+          "resources": [],
+          "bus_functions": [
+            "uart0_tx",
+            "i2c0_sda",
+            "spi1_miso",
+            "pwm6_a",
+            "adc0_ch2"
+          ],
+          "pwm_slice": 6,
+          "pwm_channel": "a",
+          "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        }
+      ]
+    },
+    {
+      "id": "esp32-c3-devkitm-1-mini1",
+      "name": "ESP32-C3-DevKitM-1 (ESP32-C3-MINI-1)",
+      "board_revision": "Official V1 reference schematic, ESP32-C3-MINI-1 module; match physical board to J1/J3 tables",
+      "processor": "ESP32-C3",
+      "logic_voltage_v": 3.3,
+      "source_urls": [
+        "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html",
+        "https://dl.espressif.com/dl/schematics/SCH_ESP32-C3-DEVKITM-1_V1_20200915A.pdf",
+        "https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/gpio.html",
+        "https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32c3/api-reference/peripherals/adc_oneshot.html",
+        "https://documentation.espressif.com/esp32-c3_datasheet_en.html"
+      ],
+      "notes": [
+        "All 15 exposed GPIO header signals are listed; power/GND/RST are excluded. SPI flash signals are not usable header GPIO.",
+        "GPIO matrix bus_functions are routing possibilities, not extra controllers. SPI count is general-purpose SPI2 only; SPI0/SPI1 are memory controllers.",
+        "UART0 is reserved by the board USB-UART bridge/console. With console preserved, only UART1 remains for an independent external UART bus.",
+        "Reserve resources native_usb, console_uart and jtag by default; boot_strap pins are excluded via avoid_by_default.",
+        "The 5 V board input is separate from 3.3 V GPIO logic. Analog attenuation/calibration must be selected; adc does not imply a full 0–3.3 V accurate measurement range.",
+        "GPIO0/1 alternative 32 kHz crystal functions cannot coexist with using those same pins as general signals.",
+        "Header source: official guide J1/J3 tables, numbering consistent with V1 schematic. ADC source: ESP-IDF v5.4 Hardware Limitations states ADC2 oneshot is unsupported by default."
+      ],
+      "peripheral_limits": {
+        "i2c": 1,
+        "uart": 2,
+        "spi": 1
+      },
+      "peripheral_instances": {
+        "i2c": [
+          "i2c0"
+        ],
+        "uart": [
+          "uart0",
+          "uart1"
+        ],
+        "spi": [
+          "spi2"
+        ]
+      },
+      "reserved_peripherals": [
+        {
+          "instance": "uart0",
+          "resource": "console_uart"
+        }
+      ],
+      "pwm_limits": {
+        "ledc_channels": 6
+      },
+      "pins": [
+        {
+          "gpio": "GPIO2",
+          "board_label": "IO2",
+          "header": "J1.4",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at power-up/reset; preserve boot logic levels."
+          ],
+          "resources": [
+            "boot_strap"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch2"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO3",
+          "board_label": "IO3",
+          "header": "J1.5",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch3"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO0",
+          "board_label": "IO0",
+          "header": "J1.9",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch0"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO1",
+          "board_label": "IO1",
+          "header": "J1.10",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch1"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO10",
+          "board_label": "IO10",
+          "header": "J1.11",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO21",
+          "board_label": "TX",
+          "header": "J3.2",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "UART0 RX/TX connected to onboard USB-UART bridge; reserve for programming/console."
+          ],
+          "resources": [
+            "console_uart"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "uart0_tx_default"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO20",
+          "board_label": "RX",
+          "header": "J3.3",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "UART0 RX/TX connected to onboard USB-UART bridge; reserve for programming/console."
+          ],
+          "resources": [
+            "console_uart"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "uart0_rx_default"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO9",
+          "board_label": "IO9",
+          "header": "J3.5",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at power-up/reset; preserve boot logic levels.",
+            "Connected to BOOT button."
+          ],
+          "resources": [
+            "boot_strap",
+            "boot_button"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO8",
+          "board_label": "IO8",
+          "header": "J3.6",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at power-up/reset; preserve boot logic levels.",
+            "Connected to onboard addressable RGB LED."
+          ],
+          "resources": [
+            "boot_strap",
+            "onboard_rgb_led"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO7",
+          "board_label": "IO7",
+          "header": "J3.8",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pad role; release only when that debug route is not required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO6",
+          "board_label": "IO6",
+          "header": "J3.9",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pad role; release only when that debug route is not required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO5",
+          "board_label": "IO5",
+          "header": "J3.10",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pad role; release only when that debug route is not required.",
+            "Physical ADC2_CH0 exists but ESP-IDF disables C3 ADC2 oneshot by default due unstable hardware results; generic adc capability intentionally omitted."
+          ],
+          "resources": [
+            "jtag",
+            "adc2_unsupported"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch0_unsupported"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO4",
+          "board_label": "IO4",
+          "header": "J3.11",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pad role; release only when that debug route is not required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch4"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO18",
+          "board_label": "IO18",
+          "header": "J3.13",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "Native USB Serial/JTAG D-/D+; remapping disables that function. Board Micro-USB uses separate USB-UART bridge."
+          ],
+          "resources": [
+            "native_usb"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "usb_dm"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        },
+        {
+          "gpio": "GPIO19",
+          "board_label": "IO19",
+          "header": "J3.14",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "Native USB Serial/JTAG D-/D+; remapping disables that function. Board Micro-USB uses separate USB-UART bridge."
+          ],
+          "resources": [
+            "native_usb"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "usb_dp"
+          ],
+          "source_note": "DevKitM-1 official guide, Header Block tables J1/J3; GPIO/RTC guide for restrictions; ADC oneshot Hardware Limitations for GPIO5."
+        }
+      ]
+    },
+    {
+      "id": "esp32-s3-devkitc-1-v1-1-n8r8",
+      "name": "ESP32-S3-DevKitC-1-N8R8 v1.1",
+      "board_revision": "v1.1 PCB with ESP32-S3-WROOM-1-N8R8; RGB LED on GPIO38",
+      "processor": "ESP32-S3R8 / ESP32-S3-WROOM-1-N8R8",
+      "logic_voltage_v": 3.3,
+      "source_urls": [
+        "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html",
+        "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html",
+        "https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32s3/api-reference/peripherals/adc_oneshot.html",
+        "https://documentation.espressif.com/esp32-s3_datasheet_en.pdf",
+        "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/master/components/soc/esp32s3/include/soc/soc_caps.h"
+      ],
+      "notes": [
+        "Exact profile requires BOTH v1.1 PCB and WROOM-1-N8R8 module marking. It does not cover initial GPIO48-LED boards, N8, N8R2, WROOM-2 or generic third-party boards.",
+        "All 36 exposed GPIO header entries are listed, but GPIO35/36/37 have empty capabilities and are unavailable because N8R8 uses octal PSRAM. Unexposed GPIO26–34 used for module memory are omitted.",
+        "GPIO0/3/45/46 are strap pins. GPIO38 is attached to the v1.1 RGB LED. Native USB19/20, UART console43/44 and JTAG39–42 remain explicit resources.",
+        "GPIO46 input/output is verified in S3 chip datasheet v2.2 Table 2-4, printed p22 (chip pad 52 I/O/T), module datasheet v1.8 Table 3-1, printed p11 (IO46 module pad 16 I/O/T), and board v1.1 J1.14 (I/O/T). ESP-IDF esp32s3 soc_caps.h also includes it in the output mask. It remains excluded by default as a boot strap.",
+        "ADC1 channels on GPIO1–10 carry generic adc capability. ADC2 pins GPIO11–20 carry adc2_conditional only because Wi-Fi shares ADC2; use a deliberate validated plan to enable them.",
+        "GPIO matrix permits selecting different peripheral signal routes but not extra UART/I2C/SPI instances. SPI limits count only general-purpose SPI2/SPI3, excluding flash/PSRAM controllers.",
+        "UART0 belongs to the USB-UART bridge/console by default, leaving UART1/UART2 for independent buses while console is preserved.",
+        "Source map: official v1.1 guide Header Block J1/J3, Ordering Information N8R8 row, Octal memory note, Hardware Revision Details. S3 datasheet Table IO MUX confirms GPIO46 I/O; ESP-IDF ADC Hardware Limitations covers Wi-Fi sharing."
+      ],
+      "peripheral_limits": {
+        "i2c": 2,
+        "uart": 3,
+        "spi": 2
+      },
+      "peripheral_instances": {
+        "i2c": [
+          "i2c0",
+          "i2c1"
+        ],
+        "uart": [
+          "uart0",
+          "uart1",
+          "uart2"
+        ],
+        "spi": [
+          "spi2",
+          "spi3"
+        ]
+      },
+      "reserved_peripherals": [
+        {
+          "instance": "uart0",
+          "resource": "console_uart"
+        }
+      ],
+      "pwm_limits": {
+        "ledc_channels": 8
+      },
+      "pins": [
+        {
+          "gpio": "GPIO4",
+          "board_label": "4",
+          "header": "J1.4",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch3"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO5",
+          "board_label": "5",
+          "header": "J1.5",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch4"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO6",
+          "board_label": "6",
+          "header": "J1.6",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch5"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO7",
+          "board_label": "7",
+          "header": "J1.7",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch6"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO15",
+          "board_label": "15",
+          "header": "J1.8",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch4_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO16",
+          "board_label": "16",
+          "header": "J1.9",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch5_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO17",
+          "board_label": "17",
+          "header": "J1.10",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch6_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO18",
+          "board_label": "18",
+          "header": "J1.11",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch7_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO8",
+          "board_label": "8",
+          "header": "J1.12",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch7"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO3",
+          "board_label": "3",
+          "header": "J1.13",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at startup; preserve documented boot configuration."
+          ],
+          "resources": [
+            "boot_strap"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch2"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO46",
+          "board_label": "46",
+          "header": "J1.14",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at startup; preserve documented boot configuration."
+          ],
+          "resources": [
+            "boot_strap"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "Board v1.1 Header Block J1 row14: GPIO46 I/O/T. Chip datasheet v2.2 Table2-4 printed p22: chip pad52 GPIO46 I/O/T. WROOM-1 datasheet v1.8 Table3-1 printed p11: IO46 module pad16 I/O/T. ESP-IDF esp32s3 soc_caps.h valid-output mask includes GPIO46. Boot straps documented in module section4; do not confuse header, module and chip pad numbering."
+        },
+        {
+          "gpio": "GPIO9",
+          "board_label": "9",
+          "header": "J1.15",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch8"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO10",
+          "board_label": "10",
+          "header": "J1.16",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch9"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO11",
+          "board_label": "11",
+          "header": "J1.17",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch0_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO12",
+          "board_label": "12",
+          "header": "J1.18",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch1_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO13",
+          "board_label": "13",
+          "header": "J1.19",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch2_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO14",
+          "board_label": "14",
+          "header": "J1.20",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch3_conditional"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO43",
+          "board_label": "TX",
+          "header": "J3.2",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "Default UART0 TX/RX connected to USB-UART bridge."
+          ],
+          "resources": [
+            "console_uart"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "uart0_tx_default"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO44",
+          "board_label": "RX",
+          "header": "J3.3",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "Default UART0 TX/RX connected to USB-UART bridge."
+          ],
+          "resources": [
+            "console_uart"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "uart0_rx_default"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO1",
+          "board_label": "1",
+          "header": "J3.4",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch0"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO2",
+          "board_label": "2",
+          "header": "J3.5",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc",
+            "touch"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc1_ch1"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO42",
+          "board_label": "42",
+          "header": "J3.6",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pads; keep if that debug interface is required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO41",
+          "board_label": "41",
+          "header": "J3.7",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pads; keep if that debug interface is required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO40",
+          "board_label": "40",
+          "header": "J3.8",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pads; keep if that debug interface is required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO39",
+          "board_label": "39",
+          "header": "J3.9",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "External JTAG pads; keep if that debug interface is required."
+          ],
+          "resources": [
+            "jtag"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO38",
+          "board_label": "38",
+          "header": "J3.10",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Onboard RGB LED on board v1.1; initial boards use GPIO48 instead."
+          ],
+          "resources": [
+            "onboard_rgb_led"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO37",
+          "board_label": "37",
+          "header": "J3.11",
+          "capabilities": [],
+          "avoid_by_default": true,
+          "reasons": [
+            "N8R8 octal PSRAM uses this module signal internally; not available for external wiring even though the board header has a pad."
+          ],
+          "resources": [
+            "psram"
+          ],
+          "bus_functions": [],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO36",
+          "board_label": "36",
+          "header": "J3.12",
+          "capabilities": [],
+          "avoid_by_default": true,
+          "reasons": [
+            "N8R8 octal PSRAM uses this module signal internally; not available for external wiring even though the board header has a pad."
+          ],
+          "resources": [
+            "psram"
+          ],
+          "bus_functions": [],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO35",
+          "board_label": "35",
+          "header": "J3.13",
+          "capabilities": [],
+          "avoid_by_default": true,
+          "reasons": [
+            "N8R8 octal PSRAM uses this module signal internally; not available for external wiring even though the board header has a pad."
+          ],
+          "resources": [
+            "psram"
+          ],
+          "bus_functions": [],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO0",
+          "board_label": "0",
+          "header": "J3.14",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at startup; preserve documented boot configuration.",
+            "Onboard BOOT button."
+          ],
+          "resources": [
+            "boot_strap",
+            "boot_button"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO45",
+          "board_label": "45",
+          "header": "J3.15",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": true,
+          "reasons": [
+            "Strapping pin sampled at startup; preserve documented boot configuration."
+          ],
+          "resources": [
+            "boot_strap"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO48",
+          "board_label": "48",
+          "header": "J3.16",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO47",
+          "board_label": "47",
+          "header": "J3.17",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO21",
+          "board_label": "21",
+          "header": "J3.18",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt"
+          ],
+          "avoid_by_default": false,
+          "reasons": [],
+          "resources": [],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO20",
+          "board_label": "20",
+          "header": "J3.19",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "Native USB D-/D+ connected to ESP32-S3 USB port.",
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "native_usb",
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch9_conditional",
+            "usb_dp"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        },
+        {
+          "gpio": "GPIO19",
+          "board_label": "19",
+          "header": "J3.20",
+          "capabilities": [
+            "digital_input",
+            "digital_output",
+            "pwm",
+            "interrupt",
+            "adc2_conditional"
+          ],
+          "avoid_by_default": false,
+          "reasons": [
+            "Native USB D-/D+ connected to ESP32-S3 USB port.",
+            "ADC2 also serves Wi-Fi; use only with validated driver arbitration/mode. Generic adc intentionally restricted to ADC1."
+          ],
+          "resources": [
+            "native_usb",
+            "adc2_wifi_shared"
+          ],
+          "bus_functions": [
+            "uart_tx",
+            "uart_rx",
+            "uart_cts",
+            "uart_rts",
+            "i2c_sda",
+            "i2c_scl",
+            "spi_sck",
+            "spi_mosi",
+            "spi_miso",
+            "spi_cs",
+            "adc2_ch8_conditional",
+            "usb_dm"
+          ],
+          "source_note": "DevKitC-1 v1.1 J1/J3 header tables and Octal-memory note; exact N8R8 row; GPIO guide for boot/USB; ADC guide for ADC2/Wi-Fi sharing."
+        }
+      ]
+    }
+  ]
+}

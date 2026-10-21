@@ -1,0 +1,3301 @@
+{
+  "schema_version": 1,
+  "domain": "processors",
+  "reviewed_on": "2026-10-21",
+  "scope_note": "Seed discovery catalogue, not an exhaustive market database or approved wiring library. No current price/stock verification. Pin-level designs require exact current datasheets.",
+  "components": [
+    {
+      "id": "ch32v003",
+      "name": "CH32V003",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Small general-purpose RISC-V controller for compact control functions.",
+      "aliases": [
+        "WCH/沁恒"
+      ],
+      "ecosystem_tags": [
+        "risc-v",
+        "MounRiver",
+        "budget-control"
+      ],
+      "specs": {
+        "core": "QingKe RISC-V2A",
+        "maximum_clock": "48 MHz",
+        "sram": "2 KB"
+      },
+      "interfaces": [
+        "USART",
+        "I2C",
+        "SPI",
+        "ADC",
+        "PWM",
+        "SDI"
+      ],
+      "package_notes": "Family includes TSSOP20, QFN20, SOP16 and SOP8; exposed functions vary.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "CH32V003",
+          "CH32V003 开发板",
+          "CH32V003 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Flash capacity conflicts across current WCH web text (17 KB) and official repository (16 KB); use the exact current datasheet."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/openwch/ch32v003",
+          "title": "WCH official CH32V003 SDK and overview",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "RISC-V core, clock, SRAM, interfaces, package choices, single-wire SDI"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "CH32V003 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch32v203",
+      "name": "CH32V203",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "RISC-V controller with USB and CAN controller peripherals.",
+      "aliases": [
+        "WCH/沁恒"
+      ],
+      "ecosystem_tags": [
+        "risc-v",
+        "MounRiver",
+        "usb",
+        "can"
+      ],
+      "specs": {
+        "core": "QingKe V4B",
+        "maximum_clock": "144 MHz",
+        "sram": "20 KB",
+        "flash": "64 KB"
+      },
+      "interfaces": [
+        "USB host/device",
+        "CAN 2.0B controller",
+        "USART",
+        "I2C",
+        "SPI",
+        "ADC",
+        "PWM",
+        "2-wire debug"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "CH32V203",
+          "CH32V203 开发板",
+          "CH32V203 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "A CAN controller needs an appropriate external CAN transceiver and bus design."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/openwch/ch32v20x",
+          "title": "WCH official CH32V20x SDK",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, memory and peripheral overview"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "CH32V203 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch32x035",
+      "name": "CH32X035",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "RISC-V controller with USB and USB Type-C PD PHY for protocol-aware peripherals.",
+      "aliases": [
+        "WCH/沁恒"
+      ],
+      "ecosystem_tags": [
+        "risc-v",
+        "usb",
+        "usb-pd",
+        "MounRiver"
+      ],
+      "specs": {
+        "core": "QingKe V4C",
+        "sram": "20 KB",
+        "flash": "62 KB"
+      },
+      "interfaces": [
+        "USB host/device",
+        "USB PD PHY",
+        "USART",
+        "I2C",
+        "SPI",
+        "ADC",
+        "PWM",
+        "2-wire debug"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "CH32X035",
+          "CH32X035 开发板",
+          "CH32X035 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "A PD PHY does not by itself provide a protected power path or arbitrary high-voltage input tolerance."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/openwch/ch32x035",
+          "title": "WCH official CH32X035 SDK",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, memory, USB and PD PHY, analog and serial functions"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "CH32X035 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch582m",
+      "name": "CH582M",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "exact_part",
+      "category": "wireless_soc",
+      "description": "Bluetooth LE RISC-V MCU covered by WCH's CH58x SDK and hardware documentation.",
+      "aliases": [
+        "WCH/沁恒"
+      ],
+      "ecosystem_tags": [
+        "risc-v",
+        "bluetooth-le",
+        "MounRiver"
+      ],
+      "specs": {
+        "core": "QingKe RISC-V",
+        "radio": "Bluetooth LE"
+      },
+      "interfaces": [
+        "USB",
+        "UART",
+        "SPI",
+        "I2C",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "CH582M",
+          "CH582M 开发板",
+          "CH582M 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Repository feature totals cover a group; confirm memory allocation, supply mode and exposed interfaces for the exact device.",
+          "Do not assume the Bluetooth protocol stack is already present in a blank chip."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/openwch/ch583",
+          "title": "WCH official CH582M/CH583M SDK and hardware documentation",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Chip identities, Bluetooth LE support and peripheral overview"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "CH582M text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ch583m",
+      "name": "CH583M",
+      "manufacturer": "WCH / 沁恒",
+      "entity_type": "exact_part",
+      "category": "wireless_soc",
+      "description": "Bluetooth LE RISC-V MCU covered by WCH's CH58x SDK and hardware documentation.",
+      "aliases": [
+        "WCH/沁恒"
+      ],
+      "ecosystem_tags": [
+        "risc-v",
+        "bluetooth-le",
+        "MounRiver"
+      ],
+      "specs": {
+        "core": "QingKe RISC-V",
+        "radio": "Bluetooth LE"
+      },
+      "interfaces": [
+        "USB",
+        "UART",
+        "SPI",
+        "I2C",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "CH583M",
+          "CH583M 开发板",
+          "CH583M 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Repository feature totals cover a group; confirm memory allocation, supply mode and exposed interfaces for the exact device.",
+          "Do not assume the Bluetooth protocol stack is already present in a blank chip."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/openwch/ch583",
+          "title": "WCH official CH582M/CH583M SDK and hardware documentation",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Chip identities, Bluetooth LE support and peripheral overview"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "CH583M text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "py32f003",
+      "name": "PY32F003",
+      "manufacturer": "Puya/普冉",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Puya value-line MCU family for small embedded control designs.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "puya",
+        "value-line"
+      ],
+      "specs": {},
+      "interfaces": [],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "PY32F003",
+          "PY32F003 开发板",
+          "PY32F003 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "This seed entry is family discovery data; retrieve its variant datasheet before comparing resources or proposing connections."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.puyasemi.com/py32_xilie.html",
+          "title": "Puya official PY32 catalogue",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Family names, value/mainstream positioning, vendor SDK and development tools"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "PY32F003 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "py32f030",
+      "name": "PY32F030",
+      "manufacturer": "Puya/普冉",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Puya mainstream MCU family with multiple memory and package variants.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "puya"
+      ],
+      "specs": {},
+      "interfaces": [],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "PY32F030",
+          "PY32F030 开发板",
+          "PY32F030 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Electrical limits and resources differ by ordering suffix; no family-wide voltage is asserted here."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.puyasemi.com/py32_xilie.html",
+          "title": "Puya official PY32 catalogue",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Family names, value/mainstream positioning, vendor SDK and development tools"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://www.puyasemi.com/py32f030xilie.html?tag=15",
+          "title": "Puya official PY32F030 family catalogue",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Family existence and exact-variant lookup"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "PY32F030 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "py32f002bw15u7",
+      "name": "PY32F002BW15U7",
+      "manufacturer": "Puya/普冉",
+      "entity_type": "exact_part",
+      "category": "microcontroller",
+      "description": "Compact Cortex-M0+ controller with a directly documented exact ordering code.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "puya",
+        "small-package"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M0+",
+        "maximum_clock": "24 MHz",
+        "flash": "24 KB",
+        "sram": "3 KB",
+        "temperature": "-40 to +105 °C"
+      },
+      "interfaces": [
+        "USART",
+        "I2C",
+        "SPI",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "QFN16, 3.0 × 3.0 × 0.75 mm per manufacturer record.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "PY32F002BW15U7",
+          "PY32F002BW15U7 开发板",
+          "PY32F002BW15U7 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.puyasemi.com/en/py32f002b/3462.html",
+          "title": "Puya PY32F002BW15U7 product record",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact code, core, memory, clock, package, interfaces and temperature"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "PY32F002BW15U7 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "gd32e230k8t6",
+      "name": "GD32E230K8T6",
+      "manufacturer": "GigaDevice/兆易创新",
+      "entity_type": "exact_part",
+      "category": "microcontroller",
+      "description": "Entry-level Arm MCU with a fully specified LQFP32 ordering code.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "gd32"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M23",
+        "maximum_clock": "72 MHz",
+        "flash": "64 KB",
+        "sram": "8 KB"
+      },
+      "interfaces": [
+        "USART",
+        "I2C",
+        "SPI",
+        "I2S",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "LQFP32; use the K8T6 row rather than a family maximum.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "GD32E230K8T6",
+          "GD32E230K8T6 开发板",
+          "GD32E230K8T6 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.gigadevice.com/product/mcu/entry-level-mcus/gd32e23x-series/gd32e230",
+          "title": "GigaDevice GD32E230 official product selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact GD32E230K8T6 row, core, clock, memory and peripheral capabilities"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "GD32E230K8T6 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "gd32f303",
+      "name": "GD32F303",
+      "manufacturer": "GigaDevice/兆易创新",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Mainstream Arm controller line with USB, CAN and external-memory options.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "gd32",
+        "industrial-control"
+      ],
+      "specs": {
+        "maximum_clock": "120 MHz"
+      },
+      "interfaces": [
+        "CAN 2.0B controller",
+        "USB FS",
+        "SDIO",
+        "EXMC",
+        "ADC"
+      ],
+      "package_notes": "LQFP48, LQFP64, LQFP100 or LQFP144 by ordering code.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "GD32F303",
+          "GD32F303 开发板",
+          "GD32F303 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "A similar STM32-style part number is not proof of register, firmware or pin compatibility."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.gigadevice.com/product/mcu/main-stream-mcus/gd32f30x-series/gd32f303",
+          "title": "GigaDevice GD32F303 product line",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Clock, interface overview and LQFP package range"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "GD32F303 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "gd32vf103cbt6",
+      "name": "GD32VF103CBT6",
+      "manufacturer": "GigaDevice/兆易创新",
+      "entity_type": "exact_part",
+      "category": "microcontroller",
+      "description": "RISC-V MCU variant useful when evaluating a non-Arm embedded toolchain.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "risc-v",
+        "gd32"
+      ],
+      "specs": {
+        "core": "RISC-V",
+        "maximum_clock": "108 MHz",
+        "flash": "128 KB",
+        "sram": "32 KB"
+      },
+      "interfaces": [
+        "USART",
+        "I2C",
+        "SPI",
+        "I2S",
+        "USB FS OTG",
+        "CAN controller",
+        "ADC"
+      ],
+      "package_notes": "LQFP48.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "GD32VF103CBT6",
+          "GD32VF103CBT6 开发板",
+          "GD32VF103CBT6 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Use the GD32VF RISC-V toolchain; an Arm GD32F/STM32 binary is incompatible."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.gigadevice.com/product/mcu/main-stream-mcus/gd32vf103-series",
+          "title": "GigaDevice GD32VF103 official selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact CBT6 row, memory, clock, package and interface counts"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "GD32VF103CBT6 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "at32f415",
+      "name": "AT32F415",
+      "manufacturer": "Artery/雅特力",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Value-line Cortex-M4 MCU with USB OTG and CAN options.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "artery",
+        "usb"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M4",
+        "maximum_clock": "150 MHz",
+        "flash_range": "64–256 KB",
+        "sram": "32 KB"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2S",
+        "I2C",
+        "SDIO",
+        "CAN controller",
+        "USB OTG FS",
+        "ADC"
+      ],
+      "package_notes": "QFN32/QFN48/LQFP48/LQFP64 variants; peripheral availability varies.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "AT32F415",
+          "AT32F415 开发板",
+          "AT32F415 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Do not infer an FPU from the Cortex-M4 name; consult the exact datasheet."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.arterychip.com/en/product/AT32F415.jsp",
+          "title": "Artery AT32F415 official selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, memory range, interfaces and package-dependent resource table"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "AT32F415 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "at32f403a",
+      "name": "AT32F403A",
+      "manufacturer": "Artery/雅特力",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "High-performance Cortex-M4 controller with FPU, USB and CAN.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "artery",
+        "motor-control"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M4 with FPU",
+        "maximum_clock": "240 MHz",
+        "flash_range": "256–1024 KB",
+        "supply": "2.6–3.6 V"
+      },
+      "interfaces": [
+        "UART",
+        "I2C",
+        "SPI",
+        "I2S",
+        "SDIO",
+        "USB device",
+        "CAN controller",
+        "ADC",
+        "DAC"
+      ],
+      "package_notes": "QFN48 or LQFP48/64/100 variants.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "AT32F403A",
+          "AT32F403A 开发板",
+          "AT32F403A 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Flash/SRAM allocation is configurable; do not add advertised maxima as if simultaneously available.",
+          "5 V-tolerant selected I/O does not permit a 5 V MCU supply."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://arterychip.com/en/product/AT32F403A.jsp",
+          "title": "Artery AT32F403A official selector",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, flash range, supply, peripherals and memory configuration notes"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "AT32F403A text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "mm32f003",
+      "name": "MM32F003",
+      "manufacturer": "MindMotion/灵动微",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Cortex-M0 family for small control applications.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "mindmotion"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M0",
+        "maximum_clock": "48 MHz",
+        "flash": "16 KB",
+        "sram": "2 KB",
+        "supply": "2.0–5.5 V"
+      },
+      "interfaces": [
+        "I2C",
+        "SPI",
+        "UART",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "QFN20 or TSSOP20.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "MM32F003",
+          "MM32F003 开发板",
+          "MM32F003 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Retrieve the current datasheet and errata; direct product-page retrieval was unavailable during this review."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.mindmotion.com.cn/en/products/mm32mcu/mm32f/mm32f_others/mm32f003/",
+          "title": "MindMotion MM32F003 official product text",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, memory, clock, supply, interfaces and package options; text read in search index, direct fetch failed"
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "MM32F003 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "mm32f3270",
+      "name": "MM32F3270",
+      "manufacturer": "MindMotion/灵动微",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Cortex-M3 controller family with USB OTG and CAN.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "mindmotion"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M3",
+        "maximum_clock": "120 MHz",
+        "supply": "2.0–5.5 V",
+        "clock_qualification": "Manufacturer datasheet distinguishes standard operation up to 96 MHz from maximum operation up to 120 MHz; verify operating conditions."
+      },
+      "interfaces": [
+        "I2C",
+        "SPI",
+        "I2S",
+        "UART",
+        "USB OTG FS",
+        "CAN controller",
+        "SDIO",
+        "ADC",
+        "DAC"
+      ],
+      "package_notes": "LQFP144/100/64/48 or QFN40.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "MM32F3270",
+          "MM32F3270 开发板",
+          "MM32F3270 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Standard and maximum clock figures differ in the manufacturer datasheet; verify configuration and conditions rather than treating either headline as universal."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.mindmotion.com.cn/products/mm32mcu/mm32f/mm32f_mainstream/mm32f3270/",
+          "title": "MindMotion MM32F3270 official product text",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, supply, interfaces and package options; text read in search index, direct fetch failed"
+          ],
+          "retrieval_status": "search_index_only"
+        },
+        {
+          "url": "https://www.mindmotion.com.cn/download/products/DS_MM32F3270_EN.pdf",
+          "title": "MindMotion MM32F3270 manufacturer English datasheet Rev1.45, indexed excerpt",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Indexed official text distinguishes standard frequency up to 96 MHz and maximum frequency up to 120 MHz; full direct document retrieval failed."
+          ],
+          "retrieval_status": "search_index_only"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "MM32F3270 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "n32g031",
+      "name": "N32G031",
+      "manufacturer": "Nations Technologies/国民技术",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Cortex-M0 MCU with analog front-end resources and low-power serial options.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "nations",
+        "analog-control"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M0",
+        "maximum_clock": "48 MHz",
+        "maximum_flash": "64 KB",
+        "sram": "8 KB",
+        "supply": "1.8–5.5 V"
+      },
+      "interfaces": [
+        "USART",
+        "LPUART",
+        "I2C",
+        "SPI",
+        "I2S",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "N32G031",
+          "N32G031 开发板",
+          "N32G031 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.nationstech.com/product/general/n32g/n32g03x/n32g031",
+          "title": "Nations N32G031 product and documentation portal",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, memory, supply and peripheral overview"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "N32G031 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "n32g455",
+      "name": "N32G455",
+      "manufacturer": "Nations Technologies/国民技术",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Cortex-M4F subfamily for industrial and mixed-signal controllers.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "nations",
+        "industrial-control"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M4F",
+        "flash_range": "128–512 KB",
+        "sram_range": "80–144 KB",
+        "supply": "1.8–3.6 V"
+      },
+      "interfaces": [
+        "USB device",
+        "CAN controller",
+        "SDIO",
+        "QSPI",
+        "ADC",
+        "DAC"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "N32G455",
+          "N32G455 开发板",
+          "N32G455 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Do not inherit Ethernet or camera capability from N32G457; they are different subfamilies."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.nationstech.com/product/general/n32g/n32g45x/",
+          "title": "Nations N32G45x official subfamily table",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "N32G455-specific memory/supply range and peripheral presence"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "N32G455 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "hc32l110",
+      "name": "HC32L110",
+      "manufacturer": "Xiaohua Semiconductor/小华 (HDSC ecosystem)",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Low-power MCU family with UART/LPUART and analog peripherals.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "hc32",
+        "low-power",
+        "xiaohua"
+      ],
+      "specs": {
+        "supply": "1.8–5.5 V",
+        "temperature": "-40 to +85 °C"
+      },
+      "interfaces": [
+        "UART",
+        "LPUART",
+        "SPI",
+        "I2C",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "QFN20, TSSOP20, TSSOP16 or CSP16 variants.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "HC32L110",
+          "HC32L110 开发板",
+          "HC32L110 数据手册",
+          "华大 HC32L110",
+          "小华 HC32L110"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Legacy HDSC branding and current Xiaohua documents coexist; preserve document revision and exact code."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.xhsc.com.cn/product/1244.html",
+          "title": "Xiaohua HC32L110 product and current document portal",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Supply, temperature, interfaces and package range"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "HC32L110 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "pms150c",
+      "name": "PMS150C",
+      "manufacturer": "PADAUK/应广",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Very small 8-bit OTP controller for fixed simple control logic.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "8-bit",
+        "otp",
+        "padauk"
+      ],
+      "specs": {
+        "architecture": "8-bit",
+        "programming": "OTP (one-time programmable)"
+      },
+      "interfaces": [
+        "GPIO",
+        "PWM",
+        "Comparator"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "PMS150C",
+          "PMS150C 开发板",
+          "PMS150C 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "OTP parts are not general-purpose rewritable development chips; plan programmer and prototype workflow first.",
+          "Do not confuse ROM words with bytes or assume ARM/8051 instruction compatibility."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.padauk.com.tw/upload/doc/PMS15A,PMS150C%20datasheet_CN_V110_20230216.pdf",
+          "title": "PADAUK PMS15A/PMS150C datasheet v1.10",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "8-bit OTP device identity and simple I/O-controller role"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "PMS150C text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "stc8h8k64u",
+      "name": "STC8H8K64U",
+      "manufacturer": "STCmicro/宏晶",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "1T 8051 MCU family with USB and serial peripherals.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "8051",
+        "stc",
+        "STC-ISP"
+      ],
+      "specs": {
+        "core": "1T 8051",
+        "supply": "1.9–5.5 V",
+        "maximum_flash": "64 KB"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "USB FS",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "STC8H8K64U",
+          "STC8H8K64U 开发板",
+          "STC8H8K64U 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "RTC and feature support vary by silicon revision; A-version limitations are documented.",
+          "Use STC's documented ISP method and supported package; do not assume an SWD debugger works."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://stcmicro.com/stc/stc8h8k64u.html",
+          "title": "STC8H8K64U official features and selection table",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Architecture, supply, flash, USB and peripheral support"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "STC8H8K64U text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp32-c3",
+      "name": "ESP32-C3",
+      "manufacturer": "Espressif/乐鑫",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "RISC-V Wi-Fi and Bluetooth LE SoC for compact connected devices.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "esp-idf",
+        "espressif",
+        "wireless"
+      ],
+      "specs": {
+        "core": "32-bit RISC-V",
+        "maximum_clock": "160 MHz",
+        "radio": "2.4 GHz Wi-Fi and Bluetooth LE"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "PWM",
+        "ADC",
+        "TWAI controller"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP32-C3",
+          "ESP32-C3 开发板",
+          "ESP32-C3 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Boot strapping pins and memory-reserved pins constrain GPIO assignments.",
+          "Chip/module supply specifications must not be replaced by a development board's USB-input rating."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-c3",
+          "title": "ESP32-C3 official product overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Architecture, featured radio/peripherals and selection positioning"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP32-C3 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp32-s3",
+      "name": "ESP32-S3",
+      "manufacturer": "Espressif/乐鑫",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "Dual-core Wi-Fi/Bluetooth LE MCU suited to richer interfaces and embedded signal processing.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "esp-idf",
+        "espressif",
+        "wireless"
+      ],
+      "specs": {
+        "core": "Dual-core Xtensa LX7",
+        "maximum_clock": "240 MHz",
+        "sram": "512 KB",
+        "radio": "2.4 GHz 802.11 b/g/n and Bluetooth LE"
+      },
+      "interfaces": [
+        "USB",
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "LCD/camera interface",
+        "ADC"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP32-S3",
+          "ESP32-S3 开发板",
+          "ESP32-S3 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Boot strapping pins and memory-reserved pins constrain GPIO assignments.",
+          "Chip/module supply specifications must not be replaced by a development board's USB-input rating."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-s3",
+          "title": "ESP32-S3 official product overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Architecture, featured radio/peripherals and selection positioning"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP32-S3 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp32-c6",
+      "name": "ESP32-C6",
+      "manufacturer": "Espressif/乐鑫",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "RISC-V wireless SoC combining Wi-Fi 6, BLE and IEEE 802.15.4.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "esp-idf",
+        "espressif",
+        "wireless"
+      ],
+      "specs": {
+        "core": "HP RISC-V up to 160 MHz; LP RISC-V up to 20 MHz",
+        "radio": "2.4 GHz Wi-Fi 6, Bluetooth LE and IEEE 802.15.4"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "SDIO",
+        "TWAI controller",
+        "ADC"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP32-C6",
+          "ESP32-C6 开发板",
+          "ESP32-C6 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Boot strapping pins and memory-reserved pins constrain GPIO assignments.",
+          "Chip/module supply specifications must not be replaced by a development board's USB-input rating."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-c6",
+          "title": "ESP32-C6 official product overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Architecture, featured radio/peripherals and selection positioning"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP32-C6 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp32-h2",
+      "name": "ESP32-H2",
+      "manufacturer": "Espressif/乐鑫",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "Bluetooth LE and IEEE 802.15.4 SoC for low-power mesh endpoints.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "esp-idf",
+        "espressif",
+        "wireless"
+      ],
+      "specs": {
+        "radio": "Bluetooth LE and IEEE 802.15.4"
+      },
+      "interfaces": [
+        "GPIO",
+        "SPI",
+        "I2C",
+        "UART"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP32-H2",
+          "ESP32-H2 开发板",
+          "ESP32-H2 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Boot strapping pins and memory-reserved pins constrain GPIO assignments.",
+          "Chip/module supply specifications must not be replaced by a development board's USB-input rating."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-h2",
+          "title": "ESP32-H2 official product overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Architecture, featured radio/peripherals and selection positioning"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP32-H2 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp32-p4",
+      "name": "ESP32-P4",
+      "manufacturer": "Espressif/乐鑫",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "High-performance MCU for human interfaces and image-related tasks; wireless requires another component.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "esp-idf",
+        "espressif",
+        "camera",
+        "display"
+      ],
+      "specs": {},
+      "interfaces": [
+        "USB",
+        "camera interface",
+        "display interface"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP32-P4",
+          "ESP32-P4 开发板",
+          "ESP32-P4 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Boot strapping pins and memory-reserved pins constrain GPIO assignments.",
+          "Chip/module supply specifications must not be replaced by a development board's USB-input rating."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-p4",
+          "title": "ESP32-P4 official product overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Architecture, featured radio/peripherals and selection positioning"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP32-P4 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp32-wroom-32e",
+      "name": "ESP32-WROOM-32E",
+      "manufacturer": "Espressif/乐鑫",
+      "entity_type": "module",
+      "category": "radio_module",
+      "description": "ESP32-based Wi-Fi/Bluetooth module with integrated flash and PCB antenna.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "espressif",
+        "esp-idf",
+        "module"
+      ],
+      "specs": {
+        "radio": "2.4 GHz Wi-Fi; Bluetooth BR/EDR and LE"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "ADC",
+        "DAC",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP32-WROOM-32E",
+          "ESP32-WROOM-32E 开发板",
+          "ESP32-WROOM-32E 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "32E PCB antenna and 32UE external-antenna versions require different mechanical/RF handling.",
+          "Confirm memory suffix and antenna keepout; a module is not a USB development board."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+          "title": "ESP32-WROOM-32E/32UE official datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Module identity, radio support, memory variants, antenna and pin functions"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP32-WROOM-32E text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "bl602",
+      "name": "BL602",
+      "manufacturer": "Bouffalo Lab/博流",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "Single-core RISC-V Wi-Fi/Bluetooth LE SoC.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "risc-v",
+        "bouffalo-sdk",
+        "wifi",
+        "bluetooth-le"
+      ],
+      "specs": {
+        "core": "32-bit RISC-V",
+        "maximum_clock": "192 MHz",
+        "ram": "276 KB"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "PWM",
+        "ADC"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "BL602",
+          "BL602 开发板",
+          "BL602 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Use the chip-appropriate SDK target and flash tool; similarly shaped ESP8266 modules do not make firmware interchangeable."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.bouffalolab.com/product/?id=1&type=detail",
+          "title": "Bouffalo BL602/BL604 official product overview",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "RISC-V core, clock, RAM and Wi-Fi/BLE combo"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "BL602 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "bl616",
+      "name": "BL616",
+      "manufacturer": "Bouffalo Lab/博流",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "RISC-V wireless SoC supported by BouffaloSDK and used in Ai-M62 modules.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "risc-v",
+        "bouffalo-sdk",
+        "wifi-6"
+      ],
+      "specs": {},
+      "interfaces": [],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "BL616",
+          "BL616 开发板",
+          "BL616 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "BL616 revisions and suffixes are separate targets; retrieve the exact Bouffalo chip datasheet before using module-level claims."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/bouffalolab/bouffalo_sdk",
+          "title": "Bouffalo official SDK compatibility table",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BL616C/CL target support"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m62/index.html",
+          "title": "Ai-Thinker BL616-based module documentation",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BL616 use in Ai-M62 wireless module family"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "BL616 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "bk7231n",
+      "name": "BK7231N",
+      "manufacturer": "Beken/博通集成",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "Wi-Fi control SoC found in connected appliance and smart-home designs.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "beken",
+        "wifi",
+        "smart-home"
+      ],
+      "specs": {
+        "wifi": "IEEE 802.11 b/g/n",
+        "maximum_clock": "120 MHz",
+        "internal_ram": "256 KB"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "SDIO",
+        "PWM",
+        "ADC"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "BK7231N",
+          "BK7231N 开发板",
+          "BK7231N 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Manufacturer page contradicts itself about Bluetooth generation; confirm chip revision and current datasheet before specifying Bluetooth features.",
+          "BK7231N and BK7231T firmware or pin definitions must not be assumed interchangeable."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.bekencorp.com/en/goods/detail/cid/39.html",
+          "title": "Beken BK7231N official product page",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Wi-Fi, clock, RAM, serial peripherals and download interfaces"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "BK7231N text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp-01s",
+      "name": "ESP-01S",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "entity_type": "module",
+      "category": "radio_module",
+      "description": "Compact DIP-8 Wi-Fi module for UART-controlled connectivity or small standalone firmware.",
+      "aliases": [
+        "Ai-Thinker/安信可"
+      ],
+      "ecosystem_tags": [
+        "esp8266",
+        "at-firmware",
+        "module"
+      ],
+      "specs": {
+        "supply": "3.0–3.6 V",
+        "radio": "802.11 b/g/n",
+        "default_flash": "8 Mbit per cited revision"
+      },
+      "interfaces": [
+        "UART",
+        "GPIO"
+      ],
+      "package_notes": "DIP-8 module; confirm connector orientation from the drawing.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP-01S",
+          "ESP-01S 开发板",
+          "ESP-01S 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "A USB programmer adapter may accept 5 V while the bare ESP-01S requires its documented regulated supply.",
+          "ESP-01 and ESP-01S are distinct variants; pin appearance alone is insufficient."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://en.ai-thinker.com/Uploads/file/20190627/20190627171810_11996.pdf",
+          "title": "Ai-Thinker ESP-01S specification v1.2",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "DIP-8 module, power range, radio, flash, interfaces and supply-current requirement"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP-01S text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "esp-12f",
+      "name": "ESP-12F",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "entity_type": "module",
+      "category": "radio_module",
+      "description": "Castellated ESP8266 Wi-Fi module exposing more signals than ESP-01S.",
+      "aliases": [
+        "Ai-Thinker/安信可"
+      ],
+      "ecosystem_tags": [
+        "esp8266",
+        "at-firmware",
+        "module"
+      ],
+      "specs": {
+        "radio": "802.11 b/g/n",
+        "maximum_clock": "160 MHz"
+      },
+      "interfaces": [
+        "UART",
+        "GPIO",
+        "I2C",
+        "PWM",
+        "ADC"
+      ],
+      "package_notes": "SMD-22 module; apply the manufacturer's land pattern and antenna placement guidance.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "ESP-12F",
+          "ESP-12F 开发板",
+          "ESP-12F 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Some identical-looking ESP-12 footprints contain a different radio/MCU; confirm the full module marking.",
+          "Handle boot/reset requirements explicitly."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://aithinker-static.oss-cn-shenzhen.aliyuncs.com/docs/Public%20Document%20Center/WiFi/esp8266/Specification/ESP-12F%20Specification-20220807.pdf",
+          "title": "Ai-Thinker ESP-12F official specification",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "ESP8266 basis, Wi-Fi, clock, exposed interfaces and SMD-22 package"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "ESP-12F text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ai-wb2-12f",
+      "name": "Ai-WB2-12F",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "entity_type": "module",
+      "category": "radio_module",
+      "description": "BL602-based Wi-Fi/Bluetooth LE module in a familiar small castellated format.",
+      "aliases": [
+        "Ai-Thinker/安信可"
+      ],
+      "ecosystem_tags": [
+        "bouffalo-sdk",
+        "ai-thinker",
+        "module"
+      ],
+      "specs": {
+        "chip": "BL602",
+        "radio": "Wi-Fi 802.11 b/g/n and BLE 5.0"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "GPIO"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "Ai-WB2-12F",
+          "Ai-WB2-12F 开发板",
+          "Ai-WB2-12F 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Ai-WB2-12F and Ai-WB2-12F-Kit are different entities.",
+          "The 12F shape does not establish ESP8266 firmware compatibility."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.ai-thinker.com/en/wb2/",
+          "title": "Ai-Thinker official Ai-WB2 module family and exact model list",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BL602 basis, radio support, Ai-WB2-12F identity and separate Kit listing"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Ai-WB2-12F text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ai-m61-32s",
+      "name": "Ai-M61-32S",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "entity_type": "module",
+      "category": "radio_module",
+      "description": "BL618-based wireless module with multimedia-capable chip peripherals.",
+      "aliases": [
+        "Ai-Thinker/安信可"
+      ],
+      "ecosystem_tags": [
+        "bouffalo-sdk",
+        "ai-thinker",
+        "wifi-6",
+        "module"
+      ],
+      "specs": {
+        "chip": "BL618",
+        "radio": "Wi-Fi 802.11 b/g/n/ax and BLE 5.3"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "USB"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "Ai-M61-32S",
+          "Ai-M61-32S 开发板",
+          "Ai-M61-32S 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Chip peripherals are not all necessarily available on the module's exposed pads.",
+          "Ai-M61-32S-Kit power and connector information does not apply to the bare module."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m61/index.html",
+          "title": "Ai-Thinker Ai-M61 official module documentation",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BL618 basis, radio support, peripheral overview and exact 32S identity"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Ai-M61-32S text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ai-m62-12f",
+      "name": "Ai-M62-12F",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "entity_type": "module",
+      "category": "radio_module",
+      "description": "BL616-based Wi-Fi 6/Bluetooth LE module.",
+      "aliases": [
+        "Ai-Thinker/安信可"
+      ],
+      "ecosystem_tags": [
+        "bouffalo-sdk",
+        "ai-thinker",
+        "wifi-6",
+        "module"
+      ],
+      "specs": {
+        "chip": "BL616",
+        "radio": "Wi-Fi 802.11 b/g/n/ax and BLE 5.3"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "I2S",
+        "USB"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "Ai-M62-12F",
+          "Ai-M62-12F 开发板",
+          "Ai-M62-12F 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Confirm Thread support against the actual firmware build and module revision.",
+          "Ai-M62-12F and its Kit are distinct; inspect the exact module datasheet for exposed pins."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m62/index.html",
+          "title": "Ai-Thinker Ai-M62 official module documentation",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BL616 basis, radio support, interface overview and exact 12F model identity"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Ai-M62-12F text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "nrf52840",
+      "name": "nRF52840",
+      "manufacturer": "Nordic Semiconductor",
+      "entity_type": "family",
+      "category": "wireless_soc",
+      "description": "Multiprotocol Bluetooth LE/802.15.4 MCU useful as a low-power wireless comparator.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "nordic",
+        "bluetooth-le",
+        "thread",
+        "zephyr"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M4 with FPU",
+        "maximum_clock": "64 MHz",
+        "flash": "1 MB",
+        "ram": "256 KB",
+        "radio": "Bluetooth LE and IEEE 802.15.4"
+      },
+      "interfaces": [
+        "USB FS",
+        "SPI",
+        "QSPI",
+        "I2C/TWI",
+        "UART",
+        "I2S",
+        "PDM",
+        "ADC",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "nRF52840",
+          "nRF52840 开发板",
+          "nRF52840 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Supply configurations differ; the broad chip supply headline does not make all GPIO 5 V tolerant."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.nordicsemi.com/-/media/Software-and-other-downloads/Product-Briefs/nRF52840-SoC-product-brief.pdf",
+          "title": "Nordic nRF52840 official product brief v2.3",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "CPU, memory, radio and peripheral overview"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "nRF52840 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "rp2040",
+      "name": "RP2040",
+      "manufacturer": "Raspberry Pi",
+      "entity_type": "exact_part",
+      "category": "microcontroller",
+      "description": "Dual-core MCU with programmable I/O state machines for unusual digital interfaces.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "raspberry-pi",
+        "pico-sdk",
+        "micropython",
+        "pio"
+      ],
+      "specs": {
+        "core": "Dual-core Arm Cortex-M0+",
+        "maximum_clock": "133 MHz",
+        "sram": "264 KB",
+        "pio": "8 state machines"
+      },
+      "interfaces": [
+        "UART",
+        "SPI",
+        "I2C",
+        "USB host/device",
+        "PIO",
+        "PWM"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "RP2040",
+          "RP2040 开发板",
+          "RP2040 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "External boot flash for normal flash-boot application",
+          "Power, clock and decoupling network per hardware design guide",
+          "Programming access by USB bootloader or SWD"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "RP2040 is a chip; Pico board input-voltage limits do not apply to RP2040 power pins."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/products/rp2040/specifications/",
+          "title": "Raspberry Pi RP2040 official specifications",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, SRAM, PIO and serial/USB peripherals"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "RP2040 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "stm32g031k8",
+      "name": "STM32G031K8",
+      "manufacturer": "STMicroelectronics",
+      "entity_type": "family",
+      "category": "microcontroller",
+      "description": "Small mainstream Cortex-M0+ MCU useful as a broadly documented reference option.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "arm",
+        "stm32",
+        "stm32cube"
+      ],
+      "specs": {
+        "core": "Arm Cortex-M0+",
+        "maximum_clock": "64 MHz",
+        "flash": "64 KB",
+        "sram": "8 KB",
+        "supply": "1.7–3.6 V"
+      },
+      "interfaces": [
+        "USART",
+        "LPUART",
+        "I2C",
+        "SPI",
+        "I2S",
+        "ADC",
+        "PWM",
+        "SWD"
+      ],
+      "package_notes": "Package and memory variant must be selected before footprint or pin mapping.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer sales or authorized distributor",
+          "LCSC/立创商城 (search candidate)",
+          "Taobao/1688 (search candidate; verify seller and exact code)"
+        ],
+        "search_terms": [
+          "STM32G031K8",
+          "STM32G031K8 开发板",
+          "STM32G031K8 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Resolve the exact suffix and package before wiring.",
+          "Verify power, ground, reset/enable, boot state, decoupling and programming access against the exact datasheet."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "STM32G031K8 is a product stem, not a complete package/temperature order code."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "title": "ST STM32G031K8 official product record",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Core, clock, memory, supply, interface and ordering-code list"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "STM32G031K8 text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "raspberry-pi-pico",
+      "name": "Raspberry Pi Pico",
+      "manufacturer": "Raspberry Pi",
+      "entity_type": "development_board",
+      "category": "development_board",
+      "description": "RP2040 development board for breadboard prototypes and C/MicroPython work.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "pico-sdk",
+        "micropython",
+        "breadboard"
+      ],
+      "specs": {
+        "mcu": "RP2040",
+        "board_flash": "2 MB QSPI",
+        "board_size": "21 × 51 mm"
+      },
+      "interfaces": [
+        "GPIO",
+        "UART",
+        "SPI",
+        "I2C",
+        "USB",
+        "PIO",
+        "PWM",
+        "ADC",
+        "SWD"
+      ],
+      "package_notes": "Board with castellated pads; Pico H adds headers, Pico W adds wireless and has different circuitry.",
+      "sourcing": {
+        "channels": [
+          "Raspberry Pi approved resellers",
+          "Chinese development-board sellers (verify Pico versus third-party RP2040 board)"
+        ],
+        "search_terms": [
+          "Raspberry Pi Pico",
+          "Raspberry Pi Pico 开发板",
+          "Raspberry Pi Pico 数据手册"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use the board's documented power input and GPIO levels.",
+          "Check its schematic before connecting external power or peripherals."
+        ],
+        "required_external_parts": [
+          "Power network and local decoupling per exact reference design",
+          "Compatible programming/debug connection"
+        ],
+        "pitfalls": [
+          "A family maximum is not guaranteed for every package or ordering code.",
+          "Physical pin numbers are intentionally absent; obtain the exact datasheet and board schematic.",
+          "Pico, Pico H, Pico W and Pico WH are different board variants.",
+          "Confirm the correct power input net and GPIO limits from the board datasheet."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/products/raspberry-pi-pico/",
+          "title": "Raspberry Pi Pico official board specifications",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "RP2040 basis, onboard flash, dimensions and interfaces"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Raspberry Pi Pico text or a longer ordering code may appear on the package/module label."
+        ],
+        "ambiguities": [
+          "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    }
+  ],
+  "connection_patterns": [
+    {
+      "id": "esp32-c3-enable-power",
+      "title": "ESP32-C3 power and enable planning (partial pattern)",
+      "applies_to": [
+        "esp32-c3"
+      ],
+      "prerequisites": [
+        "Exact package datasheet and reference schematic selected."
+      ],
+      "connections": [
+        {
+          "from": "Regulated supply",
+          "to": "Documented supply pins",
+          "note": "Use the manufacturer power network."
+        },
+        {
+          "from": "CHIP_EN",
+          "to": "Reset/enable network",
+          "note": "Provide defined state and valid power-up timing."
+        },
+        {
+          "from": "Ground",
+          "to": "All required ground connections",
+          "note": "Follow package layout."
+        }
+      ],
+      "checks": [
+        "Validate decoupling and rail capacity.",
+        "Complete RF/clock/flash design separately."
+      ],
+      "pitfalls": [
+        "Leaving CHIP_EN floating.",
+        "Treating this partial pattern as a schematic."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/schematic-checklist.html",
+          "title": "ESP32-C3 schematic checklist",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Power, CHIP_EN, reset and reference-design requirements"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ]
+    },
+    {
+      "id": "esp32-c3-uart-download",
+      "title": "ESP32-C3 manual UART download (partial pattern)",
+      "applies_to": [
+        "esp32-c3"
+      ],
+      "prerequisites": [
+        "Compatible logic-level UART adapter.",
+        "Boot-state requirements read for the exact chip."
+      ],
+      "connections": [
+        {
+          "from": "Adapter TX",
+          "to": "Download UART RX",
+          "note": "Use documented signal mapping."
+        },
+        {
+          "from": "Adapter RX",
+          "to": "Download UART TX",
+          "note": "Cross transmit and receive."
+        },
+        {
+          "from": "Adapter ground",
+          "to": "Target ground",
+          "note": "Common reference."
+        },
+        {
+          "from": "BOOT strap and CHIP_EN",
+          "to": "Documented manual boot controls",
+          "note": "Apply download strap during reset."
+        }
+      ],
+      "checks": [
+        "Confirm logic levels and supply independently."
+      ],
+      "pitfalls": [
+        "Automatic RTS/DTR wiring needs the documented reset circuit."
+      ],
+      "sources": [
+        {
+          "url": "https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html",
+          "title": "ESP32-C3 boot-mode selection",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Download boot state, serial adapter and reset behavior"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ]
+    },
+    {
+      "id": "rp2040-flash",
+      "title": "RP2040 external boot flash (partial pattern)",
+      "applies_to": [
+        "rp2040"
+      ],
+      "prerequisites": [
+        "Compatible flash and boot stage selected."
+      ],
+      "connections": [
+        {
+          "from": "QSPI clock/select/data",
+          "to": "Matching flash signals",
+          "note": "Follow reference design and keep paths short."
+        }
+      ],
+      "checks": [
+        "Verify supply and boot compatibility."
+      ],
+      "pitfalls": [
+        "This is signal topology only; it omits power and strap details."
+      ],
+      "sources": [
+        {
+          "url": "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
+          "title": "Hardware design with RP2040",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Minimum design, external flash, USB path and debugging"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "rp2040-usb",
+      "title": "RP2040 USB data path (partial pattern)",
+      "applies_to": [
+        "rp2040"
+      ],
+      "prerequisites": [
+        "Complete RP2040 minimum system designed."
+      ],
+      "connections": [
+        {
+          "from": "Connector D+ and D-",
+          "to": "USB_DP and USB_DM",
+          "note": "Follow reference resistors and routing."
+        }
+      ],
+      "checks": [
+        "Verify polarity, connector wiring and power architecture."
+      ],
+      "pitfalls": [
+        "USB data wiring does not define safe VBUS power handling."
+      ],
+      "sources": [
+        {
+          "url": "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
+          "title": "Hardware design with RP2040",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Minimum design, external flash, USB path and debugging"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "rp2040-swd",
+      "title": "RP2040 SWD debug access (partial pattern)",
+      "applies_to": [
+        "rp2040",
+        "raspberry-pi-pico"
+      ],
+      "prerequisites": [
+        "Compatible debug probe and powered target."
+      ],
+      "connections": [
+        {
+          "from": "Probe SWDIO/SWCLK",
+          "to": "Target SWDIO/SWCLK",
+          "note": "Match logical signals."
+        },
+        {
+          "from": "Probe ground",
+          "to": "Target ground",
+          "note": "Common reference."
+        }
+      ],
+      "checks": [
+        "Verify probe voltage compatibility."
+      ],
+      "pitfalls": [
+        "Check whether probe target power is an output before connecting."
+      ],
+      "sources": [
+        {
+          "url": "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
+          "title": "Hardware design with RP2040",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Minimum design, external flash, USB path and debugging"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    }
+  ]
+}

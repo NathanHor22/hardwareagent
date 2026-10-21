@@ -1,0 +1,2022 @@
+{
+  "schema_version": 1,
+  "domain": "finished-devices",
+  "reviewed_on": "2026-10-21",
+  "scope_note": "Ten documented product/revision records for identity and use, not a trained visual classifier, exhaustive market database or verified GPIO library. Firmware preservation and physical identity remain explicit checks.",
+  "components": [
+    {
+      "id": "m5stack-cardputer-k132",
+      "name": "M5Stack Cardputer (original)",
+      "manufacturer": "M5Stack",
+      "entity_type": "development_board",
+      "category": "portable_computer",
+      "description": "Programmable handheld keyboard/display computer for local controls and sensor interfaces.",
+      "aliases": [
+        "K132",
+        "Cardputer",
+        "M5 Cardputer",
+        "card puter",
+        "card putter",
+        "卡片电脑"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "esp32-s3",
+        "M5Cardputer",
+        "Arduino",
+        "UiFlow2"
+      ],
+      "specs": {
+        "controller_module": "Stamp-S3",
+        "soc": "ESP32-S3FN8",
+        "flash": "8 MB",
+        "display": "1.14-inch 240 x 135 ST7789V2",
+        "keyboard": "56 keys"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "HY2.0-4P Grove",
+        "microSD",
+        "IR"
+      ],
+      "package_notes": "Exact product SKU; confirm physical PCB/production revision separately",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "K132",
+          "M5Stack Cardputer (original) 开发板",
+          "M5Stack Cardputer (original) 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.m5stack.com/en/core/Cardputer",
+          "title": "M5Stack Cardputer (original) product documentation",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact SKU, hardware features and revision distinctions"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Description; Specifications; PinMap; Learn"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5cardputer/program",
+          "title": "Cardputer Arduino quick start",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Arduino board/library, boot entry and display example"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Preparation; Download Mode; Program Compile & Upload"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+          "title": "M5Cardputer official library metadata",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Current library declares Cardputer and ADV support; dependencies"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": "library.properties"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md",
+          "title": "M5Cardputer official library overview",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Library targets Cardputer and ADV"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": ""
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Screen above a compact keyboard; the lower keys are not a solderless breadboard.",
+          "Read the Cardputer name and SKU/revision label."
+        ],
+        "ambiguities": [
+          "Case/screen resemblance cannot distinguish every revision or installed application.",
+          "Textured keyboard keys may be misread as holes in a blurred frame."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "M5Stack Cardputer (original)",
+          "sku": "K132",
+          "revision_scope": "Exact product SKU; confirm physical PCB/production revision separately"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Keyboard/display interaction",
+          "microSD storage",
+          "SPM1423 microphone and NS4168 audio",
+          "74HC138 keyboard scanning"
+        ],
+        "variant_checks": [
+          "Compare the exact SKU; the original, v1.1 and ADV share a keyboard/display form factor.",
+          "Original uses Stamp-S3; v1.1 and ADV use Stamp-S3A."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Official M5Cardputer library declares both Cardputer and ADV support.",
+            "A precompiled app still needs explicit support for this hardware revision; common ESP32-S3 silicon is insufficient."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Power with USB-C and observe the existing app; do not assume a particular launcher is installed.",
+            "Set the power switch ON for charging, as documented."
+          ],
+          "expected_result": "Current app/boot state recorded; available functions depend on that firmware.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "Install Arduino IDE, M5Stack board package and M5Cardputer library/dependencies; select M5Cardputer.",
+            "OFF; hold G0; connect USB-C; release; choose port.",
+            "Compile Basic/display; preserve existing app before upload."
+          ],
+          "verification": [
+            "Verify display, then variant-specific input/audio examples."
+          ]
+        },
+        "interfaces": [
+          "Grove supplies 5 V; that supply label does not certify GPIO input tolerance.",
+          "Read the exact product connector table before attaching a Unit."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Handheld sensor console",
+            "steps": [
+              "Choose a compatible sensor; verify power/pinout/address.",
+              "Read values and display/log them using the selected firmware."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/Cardputer",
+              "https://docs.m5stack.com/en/arduino/m5cardputer/program"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Family-level identification does not establish this exact SKU/revision or installed firmware.",
+          "No flash operation or physical accessory connection has been tested."
+        ],
+        "claim_checks": [
+          {
+            "claim": "SKU and onboard hardware",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/Cardputer"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Arduino setup path",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/arduino/m5cardputer/program"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Library family coverage",
+            "status": "supported",
+            "source_urls": [
+              "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+              "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5stack-cardputer-v11-k132-v11",
+      "name": "M5Stack Cardputer v1.1",
+      "manufacturer": "M5Stack",
+      "entity_type": "development_board",
+      "category": "portable_computer",
+      "description": "Programmable handheld keyboard/display computer for local controls and sensor interfaces.",
+      "aliases": [
+        "K132-V11",
+        "Cardputer",
+        "M5 Cardputer",
+        "card puter",
+        "card putter",
+        "卡片电脑"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "esp32-s3",
+        "M5Cardputer",
+        "Arduino",
+        "UiFlow2"
+      ],
+      "specs": {
+        "controller_module": "Stamp-S3A",
+        "soc": "ESP32-S3FN8",
+        "flash": "8 MB",
+        "display": "1.14-inch 240 x 135 ST7789V2",
+        "keyboard": "56 keys"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "HY2.0-4P Grove",
+        "microSD",
+        "IR"
+      ],
+      "package_notes": "Exact product SKU; confirm physical PCB/production revision separately",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "K132-V11",
+          "M5Stack Cardputer v1.1 开发板",
+          "M5Stack Cardputer v1.1 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.m5stack.com/en/core/Cardputer_v1.1",
+          "title": "M5Stack Cardputer v1.1 product documentation",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact SKU, hardware features and revision distinctions"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Description; Specifications; PinMap; Learn"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5cardputer/program",
+          "title": "Cardputer Arduino quick start",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Arduino board/library, boot entry and display example"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Preparation; Download Mode; Program Compile & Upload"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+          "title": "M5Cardputer official library metadata",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Current library declares Cardputer and ADV support; dependencies"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": "library.properties"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md",
+          "title": "M5Cardputer official library overview",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Library targets Cardputer and ADV"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": ""
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Screen above a compact keyboard; the lower keys are not a solderless breadboard.",
+          "Read the Cardputer name and SKU/revision label."
+        ],
+        "ambiguities": [
+          "Case/screen resemblance cannot distinguish every revision or installed application.",
+          "Textured keyboard keys may be misread as holes in a blurred frame."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "M5Stack Cardputer v1.1",
+          "sku": "K132-V11",
+          "revision_scope": "Exact product SKU; confirm physical PCB/production revision separately"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Keyboard/display interaction",
+          "microSD storage",
+          "SPM1423 microphone and NS4168 audio",
+          "74HC138 keyboard scanning"
+        ],
+        "variant_checks": [
+          "Compare the exact SKU; the original, v1.1 and ADV share a keyboard/display form factor.",
+          "v1.1 changes the core module to Stamp-S3A; do not identify it from shape alone.",
+          "RGB supply requires the documented enable/backlight handling."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Official M5Cardputer library declares both Cardputer and ADV support.",
+            "A precompiled app still needs explicit support for this hardware revision; common ESP32-S3 silicon is insufficient."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Power with USB-C and observe the existing app; do not assume a particular launcher is installed.",
+            "Set the power switch ON for charging, as documented."
+          ],
+          "expected_result": "Current app/boot state recorded; available functions depend on that firmware.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "Install Arduino IDE, M5Stack board package and M5Cardputer library/dependencies; select M5Cardputer.",
+            "OFF; hold G0; connect USB-C; release; choose port.",
+            "Compile Basic/display; preserve existing app before upload."
+          ],
+          "verification": [
+            "Verify display, then variant-specific input/audio examples."
+          ]
+        },
+        "interfaces": [
+          "Grove supplies 5 V; that supply label does not certify GPIO input tolerance.",
+          "Read the exact product connector table before attaching a Unit."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Handheld sensor console",
+            "steps": [
+              "Choose a compatible sensor; verify power/pinout/address.",
+              "Read values and display/log them using the selected firmware."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/Cardputer_v1.1",
+              "https://docs.m5stack.com/en/arduino/m5cardputer/program"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Family-level identification does not establish this exact SKU/revision or installed firmware.",
+          "No flash operation or physical accessory connection has been tested."
+        ],
+        "claim_checks": [
+          {
+            "claim": "SKU and onboard hardware",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/Cardputer_v1.1"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Arduino setup path",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/arduino/m5cardputer/program"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Library family coverage",
+            "status": "supported",
+            "source_urls": [
+              "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+              "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5stack-cardputer-adv-k132-adv",
+      "name": "M5Stack Cardputer-Adv",
+      "manufacturer": "M5Stack",
+      "entity_type": "development_board",
+      "category": "portable_computer",
+      "description": "Programmable handheld keyboard/display computer for local controls and sensor interfaces.",
+      "aliases": [
+        "K132-Adv",
+        "Cardputer",
+        "M5 Cardputer",
+        "card puter",
+        "card putter",
+        "卡片电脑"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "esp32-s3",
+        "M5Cardputer",
+        "Arduino",
+        "UiFlow2"
+      ],
+      "specs": {
+        "controller_module": "Stamp-S3A",
+        "soc": "ESP32-S3FN8",
+        "flash": "8 MB",
+        "display": "1.14-inch 240 x 135 ST7789V2",
+        "keyboard": "56 keys"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "HY2.0-4P Grove",
+        "microSD",
+        "IR",
+        "3.5 mm audio output",
+        "EXT 14-pin"
+      ],
+      "package_notes": "Exact product SKU; confirm physical PCB/production revision separately",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "K132-Adv",
+          "M5Stack Cardputer-Adv 开发板",
+          "M5Stack Cardputer-Adv 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.m5stack.com/en/core/Cardputer-Adv",
+          "title": "M5Stack Cardputer-Adv product documentation",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact SKU, hardware features and revision distinctions"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Description; Specifications; PinMap; Learn; Product Comparison; Version Change"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5cardputer/program",
+          "title": "Cardputer Arduino quick start",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Arduino board/library, boot entry and display example"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Preparation; Download Mode; Program Compile & Upload"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+          "title": "M5Cardputer official library metadata",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Current library declares Cardputer and ADV support; dependencies"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": "library.properties"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md",
+          "title": "M5Cardputer official library overview",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Library targets Cardputer and ADV"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": ""
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Screen above a compact keyboard; the lower keys are not a solderless breadboard.",
+          "Read the Cardputer name and SKU/revision label."
+        ],
+        "ambiguities": [
+          "Case/screen resemblance cannot distinguish every revision or installed application.",
+          "Textured keyboard keys may be misread as holes in a blurred frame."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "M5Stack Cardputer-Adv",
+          "sku": "K132-Adv",
+          "revision_scope": "Exact product SKU; confirm physical PCB/production revision separately"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Keyboard/display interaction",
+          "microSD storage",
+          "ES8311 codec with NS4150B speaker amplifier",
+          "BMI270 IMU",
+          "TCA8418 keyboard controller"
+        ],
+        "variant_checks": [
+          "Compare the exact SKU; the original, v1.1 and ADV share a keyboard/display form factor.",
+          "Headphone output and 14-pin EXT connector help distinguish ADV; confirm labels.",
+          "Battery changed from 1750 to 1500 mAh on 2026-07-13; check the actual unit."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Official M5Cardputer library declares both Cardputer and ADV support.",
+            "A precompiled app still needs explicit support for this hardware revision; common ESP32-S3 silicon is insufficient."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Power with USB-C and observe the existing app; do not assume a particular launcher is installed."
+          ],
+          "expected_result": "Current app/boot state recorded; available functions depend on that firmware.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "Install Arduino IDE, M5Stack board package and M5Cardputer library/dependencies; select M5Cardputer.",
+            "OFF; hold G0; connect USB-C; release; choose port.",
+            "Compile Basic/display; preserve existing app before upload."
+          ],
+          "verification": [
+            "Verify display, then variant-specific input/audio examples."
+          ]
+        },
+        "interfaces": [
+          "Grove supplies 5 V; that supply label does not certify GPIO input tolerance.",
+          "Read the exact product connector table before attaching a Unit.",
+          "3.5 mm jack is audio output, not a microphone input.",
+          "EXT bus shares onboard peripheral signals."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Handheld sensor console",
+            "steps": [
+              "Choose a compatible sensor; verify power/pinout/address.",
+              "Read values and display/log them using the selected firmware."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/Cardputer-Adv",
+              "https://docs.m5stack.com/en/arduino/m5cardputer/program"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Family-level identification does not establish this exact SKU/revision or installed firmware.",
+          "No flash operation or physical accessory connection has been tested.",
+          "Battery capacity depends on production revision; older official PDF callouts show 1750 mAh."
+        ],
+        "claim_checks": [
+          {
+            "claim": "SKU and onboard hardware",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/Cardputer-Adv"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Arduino setup path",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/arduino/m5cardputer/program"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Library family coverage",
+            "status": "supported",
+            "source_urls": [
+              "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+              "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5stack-cores3-k128",
+      "name": "M5Stack CoreS3",
+      "manufacturer": "M5Stack",
+      "entity_type": "development_board",
+      "category": "integrated_controller",
+      "description": "Touchscreen ESP32-S3 controller with camera and audio for integrated prototypes.",
+      "aliases": [
+        "Core S3",
+        "K128",
+        "M5CoreS3"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "esp32-s3",
+        "M5Unified",
+        "M5GFX"
+      ],
+      "specs": {
+        "flash": "16 MB",
+        "psram": "8 MB",
+        "display": "2.0-inch capacitive touch",
+        "camera": "GC0308"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "microSD",
+        "Grove",
+        "M-BUS"
+      ],
+      "package_notes": "CoreS3 K128 kit; excludes CoreS3-SE/Core2; verify PCB and attached base",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "K128",
+          "M5Stack CoreS3 开发板",
+          "M5Stack CoreS3 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.m5stack.com/en/core/CoreS3",
+          "title": "CoreS3 K128 product documentation",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Integrated peripherals, kit/base identity, memory"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Description; Specifications"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5cores3/program",
+          "title": "CoreS3 Arduino compilation and upload",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "M5CoreS3 target, libraries, reset-button download mode and example"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Preparation; Download Mode; Compile & Upload"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Square touch display with camera/proximity window beneath; read CoreS3 label."
+        ],
+        "ambiguities": [
+          "CoreS3-SE and other M5 cores have different populated hardware; attached bases change supply options."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "M5Stack CoreS3",
+          "sku": "K128",
+          "revision_scope": "CoreS3 K128 kit; excludes CoreS3-SE/Core2; verify PCB and attached base"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Touch UI",
+          "Camera/proximity sensing",
+          "Dual microphones and speaker",
+          "IMU, magnetometer and RTC"
+        ],
+        "variant_checks": [
+          "Confirm K128 rather than SE; identify the attached base before using its external DC input."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Use CoreS3-capable libraries; do not reuse Core2 firmware solely because the case is similar."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Connect USB-C for the initial observation; keep base-specific DC inputs unused until identified."
+          ],
+          "expected_result": "Existing app and power/USB state recorded without replacing firmware.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "Install Arduino IDE and M5Stack board package; select M5CoreS3.",
+            "Install M5Unified and M5GFX with dependencies.",
+            "Hold reset about two seconds until the green LED lights; release, select the USB port, compile BarGraph.",
+            "Upload only after the firmware preservation check."
+          ],
+          "verification": [
+            "Verify BarGraph display, then touch and each needed peripheral separately."
+          ]
+        },
+        "interfaces": [
+          "The DinBase supply range belongs to that base, not GPIO or every CoreS3 connector.",
+          "Resolve M-BUS and Grove shared signals from the exact schematic before expansion."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Local sensor dashboard",
+            "steps": [
+              "Test touch/display first.",
+              "Add a verified-compatible sensor and show measurements."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/CoreS3",
+              "https://docs.m5stack.com/en/arduino/m5cores3/program"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Installed application, exact PCB/base revision and accessory electrical limits require confirmation."
+        ],
+        "claim_checks": [
+          {
+            "claim": "K128 peripherals and memory",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/CoreS3"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Arduino target/library and download sequence",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/arduino/m5cores3/program"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "m5stack-stickc-plus2-k016-p2",
+      "name": "M5Stack StickC-Plus2",
+      "manufacturer": "M5Stack",
+      "entity_type": "development_board",
+      "category": "integrated_controller",
+      "description": "Compact programmable display, motion and infrared controller.",
+      "aliases": [
+        "M5StickC Plus 2",
+        "K016-P2",
+        "M5StickCPlus2"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "esp32",
+        "Arduino",
+        "UiFlow2"
+      ],
+      "specs": {
+        "soc": "ESP32-PICO-V3-02",
+        "flash": "8 MB",
+        "psram": "2 MB",
+        "display": "1.14-inch 135 x 240",
+        "battery": "200 mAh"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "Grove",
+        "HAT",
+        "IR"
+      ],
+      "package_notes": "StickC-Plus2 K016-P2; excludes original StickC and StickC-Plus",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "K016-P2",
+          "M5Stack StickC-Plus2 开发板",
+          "M5Stack StickC-Plus2 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.m5stack.com/en/core/StickC-Plus2",
+          "title": "StickC-Plus2 product documentation",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Exact identity, memory, peripherals and USB cable recognition note"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Description; Note; Specifications"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5stickc_plus2/program",
+          "title": "StickC-Plus2 Arduino compilation and upload",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Board/library, CH9102 Windows driver and display example"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Preparation; USB Driver Installation; Compile & Upload"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Narrow stick-shaped display device; confirm PLUS2/K016-P2 marking."
+        ],
+        "ambiguities": [
+          "Orange stick-shaped enclosures are shared across incompatible product generations."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "M5Stack StickC-Plus2",
+          "sku": "K016-P2",
+          "revision_scope": "StickC-Plus2 K016-P2; excludes original StickC and StickC-Plus"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Display/buttons",
+          "IMU, RTC and microphone",
+          "Buzzer and infrared emitter"
+        ],
+        "variant_checks": [
+          "Select Plus2 specifically; review its power-control behavior before adapting older StickC code."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Do not assume original StickC/Plus power-management firmware is compatible with Plus2."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Connect a USB-C data cable and observe the current app.",
+            "If C-to-C does not enumerate, follow the documented disconnect/power-off/reconnect procedure."
+          ],
+          "expected_result": "Current app and USB serial enumeration checked.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "Install Arduino IDE and M5Stack board package; choose M5StickCPlus2 and its library/dependencies.",
+            "If Windows needs it, use the documented CH9102 driver matching the actual USB bridge.",
+            "Select its serial port and compile the display example; upload after preservation is resolved."
+          ],
+          "verification": [
+            "Confirm the display example, then test the required IMU/button/buzzer function."
+          ]
+        },
+        "interfaces": [
+          "Exact accessory pinout, logic levels and available current remain a separate wiring check."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Portable motion indicator",
+            "steps": [
+              "Read IMU using the Plus2 library.",
+              "Show a threshold/state on screen before attaching external loads."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/StickC-Plus2",
+              "https://docs.m5stack.com/en/arduino/m5stickc_plus2/program"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Exact attached HAT/Unit model, pin routing and installed firmware remain unverified."
+        ],
+        "claim_checks": [
+          {
+            "claim": "K016-P2 specification and cable note",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/core/StickC-Plus2"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Windows driver and Arduino setup",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.m5stack.com/en/arduino/m5stickc_plus2/program"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seeed-wio-terminal",
+      "name": "Seeed Studio Wio Terminal",
+      "manufacturer": "Seeed Studio",
+      "entity_type": "development_board",
+      "category": "integrated_controller",
+      "description": "SAMD51 display terminal with wireless coprocessor and Grove expansion.",
+      "aliases": [
+        "WioTerminal",
+        "Wio Terminal",
+        "矽递 Wio Terminal"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "SAMD51",
+        "Arduino",
+        "Grove"
+      ],
+      "specs": {
+        "main_processor": "ATSAMD51P19",
+        "wireless_processor": "RTL8720DN",
+        "display": "2.4-inch LCD"
+      },
+      "interfaces": [
+        "USB-C",
+        "Grove",
+        "40-pin header",
+        "microSD",
+        "Wi-Fi",
+        "BLE"
+      ],
+      "package_notes": "Original Wio Terminal model; verify PCB revision and attached expansion accessories",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "Seeed Studio Wio Terminal",
+          "Seeed Studio Wio Terminal 开发板",
+          "Seeed Studio Wio Terminal 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/",
+          "title": "Wio Terminal official getting started",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Processors, onboard functions, Arduino setup and bootloader recovery"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Feature; Getting Started; FAQ"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/Wio-Terminal-LCD-Overview/",
+          "title": "Wio Terminal LCD overview",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "LCD driver bundled with board package; optional Zero DMA dependency"
+          ],
+          "retrieval_status": "page_read",
+          "section": "TFT LCD Library Default Installation"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/Wio-Terminal-Network-Overview/",
+          "title": "Wio Terminal wireless-core firmware overview",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Separate Realtek firmware and matching eRPC libraries"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Update the Wireless Core Firmware; Check RTL8720 Firmware Version"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Rectangular screen terminal with five-way control; confirm Wio Terminal rear label."
+        ],
+        "ambiguities": [
+          "A 40-pin header does not make it a Linux Raspberry Pi or guarantee add-on compatibility."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "Seeed Studio Wio Terminal",
+          "sku": "",
+          "revision_scope": "Original Wio Terminal model; verify PCB revision and attached expansion accessories"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Local display controls",
+          "Motion/light/audio sensing",
+          "Grove sensor expansion"
+        ],
+        "variant_checks": [
+          "Wireless support depends on the chosen language/library and coprocessor firmware; verify the current combination."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Application firmware and RTL8720DN wireless firmware are separate; investigate both when network functions fail."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Connect USB-C; inspect the existing application and USB enumeration before reprogramming."
+          ],
+          "expected_result": "Current application noted; computer detects the device when USB firmware is functioning.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "On Windows install Arduino IDE; add https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json and install Wio Terminal.",
+            "Choose Wio Terminal and its detected port; compile Blink, then upload after preservation.",
+            "For missing USB caused by user code, use the documented quick double-reset switch action and reselect the bootloader port."
+          ],
+          "verification": [
+            "Blink should operate the onboard LED.",
+            "LCD library is already in the board package; test a graphics example separately."
+          ]
+        },
+        "interfaces": [
+          "Confirm electrical and software compatibility of every 40-pin or Grove accessory before attachment."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Local measurement display",
+            "steps": [
+              "Run the bundled graphics example.",
+              "Add a compatible Grove sensor and show its readings."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/",
+              "https://wiki.seeedstudio.com/Wio-Terminal-LCD-Overview/"
+            ]
+          }
+        ],
+        "unresolved": [
+          "No revision-specific header mapping or coprocessor upgrade procedure is asserted here."
+        ],
+        "claim_checks": [
+          {
+            "claim": "Main/wireless processor and setup path",
+            "status": "supported",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Bundled LCD library",
+            "status": "supported",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/Wio-Terminal-LCD-Overview/"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Separate Realtek firmware",
+            "status": "supported",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/Wio-Terminal-Network-Overview/"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seeed-sensecap-indicator-d1",
+      "name": "Seeed SenseCAP Indicator D1",
+      "manufacturer": "Seeed Studio",
+      "entity_type": "development_board",
+      "category": "integrated_controller",
+      "description": "Dual-MCU touch display platform; D1 does not include the optional air-quality sensors.",
+      "aliases": [
+        "SenseCAP D1",
+        "Indicator D1"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "ESP32-S3",
+        "RP2040",
+        "LVGL",
+        "Grove"
+      ],
+      "specs": {
+        "processors": "ESP32-S3 + RP2040",
+        "display": "3.95-inch 480 x 480 capacitive touch",
+        "power": "USB 5 V DC, 1 A; no battery"
+      },
+      "interfaces": [
+        "USB-C",
+        "Grove ADC",
+        "Grove I2C",
+        "Wi-Fi",
+        "BLE"
+      ],
+      "package_notes": "SenseCAP Indicator D1 only; excludes D1S, D1L, D1Pro and Meshtastic-specific hardware",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "D1",
+          "Seeed SenseCAP Indicator D1 开发板",
+          "Seeed SenseCAP Indicator D1 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/",
+          "title": "SenseCAP Indicator official overview",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Dual MCU, display, power and hardware/firmware warning"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Overview; Specification"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/SenseCAP_Indicator_Native_Firmware/",
+          "title": "SenseCAP Indicator native firmware",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "D1 sensor omissions, settings and expected N/A"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Wi-Fi Setting; Sensor Data"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/SenseCAP_Indicator_How_To_Flash_The_Default_Firmware/",
+          "title": "SenseCAP Indicator native firmware flashing",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Separate MCU targets and Windows toolchain options"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Preparation; For ESP32-S3; For RP2040"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Square touch display enclosure; check the rear product variant label."
+        ],
+        "ambiguities": [
+          "Identical native UI can be present on sensorless and sensor-equipped variants."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "Seeed SenseCAP Indicator D1",
+          "sku": "D1",
+          "revision_scope": "SenseCAP Indicator D1 only; excludes D1S, D1L, D1Pro and Meshtastic-specific hardware"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Touch interface for external sensor/control applications",
+          "Wi-Fi/BLE with suitable firmware"
+        ],
+        "variant_checks": [
+          "D1 lacks the D1S/Pro built-in air-quality sensors; N/A can be correct.",
+          "Do not transfer Meshtastic firmware assumptions to this D1 record."
+        ],
+        "firmware": {
+          "compatibility": [
+            "ESP32-S3 and RP2040 firmware cooperate; use corresponding documented releases.",
+            "Sensor and radio capabilities are SKU-specific."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Power by the documented USB supply and inspect its native application.",
+            "If native settings are present, configure Wi-Fi on-device; inspect the Wi-Fi icon and sensor page."
+          ],
+          "expected_result": "With native firmware, a green Wi-Fi icon indicates connection; missing optional sensor readings can show N/A.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "On Windows choose ESP32-S3 application or RP2040 firmware target first; these use different build/flash paths.",
+            "Use the official Indicator guide and matching source release/toolchain, or its corresponding prebuilt image.",
+            "Preserve settings and resolve image/variant compatibility before flashing; verify the resulting UI and inter-MCU functions."
+          ],
+          "verification": [
+            "Check touch/display, Wi-Fi and a known external sensor independently; do not diagnose D1 N/A as broken hardware."
+          ]
+        },
+        "interfaces": [
+          "Two Grove connectors serve distinct functions; verify ADC/I2C roles before plugging a module.",
+          "Do not infer LoRa population from the Indicator family name."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "External-sensor status panel",
+            "steps": [
+              "Select an electrically compatible Grove sensor.",
+              "Add a supported acquisition/UI path rather than assuming native auto-detection."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/",
+              "https://wiki.seeedstudio.com/SenseCAP_Indicator_Native_Firmware/",
+              "https://wiki.seeedstudio.com/SenseCAP_Indicator_How_To_Flash_The_Default_Firmware/"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Exact PCB and installed firmware versions, USB port roles and external connector pinout need confirmation."
+        ],
+        "claim_checks": [
+          {
+            "claim": "D1 versus sensor-equipped variants",
+            "status": "supported",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/SenseCAP_Indicator_Native_Firmware/"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Processor/display/power",
+            "status": "supported",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Windows and separate MCU firmware workflow",
+            "status": "supported",
+            "source_urls": [
+              "https://wiki.seeedstudio.com/SenseCAP_Indicator_How_To_Flash_The_Default_Firmware/"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lilygo-t-deck-original",
+      "name": "LILYGO T-Deck (original)",
+      "manufacturer": "LILYGO",
+      "entity_type": "development_board",
+      "category": "portable_computer",
+      "description": "Keyboard/trackball ESP32-S3 handheld platform; radio population varies.",
+      "aliases": [
+        "TDeck",
+        "TTGO T-Deck",
+        "T-Deck"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "esp32-s3",
+        "PlatformIO",
+        "Arduino"
+      ],
+      "specs": {
+        "soc": "ESP32-S3FN16R8",
+        "flash": "16 MB",
+        "psram": "8 MB",
+        "display": "2.8-inch 320 x 240 ST7789 IPS"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "BLE",
+        "Grove",
+        "Optional SX1262 LoRa"
+      ],
+      "package_notes": "Original T-Deck; excludes T-Deck-Plus, Pro and MAX; RF option/revision must be read from the unit/order",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "LILYGO T-Deck (original)",
+          "LILYGO T-Deck (original) 开发板",
+          "LILYGO T-Deck (original) 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://lilygo.cc/products/t-deck",
+          "title": "LILYGO T-Deck manufacturer product page",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Memory, display, controls and optional radio variants"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Specifications; Product options"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/master/README.MD",
+          "title": "LILYGO T-Deck manufacturer README",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Setup, keyboard coprocessor, version-sensitive examples and Plus Grove conflict"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": "News; Quick Start; Tips"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Screen, compact keyboard and trackball; check exact T-Deck model and RF label."
+        ],
+        "ambiguities": [
+          "Keyboard appearance is not a fixed revision signature; radio frequency/population cannot be inferred from the case."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "LILYGO T-Deck (original)",
+          "sku": "",
+          "revision_scope": "Original T-Deck; excludes T-Deck-Plus, Pro and MAX; RF option/revision must be read from the unit/order"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "Keyboard/trackball display interaction",
+          "Microphone/speaker",
+          "Optional sub-GHz radio"
+        ],
+        "variant_checks": [
+          "Confirm original versus Plus/Pro/MAX and exact RF option.",
+          "Plus reassigns Grove pins to GPS; original Grove instructions cannot be copied to it."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Main ESP32-S3 application and ESP32-C3 keyboard firmware are separate.",
+            "Original repository directs newer factory firmware to LilyGoLib; confirm which hardware path applies."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Use USB-C and observe existing firmware; record the keyboard and touch/trackball response."
+          ],
+          "expected_result": "Installed application and exact RF/board option recorded.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "Determine whether this revision uses the T-Deck project or the newer LilyGoLib path named in its manufacturer README.",
+            "On Windows open that matching project in PlatformIO, select one supported example and build.",
+            "Use repository-matched dependencies; older Arduino examples document version constraints.",
+            "If needed, follow documented trackball/reset download entry; reselect the detected port and upload only after preservation."
+          ],
+          "verification": [
+            "Test display, keyboard and trackball separately; do not flash the keyboard's ESP32-C3 as if it were the main MCU."
+          ]
+        },
+        "interfaces": [
+          "Grove and onboard signal sharing require the exact schematic.",
+          "Radio firmware must match the populated hardware/band; verify antenna requirements before transmission."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Handheld local control panel",
+            "steps": [
+              "Start with manufacturer input/display examples.",
+              "Add only the interfaces populated on the confirmed unit."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://lilygo.cc/products/t-deck",
+              "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/master/README.MD"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Exact PCB revision, radio presence/band, battery connector/polarity and current firmware remain unverified."
+        ],
+        "claim_checks": [
+          {
+            "claim": "Display/memory and optional RF",
+            "status": "supported",
+            "source_urls": [
+              "https://lilygo.cc/products/t-deck"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Manufacturer setup and variant caveats",
+            "status": "supported",
+            "source_urls": [
+              "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/master/README.MD"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "arduino-uno-r4-wifi-abx00087",
+      "name": "Arduino UNO R4 WiFi",
+      "manufacturer": "Arduino",
+      "entity_type": "development_board",
+      "category": "development_board",
+      "description": "RA4M1 Arduino with wireless coprocessor and LED matrix.",
+      "aliases": [
+        "ABX00087",
+        "Uno R4 Wifi",
+        "UNO R4 wireless"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "Renesas",
+        "Arduino",
+        "WiFiS3"
+      ],
+      "specs": {
+        "application_mcu": "Renesas RA4M1",
+        "wireless_mcu": "ESP32-S3",
+        "display": "12 x 8 LED matrix",
+        "header_logic": "5 V",
+        "qwiic_bus": "3.3 V"
+      },
+      "interfaces": [
+        "USB-C",
+        "Wi-Fi",
+        "BLE-capable coprocessor",
+        "UART",
+        "SPI",
+        "I2C",
+        "Qwiic",
+        "CAN controller"
+      ],
+      "package_notes": "Official UNO R4 WiFi ABX00087; excludes UNO R3, R4 Minima and UNO WiFi Rev2",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "ABX00087",
+          "Arduino UNO R4 WiFi 开发板",
+          "Arduino UNO R4 WiFi 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://docs.arduino.cc/hardware/uno-r4-wifi/",
+          "title": "Arduino UNO R4 WiFi hardware page",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Identity, processors, matrix and operating domains"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Features"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/hardware/uno/boards/uno-r4-wifi/datasheet/datasheet.md",
+          "title": "Arduino UNO R4 WiFi official datasheet source",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "ABX00087 identity, Qwiic bus/domain, USB and recovery"
+          ],
+          "retrieval_status": "document_text_read",
+          "section": "Description; Qwiic I2C Connector; Board Operation"
+        },
+        {
+          "url": "https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-board-manager?queryID=631d38308318885863aa0e9b0f649d7d",
+          "title": "Arduino IDE 2 Board Manager",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Arduino UNO R4 Boards package name"
+          ],
+          "retrieval_status": "search_index_only",
+          "section": "UNO R4",
+          "notes": "Relevant UNO R4 package excerpt was read in the official search index; the no-query page did not render body text."
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "UNO outline with prominent LED matrix; read UNO R4 WiFi label."
+        ],
+        "ambiguities": [
+          "UNO connector shape alone does not establish MCU, code or shield compatibility."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "Arduino UNO R4 WiFi",
+          "sku": "ABX00087",
+          "revision_scope": "Official UNO R4 WiFi ABX00087; excludes UNO R3, R4 Minima and UNO WiFi Rev2"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "LED-matrix interaction",
+          "RA4M1 I/O and analog peripherals",
+          "Network features through supported coprocessor firmware/library"
+        ],
+        "variant_checks": [
+          "R4 WiFi differs from R4 Minima and AVR UNO boards.",
+          "RA4M1 user sketches and ESP32-S3 connectivity firmware are different targets."
+        ],
+        "firmware": {
+          "compatibility": [
+            "Do not compile an AVR UNO sketch without checking Renesas-core library support.",
+            "Do not replace ESP32-S3 bridge firmware as the normal first user-sketch upload."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Connect USB-C and observe current sketch; record its behavior before replacing it."
+          ],
+          "expected_result": "Power/USB state and current sketch behavior noted.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "On Windows install Arduino IDE and Arduino UNO R4 Boards; choose UNO R4 WiFi and its port.",
+            "Compile Blink; upload only after preserving the current project.",
+            "If user code prevents USB access, double-tap reset after power-up and select the bootloader port."
+          ],
+          "verification": [
+            "Confirm Blink, then use an official matrix example; verify connectivity firmware/library separately for networking."
+          ]
+        },
+        "interfaces": [
+          "Standard headers operate at 5 V; Qwiic is a separate 3.3 V I2C domain using Wire1.",
+          "A CAN controller still requires an external transceiver and appropriate bus wiring."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Status display with a Qwiic sensor",
+            "steps": [
+              "Check sensor compatibility and current budget.",
+              "Use the Qwiic bus object Wire1, then show results on the matrix."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://docs.arduino.cc/hardware/uno-r4-wifi/",
+              "https://raw.githubusercontent.com/arduino/docs-content/main/content/hardware/uno/boards/uno-r4-wifi/datasheet/datasheet.md"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Exact shield compatibility and connectivity firmware version require confirmation.",
+          "Board-package name was supported by the official indexed excerpt; the full tutorial body was unavailable in this retrieval."
+        ],
+        "claim_checks": [
+          {
+            "claim": "ABX00087 processor and board identity",
+            "status": "supported",
+            "source_urls": [
+              "https://raw.githubusercontent.com/arduino/docs-content/main/content/hardware/uno/boards/uno-r4-wifi/datasheet/datasheet.md"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Header/Qwiic domain distinction and Wire1",
+            "status": "supported",
+            "source_urls": [
+              "https://raw.githubusercontent.com/arduino/docs-content/main/content/hardware/uno/boards/uno-r4-wifi/datasheet/datasheet.md"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "UNO R4 Boards package",
+            "status": "supported",
+            "source_urls": [
+              "https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-board-manager?queryID=631d38308318885863aa0e9b0f649d7d"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bbc-microbit-v22x",
+      "name": "BBC micro:bit V2.2x",
+      "manufacturer": "Micro:bit Educational Foundation",
+      "entity_type": "development_board",
+      "category": "educational_device",
+      "description": "Programmable LED/button/sensor board with sound and radio for small interactive projects.",
+      "aliases": [
+        "microbit V2",
+        "BBC micro:bit V2",
+        "micro:bit 2.2",
+        "microbit"
+      ],
+      "ecosystem_tags": [
+        "finished-device",
+        "setup-guide",
+        "MakeCode",
+        "MicroPython",
+        "nRF52833"
+      ],
+      "specs": {
+        "application_mcu": "nRF52833",
+        "application_flash": "512 KB",
+        "application_ram": "128 KB",
+        "display": "5 x 5 LED matrix"
+      },
+      "interfaces": [
+        "Micro-USB",
+        "Edge connector",
+        "I2C",
+        "SPI",
+        "UART",
+        "BLE",
+        "micro:bit radio"
+      ],
+      "package_notes": "Official V2.2x hardware revision group; confirm printed subrevision; excludes V1 and V2.0",
+      "sourcing": {
+        "channels": [
+          "Manufacturer store or documented distributor; verify the exact model/revision"
+        ],
+        "search_terms": [
+          "V2.2x",
+          "BBC micro:bit V2.2x 开发板",
+          "BBC micro:bit V2.2x 使用说明"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Begin with the existing firmware and the device-specific setup guide.",
+          "Resolve the exact connector diagram and voltage domain before attaching accessories."
+        ],
+        "required_external_parts": [
+          "Data-capable USB cable matching the documented connector",
+          "Host computer for programming, when required"
+        ],
+        "pitfalls": [
+          "A similar enclosure or common processor does not establish firmware or connector compatibility.",
+          "These records do not add a physical GPIO allocation profile."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://tech.microbit.org/hardware/2-2-revision/",
+          "title": "micro:bit V2.2x hardware documentation",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Application MCU, peripherals, interface variants and USB"
+          ],
+          "retrieval_status": "page_read",
+          "section": "Hardware description"
+        },
+        {
+          "url": "https://microbit.org/get-started/user-guide/transfer-code-to-the-microbit/",
+          "title": "micro:bit official code transfer guide",
+          "kind": "manufacturer_documentation",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Windows/WebUSB or MICROBIT-drive programming and expected reset"
+          ],
+          "retrieval_status": "page_read",
+          "section": "From a computer; Transfer a hex file"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "5x5 LEDs, A/B buttons, gold edge rings; read the printed revision rather than color."
+        ],
+        "ambiguities": [
+          "V2.0 and V2.2x can look similar but use different interface processors."
+        ],
+        "requires_confirmation": true
+      },
+      "finished_device": {
+        "identity": {
+          "model": "BBC micro:bit V2.2x",
+          "sku": "V2.2x",
+          "revision_scope": "Official V2.2x hardware revision group; confirm printed subrevision; excludes V1 and V2.0"
+        },
+        "verification_status": "documentation_reviewed_not_hardware_tested",
+        "reviewed_on": "2026-10-21",
+        "capabilities": [
+          "LED/buttons and touch interaction",
+          "Motion/compass input",
+          "Microphone and speaker",
+          "BLE and small-packet radio"
+        ],
+        "variant_checks": [
+          "V2.2x has two documented Nordic interface-chip populations; user application MCU remains nRF52833.",
+          "Select V2-compatible software/features; confirm subrevision before low-level debugging."
+        ],
+        "firmware": {
+          "compatibility": [
+            "User application and DAPLink interface firmware are different; normal .hex upload does not require replacing DAPLink."
+          ],
+          "preservation": [
+            "Identify the running app/version and save existing project files/settings before changing firmware.",
+            "Flashing replaces application firmware; backup/recovery availability must be established separately."
+          ]
+        },
+        "first_use": {
+          "steps": [
+            "Confirm the model/revision label against this record before using its instructions.",
+            "Observe and record the existing boot screen/app before selecting any erase, reset or upload action.",
+            "Connect a micro-USB data cable and observe existing program before loading another."
+          ],
+          "expected_result": "Windows should expose the MICROBIT drive when its USB interface firmware is operating.",
+          "basis": "manufacturer instructions plus explicitly conservative observation workflow"
+        },
+        "programming": {
+          "host": "Windows",
+          "steps": [
+            "On Windows create a small program in official MakeCode or Python Editor and save a local copy.",
+            "Use Chrome/Edge WebUSB pairing, or copy the downloaded .hex onto MICROBIT in File Explorer, after preserving current work.",
+            "Wait for transfer/reset; the .hex not remaining visible on the drive is expected."
+          ],
+          "verification": [
+            "Confirm the selected display/button program starts; keep source separately from the virtual device drive."
+          ]
+        },
+        "interfaces": [
+          "Edge contacts share some onboard functions; consult exact revision pin reservations before wiring.",
+          "USB power and the edge-connector voltage domain are distinct; do not feed USB voltage into an I/O ring."
+        ],
+        "usage_recipes": [
+          {
+            "goal": "Button/radio indicator",
+            "steps": [
+              "Test buttons and display locally.",
+              "Use a second confirmed-compatible micro:bit for a small radio-message example."
+            ],
+            "basis": "engineering_synthesis_not_physically_tested",
+            "source_urls": [
+              "https://tech.microbit.org/hardware/2-2-revision/",
+              "https://microbit.org/get-started/user-guide/transfer-code-to-the-microbit/"
+            ]
+          }
+        ],
+        "unresolved": [
+          "Exact subrevision, existing program source and external edge-accessory electrical contract remain unverified."
+        ],
+        "claim_checks": [
+          {
+            "claim": "V2.2x hardware and interface-chip variation",
+            "status": "supported",
+            "source_urls": [
+              "https://tech.microbit.org/hardware/2-2-revision/"
+            ],
+            "checked_on": "2026-10-21"
+          },
+          {
+            "claim": "Windows programming and drive behavior",
+            "status": "supported",
+            "source_urls": [
+              "https://microbit.org/get-started/user-guide/transfer-code-to-the-microbit/"
+            ],
+            "checked_on": "2026-10-21"
+          }
+        ]
+      }
+    }
+  ]
+}

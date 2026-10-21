@@ -1,0 +1,48 @@
+# Python environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Private work, state, captures and generated deliverables
+/work/
+/outputs/
+/private/
+/.sunday-state/
+/hardware-agent-state/
+/private-sunday-state/
+**/bench-sessions/
+**/camera/
+**/captures/
+*.mp4
+*.avi
+*.mov
+*.log
+
+# Machine-local MCP/host configuration and credentials
+/.codex/
+/mcp.local.json
+/mcp.codex.toml
+*.local.json
+*.local.toml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets*.json
+
+# Local editor/OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "audited_on": "2026-10-21",
+  "scope": "Structural audit of the original 139-record seed and a risk-based independent primary-source factual sample before the requested upgrades. This is not an exhaustive verification of every claim, pin, schematic, source access assertion, or physical specimen.",
+  "baseline_counts": {
+    "component_documents": 7,
+    "components": 139,
+    "by_entity_type": {
+      "exact_part": 67,
+      "family": 49,
+      "module": 19,
+      "development_board": 4
+    },
+    "component_source_objects": 155,
+    "unique_component_source_urls": 147,
+    "component_source_retrieval_status_before_audit": {
+      "page_read": 91,
+      "document_text_read": 44,
+      "document_excerpt_read": 5,
+      "search_index_only": 11,
+      "blocked": 2,
+      "supplier_listing_read": 2
+    },
+    "component_evidence_origin": {
+      "manufacturer_documented": 137,
+      "supplier_documented": 2
+    },
+    "connection_patterns": 24,
+    "circuit_blocks": 14,
+    "board_profiles": 3,
+    "physical_gpio_profile_entries": 77,
+    "build_recipes": 12,
+    "engineering_checklists": 12,
+    "source_directory_entries": 66,
+    "unique_component_and_connection_sources": 156,
+    "unique_engineering_source_links": 47,
+    "unique_all_data_source_links": 194,
+    "source_objects_in_components_patterns_blocks_and_checklists": 236,
+    "source_object_structural_errors_found": 0,
+    "catalogue_validator_errors": 0,
+    "independent_component_primary_source_samples": 8,
+    "independent_board_header_profile_samples": 1,
+    "additional_indexed_primary_source_followups": 1,
+    "additional_inaccessible_source_followups": 1
+  },
+  "structural_checks": [
+    "The catalogue validator passed for all 139 component records, including component ID uniqueness, required fields, source URL/date/support-claim metadata, and connection-pattern references.",
+    "All 155 component source objects contain retrieval_status. The audit also checked 236 source objects across components, patterns, circuit blocks, and checklists for URL/title presence, HTTPS scheme, and parseable access dates; no errors were found.",
+    "All 139 component records explicitly require identity confirmation and exact-datasheet pin validation. Recorded marketplace/distributor availability remains not_checked rather than a current stock assertion.",
+    "The original catalogue contains only four development-board entities and three exact GPIO profiles. It has no M5Stack Cardputer record; this is a real coverage gap, independent of image sharpness.",
+    "The 12 build recipes have no separate source list, but retrieval correctly labels them architecture suggestions rather than completed or tested designs. They must not be represented as verified assemblies."
+  ],
+  "checks": [
+    {
+      "component_id": "ch32v003",
+      "checked_claims": [
+        "QingKe RISC-V2A core, 48 MHz maximum clock, and 2 KB SRAM",
+        "USART, I2C, SPI, ADC, timers/PWM and single-wire SDI",
+        "TSSOP20, QFN20, SOP16 and SOP8 package choices"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://github.com/openwch/ch32v003"],
+      "notes": "Read WCH's official repository overview and feature list. The existing flash-capacity conflict caveat is preserved; this sample does not establish a suffix-specific physical pin map."
+    },
+    {
+      "component_id": "aos-ao3400a",
+      "checked_claims": [
+        "30 V absolute drain-source voltage and +/-12 V absolute gate-source voltage",
+        "48 milliohm maximum RDS(on) at VGS=2.5 V, ID=3 A and TJ=25 C",
+        "SOT23 package"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://www.aosmd.com/res/data_sheets/AO3400A.pdf"],
+      "notes": "Read AOS datasheet Rev 3.1, July 2023, pages 1-2. Source text extraction renders the milliohm symbol poorly, so the electrical table conditions and product summary were considered together. Device limits do not establish a safe load current for an arbitrary assembled board."
+    },
+    {
+      "component_id": "mcp23017-e-sp",
+      "checked_claims": [
+        "GPA7 and GPB7 are output-only for MCP23017 under current specification; at most 14 input positions",
+        "Three address straps support up to eight addresses",
+        "Interrupt-on-change and configurable INTA/INTB",
+        "SPDIP 300 mil body package exists"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": [
+        "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-MCP23S17-16-Bit-IO-Expander-with-Serial-Interface-DS20001952.pdf",
+        "https://support.microchip.com/s/article/GPA7---GPB7-Cannot-Be-Used-as-Inputs-In-MCP23017"
+      ],
+      "notes": "Read actual DS20001952E (2026), page 1 feature/package text, and Microchip's support explanation. Older revision C still describes all 16 pins as bidirectional; that older document must not override the current restriction. Ordering-code decoding and all electrical timing/threshold tables were not exhaustively re-audited."
+    },
+    {
+      "component_id": "xl1509-family",
+      "checked_claims": [
+        "4.5-40 V operating input range in the cited XL1509 Chinese datasheet",
+        "Fixed 150 kHz switching frequency",
+        "3.3 V, 5 V, 12 V and adjustable output versions"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://www.xlsemi.com/datasheet/XL1509-CN.pdf"],
+      "notes": "Read manufacturer Chinese datasheet Rev 1.2 pages 1-2. This is distinct from XL1509S; suffix-specific input ranges are correctly separated in the catalogue."
+    },
+    {
+      "component_id": "xl1509s-family",
+      "checked_claims": [
+        "4.5-32 V operating input range",
+        "Fixed 150 kHz frequency",
+        "2 A output capability class with application and thermal conditions"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://www.xlsemi.com/datasheet/XL1509S-EN.pdf"],
+      "notes": "Read XLSEMI Rev 1.1 pages 1-3. The source separately lists 40 V absolute maximum; the catalogue correctly uses 32 V for operating input rather than confusing these ratings."
+    },
+    {
+      "component_id": "mp1584",
+      "checked_claims": [
+        "4.5-28 V operating input range",
+        "Programmable 100 kHz-1.5 MHz switching frequency",
+        "Not Recommended for New Designs lifecycle status"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://www.monolithicpower.com/en/products/power-management/switching-converters-controllers/step-down-buck/converters/mp1584.html"],
+      "notes": "Read MPS product description/features and current NRFND notice. The page also has a conflicting automated package parameter versus its prose; no package field was changed based on that table. Availability and price were not entered into the catalogue."
+    },
+    {
+      "component_id": "tusb320lai",
+      "checked_claims": [
+        "2.7-5 V supply range",
+        "I2C or GPIO control",
+        "USB Type-C configuration-channel attachment, orientation, role and current-advertisement logic"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://www.ti.com/product/TUSB320LAI"],
+      "notes": "Read TI product features and description. The record's distinction between Type-C CC control and a PD voltage-negotiation controller is appropriate; a full PD design remains outside this product role."
+    },
+    {
+      "component_id": "sy8089a1aac",
+      "checked_claims": [
+        "2.5-5.5 V input range",
+        "1.5 MHz switching frequency and 2 A output-current class",
+        "SOT23-5 package"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": ["https://www.silergy.com/zh/productsview/SY8089A1AAC"],
+      "notes": "The exact Silergy product URL was successfully opened and its full parameter table read during this audit. Updated this source's retrieval_status from search_index_only to page_read; numerical claims are unchanged. A Silergy regional mirror timed out, which does not invalidate the successful exact-source retrieval."
+    },
+    {
+      "component_id": "raspberry-pi-pico",
+      "board_profile_id": "raspberry-pi-pico-rp2040-r3",
+      "checked_claims": [
+        "All 26 exposed user GPIO-to-physical-main-header mappings",
+        "GP26, GP27 and GP28 are physical header pins 31, 32 and 34",
+        "RUN, ADC_VREF, power and ground are excluded from the user GPIO list"
+      ],
+      "result": "consistent_with_primary_source",
+      "source_urls": [
+        "https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf",
+        "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf"
+      ],
+      "notes": "The one-page pinout PDF exposes little machine-readable text. The actual readable original-Pico symbol in Hardware design with RP2040 Figure 30, PDF page 30, lists all header mappings and was compared with the profile. Alternate peripheral functions, drive limits and all other board profiles were not exhaustively re-audited."
+    },
+    {
+      "component_id": "sc8721a",
+      "checked_claims": [
+        "2.7-22 V input and 0.7-22 V output ranges",
+        "Integrated four-switch synchronous buck-boost topology and I2C programming"
+      ],
+      "result": "consistent_with_indexed_primary_excerpt",
+      "source_urls": ["https://cn.southchip.com/upload/file/SC8721A_datasheet_brief_en.pdf"],
+      "notes": "Official indexed PDF text agrees with these selection facts, but direct document retrieval remains inaccessible. Source remains search_index_only; the audit does not promote it to a read datasheet or approve wiring."
+    },
+    {
+      "component_id": "mm32f003",
+      "checked_claims": [
+        "Attempt to reopen the recorded MindMotion product page for independent confirmation of core, memory, clock and supply fields"
+      ],
+      "result": "inaccessible",
+      "source_urls": ["https://www.mindmotion.com.cn/en/products/mm32mcu/mm32f/mm32f_others/mm32f003/"],
+      "notes": "Direct request returned HTTP 403. No numerical correction or promotion was made; previously recorded selection facts remain backed only by the stated indexed-source provenance."
+    }
+  ],
+  "unresolved": {
+    "records_with_only_indexed_or_blocked_sources_before_audit": [
+      "ch340-family", "ch343-family", "ch9102-family", "ch224-family", "me6211-family",
+      "sy8089a1aac", "sc8721a", "ip5306-family", "mm32f003", "mm32f3270"
+    ],
+    "records_with_only_indexed_or_blocked_sources_after_audit": [
+      "ch340-family", "ch343-family", "ch9102-family", "ch224-family", "me6211-family",
+      "sc8721a", "ip5306-family", "mm32f003", "mm32f3270"
+    ],
+    "supplier_only_records": ["ip2312-4v35", "wch-ch423s"],
+    "followups": [
+      "Keep weak-access and supplier-only records useful for discovery but visibly qualified before electrical decisions.",
+      "Expose retrieval status alongside evidence origin in search results; manufacturer_documented means source origin, not exhaustive factual verification.",
+      "Track claim-level checks and exact document sections for consequential electrical and wiring facts.",
+      "Validate retrieval_status against known states for future imports; the current source validator does not require or validate it.",
+      "Add revision-specific completed-board/product guides and reference images rather than relying on an IC catalogue for visual identity or setup."
+    ]
+  },
+  "limitations": [
+    "No proven invented product or numerical contradiction was found in the independently checked sample; this does not establish that every catalogue sentence is correct.",
+    "Structural validation checks representation and references, not whether a cited page actually supports every assertion.",
+    "Existing retrieval_status and access dates outside this sample were not independently authenticated against archived source bytes or an earlier browsing log.",
+    "No exhaustive pin-to-pad, bootstrapping, reset, thermal, support-circuit, firmware, mechanical, authenticity or assembled-circuit audit was performed.",
+    "No webcam, microphone or physical hardware was opened or tested for this audit. Camera permissions, live feeds and host approval settings are unrelated to catalogue factual quality.",
+    "Market stock, price, lifecycle changes outside the sampled MP1584 notice, and seller authenticity were not checked.",
+    "Counts describe the pre-upgrade baseline. Later additions need separate checks rather than inheriting this audit result."
+  ]
+}

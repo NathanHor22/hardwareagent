@@ -1,0 +1,3050 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-21",
+  "blocks": [
+    {
+      "id": "led-series-resistor",
+      "title": "Indicator LED with series resistor",
+      "aliases": [
+        "LED",
+        "indicator",
+        "发光二极管"
+      ],
+      "purpose": "Limit one indicator's current.",
+      "topology": "One LED and one resistor per independently driven branch; zero discrete transistors.",
+      "applies_when": [
+        "Small indicator current is within the GPIO's guaranteed capability"
+      ],
+      "do_not_use_when": [
+        "High-power illumination or accurately matched optical output is required"
+      ],
+      "parts": [
+        {
+          "ref": "D1",
+          "component_class": "diode",
+          "role": "Indicator LED",
+          "quantity": 1,
+          "selection": "Forward-voltage range at chosen current; current and reverse rating.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Current limiter",
+          "quantity": 1,
+          "selection": "Use worst-case rail/GPIO voltage, LED VF and resistor tolerance.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "MCU.GPIO",
+          "to": "R1.A",
+          "note": "High state illuminates; verify VOH at load."
+        },
+        {
+          "from": "R1.B",
+          "to": "D1.anode",
+          "note": ""
+        },
+        {
+          "from": "D1.cathode",
+          "to": "GND",
+          "note": ""
+        }
+      ],
+      "equations": [
+        {
+          "name": "Nominal resistor",
+          "expression": "R=(Vdrive-VF)/ILED",
+          "units": "ohm",
+          "assumptions": "DC approximation; Vdrive is voltage at the loaded output."
+        },
+        {
+          "name": "Maximum current",
+          "expression": "Imax=(Vdrive_max-VF_min)/Rmin",
+          "units": "A",
+          "assumptions": "Both quantities are worst-case and Vdrive_max>VF_min."
+        },
+        {
+          "name": "Resistor loss",
+          "expression": "PR=I^2*R",
+          "units": "W",
+          "assumptions": "Derate chosen resistor for environment."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Illustrative 3.3 V rail, 3.465 V maximum; VF=2.0 V nominal and 1.8 V minimum.",
+          "Desired nominal 2 mA; resistor tolerance 5%; GPIO must independently support calculated current."
+        ],
+        "calculations": [
+          "Rnom=(3.3-2.0)/0.002=650 ohm; choose 680 ohm.",
+          "Rmin=646 ohm; Imax=(3.465-1.8)/646=2.58 mA.",
+          "Worst resistor loss approximately 4.3 mW."
+        ],
+        "bom": [
+          "D1: 1 LED with verified VF/current",
+          "R1: 1 x 680 ohm, 5%, adequately derated power rating"
+        ],
+        "limitations": [
+          "Assumed VF must be replaced by actual LED data.",
+          "This is not an exact brightness or GPIO-drive model."
+        ]
+      },
+      "checks": [
+        "Count one resistor for each parallel LED branch.",
+        "Verify GPIO per-pin and port current limits."
+      ],
+      "failure_modes": [
+        "No limiter can damage LED/GPIO.",
+        "Parallel LEDs sharing one resistor can hog current."
+      ],
+      "sources": [
+        {
+          "url": "https://e2echina.ti.com/cfs-file/__key/telligent-evolution-components-attachments/13-107-00-00-00-01-00-92/slva325.pdf",
+          "title": "TI SLVA325 Ballast Resistor Calculation",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "LED current sharing and series resistance"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "bjt-low-side-switch",
+      "title": "One-NPN low-side switch",
+      "aliases": [
+        "NPN",
+        "BJT",
+        "三极管开关"
+      ],
+      "purpose": "Switch a small grounded-return load using base current.",
+      "topology": "One NPN, one base resistor; base-emitter bleed and coil diode conditional.",
+      "applies_when": [
+        "Small load; saturation base current is available from MCU"
+      ],
+      "do_not_use_when": [
+        "GPIO cannot supply required base current",
+        "Fast power PWM or high-current load needs another drive stage"
+      ],
+      "parts": [
+        {
+          "ref": "Q1",
+          "component_class": "bjt",
+          "role": "NPN load switch",
+          "quantity": 1,
+          "selection": "Collector voltage/current, saturation at specified forced beta, SOA and thermal.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Base-current limiter",
+          "quantity": 1,
+          "selection": "Calculate from guaranteed GPIO VOH and VBE(sat), including tolerances.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Base-emitter off-state bleed",
+          "quantity": 1,
+          "selection": "Leakage and boot-high-impedance requirement determine resistance.",
+          "population": "conditional",
+          "condition": "GPIO can float or leakage can turn Q1 on."
+        },
+        {
+          "ref": "D1",
+          "component_class": "diode",
+          "role": "Flyback path across coil",
+          "quantity": 1,
+          "selection": "Reverse voltage and pulsed/repetitive current/energy ratings.",
+          "population": "conditional",
+          "condition": "Load stores inductive energy."
+        },
+        {
+          "ref": "LOAD1",
+          "component_class": "load",
+          "role": "Switched load",
+          "quantity": 1,
+          "selection": "Known current and supply limits.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "MCU.GPIO",
+          "to": "R1.A",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "Q1.B",
+          "note": ""
+        },
+        {
+          "from": "Q1.E",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "VLOAD",
+          "to": "LOAD1.plus",
+          "note": ""
+        },
+        {
+          "from": "LOAD1.minus",
+          "to": "Q1.C",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "Q1.B",
+          "note": "If populated."
+        },
+        {
+          "from": "R2.B",
+          "to": "Q1.E",
+          "note": "If populated."
+        },
+        {
+          "from": "D1.cathode",
+          "to": "VLOAD",
+          "note": "Inductive load only; reverse-biased while on."
+        },
+        {
+          "from": "D1.anode",
+          "to": "Q1.C",
+          "note": "Inductive load only."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Base target",
+          "expression": "IB>=IC/beta_forced",
+          "units": "A",
+          "assumptions": "Use datasheet saturation IC/IB condition, not small-signal hFE."
+        },
+        {
+          "name": "Base resistance upper bound",
+          "expression": "RB<=(VOH_min-VBE_sat_max)/IB",
+          "units": "ohm",
+          "assumptions": "Subtract bleed current and account for resistor tolerance."
+        },
+        {
+          "name": "Saturation dissipation",
+          "expression": "PQ≈IC*VCE_sat+IB*VBE_sat",
+          "units": "W",
+          "assumptions": "Check steady and switching SOA."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "2N3904 datasheet tests saturation at IC=50 mA, IB=5 mA; VCE(sat) maximum 0.3 V and VBE(sat) maximum 0.95 V at this condition.",
+          "Example GPIO VOH minimum 3.0 V, maximum drive voltage 3.6 V; GPIO can source at least 10 mA.",
+          "Resistive-equivalent load no more than 50 mA."
+        ],
+        "calculations": [
+          "RB upper=(3.0-0.95)/0.005=410 ohm.",
+          "Choose 390 ohm 1%: minimum base current at Rmax=393.9 ohm is 5.20 mA before bleed.",
+          "Conservative maximum GPIO current using zero base drop and Rmin=386.1 ohm is 9.33 mA."
+        ],
+        "bom": [
+          "Q1: 1 x verified 2N3904",
+          "R1: 1 x 390 ohm 1%",
+          "R2: conditional off-state bleed; compute from leakage",
+          "D1: conditional coil diode"
+        ],
+        "limitations": [
+          "50 mA example does not authorize larger loads.",
+          "Cold/temperature behavior and actual GPIO drive must be checked."
+        ]
+      },
+      "checks": [
+        "Verify package pin map.",
+        "Do not power coil directly from GPIO."
+      ],
+      "failure_modes": [
+        "Using hFE to size saturation drive can overheat Q1.",
+        "Missing/reversed flyback diode causes stress or supply short."
+      ],
+      "sources": [
+        {
+          "url": "https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf",
+          "title": "onsemi 2N3903/2N3904 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "2N3904 saturation test conditions and ratings"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://www.ti.com/lit/pdf/slvaf04",
+          "title": "TI SLVAF04 Half-bridge as high-side/low-side switch",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Inductive transients, freewheel paths and relay release delay"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "nmos-low-side-switch",
+      "title": "One-NMOS low-side load switch",
+      "aliases": [
+        "MOSFET",
+        "low-side",
+        "NMOS",
+        "电机单向开关"
+      ],
+      "purpose": "Control a resistive or one-direction inductive load.",
+      "topology": "One NMOS, gate resistor and gate-source pulldown; diode and load decoupling conditional.",
+      "applies_when": [
+        "Common reference is acceptable and low-side switching is suitable"
+      ],
+      "do_not_use_when": [
+        "Ground must remain unswitched",
+        "Load direction must reverse"
+      ],
+      "parts": [
+        {
+          "ref": "Q1",
+          "component_class": "nmos",
+          "role": "Load switch",
+          "quantity": 1,
+          "selection": "RDS(on) guaranteed at actual VGS; VDS margin, hot RDS(on), SOA, Qg and package heat.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Gate current/ringing control",
+          "quantity": 1,
+          "selection": "Derive from driver current capability, output resistance, Qg and measured edges.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Gate-source off bias",
+          "quantity": 1,
+          "selection": "Bound leakage-induced VGS and boot behavior.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "D1",
+          "component_class": "diode",
+          "role": "Inductive recirculation",
+          "quantity": 1,
+          "selection": "Coil current, repetitive energy, reverse voltage and recovery.",
+          "population": "conditional",
+          "condition": "Load is inductive."
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "Local supply energy reservoir",
+          "quantity": 1,
+          "selection": "C>=I*dt/dV for specified transient; ESR/ripple rating.",
+          "population": "conditional",
+          "condition": "Supply wiring/load steps require local bulk capacitance."
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "High-frequency supply bypass",
+          "quantity": 1,
+          "selection": "Select from load/driver reference and layout.",
+          "population": "conditional",
+          "condition": "Fast edges or wired inductive load require it."
+        },
+        {
+          "ref": "LOAD1",
+          "component_class": "load",
+          "role": "Switched load",
+          "quantity": 1,
+          "selection": "Known stall/startup and operating current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "MCU.PWM",
+          "to": "R1.A",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "Q1.G",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "Q1.G",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "Q1.S",
+          "note": ""
+        },
+        {
+          "from": "Q1.S",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "Q1.D",
+          "to": "LOAD1.minus",
+          "note": ""
+        },
+        {
+          "from": "LOAD1.plus",
+          "to": "VLOAD",
+          "note": ""
+        },
+        {
+          "from": "D1.anode",
+          "to": "Q1.D",
+          "note": "Inductive option."
+        },
+        {
+          "from": "D1.cathode",
+          "to": "VLOAD",
+          "note": "Inductive option."
+        },
+        {
+          "from": "C1.plus",
+          "to": "VLOAD",
+          "note": "If populated."
+        },
+        {
+          "from": "C1.minus",
+          "to": "GND",
+          "note": "If populated."
+        },
+        {
+          "from": "C2.A",
+          "to": "VLOAD",
+          "note": "If populated."
+        },
+        {
+          "from": "C2.B",
+          "to": "GND",
+          "note": "If populated."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Conduction loss",
+          "expression": "PQ=Irms^2*RDSon_hot",
+          "units": "W",
+          "assumptions": "Use guaranteed resistance at available gate voltage."
+        },
+        {
+          "name": "Initial gate current estimate",
+          "expression": "Igate≈Vdrive/(Rdriver+Rgate)",
+          "units": "A",
+          "assumptions": "Capacitive step estimate, not complete Miller model."
+        },
+        {
+          "name": "Gate drive average",
+          "expression": "Igate_avg≈Qg*f",
+          "units": "A",
+          "assumptions": "Charge per cycle; peak driver capability is separate."
+        },
+        {
+          "name": "Off bias",
+          "expression": "Rpulldown<=VGS_off_target/Ileak_max",
+          "units": "ohm",
+          "assumptions": "Include MCU, board and FET leakage."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Example AO3400A has maximum 48 milliohm at VGS=2.5 V and TJ=25 C; assume worst delivered gate voltage at least 2.5 V.",
+          "0.5 A load; assumed hot resistance multiplier 2 pending actual thermal curves.",
+          "3.3 V drive, assumed driver resistance 50 ohm and allowed initial gate current 15 mA; leakage bound 1 uA, off target 0.1 V."
+        ],
+        "calculations": [
+          "PQ estimate=0.5^2*0.048*2=24 mW, excluding switching.",
+          "Rgate>=3.3/0.015-50=170 ohm; 180 ohm is an example starting value.",
+          "Rpulldown<=100 kohm; choose 47 kohm gives 47 mV for assumed leakage."
+        ],
+        "bom": [
+          "Q1: 1 x AO3400A candidate",
+          "R1: 1 x 180 ohm starting value",
+          "R2: 1 x 47 kohm",
+          "D1/C1/C2 conditional"
+        ],
+        "limitations": [
+          "Examples are not universal component values.",
+          "Measure edges, VDS overshoot, stall current and temperature."
+        ]
+      },
+      "checks": [
+        "VGS(th) is not an on-resistance guarantee.",
+        "Check startup, stall, short circuit and supply transients."
+      ],
+      "failure_modes": [
+        "Floating gate can energize load.",
+        "Slow switching can dominate heat.",
+        "A diode across this unidirectional coil must not be copied directly across an H-bridge motor."
+      ],
+      "sources": [
+        {
+          "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
+          "title": "AOS AO3400A datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "RDS(on) at specified VGS, gate limits and charge"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://assets.nexperia.com/documents/application-note/AN90059.pdf",
+          "title": "Nexperia AN90059 Power MOSFET gate driver fundamentals",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Gate charge, switching drive and PMOS/NPN high-side circuits"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "pmos-npn-high-side",
+      "title": "PMOS high-side switch driven by an NPN",
+      "aliases": [
+        "PMOS",
+        "high-side",
+        "2 transistors",
+        "高边开关"
+      ],
+      "purpose": "Switch a positive rail while keeping load ground connected.",
+      "topology": "Two discrete transistors: one PMOS power switch and one NPN level shifter; four resistors in this defined version, optional VGS Zener.",
+      "applies_when": [
+        "Low-frequency rail enable and manageable inrush"
+      ],
+      "do_not_use_when": [
+        "Fast PWM",
+        "Guaranteed off-state reverse-current isolation is required"
+      ],
+      "parts": [
+        {
+          "ref": "Q1",
+          "component_class": "pmos",
+          "role": "High-side power transistor",
+          "quantity": 1,
+          "selection": "Guaranteed RDS(on) at negative gate drive; VDS/VGS and linear SOA.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "Q2",
+          "component_class": "bjt",
+          "role": "NPN level shifter",
+          "quantity": 1,
+          "selection": "Collector withstands rail; saturation and gate-discharge current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "PMOS gate-source pull-up",
+          "quantity": 1,
+          "selection": "Leakage off-bias versus turn-off speed and DC current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Gate-to-NPN current limiter",
+          "quantity": 1,
+          "selection": "Limits gate/Zener current and switching speed.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R3",
+          "component_class": "resistor",
+          "role": "NPN base limiter",
+          "quantity": 1,
+          "selection": "Forced beta for worst discharge current and GPIO capability.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R4",
+          "component_class": "resistor",
+          "role": "NPN base-emitter off bias",
+          "quantity": 1,
+          "selection": "Leakage/boot-state requirement.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "D1",
+          "component_class": "diode",
+          "role": "Gate-source Zener clamp",
+          "quantity": 1,
+          "selection": "Clamp magnitude below worst-case |VGS|max, above required on-drive; bias and power verified.",
+          "population": "conditional",
+          "condition": "Worst rail-driven |VGS| including transients could exceed allowable gate voltage."
+        },
+        {
+          "ref": "LOAD1",
+          "component_class": "load",
+          "role": "Rail-powered load",
+          "quantity": 1,
+          "selection": "Inrush and continuous current known.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "VIN",
+          "to": "Q1.S",
+          "note": ""
+        },
+        {
+          "from": "Q1.D",
+          "to": "LOAD1.plus",
+          "note": ""
+        },
+        {
+          "from": "LOAD1.minus",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "Q1.G",
+          "to": "R1.A",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "Q1.S",
+          "note": ""
+        },
+        {
+          "from": "Q1.G",
+          "to": "R2.A",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "Q2.C",
+          "note": ""
+        },
+        {
+          "from": "Q2.E",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "MCU.EN",
+          "to": "R3.A",
+          "note": ""
+        },
+        {
+          "from": "R3.B",
+          "to": "Q2.B",
+          "note": ""
+        },
+        {
+          "from": "R4.A",
+          "to": "Q2.B",
+          "note": ""
+        },
+        {
+          "from": "R4.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "D1.cathode",
+          "to": "Q1.S",
+          "note": "If clamp populated."
+        },
+        {
+          "from": "D1.anode",
+          "to": "Q1.G",
+          "note": "Clamps negative gate-source magnitude."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Unclamped drive",
+          "expression": "|VGS|≈(VIN-VCEsat)*R1/(R1+R2)",
+          "units": "V",
+          "assumptions": "NPN on; ignore gate DC leakage."
+        },
+        {
+          "name": "Clamped sink current",
+          "expression": "Isink≈(VIN-VZ-VCEsat)/R2",
+          "units": "A",
+          "assumptions": "Zener in its characterized regulation region."
+        },
+        {
+          "name": "Zener current",
+          "expression": "IZ≈Isink-VZ/R1",
+          "units": "A",
+          "assumptions": "Must remain sufficient at worst-case low rail and tolerance."
+        },
+        {
+          "name": "Zener dissipation",
+          "expression": "PZ≈VZ*IZ",
+          "units": "W",
+          "assumptions": "Check pulses and resistor losses too."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Example stable 5 V rail, Q1 rated |VGS|max at least 12 V, RDS(on) specified at -4.5 V; no expected gate transient above rating.",
+          "R1=47 kohm based on assumed 1 uA leakage and <0.1 V off error; R2=1 kohm.",
+          "VOHmin=3.0 V; conservative Q2 VBE=0.9 V and maximum initial sink about 5 mA."
+        ],
+        "calculations": [
+          "Unclamped |VGS|≈(5-0.2)*47000/48000=4.70 V.",
+          "Forced beta 10 for 5 mA initial collector current needs 0.5 mA base drive.",
+          "R3=3.9 kohm gives (3.0-0.9)/3900=0.538 mA before R4; R4=100 kohm bleeds about 9 uA."
+        ],
+        "bom": [
+          "Q1: 1 selected PMOS",
+          "Q2: 1 selected NPN",
+          "R1 47 kohm; R2 1 kohm; R3 3.9 kohm; R4 100 kohm",
+          "D1 omitted only for stated bounded 5 V case"
+        ],
+        "limitations": [
+          "This slow enable circuit is not a PWM driver.",
+          "For a higher rail, recompute clamp current; a nominal Zener value without adequate bias is insufficient."
+        ]
+      },
+      "checks": [
+        "Two transistors even if a dual package combines them.",
+        "Check high rail does not reach MCU through Q2.",
+        "Analyze capacitive inrush SOA."
+      ],
+      "failure_modes": [
+        "Pulling gate to ground from a high rail can rupture gate oxide.",
+        "One PMOS body diode permits a reverse path.",
+        "Slow pull-up turn-off dissipates energy."
+      ],
+      "sources": [
+        {
+          "url": "https://assets.nexperia.com/documents/application-note/AN90059.pdf",
+          "title": "Nexperia AN90059 Power MOSFET gate driver fundamentals",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Gate charge, switching drive and PMOS/NPN high-side circuits"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "integrated-load-switch",
+      "title": "Integrated load-switch alternative",
+      "aliases": [
+        "load switch",
+        "TPS22918",
+        "负载开关"
+      ],
+      "purpose": "Control a low-voltage rail with managed edge rate.",
+      "topology": "One switch IC; zero external discrete transistors; input/output capacitors and enable bias, conditional timing/discharge parts.",
+      "applies_when": [
+        "Load and supply fit chosen IC"
+      ],
+      "do_not_use_when": [
+        "Reverse blocking, current limiting or inductive clamp is assumed without checking the exact IC"
+      ],
+      "parts": [
+        {
+          "ref": "U1",
+          "component_class": "ic",
+          "role": "Integrated rail switch",
+          "quantity": 1,
+          "selection": "Here TPS22918; verify operating voltage/current and feature set.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "Input bypass",
+          "quantity": 1,
+          "selection": "Reference design, supply impedance and DC bias.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "Load/output reservoir",
+          "quantity": 1,
+          "selection": "Required by load and desired transient droop.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Enable default-state bias",
+          "quantity": 1,
+          "selection": "Leakage and threshold with GPIO startup.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C3",
+          "component_class": "capacitor",
+          "role": "Turn-on timing",
+          "quantity": 1,
+          "selection": "Select from datasheet CT-to-rise-time equation.",
+          "population": "conditional",
+          "condition": "Programmed slew rather than default slew is needed."
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Output-discharge setting",
+          "quantity": 1,
+          "selection": "Select using load capacitance and discharge-current limit.",
+          "population": "conditional",
+          "condition": "Using supported QOD discharge feature."
+        }
+      ],
+      "nets": [
+        {
+          "from": "VIN",
+          "to": "U1.VIN",
+          "note": ""
+        },
+        {
+          "from": "U1.VOUT",
+          "to": "LOAD.VCC",
+          "note": ""
+        },
+        {
+          "from": "U1.GND",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "MCU.EN",
+          "to": "U1.ON",
+          "note": ""
+        },
+        {
+          "from": "R1.A",
+          "to": "U1.ON",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C1.A",
+          "to": "VIN",
+          "note": ""
+        },
+        {
+          "from": "C1.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C2.A",
+          "to": "U1.VOUT",
+          "note": ""
+        },
+        {
+          "from": "C2.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C3.A",
+          "to": "U1.CT",
+          "note": "When timing capacitor used."
+        },
+        {
+          "from": "C3.B",
+          "to": "GND",
+          "note": "Conditional."
+        },
+        {
+          "from": "U1.QOD",
+          "to": "R2.A",
+          "note": "When discharge used."
+        },
+        {
+          "from": "R2.B",
+          "to": "U1.VOUT",
+          "note": "Use exact QOD reference wiring."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Inrush estimate",
+          "expression": "Iinrush≈Cload*dV/dt",
+          "units": "A",
+          "assumptions": "Add operating load; switch's waveform is not always linear."
+        },
+        {
+          "name": "Conduction heat",
+          "expression": "P≈Irms^2*RON_hot",
+          "units": "W",
+          "assumptions": "Use actual VIN and temperature."
+        },
+        {
+          "name": "Discharge",
+          "expression": "t≈Rdischarge*Cload*ln(Vstart/Vtarget)",
+          "units": "s",
+          "assumptions": "Includes internal discharge resistance; first-order only."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "3.3 V rail; 22 uF effective load capacitance; desired 1 ms rail rise; 100 mA active load.",
+          "Timing capacitor to be chosen from TPS22918 datasheet, not assigned universally."
+        ],
+        "calculations": [
+          "Capacitive inrush estimate=22e-6*3.3/0.001=72.6 mA.",
+          "Source/switch must handle at least 172.6 mA during assumed simultaneous load operation."
+        ],
+        "bom": [
+          "U1: 1 TPS22918",
+          "C1: input capacitor from reference",
+          "C2: 22 uF effective at bias",
+          "R1: computed enable pulldown",
+          "C3: selected timing capacitor; R2 conditional"
+        ],
+        "limitations": [
+          "Internal switch is not counted as a discrete MOSFET.",
+          "Actual rise waveform, startup load and discharge setting require verification."
+        ]
+      },
+      "checks": [
+        "Do not claim TPS22918 is a complete eFuse.",
+        "Respect output back-power conditions."
+      ],
+      "failure_modes": [
+        "Unexpected backfeed through switch/body paths.",
+        "Excessive inrush or QOD dissipation."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/tps22918.pdf",
+          "title": "TI TPS22918 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Integrated switch application, rise time, discharge and limits"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "discrete-four-nmos-hbridge",
+      "title": "Four-NMOS motor H-bridge with a gate-driver IC",
+      "aliases": [
+        "H-bridge",
+        "motor reverse",
+        "four MOSFETs",
+        "全桥"
+      ],
+      "purpose": "Reverse a brushed DC motor and manage recirculation.",
+      "topology": "Four discrete NMOS switches plus one full-bridge gate-driver IC; one shunt and required charge-pump/bypass/control parts.",
+      "applies_when": [
+        "Motor stall current, rail and PWM needs are known",
+        "Host supplies valid VREF; otherwise add the exact reference divider and count its parts."
+      ],
+      "do_not_use_when": [
+        "Four GPIOs are expected to drive high-side NMOS directly"
+      ],
+      "parts": [
+        {
+          "ref": "Q1",
+          "component_class": "nmos",
+          "role": "Left high-side switch",
+          "quantity": 1,
+          "selection": "VDS, hot RDS(on), gate charge, SOA and current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "Q2",
+          "component_class": "nmos",
+          "role": "Left low-side switch",
+          "quantity": 1,
+          "selection": "Match bridge thermal/gate requirements.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "Q3",
+          "component_class": "nmos",
+          "role": "Right high-side switch",
+          "quantity": 1,
+          "selection": "Match bridge thermal/gate requirements.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "Q4",
+          "component_class": "nmos",
+          "role": "Right low-side switch",
+          "quantity": 1,
+          "selection": "Match bridge thermal/gate requirements.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "U1",
+          "component_class": "ic",
+          "role": "Full-bridge gate driver",
+          "quantity": 1,
+          "selection": "DRV8701 reference: high-side charge pump, four gate outputs and current control.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Motor current shunt",
+          "quantity": 1,
+          "selection": "Kelvin routing; power and pulse rating.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "Charge-pump reservoir VM-to-VCP",
+          "quantity": 1,
+          "selection": "Datasheet value and voltage class.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "Charge-pump flying capacitor",
+          "quantity": 1,
+          "selection": "Datasheet value/low ESR.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C3",
+          "component_class": "capacitor",
+          "role": "AVDD bypass",
+          "quantity": 1,
+          "selection": "Datasheet value.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C4",
+          "component_class": "capacitor",
+          "role": "DVDD bypass",
+          "quantity": 1,
+          "selection": "Datasheet value.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C5",
+          "component_class": "capacitor",
+          "role": "Motor bulk reservoir",
+          "quantity": 1,
+          "selection": "Supply regeneration, ripple, ESR and energy.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C6",
+          "component_class": "capacitor",
+          "role": "VM high-frequency bypass",
+          "quantity": 1,
+          "selection": "Close power loop and reference value.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Fault-output pull-up",
+          "quantity": 1,
+          "selection": "Host logic domain and sink capability.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R3",
+          "component_class": "resistor",
+          "role": "IDRIVE setting",
+          "quantity": 1,
+          "selection": "Gate-charge/edge target; strap alternatives per datasheet.",
+          "population": "conditional",
+          "condition": "Using resistor-programmed IDRIVE."
+        },
+        {
+          "ref": "RG",
+          "component_class": "resistor",
+          "role": "Individual gate resistors",
+          "quantity": 4,
+          "selection": "One per MOSFET only if required after gate-drive/ringing analysis.",
+          "population": "conditional",
+          "condition": "External resistance required; driver has programmable gate current."
+        },
+        {
+          "ref": "M1",
+          "component_class": "load",
+          "role": "Brushed DC motor",
+          "quantity": 1,
+          "selection": "Stall current and mechanical inertia known.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "Q1.D",
+          "to": "VM",
+          "note": ""
+        },
+        {
+          "from": "Q1.S",
+          "to": "OUT_A",
+          "note": ""
+        },
+        {
+          "from": "Q2.D",
+          "to": "OUT_A",
+          "note": ""
+        },
+        {
+          "from": "Q2.S",
+          "to": "SHUNT_TOP",
+          "note": ""
+        },
+        {
+          "from": "Q3.D",
+          "to": "VM",
+          "note": ""
+        },
+        {
+          "from": "Q3.S",
+          "to": "OUT_B",
+          "note": ""
+        },
+        {
+          "from": "Q4.D",
+          "to": "OUT_B",
+          "note": ""
+        },
+        {
+          "from": "Q4.S",
+          "to": "SHUNT_TOP",
+          "note": ""
+        },
+        {
+          "from": "R1.A",
+          "to": "SHUNT_TOP",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "M1.A",
+          "to": "OUT_A",
+          "note": ""
+        },
+        {
+          "from": "M1.B",
+          "to": "OUT_B",
+          "note": ""
+        },
+        {
+          "from": "U1.GH1",
+          "to": "Q1.G",
+          "note": "Through individual gate resistor if populated."
+        },
+        {
+          "from": "U1.GL1",
+          "to": "Q2.G",
+          "note": "Conditional gate resistor."
+        },
+        {
+          "from": "U1.GH2",
+          "to": "Q3.G",
+          "note": "Conditional gate resistor."
+        },
+        {
+          "from": "U1.GL2",
+          "to": "Q4.G",
+          "note": "Conditional gate resistor."
+        },
+        {
+          "from": "U1.SH1",
+          "to": "OUT_A",
+          "note": ""
+        },
+        {
+          "from": "U1.SH2",
+          "to": "OUT_B",
+          "note": ""
+        },
+        {
+          "from": "U1.SP",
+          "to": "SHUNT_TOP",
+          "note": "Kelvin sense."
+        },
+        {
+          "from": "U1.SN",
+          "to": "GND",
+          "note": "Kelvin sense."
+        },
+        {
+          "from": "C1.A",
+          "to": "U1.VCP",
+          "note": ""
+        },
+        {
+          "from": "C1.B",
+          "to": "VM",
+          "note": ""
+        },
+        {
+          "from": "C2.A",
+          "to": "U1.CPH",
+          "note": ""
+        },
+        {
+          "from": "C2.B",
+          "to": "U1.CPL",
+          "note": ""
+        },
+        {
+          "from": "C3.A",
+          "to": "U1.AVDD",
+          "note": ""
+        },
+        {
+          "from": "C3.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C4.A",
+          "to": "U1.DVDD",
+          "note": ""
+        },
+        {
+          "from": "C4.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C5.plus",
+          "to": "VM",
+          "note": ""
+        },
+        {
+          "from": "C5.minus",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C6.A",
+          "to": "VM",
+          "note": ""
+        },
+        {
+          "from": "C6.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "MCU.VIO",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "U1.nFAULT",
+          "note": ""
+        },
+        {
+          "from": "MCU.control",
+          "to": "U1.control",
+          "note": "Use exact PH/EN or PWM variant and configure sleep/VREF/IDRIVE."
+        },
+        {
+          "from": "U1.VM",
+          "to": "VM",
+          "note": ""
+        },
+        {
+          "from": "U1.GND",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "MCU.DAC_VREF",
+          "to": "U1.VREF",
+          "note": "Host must supply a documented current-reference voltage; otherwise add the reference-divider network."
+        },
+        {
+          "from": "MCU.EN",
+          "to": "U1.nSLEEP",
+          "note": ""
+        },
+        {
+          "from": "R3.A",
+          "to": "U1.IDRIVE",
+          "note": "Conditional resistor programming."
+        },
+        {
+          "from": "R3.B",
+          "to": "GND",
+          "note": "Select supported ground-referenced IDRIVE resistance from table."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Two-device conduction path",
+          "expression": "Pbridge≈Irms^2*(Rhigh_hot+Rlow_hot)",
+          "units": "W",
+          "assumptions": "Excludes shunt, switching and recirculation."
+        },
+        {
+          "name": "Miller drive estimate",
+          "expression": "Igate≈Qgd/tedge",
+          "units": "A",
+          "assumptions": "Driver total charge-pump capacity also matters."
+        },
+        {
+          "name": "Shunt loss",
+          "expression": "Pshunt=Irms^2*Rshunt",
+          "units": "W",
+          "assumptions": "Peak short/stall pulse rating separate."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Assume 12 V motor, 2 A RMS, 5 A stall; each selected FET hot resistance 40 milliohm.",
+          "Assume 20 milliohm shunt and selected FET Qgd=4 nC; desired edge 200 ns."
+        ],
+        "calculations": [
+          "Bridge conduction at2 A: 2^2*(0.04+0.04)=0.32 W.",
+          "Shunt at2 A: 2^2*0.02=80 mW; at5 A stall0.5 W.",
+          "Miller estimate4e-9/200e-9=20 mA; select documented IDRIVE mode and measure."
+        ],
+        "bom": [
+          "4 NMOS packages +1 DRV8701 gate-driver IC",
+          "1 shunt;6 required capacitor roles;1 fault pull-up",
+          "Conditional1 IDRIVE resistor and4 gate resistors"
+        ],
+        "limitations": [
+          "VREF/current-limit network and exact control straps remain application-specific.",
+          "Not an assembly-ready DRV8701 schematic."
+        ]
+      },
+      "checks": [
+        "Enforce non-overlap/dead time through appropriate driver.",
+        "Set current limit from exact datasheet.",
+        "Provide rail energy handling for braking."
+      ],
+      "failure_modes": [
+        "Shoot-through destroys bridge.",
+        "No single flyback diode may be placed directly across a bidirectional motor.",
+        "High-side gate must be driven relative to switching source."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/drv8701.pdf",
+          "title": "TI DRV8701 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Four external NMOS full bridge, charge pump, gate drive, current sensing and dead time"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "two-channel-mosfet-i2c-shifter",
+      "title": "Two-channel discrete I2C level shifter",
+      "aliases": [
+        "BSS138 level shifter",
+        "I2C",
+        "2 MOSFET 4 pullups",
+        "电平转换"
+      ],
+      "purpose": "Translate open-drain SDA and SCL between two positive voltage domains.",
+      "topology": "Two NMOS transistors and four pull-ups for the complete two-channel block; existing resistors count toward four functions.",
+      "applies_when": [
+        "Open-drain buses and supported voltage/edge conditions"
+      ],
+      "do_not_use_when": [
+        "High-speed push-pull buses",
+        "Low-side rail cannot turn MOSFET on adequately"
+      ],
+      "parts": [
+        {
+          "ref": "Q1",
+          "component_class": "nmos",
+          "role": "SDA bidirectional pass device",
+          "quantity": 1,
+          "selection": "Suitable low-VGS conduction, body diode, capacitance and voltage rating.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "Q2",
+          "component_class": "nmos",
+          "role": "SCL bidirectional pass device",
+          "quantity": 1,
+          "selection": "Same selection process.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "SDA low-side pull-up",
+          "quantity": 1,
+          "selection": "Effective resistance includes existing parallel pull-ups.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "SDA high-side pull-up",
+          "quantity": 1,
+          "selection": "Rise time and combined sink current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R3",
+          "component_class": "resistor",
+          "role": "SCL low-side pull-up",
+          "quantity": 1,
+          "selection": "Rise time and combined sink current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R4",
+          "component_class": "resistor",
+          "role": "SCL high-side pull-up",
+          "quantity": 1,
+          "selection": "Rise time and combined sink current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "Q1.G",
+          "to": "VLOW",
+          "note": ""
+        },
+        {
+          "from": "Q1.S",
+          "to": "SDA_LOW",
+          "note": ""
+        },
+        {
+          "from": "Q1.D",
+          "to": "SDA_HIGH",
+          "note": ""
+        },
+        {
+          "from": "Q2.G",
+          "to": "VLOW",
+          "note": ""
+        },
+        {
+          "from": "Q2.S",
+          "to": "SCL_LOW",
+          "note": ""
+        },
+        {
+          "from": "Q2.D",
+          "to": "SCL_HIGH",
+          "note": ""
+        },
+        {
+          "from": "R1.A",
+          "to": "VLOW",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "SDA_LOW",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "VHIGH",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "SDA_HIGH",
+          "note": ""
+        },
+        {
+          "from": "R3.A",
+          "to": "VLOW",
+          "note": ""
+        },
+        {
+          "from": "R3.B",
+          "to": "SCL_LOW",
+          "note": ""
+        },
+        {
+          "from": "R4.A",
+          "to": "VHIGH",
+          "note": ""
+        },
+        {
+          "from": "R4.B",
+          "to": "SCL_HIGH",
+          "note": ""
+        },
+        {
+          "from": "LOW.GND",
+          "to": "HIGH.GND",
+          "note": ""
+        }
+      ],
+      "equations": [
+        {
+          "name": "Single-domain minimum",
+          "expression": "Rmin=(Vpullup-VOLmax)/IOL",
+          "units": "ohm",
+          "assumptions": "For shifter, sink must support current from both domains."
+        },
+        {
+          "name": "Rise-time maximum",
+          "expression": "Rmax=tr/(0.8473*Cbus)",
+          "units": "ohm",
+          "assumptions": "First-order 30-to-70 percent RC relation."
+        },
+        {
+          "name": "Combined low current",
+          "expression": "Isink≈(VLOW-VOL)/Rlow+(VHIGH-VOL)/Rhigh",
+          "units": "A",
+          "assumptions": "Includes MOSFET voltage drop and tolerance in final analysis."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "3.3 V/5 V domains; each bus section100 pF; rise-time target300 ns; VOL budget0.4 V; sink capability3 mA.",
+          "Candidate4.7 kohm resistors on all four pull-up functions."
+        ],
+        "calculations": [
+          "Rmax=300e-9/(0.8473*100e-12)=3541 ohm, so4.7 kohm fails target.",
+          "Candidate3.3 kohm gives estimated280 ns and combined low current=(3.3-.4)/3300+(5-.4)/3300=2.27 mA."
+        ],
+        "bom": [
+          "2 selected NMOS;4 x3.3 kohm candidate pull-ups"
+        ],
+        "limitations": [
+          "Example excludes capacitance/tolerance margin; final MOSFET drop and timing must be checked.",
+          "Resistors already fitted on modules should not be duplicated."
+        ]
+      },
+      "checks": [
+        "Gate/source on low domain; drain on high.",
+        "Confirm clock stretching and powered-off behavior."
+      ],
+      "failure_modes": [
+        "Wrong orientation can clamp the wrong domain.",
+        "Too-small resistors exceed sink capability; too-large resistors miss rise time."
+      ],
+      "sources": [
+        {
+          "url": "https://assets.nexperia.com/documents/application-note/AN10441.pdf",
+          "title": "Nexperia AN10441 I2C level shifting",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Two-line MOSFET level-shifter topology, source/gate orientation and pull-ups"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://www.ti.com/lit/an/slva689/slva689.pdf",
+          "title": "TI SLVA689 I2C pull-up resistor calculation",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Sink-current lower bound and RC rise-time upper bound"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "button-rc-debounce",
+      "title": "Button with pull-up, RC filter and Schmitt input",
+      "aliases": [
+        "button",
+        "debounce",
+        "按键消抖"
+      ],
+      "purpose": "Produce a defined input and reject mechanical bounce.",
+      "topology": "One switch, two resistors and one capacitor; conditional Schmitt-buffer IC plus its bypass.",
+      "applies_when": [
+        "A human-operated low-speed input"
+      ],
+      "do_not_use_when": [
+        "Input timing cannot tolerate filter delay",
+        "Plain CMOS input without hysteresis would receive a slow ramp"
+      ],
+      "parts": [
+        {
+          "ref": "SW1",
+          "component_class": "other",
+          "role": "Mechanical pushbutton",
+          "quantity": 1,
+          "selection": "Contact rating and minimum wetting current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Pull-up/charge path",
+          "quantity": 1,
+          "selection": "Leakage margin, contact current and release delay.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Discharge/contact-current resistor",
+          "quantity": 1,
+          "selection": "Sets press delay and final low level with R1.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "Bounce integrator",
+          "quantity": 1,
+          "selection": "Effective capacitance, leakage and tolerance.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "U1",
+          "component_class": "ic",
+          "role": "Schmitt buffer",
+          "quantity": 1,
+          "selection": "Thresholds at actual supply; omit only if MCU input has adequate hysteresis.",
+          "population": "conditional",
+          "condition": "MCU input lacks a suitable Schmitt characteristic."
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "Buffer supply bypass",
+          "quantity": 1,
+          "selection": "Exact buffer reference recommendation.",
+          "population": "conditional",
+          "condition": "U1 is populated."
+        }
+      ],
+      "nets": [
+        {
+          "from": "VLOGIC",
+          "to": "R1.A",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "FILTER",
+          "note": ""
+        },
+        {
+          "from": "FILTER",
+          "to": "C1.A",
+          "note": ""
+        },
+        {
+          "from": "C1.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "FILTER",
+          "to": "R2.A",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "SW1.A",
+          "note": ""
+        },
+        {
+          "from": "SW1.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "FILTER",
+          "to": "MCU.SCHMITT_IN",
+          "note": "Direct only with verified MCU hysteresis; otherwise U1.A."
+        },
+        {
+          "from": "U1.Y",
+          "to": "MCU.INPUT",
+          "note": "If U1 used."
+        },
+        {
+          "from": "U1.VCC",
+          "to": "VLOGIC",
+          "note": "Conditional."
+        },
+        {
+          "from": "U1.GND",
+          "to": "GND",
+          "note": "Conditional."
+        },
+        {
+          "from": "C2.A",
+          "to": "VLOGIC",
+          "note": "Conditional."
+        },
+        {
+          "from": "C2.B",
+          "to": "GND",
+          "note": "Conditional."
+        },
+        {
+          "from": "FILTER",
+          "to": "U1.A",
+          "note": "Only if external buffer populated; do not also use an unconditioned parallel MCU input."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Pressed final level",
+          "expression": "Vlow=VCC*R2/(R1+R2)",
+          "units": "V",
+          "assumptions": "Must be below guaranteed falling threshold."
+        },
+        {
+          "name": "Press time",
+          "expression": "tpress=(R1||R2)*C*ln((VCC-Vlow)/(VTminus-Vlow))",
+          "units": "s",
+          "assumptions": "Starts fully charged; Vlow<VTminus."
+        },
+        {
+          "name": "Release time",
+          "expression": "trelease=R1*C*ln((VCC-Vlow)/(VCC-VTplus))",
+          "units": "s",
+          "assumptions": "Starts at pressed final voltage."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Example 3.3 V, thresholds assumed1.0 V falling/2.0 V rising; replace with actual guaranteed thresholds.",
+          "R1=100 kohm, R2=22 kohm, effective C1=1 uF; input leakage assumed<=100 nA."
+        ],
+        "calculations": [
+          "Vlow=3.3*22/122=0.595 V.",
+          "Rparallel=18.03 kohm; tpress≈34.2 ms; trelease≈73.3 ms.",
+          "Leakage error at100 kohm <=10 mV."
+        ],
+        "bom": [
+          "1 switch;2 resistors;1 x1 uF effective capacitor",
+          "Conditional1 Schmitt-buffer IC and1 bypass capacitor"
+        ],
+        "limitations": [
+          "Asymmetric delays are intentional in this example.",
+          "Measure actual bounce; tolerances and startup events matter."
+        ]
+      },
+      "checks": [
+        "Verify both press/release delay and final levels.",
+        "Choose contacts compatible with low current."
+      ],
+      "failure_modes": [
+        "RC alone into a plain CMOS input can chatter.",
+        "Large filter values can miss short presses."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/pdf/scea094",
+          "title": "TI SCEA094 Debounce a Switch",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "RC debounce and Schmitt-trigger use"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "relay-coil-diode-zener",
+      "title": "Relay coil with diode/Zener fast-release clamp",
+      "aliases": [
+        "relay",
+        "flyback",
+        "继电器",
+        "solenoid clamp"
+      ],
+      "purpose": "Dissipate a DC coil's stored energy with a chosen release-voltage budget.",
+      "topology": "One NMOS, two gate resistors, one rectifier and one Zener/TVS in series across the coil.",
+      "applies_when": [
+        "DC coil needs quicker release than a plain diode permits"
+      ],
+      "do_not_use_when": [
+        "AC coil",
+        "Reversing H-bridge motor",
+        "An unspecified avalanche rating is being relied on"
+      ],
+      "parts": [
+        {
+          "ref": "K1",
+          "component_class": "load",
+          "role": "DC relay coil",
+          "quantity": 1,
+          "selection": "Known coil voltage/current, inductance and required release behavior.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "Q1",
+          "component_class": "nmos",
+          "role": "Coil low-side switch",
+          "quantity": 1,
+          "selection": "VDS exceeds rail+maximum clamp+overshoot; SOA/hot loss.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Gate drive limiter",
+          "quantity": 1,
+          "selection": "GPIO/driver current and Qg.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Gate-source pulldown",
+          "quantity": 1,
+          "selection": "Leakage and default-off condition.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "D1",
+          "component_class": "diode",
+          "role": "Rectifier in series clamp",
+          "quantity": 1,
+          "selection": "Reverse rating and coil pulse/current.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "D2",
+          "component_class": "diode",
+          "role": "Zener/TVS energy clamp",
+          "quantity": 1,
+          "selection": "Dynamic clamp at coil current, pulse energy and repetition.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "VCOIL",
+          "to": "K1.plus",
+          "note": ""
+        },
+        {
+          "from": "K1.minus",
+          "to": "Q1.D",
+          "note": ""
+        },
+        {
+          "from": "Q1.S",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "MCU.EN",
+          "to": "R1.A",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "Q1.G",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "Q1.G",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "D1.anode",
+          "to": "Q1.D",
+          "note": ""
+        },
+        {
+          "from": "D1.cathode",
+          "to": "D2.cathode",
+          "note": "Common cathodes; normal powered coil cannot forward-conduct through clamp."
+        },
+        {
+          "from": "D2.anode",
+          "to": "VCOIL",
+          "note": "At turn-off, current flows switch node ->D1 ->reverse-breakdown D2 ->coil positive."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Stored magnetic energy",
+          "expression": "Ecoil=0.5*L*Icoil^2",
+          "units": "J",
+          "assumptions": "Linear inductance assumption."
+        },
+        {
+          "name": "Switch stress",
+          "expression": "VDS_peak≈Vrail+VZ_dynamic+VF+Vovershoot",
+          "units": "V",
+          "assumptions": "Use maximum dynamic clamp, not only nominal Zener voltage."
+        },
+        {
+          "name": "Idealized decay",
+          "expression": "t≈L*Icoil/(VZ+VF)",
+          "units": "s",
+          "assumptions": "Ignores winding resistance and changing inductance."
+        },
+        {
+          "name": "Repetitive power budget",
+          "expression": "Pclamp_budget≈Ecoil*frelease",
+          "units": "W",
+          "assumptions": "Energy also dissipates in winding; allocate conservatively."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Illustrative12 V coil,100 mA,100 mH;24 V clamp at assumed relevant current;0.7 V rectifier drop.",
+          "Release rate5/s; provisional60 V switch candidate pending actual clamp/overshoot."
+        ],
+        "calculations": [
+          "E=0.5*0.1*0.1^2=0.5 mJ.",
+          "Ideal clamp peak=12+24+0.7=36.7 V before overshoot.",
+          "Ideal decay≈0.1*0.1/24.7=0.405 ms; repetitive energy budget2.5 mW, initial Zener power2.4 W."
+        ],
+        "bom": [
+          "1 NMOS;2 gate resistors;1 rectifier;1 pulse-rated Zener/TVS;1 relay"
+        ],
+        "limitations": [
+          "Electrical current decay is not mechanical release time.",
+          "Clamp voltage and energy must be measured at temperature."
+        ]
+      },
+      "checks": [
+        "Use relay-maker suppression guidance.",
+        "Place clamp close to coil loop.",
+        "Do not put a plain diode in parallel with this series clamp; it would dominate."
+      ],
+      "failure_modes": [
+        "Wrong diode polarity shorts supply.",
+        "Insufficient switch voltage margin or TVS pulse energy damages parts.",
+        "Suppression alters contact release and life."
+      ],
+      "sources": [
+        {
+          "url": "https://www.te.com/en/products/relays-and-contactors/electromechanical-relays/intersection/relay-coil-suppression-dc-relays.html",
+          "title": "TE Relay Coil Suppression with DC Relays",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Series diode/Zener coil suppression and release dynamics"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://www.ia.omron.com/support/faq/answer/18/faq02129/",
+          "title": "Omron FAQ02129 DC-load surge suppression",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Diode/Zener alternatives, voltage margin and surge power"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ]
+    },
+    {
+      "id": "sensor-divider-adc",
+      "title": "Resistor divider into a sampled ADC",
+      "aliases": [
+        "voltage divider",
+        "battery sense",
+        "ADC",
+        "电阻分压"
+      ],
+      "purpose": "Scale a slow positive voltage into an ADC's recommended range.",
+      "topology": "Two resistors; conditional series protection resistor and filter capacitor; zero transistors.",
+      "applies_when": [
+        "Signal is within known positive limits and loading is acceptable"
+      ],
+      "do_not_use_when": [
+        "Negative, high-energy or hazardous voltage needs isolation/protection",
+        "Divider impedance cannot settle within acquisition time"
+      ],
+      "parts": [
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Upper divider",
+          "quantity": 1,
+          "selection": "Voltage, power, tolerance and source loading.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "Lower divider",
+          "quantity": 1,
+          "selection": "Ratio accuracy and ADC leakage error.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R3",
+          "component_class": "resistor",
+          "role": "ADC series isolation/protection",
+          "quantity": 1,
+          "selection": "Acquisition and injection-current design.",
+          "population": "conditional",
+          "condition": "Needed by ADC reference/protection/filter design."
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "ADC local charge/filter reservoir",
+          "quantity": 1,
+          "selection": "Acquisition/settling, signal bandwidth and driver stability.",
+          "population": "conditional",
+          "condition": "Needed by ADC input model and noise target."
+        }
+      ],
+      "nets": [
+        {
+          "from": "SENSOR.VOUT",
+          "to": "R1.A",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "DIVIDER",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "DIVIDER",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "DIVIDER",
+          "to": "ADC.IN",
+          "note": "Direct if R3 absent; otherwise through R3."
+        },
+        {
+          "from": "R3.A",
+          "to": "DIVIDER",
+          "note": "Conditional."
+        },
+        {
+          "from": "R3.B",
+          "to": "ADC.IN",
+          "note": "Conditional."
+        },
+        {
+          "from": "C1.A",
+          "to": "ADC.IN",
+          "note": "Conditional."
+        },
+        {
+          "from": "C1.B",
+          "to": "GND",
+          "note": "Conditional."
+        },
+        {
+          "from": "SENSOR.GND",
+          "to": "ADC.GND",
+          "note": ""
+        }
+      ],
+      "equations": [
+        {
+          "name": "Scaled voltage",
+          "expression": "VADC=VIN*R2/(R1+R2)",
+          "units": "V",
+          "assumptions": "Unloaded divider; include source impedance and ADC leakage."
+        },
+        {
+          "name": "Divider source impedance",
+          "expression": "Rth=R1*R2/(R1+R2)",
+          "units": "ohm",
+          "assumptions": "Add sensor output and series resistance appropriately."
+        },
+        {
+          "name": "Simple settling bound",
+          "expression": "tacq>=(N+1)*ln(2)*(Rsource+Rswitch)*Csample",
+          "units": "s",
+          "assumptions": "Full-scale first-order step to0.5 LSB; excludes charge reservoir/multiplexer complications."
+        },
+        {
+          "name": "Divider draw",
+          "expression": "Idivider=VIN/(R1+R2)",
+          "units": "A",
+          "assumptions": "Continuous measurement."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Measure0–12 V nominal with possible13.2 V;3.3 V ADC rail; chooseR1=33 kohm/R2=10 kohm, both1%.",
+          "Assumed12-bit ADC sample capacitor10 pF, internal switch1 kohm; actual device must supply these."
+        ],
+        "calculations": [
+          "At13.2 V nominal ratio gives3.070 V; worst ratio withR1 low/R2 high gives about3.118 V.",
+          "Rth=7.674 kohm; ideal minimum acquisition≈13*ln(2)*(8674)*10e-12=0.782 us.",
+          "Divider current at13.2 V≈307 uA."
+        ],
+        "bom": [
+          "R1 33 kohm1%; R2 10 kohm1%; R3/C1 only after device-specific input analysis"
+        ],
+        "limitations": [
+          "ADC full-scale may be below supply.",
+          "Power-off injection, sensor faults and capacitor settling remain unresolved."
+        ]
+      },
+      "checks": [
+        "Verify rail/reference minimum and divider tolerance together.",
+        "Read actual acquisition model and allowable source impedance.",
+        "Check resistor voltage and fault energy."
+      ],
+      "failure_modes": [
+        "High impedance causes code-dependent settling error.",
+        "Powered sensor can back-power an unpowered MCU.",
+        "Absolute maximum is not the ADC's normal measurement range."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/an/spna061/spna061.pdf",
+          "title": "TI SPNA061 ADC Source Impedance",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Source impedance, sampling capacitance and settling"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://developerhelp.microchip.com/xwiki/bin/view/products/data-converters/adc-specs/acquisition-time/",
+          "title": "Microchip ADC Acquisition Time",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Acquisition depends on source, switch and holding capacitance"
+          ],
+          "retrieval_status": "page_read"
+        }
+      ]
+    },
+    {
+      "id": "ldo-and-local-decoupling",
+      "title": "LDO rail and local decoupling",
+      "aliases": [
+        "LDO",
+        "decoupling",
+        "去耦",
+        "稳压"
+      ],
+      "purpose": "Create a regulated rail with the required stability and transient network.",
+      "topology": "One LDO IC, input/output capacitors, enable bias; conditional load-local bypass and bulk capacitance.",
+      "applies_when": [
+        "Input headroom and heat are acceptable"
+      ],
+      "do_not_use_when": [
+        "Large voltage drop/current makes linear dissipation impractical"
+      ],
+      "parts": [
+        {
+          "ref": "U1",
+          "component_class": "ic",
+          "role": "LDO regulator",
+          "quantity": 1,
+          "selection": "Exact fixed-output AP2112 variant example; supply, dropout and reverse behavior.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "LDO input capacitor",
+          "quantity": 1,
+          "selection": "Datasheet-required effective capacitance/ESR at bias.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "LDO stability/output capacitor",
+          "quantity": 1,
+          "selection": "Datasheet-required effective capacitance/ESR.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Enable defined state",
+          "quantity": 1,
+          "selection": "Threshold/leakage and required default; pull high for always-on design.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C3",
+          "component_class": "capacitor",
+          "role": "Load-local high-frequency bypass",
+          "quantity": 1,
+          "selection": "One per indicated supply group according to load datasheet.",
+          "population": "conditional",
+          "condition": "Load's supply pins need additional local bypass."
+        },
+        {
+          "ref": "C4",
+          "component_class": "capacitor",
+          "role": "Transient bulk capacitor",
+          "quantity": 1,
+          "selection": "Load step, regulator response, ESR/ripple.",
+          "population": "conditional",
+          "condition": "Transient droop budget requires it."
+        }
+      ],
+      "nets": [
+        {
+          "from": "VIN",
+          "to": "U1.VIN",
+          "note": ""
+        },
+        {
+          "from": "U1.VOUT",
+          "to": "VRAIL",
+          "note": ""
+        },
+        {
+          "from": "U1.GND",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C1.A",
+          "to": "U1.VIN",
+          "note": ""
+        },
+        {
+          "from": "C1.B",
+          "to": "U1.GND",
+          "note": ""
+        },
+        {
+          "from": "C2.A",
+          "to": "U1.VOUT",
+          "note": ""
+        },
+        {
+          "from": "C2.B",
+          "to": "U1.GND",
+          "note": ""
+        },
+        {
+          "from": "R1.A",
+          "to": "U1.EN",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "VIN",
+          "note": "Always-on example; verify EN allowed range."
+        },
+        {
+          "from": "VRAIL",
+          "to": "LOAD.VCC",
+          "note": ""
+        },
+        {
+          "from": "C3.A",
+          "to": "LOAD.VCC",
+          "note": "Conditional; close to load pins."
+        },
+        {
+          "from": "C3.B",
+          "to": "LOAD.GND",
+          "note": "Conditional."
+        },
+        {
+          "from": "C4.plus",
+          "to": "VRAIL",
+          "note": "Conditional."
+        },
+        {
+          "from": "C4.minus",
+          "to": "GND",
+          "note": "Conditional."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Regulator loss",
+          "expression": "PLDO≈(VIN-VOUT)*ILOAD+VIN*IQ",
+          "units": "W",
+          "assumptions": "Thermal path/ambient must support it."
+        },
+        {
+          "name": "Headroom",
+          "expression": "VIN_min>=VOUT_max+Vdrop_max",
+          "units": "V",
+          "assumptions": "At load and temperature."
+        },
+        {
+          "name": "Transient charge estimate",
+          "expression": "C>=DeltaI*Deltat/DeltaV",
+          "units": "F",
+          "assumptions": "ESR step and regulator response are additional."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Example5 V to3.3 V at100 mA; ignore IQ only for rough thermal estimate.",
+          "AP2112 reference uses1 uF input/output ceramics; verify effective values and chosen variant.",
+          "Load step50 mA lasts20 us before regulator support, allowed droop50 mV."
+        ],
+        "calculations": [
+          "PLDO≈(5-3.3)*0.1=0.17 W.",
+          "Transient estimateC>=0.05*20e-6/0.05=20 uF, before ESR and loop effects."
+        ],
+        "bom": [
+          "1 exact AP2112 LDO; C1/C2 each1 uF effective",
+          "1 enable bias resistor selected from EN leakage",
+          "Conditional local bypass and approximately22 uF effective transient candidate"
+        ],
+        "limitations": [
+          "600 mA headline is not a guarantee this package can dissipate every VIN/VOUT combination.",
+          "Do not replace stability capacitor with an arbitrary remote bulk capacitor."
+        ]
+      },
+      "checks": [
+        "Check capacitor DC-bias derating, layout and regulator stability.",
+        "Separate source pin capacitance from load-local bypass count."
+      ],
+      "failure_modes": [
+        "Overheating leads to shutdown/dropout.",
+        "Wrong capacitor ESR/capacitance can oscillate.",
+        "Reverse-powered output can stress some regulators."
+      ],
+      "sources": [
+        {
+          "url": "https://www.diodes.com/datasheet/download/AP2112.pdf",
+          "title": "Diodes AP2112 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Reference capacitors, dropout, enable and thermal operation"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "single-cell-charger-power-path",
+      "title": "Single-cell charger with a dedicated system power path",
+      "aliases": [
+        "battery charger",
+        "power path",
+        "BQ24074",
+        "边充边用"
+      ],
+      "purpose": "Power a system while charging a compatible single cell with controlled input sharing.",
+      "topology": "One charger/power-path IC; three bypass capacitors, current-setting resistors, timer resistor and cell-temperature sensing. Zero external discrete power switches in this selected architecture.",
+      "applies_when": [
+        "Compatible4.2 V single-cell Li-ion and bounded adapter power"
+      ],
+      "do_not_use_when": [
+        "Multi-cell pack",
+        "LiFePO4 or another termination voltage",
+        "Plain charger BAT pin is assumed to be an independently managed system output"
+      ],
+      "parts": [
+        {
+          "ref": "U1",
+          "component_class": "ic",
+          "role": "Charger and system power-path manager",
+          "quantity": 1,
+          "selection": "BQ24074 exact variant; thermal and input limits.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "IN bypass",
+          "quantity": 1,
+          "selection": "Exact reference capacitance, bias and layout.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "OUT/system bypass",
+          "quantity": 1,
+          "selection": "Exact reference and system load transients.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C3",
+          "component_class": "capacitor",
+          "role": "BAT bypass",
+          "quantity": 1,
+          "selection": "Exact reference and cell wiring.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "ISET fast-charge setting",
+          "quantity": 1,
+          "selection": "KISET/current; include tolerance and battery charge limit.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R2",
+          "component_class": "resistor",
+          "role": "ILIM adapter-current setting",
+          "quantity": 1,
+          "selection": "Worst-case KILIM/Rmin within source capability.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R3",
+          "component_class": "resistor",
+          "role": "Safety timer setting",
+          "quantity": 1,
+          "selection": "Datasheet time constant and required timeout.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "TH1",
+          "component_class": "other",
+          "role": "Battery NTC thermistor",
+          "quantity": 1,
+          "selection": "Correct resistance/curve and physical thermal contact.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R4",
+          "component_class": "resistor",
+          "role": "Termination-current setting",
+          "quantity": 1,
+          "selection": "BQ24074 ITERM equation.",
+          "population": "conditional",
+          "condition": "Use a programmed termination current instead of documented default."
+        },
+        {
+          "ref": "BT1",
+          "component_class": "load",
+          "role": "Protected compatible cell/pack",
+          "quantity": 1,
+          "selection": "Chemistry, charge current and pack protection known.",
+          "population": "required",
+          "condition": "Always for this topology"
+        }
+      ],
+      "nets": [
+        {
+          "from": "ADAPTER.plus",
+          "to": "U1.IN",
+          "note": ""
+        },
+        {
+          "from": "ADAPTER.minus",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "U1.OUT",
+          "to": "SYSTEM.VIN",
+          "note": "System loads use OUT, not an assumed BAT pass-through."
+        },
+        {
+          "from": "U1.BAT",
+          "to": "BT1.plus",
+          "note": ""
+        },
+        {
+          "from": "BT1.minus",
+          "to": "U1.VSS",
+          "note": "Use protected pack terminals; do not bypass protection."
+        },
+        {
+          "from": "R1.A",
+          "to": "U1.ISET",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "R2.A",
+          "to": "U1.ILIM",
+          "note": ""
+        },
+        {
+          "from": "R2.B",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "R3.A",
+          "to": "U1.TMR",
+          "note": ""
+        },
+        {
+          "from": "R3.B",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "TH1.A",
+          "to": "U1.TS",
+          "note": ""
+        },
+        {
+          "from": "TH1.B",
+          "to": "U1.VSS",
+          "note": "Use exact TS network; thermistor placement matters."
+        },
+        {
+          "from": "U1.CE",
+          "to": "U1.VSS",
+          "note": "Enable example."
+        },
+        {
+          "from": "U1.EN1",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "U1.EN2",
+          "to": "ADAPTER.plus",
+          "note": "Fixed resistor-limit mode; verify legal input logic/power-off states."
+        },
+        {
+          "from": "C1.A",
+          "to": "U1.IN",
+          "note": ""
+        },
+        {
+          "from": "C1.B",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "C2.A",
+          "to": "U1.OUT",
+          "note": ""
+        },
+        {
+          "from": "C2.B",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "C3.A",
+          "to": "U1.BAT",
+          "note": ""
+        },
+        {
+          "from": "C3.B",
+          "to": "U1.VSS",
+          "note": ""
+        },
+        {
+          "from": "R4.A",
+          "to": "U1.ITERM",
+          "note": "Conditional."
+        },
+        {
+          "from": "R4.B",
+          "to": "U1.VSS",
+          "note": "Conditional; follow BQ24074 variant."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Fast charge setting",
+          "expression": "RISET=KISET/ICHG",
+          "units": "ohm",
+          "assumptions": "Use current revision's factor and tolerance."
+        },
+        {
+          "name": "Input limit guarantee",
+          "expression": "RILIM_min>=KILIM_max/Iinput_allowed",
+          "units": "ohm",
+          "assumptions": "Input budget includes system plus charging."
+        },
+        {
+          "name": "Linear heat estimate",
+          "expression": "P≈(VIN-VBAT)*IBAT+(VIN-VOUT)*ISYS",
+          "units": "W",
+          "assumptions": "Approximate; add IQ and actual path loss."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Example5 V adapter can supply500 mA; system100 mA;4.2 V cell permits500 mA target.",
+          "BQ2407x typical KISET890 A-ohm; KILIM maximum1720 A-ohm in cited table; use correct range."
+        ],
+        "calculations": [
+          "TypicalRISET=890/0.5=1.78 kohm.",
+          "RILIM3.48 kohm1% gives worst resistor3445.2 ohm and bound1720/3445.2=499 mA.",
+          "Input sharing can reduce battery current below requested500 mA; at300 mA charge, VBAT3.7 V, VOUT4.4 V estimated heat0.45 W."
+        ],
+        "bom": [
+          "1 BQ24074;3 reference capacitors;ISET1.78 kohm;ILIM3.48 kohm1%",
+          "Timer resistor and NTC selected from battery/time requirements;ITERM optional"
+        ],
+        "limitations": [
+          "No USB current permission is established by this circuit.",
+          "Pack protection and system regulator are separate design tasks."
+        ]
+      },
+      "checks": [
+        "Check termination despite system activity.",
+        "Follow TS, timer, exposed-pad and capacitor guidance.",
+        "Do not substitute another BQ2407x column."
+      ],
+      "failure_modes": [
+        "Wrong chemistry/termination voltage damages cell.",
+        "System on BAT can defeat simple-charger termination assumptions.",
+        "Power-path IC still has thermal/input current constraints."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/bq24072.pdf",
+          "title": "TI BQ2407x datasheet Rev N",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BQ24074 power-path connections, current programming, battery temperature and termination"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://www.ti.com/lit/ug/sluu332/sluu332.pdf",
+          "title": "TI SLUU332 Power-Path Li-Ion Charger Selection",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "System/charge current separation and power-path behavior"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "open-drain-pullup",
+      "title": "Open-drain interrupt or shared-low signal",
+      "aliases": [
+        "open drain",
+        "interrupt pullup",
+        "开漏上拉"
+      ],
+      "purpose": "Give a sink-only signal a valid high state.",
+      "topology": "One pull-up resistor per signal; zero added discrete transistors when outputs are integrated.",
+      "applies_when": [
+        "All attached outputs are compatible open-drain/collector and voltage-rated"
+      ],
+      "do_not_use_when": [
+        "Push-pull outputs would contend",
+        "Powered-off tolerance is unknown"
+      ],
+      "parts": [
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Pull-up",
+          "quantity": 1,
+          "selection": "Low-state sink current versus leakage and rise time.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "Intentional filter",
+          "quantity": 1,
+          "selection": "Only if timing/input hysteresis permits extra capacitance.",
+          "population": "conditional",
+          "condition": "Noise filtering explicitly requires it."
+        }
+      ],
+      "nets": [
+        {
+          "from": "R1.A",
+          "to": "VLOGIC",
+          "note": ""
+        },
+        {
+          "from": "R1.B",
+          "to": "SIGNAL",
+          "note": ""
+        },
+        {
+          "from": "DEVICE.OD_OUT",
+          "to": "SIGNAL",
+          "note": ""
+        },
+        {
+          "from": "MCU.INPUT",
+          "to": "SIGNAL",
+          "note": ""
+        },
+        {
+          "from": "DEVICE.GND",
+          "to": "MCU.GND",
+          "note": ""
+        },
+        {
+          "from": "C1.A",
+          "to": "SIGNAL",
+          "note": "Conditional."
+        },
+        {
+          "from": "C1.B",
+          "to": "GND",
+          "note": "Conditional."
+        }
+      ],
+      "equations": [
+        {
+          "name": "Low-current bound",
+          "expression": "Rmin=(Vpullup-VOLmax)/IOL",
+          "units": "ohm",
+          "assumptions": "All enabled sinks must meet it."
+        },
+        {
+          "name": "Rise bound",
+          "expression": "Rmax=tr/(0.8473*Ctotal)",
+          "units": "ohm",
+          "assumptions": "30-to70 percent first-order rise."
+        },
+        {
+          "name": "Leakage high level",
+          "expression": "Vhigh≈Vpullup-Ileak_total*Rpullup",
+          "units": "V",
+          "assumptions": "Compare with guaranteed VIH."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "3.3 V, total line100 pF, allowed30-to70 rise1 us, sink2 mA atVOL0.4 V;total leakage5 uA."
+        ],
+        "calculations": [
+          "Rmin=(3.3-.4)/.002=1450 ohm;Rmax=1e-6/(.8473*100e-12)=11.8 kohm.",
+          "Candidate4.7 kohm: rise≈398 ns;low current≈0.617 mA;leakage drop23.5 mV."
+        ],
+        "bom": [
+          "1 x4.7 kohm candidate;no filter capacitor in example"
+        ],
+        "limitations": [
+          "Leakage and capacitance include connectors, traces and powered-off devices.",
+          "This does not grant voltage translation capability."
+        ]
+      },
+      "checks": [
+        "Check open-drain declaration for every pin.",
+        "Do not duplicate parallel module pull-ups unknowingly."
+      ],
+      "failure_modes": [
+        "No pull-up leaves high state floating.",
+        "Pull-up to excessive voltage damages unprotected input."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/an/slva689/slva689.pdf",
+          "title": "TI SLVA689 I2C pull-up resistor calculation",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Sink-current lower bound and RC rise-time upper bound"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    },
+    {
+      "id": "opamp-adc-buffer",
+      "title": "Unity-gain sensor buffer before an ADC",
+      "aliases": [
+        "op amp buffer",
+        "ADC driver",
+        "运放缓冲"
+      ],
+      "purpose": "Reduce sensor source loading while driving an ADC input network.",
+      "topology": "One unity-gain-stable op-amp IC with local bypass; conditional output isolation resistor and ADC reservoir capacitor.",
+      "applies_when": [
+        "Sensor common mode and output swing fit amplifier supply"
+      ],
+      "do_not_use_when": [
+        "A rail-to-rail label is assumed to mean zero headroom at every load",
+        "Unverified capacitive load may destabilize amplifier"
+      ],
+      "parts": [
+        {
+          "ref": "U1",
+          "component_class": "ic",
+          "role": "Unity-gain-stable buffer",
+          "quantity": 1,
+          "selection": "OPA320 candidate; common mode, swing, settling, noise and bias.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "C1",
+          "component_class": "capacitor",
+          "role": "Local amplifier bypass",
+          "quantity": 1,
+          "selection": "Datasheet supply reference and PCB placement.",
+          "population": "required",
+          "condition": "Always for this topology"
+        },
+        {
+          "ref": "R1",
+          "component_class": "resistor",
+          "role": "Output isolation/ADC filter resistor",
+          "quantity": 1,
+          "selection": "Stability, ADC acquisition and bandwidth.",
+          "population": "conditional",
+          "condition": "ADC capacitance/stability analysis calls for isolation."
+        },
+        {
+          "ref": "C2",
+          "component_class": "capacitor",
+          "role": "ADC charge reservoir",
+          "quantity": 1,
+          "selection": "ADC kickback, signal settling and amplifier capacitive load.",
+          "population": "conditional",
+          "condition": "ADC input model requires local reservoir."
+        }
+      ],
+      "nets": [
+        {
+          "from": "SENSOR.OUT",
+          "to": "U1.INplus",
+          "note": ""
+        },
+        {
+          "from": "U1.OUT",
+          "to": "U1.INminus",
+          "note": "Local unity-gain feedback before series output resistor."
+        },
+        {
+          "from": "U1.OUT",
+          "to": "ADC.IN",
+          "note": "Direct only if R1 absent and stable."
+        },
+        {
+          "from": "R1.A",
+          "to": "U1.OUT",
+          "note": "Conditional."
+        },
+        {
+          "from": "R1.B",
+          "to": "ADC.IN",
+          "note": "Conditional."
+        },
+        {
+          "from": "C2.A",
+          "to": "ADC.IN",
+          "note": "Conditional."
+        },
+        {
+          "from": "C2.B",
+          "to": "GND",
+          "note": "Conditional."
+        },
+        {
+          "from": "U1.Vplus",
+          "to": "VANALOG",
+          "note": ""
+        },
+        {
+          "from": "U1.Vminus",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "C1.A",
+          "to": "VANALOG",
+          "note": ""
+        },
+        {
+          "from": "C1.B",
+          "to": "GND",
+          "note": ""
+        },
+        {
+          "from": "SENSOR.GND",
+          "to": "ADC.GND",
+          "note": ""
+        }
+      ],
+      "equations": [
+        {
+          "name": "Ideal DC gain",
+          "expression": "VOUT≈VIN",
+          "units": "V/V",
+          "assumptions": "Within common-mode/output swing and loop accuracy."
+        },
+        {
+          "name": "Filter pole",
+          "expression": "fc=1/(2*pi*Rseries*Creservoir)",
+          "units": "Hz",
+          "assumptions": "Approximate; amplifier and ADC dynamics additional."
+        },
+        {
+          "name": "Full-scale RC settling",
+          "expression": "t≈(N+1)*ln(2)*Rseries*Creservoir",
+          "units": "s",
+          "assumptions": "Ideal source and first-order0.5-LSB settling."
+        }
+      ],
+      "worked_example": {
+        "assumptions": [
+          "Illustrative12-bit ADC,47 ohm output resistor,1 nF reservoir; chosen amplifier/reference must tolerate resulting load.",
+          "Sensor is slow and within legal common mode; extra settling margin still needed."
+        ],
+        "calculations": [
+          "fc≈1/(2*pi*47*1e-9)=3.39 MHz.",
+          "IdealRC full-scale settling≈13*ln(2)*47e-9=0.424 us."
+        ],
+        "bom": [
+          "1 OPA320 candidate;1 local bypass",
+          "ConditionalR1=47 ohm andC2=1 nF candidates"
+        ],
+        "limitations": [
+          "Values are analytical examples, not OPA320 recommended universal output network.",
+          "Amplifier loop settling, ADC sampling kickback and layout require simulation/measurement."
+        ]
+      },
+      "checks": [
+        "Verify unity-gain stability, input range and loaded output swing.",
+        "Check ADC sample rate/acquisition time and noise."
+      ],
+      "failure_modes": [
+        "Capacitive instability corrupts readings.",
+        "Rail clipping or input protection current produces nonlinear error."
+      ],
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/opa320.pdf",
+          "title": "TI OPA320 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Unity-gain buffer, supply bypass, capacitive-load isolation and ADC driving"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://www.ti.com/lit/an/spna061/spna061.pdf",
+          "title": "TI SPNA061 ADC Source Impedance",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Source impedance, sampling capacitance and settling"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ]
+    }
+  ]
+}

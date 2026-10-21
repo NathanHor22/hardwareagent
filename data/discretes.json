@@ -1,0 +1,638 @@
+{
+  "schema_version": 1,
+  "domain": "discretes",
+  "reviewed_on": "2026-10-21",
+  "components": [
+    {
+      "id": "aos-ao3400a",
+      "name": "AO3400A",
+      "manufacturer": "Alpha & Omega Semiconductor",
+      "entity_type": "exact_part",
+      "category": "nmos",
+      "description": "Small N-channel MOSFET candidate for low-side control.",
+      "aliases": [
+        "AO3400A N-MOS"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "absolute_vds": "30 V",
+        "absolute_vgs": "±12 V",
+        "rds_on_2v5": "48 milliohm maximum at VGS=2.5 V, ID=3 A, TJ=25 C"
+      },
+      "interfaces": [
+        "gate",
+        "drain",
+        "source"
+      ],
+      "package_notes": "SOT23; verify A suffix and actual vendor footprint.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "AO3400A",
+          "AO3400A 数据手册",
+          "AO3400A 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Source to low reference and drain to load return in a low-side topology."
+        ],
+        "required_external_parts": [
+          "Calculated gate resistor and gate-source bias",
+          "Clamp if load is inductive"
+        ],
+        "pitfalls": [
+          "Threshold voltage does not prove low RDS(on).",
+          "Headline current depends on gate drive, copper, SOA and heat."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
+          "title": "AOS AO3400A datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "RDS(on) at specified VGS, gate limits and charge"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "aos-ao3401a",
+      "name": "AO3401A",
+      "manufacturer": "Alpha & Omega Semiconductor",
+      "entity_type": "exact_part",
+      "category": "pmos",
+      "description": "Small P-channel MOSFET candidate for positive-rail switching.",
+      "aliases": [],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "absolute_vds": "-30 V",
+        "absolute_vgs": "±12 V",
+        "rds_on_minus4v5": "60 milliohm maximum at VGS=-4.5 V, ID=-3.5 A, TJ=25 C"
+      },
+      "interfaces": [
+        "gate",
+        "drain",
+        "source"
+      ],
+      "package_notes": "SOT23; source/drain/body-diode orientation must be verified.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "AO3401A",
+          "AO3401A 数据手册",
+          "AO3401A 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "High-side example uses source at supply; pull gate toward source to turn off."
+        ],
+        "required_external_parts": [
+          "Gate-source pull-up",
+          "Level shifter and gate current limit as required",
+          "Conditional gate clamp"
+        ],
+        "pitfalls": [
+          "One PMOS is not bidirectional off-state isolation.",
+          "Check negative VGS and inrush SOA."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.aosmd.com/res/data_sheets/AO3401A.pdf",
+          "title": "AOS AO3401A Rev3.1 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "P-channel identity, ratings, RDS(on) test conditions and package"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "onsemi-2n3904",
+      "name": "2N3904",
+      "manufacturer": "onsemi",
+      "entity_type": "exact_part",
+      "category": "bjt",
+      "description": "General-purpose NPN usable for small saturated low-side or level-shift stages.",
+      "aliases": [
+        "2N3904 NPN"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "type": "NPN",
+        "saturation_test": "IC=50 mA and IB=5 mA: VCE(sat) maximum0.3 V, VBE(sat) maximum0.95 V"
+      },
+      "interfaces": [
+        "base",
+        "collector",
+        "emitter"
+      ],
+      "package_notes": "TO-92 in cited 2N3903/2N3904 sheet; other variants/vendors require separate package checks.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "2N3904",
+          "2N3904 数据手册",
+          "2N3904 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use a base resistor; select base current using saturation test conditions."
+        ],
+        "required_external_parts": [
+          "Base-current limiter",
+          "Off-state bleed when needed",
+          "Flyback network for coil"
+        ],
+        "pitfalls": [
+          "Do not use small-signal hFE as saturated-switch forced beta.",
+          "GPIO must supply base current and meet VOH."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf",
+          "title": "onsemi 2N3903/2N3904 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "2N3904 saturation test conditions and ratings"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "onsemi-bss138",
+      "name": "BSS138",
+      "manufacturer": "onsemi",
+      "entity_type": "exact_part",
+      "category": "nmos",
+      "description": "Small-signal N-channel MOSFET relevant to low-current level-shifting topologies.",
+      "aliases": [
+        "BSS138 level shifter"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "absolute_vds": "50 V",
+        "rds_on_4v5": "6 ohm maximum at VGS=4.5 V and ID=0.22 A",
+        "absolute_vgs": "±20 V"
+      },
+      "interfaces": [
+        "gate",
+        "drain",
+        "source"
+      ],
+      "package_notes": "SOT-23-3 in cited sheet; do not assume another vendor's pin map.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "BSS138",
+          "BSS138 数据手册",
+          "BSS138 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "For the two-domain I2C topology, gate/source connect to the lower-voltage side as specified in the application note."
+        ],
+        "required_external_parts": [
+          "Pull-up network on both bus domains"
+        ],
+        "pitfalls": [
+          "A familiar BSS138 board does not guarantee all low-voltage or high-speed buses work.",
+          "Datasheet RDS(on) maximum is specified at4.5 V, not arbitrary lower VGS."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf",
+          "title": "onsemi BSS138 Rev7 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "N-channel identity, SOT23 and resistance/voltage conditions"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://assets.nexperia.com/documents/application-note/AN10441.pdf",
+          "title": "Nexperia AN10441 I2C level shifting",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Two-line MOSFET level-shifter topology, source/gate orientation and pull-ups"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ti-sn74lvc1g17",
+      "name": "SN74LVC1G17",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "schmitt_buffer",
+      "description": "Single non-inverting Schmitt-trigger buffer for slow or noisy logic edges.",
+      "aliases": [
+        "74LVC1G17"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "recommended_supply": "1.65 V to5.5 V",
+        "logic_function": "Y=A with Schmitt-trigger input"
+      },
+      "interfaces": [
+        "A input",
+        "Y output"
+      ],
+      "package_notes": "Multiple packages; full order code determines footprint.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "SN74LVC1G17",
+          "SN74LVC1G17 数据手册",
+          "SN74LVC1G17 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "RC-filtered signal feeds A; Y feeds compatible host input."
+        ],
+        "required_external_parts": [
+          "Local bypass capacitor",
+          "RC input network when debounce is required"
+        ],
+        "pitfalls": [
+          "Use actual rising/falling thresholds and leakage in RC calculations.",
+          "Do not infer output voltage compatibility from input tolerance."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf",
+          "title": "TI SN74LVC1G17 RevY datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Supply, input hysteresis, function and packages"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ti-opa320",
+      "name": "OPA320",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "operational_amplifier",
+      "description": "Unity-gain-stable operational amplifier candidate for buffering sensors and ADC networks.",
+      "aliases": [
+        "OPA320 buffer"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "function": "Rail-to-rail input/output CMOS operational amplifier; operating headroom remains load-dependent"
+      },
+      "interfaces": [
+        "IN+",
+        "IN-",
+        "OUT"
+      ],
+      "package_notes": "Select exact package and suffix; shutdown versions differ.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "OPA320",
+          "OPA320 数据手册",
+          "OPA320 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Unity-gain buffer connects OUT to IN-; sensor feeds IN+."
+        ],
+        "required_external_parts": [
+          "Supply bypass",
+          "Output isolation/ADC reservoir when analysis requires"
+        ],
+        "pitfalls": [
+          "Capacitive load can destabilize a buffer.",
+          "Check common mode, loaded output swing, noise and acquisition settling."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/opa320.pdf",
+          "title": "TI OPA320 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Unity-gain buffer, supply bypass, capacitive-load isolation and ADC driving"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ti-drv8701",
+      "name": "DRV8701",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "motor_gate_driver",
+      "description": "Full-bridge gate driver for four external N-channel power MOSFETs.",
+      "aliases": [
+        "DRV8701E",
+        "DRV8701P"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "external_power_switches": "Four NMOS switches",
+        "function": "Brushed DC full-bridge gate drive with charge pump and current sensing"
+      },
+      "interfaces": [
+        "gate outputs",
+        "PH/EN or PWM variant",
+        "current sense",
+        "fault"
+      ],
+      "package_notes": "Select exact DRV8701E/P variant and package.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "DRV8701",
+          "DRV8701 数据手册",
+          "DRV8701 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Driver gate outputs operate four external switches; use documented charge-pump and sensing networks."
+        ],
+        "required_external_parts": [
+          "4 power NMOS",
+          "Charge-pump and bypass capacitors",
+          "Shunt and valid VREF",
+          "Control/fault networks"
+        ],
+        "pitfalls": [
+          "One IC plus four discrete MOSFETs; internal driver transistors are not extra BOM packages.",
+          "High-side NMOS gates cannot be driven as ground-referenced GPIOs."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/drv8701.pdf",
+          "title": "TI DRV8701 datasheet",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "Four external NMOS full bridge, charge pump, gate drive, current sensing and dead time"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "ti-bq24074",
+      "name": "BQ24074",
+      "manufacturer": "Texas Instruments",
+      "entity_type": "exact_part",
+      "category": "battery_charger",
+      "description": "Single-cell linear charger with a separate system power path.",
+      "aliases": [
+        "bq24074"
+      ],
+      "ecosystem_tags": [
+        "circuit-support",
+        "china_sourcing_candidate"
+      ],
+      "specs": {
+        "cell_termination": "4.2 V Li-ion/Li-polymer application",
+        "function": "System OUT and battery BAT paths with input-current sharing"
+      },
+      "interfaces": [
+        "IN",
+        "OUT",
+        "BAT",
+        "TS",
+        "ISET",
+        "ILIM",
+        "TMR"
+      ],
+      "package_notes": "Use BQ24074 column and exact QFN package drawing, including exposed pad.",
+      "sourcing": {
+        "channels": [
+          "Manufacturer or authorized distributor",
+          "LCSC exact-code search; stock not checked",
+          "China marketplace discovery; verify manufacturer and full code"
+        ],
+        "search_terms": [
+          "BQ24074",
+          "BQ24074 数据手册",
+          "BQ24074 原装"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "System takes power from OUT; compatible protected cell connects to BAT."
+        ],
+        "required_external_parts": [
+          "IN/OUT/BAT capacitors",
+          "Charge/input/timer programming",
+          "Temperature sensing",
+          "Pack protection appropriate to cell"
+        ],
+        "pitfalls": [
+          "Power path is distinct from a simple charger BAT load connection.",
+          "Thermal/input limits can reduce charge current; chemistry and termination must match."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/bq24072.pdf",
+          "title": "TI BQ2407x datasheet Rev N",
+          "kind": "manufacturer_datasheet",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "BQ24074 power-path connections, current programming, battery temperature and termination"
+          ],
+          "retrieval_status": "document_text_read"
+        },
+        {
+          "url": "https://www.ti.com/lit/ug/sluu332/sluu332.pdf",
+          "title": "TI SLUU332 Power-Path Li-Ion Charger Selection",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-10-21",
+          "supports": [
+            "System/charge current separation and power-path behavior"
+          ],
+          "retrieval_status": "document_text_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Read manufacturer marking and exact package; record the actual specimen."
+        ],
+        "ambiguities": [
+          "Common short markings do not establish manufacturer, revision, authenticity or pinout."
+        ],
+        "requires_confirmation": true
+      }
+    }
+  ],
+  "connection_patterns": []
+}

@@ -1,0 +1,325 @@
+{
+  "release": "0.6.0",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "ec888ca5bf0ff107d6b8d4f2e88fdc41619b0df31357df30364d4359fb7d932d",
+      "bytes": 624
+    },
+    {
+      "path": "agents/openai.yaml",
+      "sha256": "4b1509435e6b00582cf03a4976941fdb4249315ba4ad54f67d4f8a5b86659f8e",
+      "bytes": 115
+    },
+    {
+      "path": "data/board-profiles.json",
+      "sha256": "a4d92b2adbe05cf53083cacb6e16ba1b3040b3cd949b077e54e9a296d9c5a712",
+      "bytes": 74073
+    },
+    {
+      "path": "data/build-recipes.json",
+      "sha256": "b4a43188fac12e5020be91c77e46dda7a5f3e7a94f51f62b29104b1de1bfb66b",
+      "bytes": 12971
+    },
+    {
+      "path": "data/catalog-audit.json",
+      "sha256": "161d74744ed693789cfe60531d7aac8be7e6ac5829176f90af0f1dc1e7152378",
+      "bytes": 12672
+    },
+    {
+      "path": "data/circuit-blocks.json",
+      "sha256": "863c9ecebb5b70a82e375a1926292a3dd083e3f87673ec09ae47760923b9b191",
+      "bytes": 98429
+    },
+    {
+      "path": "data/discretes.json",
+      "sha256": "839e009cee97cf19050eebe7c532cbc38a96c4395d6baf10b7ea00687ab37721",
+      "bytes": 21797
+    },
+    {
+      "path": "data/engineering-checklists.json",
+      "sha256": "40531e7c17e120b4a4d84fc1c419d538ca38d87a144a6d2fe4169b7c8cbc1461",
+      "bytes": 33023
+    },
+    {
+      "path": "data/expansion-parts.json",
+      "sha256": "06e2e20ab0379896a94d90eb7be52a4dd3dcd4455d7c90665ee7bc7eaa07d868",
+      "bytes": 11675
+    },
+    {
+      "path": "data/finished-devices.json",
+      "sha256": "837da10ed95f183834a1e4ab8a84b92daf4c75a91f674c5f59b2158126958e83",
+      "bytes": 83263
+    },
+    {
+      "path": "data/power-interfaces.json",
+      "sha256": "4c993663330a2c2c6e60a125bfc3a5b58925c86d739bcf397a98c06889d135e7",
+      "bytes": 109546
+    },
+    {
+      "path": "data/processors.json",
+      "sha256": "dcc15e6f902cba150def82cd3ad9e07bc4b16513963489243e489ff31e9ab3f2",
+      "bytes": 119351
+    },
+    {
+      "path": "data/sensors-modules.json",
+      "sha256": "7927dce50b13f45f5b11a2e353b152be8574bba4b2b02a3cc68acd0d3a3634f2",
+      "bytes": 111937
+    },
+    {
+      "path": "data/source-registry.json",
+      "sha256": "cb58510b4fbaeacd1e944f95ae5ca3749c2ac3f110cf65527484e4972a54246e",
+      "bytes": 72750
+    },
+    {
+      "path": "data/specialty.json",
+      "sha256": "bd9e3356c3b42c18f1d25d6af273c2ff574c61c1b706d8b23e9c4ba640943694",
+      "bytes": 43358
+    },
+    {
+      "path": "data/taxonomy.json",
+      "sha256": "2e0148c9ac491453c827374181e0008ef2aedb866dc46436781d32a82eb21b88",
+      "bytes": 8364
+    },
+    {
+      "path": "mcp.camera-approvals.example.toml",
+      "sha256": "627af90476da736b31f6d8b2343b2a7b1eb15e39978aa363999a75003c4dc149",
+      "bytes": 1602
+    },
+    {
+      "path": "mcp.codex.example.toml",
+      "sha256": "29ab0c843637b63f476b2286ff1898f61ab3460649f8d04f82337e0db3cf205f",
+      "bytes": 606
+    },
+    {
+      "path": "mcp.example.json",
+      "sha256": "7b1a07a69fb12fcdf87b97ed7479885bd1d4655b49480b419f2a542e3a769ff4",
+      "bytes": 328
+    },
+    {
+      "path": "README.md",
+      "sha256": "ae856359ffc2192a8e4da0f268cd93df90bb169610179c0ee92c363e4006dc8d",
+      "bytes": 8390
+    },
+    {
+      "path": "references/bench-coach.md",
+      "sha256": "12c1bd68f44ff081796af29f0e918e34b77b2d31b7056a161906628f872d0d24",
+      "bytes": 3591
+    },
+    {
+      "path": "references/bench-vision.md",
+      "sha256": "a47cfd9dd83c7e8526cf14b77cab47be243eff6c7b6d3703a03fa4a262ce1d15",
+      "bytes": 9818
+    },
+    {
+      "path": "references/buffered-camera.md",
+      "sha256": "699aa5710c960c3814ec7ccfc50979e57953b88d86fc9fd687698a7f9a66e21f",
+      "bytes": 4598
+    },
+    {
+      "path": "references/catalogue-index.md",
+      "sha256": "24aedac5f04e3b79c91fdfc125695c7fe6a9b4adf70fe1f59605ed1171663a3d",
+      "bytes": 14024
+    },
+    {
+      "path": "references/connection-design.md",
+      "sha256": "2ffdbff6c79544505b868ac210cbe8599a6a38d3d87d1552200d39055adc8e17",
+      "bytes": 7477
+    },
+    {
+      "path": "references/data-contract.md",
+      "sha256": "c5cdb980790e1ba68704c2b5490ee76f89d5be09ae6b8d0bd4ce8b6a73bad0d3",
+      "bytes": 11672
+    },
+    {
+      "path": "references/discrete-circuit-design.md",
+      "sha256": "ba82d40ad66b78b328491f6020a30faef2c7ec952f09ec6de2f5b5f744e0b891",
+      "bytes": 8969
+    },
+    {
+      "path": "references/engineering-tools.md",
+      "sha256": "c617717532b7819b8d1325bce688bb634ffef7328709a3447b9d57fd743ddcd2",
+      "bytes": 13535
+    },
+    {
+      "path": "references/gpio-and-expansion.md",
+      "sha256": "2f0ce5d6e513f8655e797d90793bdf34ab190850aea3347cb2f7e7a8eb075fd3",
+      "bytes": 15327
+    },
+    {
+      "path": "references/mechanical-integration.md",
+      "sha256": "c63df5f4844e036a4fccb65acf3c1ca3c9289860e2849a409a011e205353b724",
+      "bytes": 8748
+    },
+    {
+      "path": "references/power-interfaces.md",
+      "sha256": "74a68ee8ebf707dc503e59136dd3c49c8aec5701c5fa1abca142f9fd0174f2ce",
+      "bytes": 7795
+    },
+    {
+      "path": "references/processors.md",
+      "sha256": "0033d4cd2be5231e0ae0afecdefe21e8c156199684d5b1f7ecb2c3dd458d3a87",
+      "bytes": 7252
+    },
+    {
+      "path": "references/project-engineering.md",
+      "sha256": "da5ae92574e975f0d78141d37b308955deee6b57e41fcc8d9466f55839a0947c",
+      "bytes": 21477
+    },
+    {
+      "path": "references/research-method.md",
+      "sha256": "34e289c791bfab86ba2ba0fb23da80015edafbc33275384c37f637775f9325cf",
+      "bytes": 6181
+    },
+    {
+      "path": "references/runtime.md",
+      "sha256": "4dfd2d7a9be8dc58524c547927ab73cccc6bd15187e7f455b88e4c67d4730b70",
+      "bytes": 8060
+    },
+    {
+      "path": "references/sensors-modules.md",
+      "sha256": "b1afdd2c8638f2388af491ba8fcad1ec8093db35a4a5adbe961647cb54974eb0",
+      "bytes": 17299
+    },
+    {
+      "path": "references/specialty.md",
+      "sha256": "8712e66a22493739f96aa97b8a1e5c7421738f1cc688fb26e98bcd3315358832",
+      "bytes": 5424
+    },
+    {
+      "path": "references/voice-workbench.md",
+      "sha256": "2be0b8abca2884d96fc349392145007eefbbdb1f0bf018fe0dd1bb12a1046467",
+      "bytes": 9026
+    },
+    {
+      "path": "release.json",
+      "sha256": "166a47da731fd059ea9210209c617de96eed146726ea5fef7fccb6515b8e3941",
+      "bytes": 6707
+    },
+    {
+      "path": "requirements-camera.txt",
+      "sha256": "1f542dc1a1e3df5df1800f32ed0e3aa2f273d1c0d5f20ffe36244f083d92098c",
+      "bytes": 120
+    },
+    {
+      "path": "requirements-mcp.txt",
+      "sha256": "b2a3a41cb92969a57ba10746218731ed453fe6528322ddda667df989ac494035",
+      "bytes": 11
+    },
+    {
+      "path": "scripts/bench_camera.py",
+      "sha256": "1c66bdc8df222b101b4a970bc37bc73c64cf4444b050263e43a6ad3c309e3c8a",
+      "bytes": 23429
+    },
+    {
+      "path": "scripts/bench_session.py",
+      "sha256": "3bc2830ebe61c5884978296ab28b1449c45cbbd943a61ac79a7b5579443338d7",
+      "bytes": 16735
+    },
+    {
+      "path": "scripts/buffer_camera.py",
+      "sha256": "b089be887ab69c3c76bde7988f8797005e9bf28f66eba4457d51380e67ff7fde",
+      "bytes": 37590
+    },
+    {
+      "path": "scripts/device_knowledge.py",
+      "sha256": "54d8830fe1817234247d8511b248f623391751eed8bc3b14d0dca245041519f5",
+      "bytes": 7379
+    },
+    {
+      "path": "scripts/engineering.py",
+      "sha256": "e70eba46fb6f5d290c26e8cd748fcf9ae8b1fd84e83ce2dd2dfd32b70819024f",
+      "bytes": 26821
+    },
+    {
+      "path": "scripts/hardware_agent.py",
+      "sha256": "6a618288e263affa5bcf2e17aa49a730a8922271457e1e214d12ce532a429186",
+      "bytes": 51563
+    },
+    {
+      "path": "scripts/mcp_server.py",
+      "sha256": "1c92961cce7ed72317b471c3c1a7c0170d583babda73ab8c933a71c1b94191c0",
+      "bytes": 21898
+    },
+    {
+      "path": "scripts/rebuild_index.py",
+      "sha256": "a5992ed3ae524be6c68e2e53cd06e0460eab40ced4dc2829e3373b9faa0f811a",
+      "bytes": 5845
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "9f718e85ac4f4b61946d00fdf35d04e64428302be688a330d95188d1ef56e6ef",
+      "bytes": 14773
+    },
+    {
+      "path": "START-HERE.md",
+      "sha256": "33d0754b1f283e339810e7eaa2010ee0672aee0673dfa4b98338efb4691eb9ca",
+      "bytes": 7056
+    },
+    {
+      "path": "tests/mcp_buffer_smoke.py",
+      "sha256": "be8146fae9b139c6c547d5a36947721b1f55c3a56d5260d99c45f5bc76011ef9",
+      "bytes": 13549
+    },
+    {
+      "path": "tests/mcp_camera_smoke.py",
+      "sha256": "f3e3cdd96d668a2cd327e63ada5e6f65c12945bfd6e0d9d2e431549fe34ccdaf",
+      "bytes": 3773
+    },
+    {
+      "path": "tests/mcp_smoke.py",
+      "sha256": "6d32833873fef9bf5ef30ee36535dc7df8e62e9993d1ff446dba0d4c4c9d4f3f",
+      "bytes": 6066
+    },
+    {
+      "path": "tests/test_bench_session.py",
+      "sha256": "3a3ad18dcc56b4bb4b6a477fbc193f6e15acd11f603538a6d1ecd393fd796fe1",
+      "bytes": 14275
+    },
+    {
+      "path": "tests/test_buffer_camera.py",
+      "sha256": "8d0cd8c14a6934502875472a2d5d33d84cb051b5c591393d7c96d4add1b296a7",
+      "bytes": 15510
+    },
+    {
+      "path": "tests/test_buffer_integration.py",
+      "sha256": "fdb2088e2dc276a87f2cfd0eec96e99dbefafb9a134418b928849027eeec2041",
+      "bytes": 19487
+    },
+    {
+      "path": "tests/test_camera.py",
+      "sha256": "c122d5f04abed1bec239f14193c31eecbf1ab5a21d602bf75147fc7b1c7f0e1f",
+      "bytes": 14380
+    },
+    {
+      "path": "tests/test_camera_privacy.py",
+      "sha256": "ab345a082395e68237eb8ddfa36937ffe136c8a4bd7c8e8d3e4fe3c2c30e6154",
+      "bytes": 10976
+    },
+    {
+      "path": "tests/test_core.py",
+      "sha256": "d3f96b0146e300075b96c79378a6c54e96c236af2bb208d1768fb6736c8bf959",
+      "bytes": 8781
+    },
+    {
+      "path": "tests/test_device_knowledge_review.py",
+      "sha256": "70b1819eabaaf4a5f4e710d84742c98fa20570f2f326096259a075f5a6ad79df",
+      "bytes": 2240
+    },
+    {
+      "path": "tests/test_engineering.py",
+      "sha256": "a9857e94bea68864fb0b749c619bf1a8e8c2b33c5bb207f28f72c272a71e2488",
+      "bytes": 9279
+    },
+    {
+      "path": "tests/test_session_camera.py",
+      "sha256": "43d3bee7e1d185a9c0123d09d2c55c104766fb22cc27ec997d5707783f25022f",
+      "bytes": 4793
+    },
+    {
+      "path": "validation.md",
+      "sha256": "609e0f462bbbf37bd5a86ef25f40294fe6b1833462372cc069ad377d1234b651",
+      "bytes": 6944
+    }
+  ]
+}

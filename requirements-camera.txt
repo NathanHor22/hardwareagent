@@ -1,0 +1,2 @@
+# Optional local camera/image processing only; install into the MCP server's Python environment.
+opencv-python>=4.10,<5

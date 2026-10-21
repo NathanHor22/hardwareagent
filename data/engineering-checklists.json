@@ -1,0 +1,883 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-21",
+  "checklists": [
+    {
+      "id": "requirements-architecture",
+      "title": "Requirements and architecture",
+      "applies_when": "Starting or substantially changing a hardware project",
+      "checks": [
+        {
+          "id": "function",
+          "question": "What must the product do, for whom, and under which operating conditions?",
+          "evidence_required": [
+            "Functions and measurable acceptance criteria",
+            "Usage sequence, environment and duty cycle"
+          ]
+        },
+        {
+          "id": "blocks",
+          "question": "Which functional block implements each requirement?",
+          "evidence_required": [
+            "Block diagram and requirement-to-block mapping"
+          ]
+        },
+        {
+          "id": "alternatives",
+          "question": "Why choose this topology over the practical alternatives?",
+          "evidence_required": [
+            "Comparison of integration, firmware, sourcing, power, mechanics and failure behavior"
+          ]
+        },
+        {
+          "id": "load-case",
+          "question": "What loads, travel, timing and peak conditions drive part selection?",
+          "evidence_required": [
+            "Mass/force/torque/current estimates with units and assumptions"
+          ]
+        },
+        {
+          "id": "unknowns",
+          "question": "Which unresolved fact changes a consequential choice?",
+          "evidence_required": [
+            "Named unknown, affected decision and next evidence/action"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.pololu.com/docs/0J73/4.1",
+          "title": "Pololu Jrk motor and supply selection",
+          "supports": [
+            "Motor stall/current and supply selection"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://uk.misumi-ec.com/en/techblog/product-info/couplings-shaft-couplings-selection-assembly-procedure/",
+          "title": "MISUMI shaft coupling selection",
+          "supports": [
+            "Startup/load/inertia, reversals and coupling selection"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "counted-bom",
+      "title": "Counted electrical and mechanical BOM",
+      "applies_when": "Recommending parts or handing off an assembly",
+      "checks": [
+        {
+          "id": "refs",
+          "question": "Does each fitted part have a reference, quantity, role and exact identity or sourcing specification?",
+          "evidence_required": [
+            "BOM with reference designators and per-assembly quantities"
+          ]
+        },
+        {
+          "id": "support",
+          "question": "Are all resistors, capacitors, clamps, translators and bias parts included?",
+          "evidence_required": [
+            "Reference-circuit comparison and supporting calculations"
+          ]
+        },
+        {
+          "id": "board-contents",
+          "question": "Which support parts are already populated on purchased boards?",
+          "evidence_required": [
+            "Exact board schematic/revision and included-parts list"
+          ]
+        },
+        {
+          "id": "harness-parts",
+          "question": "Are headers, mating housings, contacts, wire and adapters counted?",
+          "evidence_required": [
+            "Harness conductor/contact counts and cut lengths"
+          ]
+        },
+        {
+          "id": "mechanical-parts",
+          "question": "Are screws, nuts, washers, spacers, inserts, brackets and enclosure pieces counted?",
+          "evidence_required": [
+            "Exploded assembly and quantity reconciliation"
+          ]
+        },
+        {
+          "id": "packs",
+          "question": "Are fitted quantities distinguished from supplier packs, spares and kit contents?",
+          "evidence_required": [
+            "Purchasing quantities and included-versus-additional labels"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/master/Adafruit%20PCA9685%20rev%20C.sch",
+          "title": "Adafruit PCA9685 rev-C source schematic",
+          "supports": [
+            "OE pull-down R7 and populated support network"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.prusa3d.com/product/threaded-inserts/",
+          "title": "Prusa heat-set insert instructions",
+          "supports": [
+            "Insert geometry and material-dependent installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.igus.com/contentData/wpck/pdf/US_en/7_guidelines_for_continuousflex_cables.pdf",
+          "title": "igus continuous-flex cable installation",
+          "supports": [
+            "Free movement, strain relief and cable installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "extension-board-integration",
+      "title": "Integrating modules and extension boards",
+      "applies_when": "Connecting a carrier, breakout or development board",
+      "checks": [
+        {
+          "id": "identity",
+          "question": "Does the schematic match the exact board and revision?",
+          "evidence_required": [
+            "Front/back labels, supplier SKU and matching schematic"
+          ]
+        },
+        {
+          "id": "rails",
+          "question": "What does each VIN/VCC/V+ pin actually power?",
+          "evidence_required": [
+            "Board-level power-path diagram and regulator limits"
+          ]
+        },
+        {
+          "id": "backfeed",
+          "question": "Can USB or one supply backfeed another rail or regulator?",
+          "evidence_required": [
+            "Power-state matrix, isolation/protection components and relevant limits"
+          ]
+        },
+        {
+          "id": "bias",
+          "question": "What pull-ups, pull-downs, series parts and address straps already exist?",
+          "evidence_required": [
+            "Populated component values and effective parallel resistance"
+          ]
+        },
+        {
+          "id": "signal-domain",
+          "question": "What voltage reaches each host input during normal and partial-power states?",
+          "evidence_required": [
+            "Signal thresholds/tolerance and power-off conditions"
+          ]
+        },
+        {
+          "id": "default",
+          "question": "What does the board do before firmware initialization or after communication loss?",
+          "evidence_required": [
+            "Reset defaults, stored output state and intended mitigation"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts",
+          "title": "Adafruit PCA9685 carrier pinouts",
+          "supports": [
+            "VCC versus V+, populated pull-ups and output/enable behavior"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/master/Adafruit%20PCA9685%20rev%20C.sch",
+          "title": "Adafruit PCA9685 rev-C source schematic",
+          "supports": [
+            "OE pull-down R7 and populated support network"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html",
+          "title": "Raspberry Pi Pico documentation",
+          "supports": [
+            "Power pins, board interfaces and variant distinction"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "nets-pinmux-firmware",
+      "title": "Netlist, pin mux and firmware allocation",
+      "applies_when": "Producing wiring, schematic or firmware configuration",
+      "checks": [
+        {
+          "id": "net-complete",
+          "question": "Does every wire have a named source, destination, purpose and voltage domain?",
+          "evidence_required": [
+            "Net table including power, returns, controls and feedback"
+          ]
+        },
+        {
+          "id": "physical-map",
+          "question": "Have logical signals been resolved to exact package/header contacts?",
+          "evidence_required": [
+            "Verified board profiles, connector view and pad-to-symbol mapping"
+          ]
+        },
+        {
+          "id": "pinmux",
+          "question": "Can the chosen peripheral instances and GPIO mux functions coexist?",
+          "evidence_required": [
+            "Pin-allocation table and documented mux/strap/debug constraints"
+          ]
+        },
+        {
+          "id": "firmware-map",
+          "question": "Do firmware symbols and initialization order match the net table?",
+          "evidence_required": [
+            "Single authoritative mapping and boot/enable sequence"
+          ]
+        },
+        {
+          "id": "testpoints",
+          "question": "Can critical rails, reset/enables and interfaces be measured after assembly?",
+          "evidence_required": [
+            "Accessible test-pad list and probe/tool clearance"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html",
+          "title": "Raspberry Pi Pico documentation",
+          "supports": [
+            "Power pins, board interfaces and variant distinction"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html",
+          "title": "Espressif ESP32-C3 PCB layout guide",
+          "supports": [
+            "Module placement, return paths, RF keep-outs and end-product testing"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/master/Adafruit%20PCA9685%20rev%20C.sch",
+          "title": "Adafruit PCA9685 rev-C source schematic",
+          "supports": [
+            "OE pull-down R7 and populated support network"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "power-transients",
+      "title": "Power budget, transients and temperature",
+      "applies_when": "Selecting supplies, regulators, cables or actuator drivers",
+      "checks": [
+        {
+          "id": "states",
+          "question": "What are rail currents in idle, active, simultaneous startup, stall/hold and fault states?",
+          "evidence_required": [
+            "Per-rail budget with sourced or measured load conditions"
+          ]
+        },
+        {
+          "id": "headroom",
+          "question": "Are source/regulator/wire/contact limits adequate at actual temperature?",
+          "evidence_required": [
+            "Voltage/current/thermal limits, loss and connector ratings"
+          ]
+        },
+        {
+          "id": "droop",
+          "question": "What droop is allowed and what produces the transient?",
+          "evidence_required": [
+            "Time/current estimate, capacitance/ESR assumptions and scope test"
+          ]
+        },
+        {
+          "id": "inductive",
+          "question": "Where does inductive energy flow at turn-off?",
+          "evidence_required": [
+            "Clamp schematic, current/energy limits and measured switch waveform"
+          ]
+        },
+        {
+          "id": "thermal",
+          "question": "Does the enclosed assembly meet temperature limits at real duty cycle?",
+          "evidence_required": [
+            "Loss estimate and temperature measurements with environment/load"
+          ]
+        },
+        {
+          "id": "proof",
+          "question": "Which calculations are estimates and which have been measured?",
+          "evidence_required": [
+            "Evidence labels, test records and unresolved assumptions"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.pololu.com/docs/0J73/4.1",
+          "title": "Pololu Jrk motor and supply selection",
+          "supports": [
+            "Motor stall/current and supply selection"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
+          "title": "AOS AO3400A datasheet",
+          "supports": [
+            "Driven on-resistance, gate limits and thermal conditions"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.ti.com/document-viewer/lit/html/SNVAA45",
+          "title": "TI inductive-load application brief",
+          "supports": [
+            "Stored inductive energy, clamp topology and turn-off behavior"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "mechanical-stack-fit",
+      "title": "Mechanical layout, stack and fit",
+      "applies_when": "Designing a bracket, enclosure, PCB carrier or moving assembly",
+      "checks": [
+        {
+          "id": "datum",
+          "question": "What are the locating datums and critical functional dimensions?",
+          "evidence_required": [
+            "Dimensioned drawing with units and views"
+          ]
+        },
+        {
+          "id": "stack",
+          "question": "Does the worst relevant height/position stack leave adequate functional clearance?",
+          "evidence_required": [
+            "Tolerance stack with measured versus guaranteed dimensions distinguished"
+          ]
+        },
+        {
+          "id": "holes",
+          "question": "Do fasteners, spacers and washers avoid copper, leads and nearby components?",
+          "evidence_required": [
+            "Verified hole drawing, head/washer envelope and electrical keep-outs"
+          ]
+        },
+        {
+          "id": "assembly",
+          "question": "Can the assembly be built and serviced in the intended order?",
+          "evidence_required": [
+            "Exploded view, tool/mating access and extraction path"
+          ]
+        },
+        {
+          "id": "coupon",
+          "question": "Has the mating fit been checked using the actual process and material?",
+          "evidence_required": [
+            "Fit coupon dimensions, printer/process settings and measurements"
+          ]
+        },
+        {
+          "id": "travel",
+          "question": "Is every moving part and cable clear over its full intended and fault travel?",
+          "evidence_required": [
+            "Swept envelope and physical travel check"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135",
+          "title": "Prusa modeling for 3D printing",
+          "supports": [
+            "Process-dependent mating clearance and prototype iteration"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.prusa3d.com/product/threaded-inserts/",
+          "title": "Prusa heat-set insert instructions",
+          "supports": [
+            "Insert geometry and material-dependent installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.igus.com/contentData/wpck/pdf/US_en/7_guidelines_for_continuousflex_cables.pdf",
+          "title": "igus continuous-flex cable installation",
+          "supports": [
+            "Free movement, strain relief and cable installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "fasteners-material",
+      "title": "Fasteners, inserts and material conditions",
+      "applies_when": "Using threaded joints, printed bosses or structural plastic",
+      "checks": [
+        {
+          "id": "hardware",
+          "question": "Are diameter, pitch, length, head, material and mating thread specified?",
+          "evidence_required": [
+            "Fastener schedule and engagement/stack calculation"
+          ]
+        },
+        {
+          "id": "torque",
+          "question": "Is tightening torque based on the actual joint and supplier conditions?",
+          "evidence_required": [
+            "Material/friction/insert conditions and selected torque rationale"
+          ]
+        },
+        {
+          "id": "insert",
+          "question": "Does insert/boss geometry match the selected insert and manufacturing process?",
+          "evidence_required": [
+            "Manufacturer drawing and representative installed coupon"
+          ]
+        },
+        {
+          "id": "creep",
+          "question": "Can temperature, sustained stress or print orientation alter retention?",
+          "evidence_required": [
+            "Material sheet plus application-specific load/temperature and orientation"
+          ]
+        },
+        {
+          "id": "retention",
+          "question": "How is retention checked for the project's vibration and repeated assembly?",
+          "evidence_required": [
+            "Retention method and relevant prototype test"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.prusa3d.com/product/threaded-inserts/",
+          "title": "Prusa heat-set insert instructions",
+          "supports": [
+            "Insert geometry and material-dependent installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://static.nbk1560.com/-/media/PDF/en-us/osirase/Mechanical%20Properties%20Change%20for%20Plastic%20Screws.pdf",
+          "title": "NBK plastic screw mechanical properties notice",
+          "supports": [
+            "Resin material heat resistance differs from loaded product capability"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135",
+          "title": "Prusa modeling for 3D printing",
+          "supports": [
+            "Process-dependent mating clearance and prototype iteration"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "actuator-mechanics",
+      "title": "Actuator, gearing and motion loads",
+      "applies_when": "Adding a motor, servo, solenoid, linkage or geared axis",
+      "checks": [
+        {
+          "id": "torque",
+          "question": "What gravity, external-force, friction and acceleration loads act on the axis?",
+          "evidence_required": [
+            "Load cases, lever arms/inertia and unit-consistent calculations"
+          ]
+        },
+        {
+          "id": "curve",
+          "question": "Does available running torque at speed and temperature meet the load?",
+          "evidence_required": [
+            "Torque-speed/thermal data; distinguish stall and holding from continuous motion"
+          ]
+        },
+        {
+          "id": "gearing",
+          "question": "Do ratio, efficiency, backlash, reflected inertia and shaft interfaces fit?",
+          "evidence_required": [
+            "Gear/coupling ratings and required motion accuracy"
+          ]
+        },
+        {
+          "id": "current",
+          "question": "What starting, stalled and holding currents reach each power path?",
+          "evidence_required": [
+            "Manufacturer or measured current under stated conditions"
+          ]
+        },
+        {
+          "id": "support",
+          "question": "Are bearings, brackets, horn/shaft joints and hard stops adequate?",
+          "evidence_required": [
+            "Radial/axial load path, mounting drawing and travel test"
+          ]
+        },
+        {
+          "id": "loss-of-power",
+          "question": "What happens to the mechanism if pulses, controller or power disappear?",
+          "evidence_required": [
+            "Observed or documented release/hold/brake behavior and project response"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.pololu.com/file/0J1435/FS90-specs.pdf",
+          "title": "FEETECH FS90-C specification hosted by Pololu",
+          "supports": [
+            "Servo electrical, motion and package characteristics"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.pololu.com/docs/0J73/4.1",
+          "title": "Pololu Jrk motor and supply selection",
+          "supports": [
+            "Motor stall/current and supply selection"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://uk.misumi-ec.com/en/techblog/product-info/couplings-shaft-couplings-selection-assembly-procedure/",
+          "title": "MISUMI shaft coupling selection",
+          "supports": [
+            "Startup/load/inertia, reversals and coupling selection"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "harness-connectors",
+      "title": "Harnesses and connectors",
+      "applies_when": "Designing fixed or moving cables",
+      "checks": [
+        {
+          "id": "pin-view",
+          "question": "Do both-end cavity numbers, polarity and viewing directions agree?",
+          "evidence_required": [
+            "Connector/harness drawing and continuity record"
+          ]
+        },
+        {
+          "id": "rating",
+          "question": "Are wire, contacts, housings and terminations rated for actual current and environment?",
+          "evidence_required": [
+            "Supplier ratings, voltage-drop/temperature budget and termination method"
+          ]
+        },
+        {
+          "id": "strain",
+          "question": "Does external pull/motion bypass PCB solder pads and connector contacts?",
+          "evidence_required": [
+            "Strain-relief geometry and pull/motion check"
+          ]
+        },
+        {
+          "id": "bend",
+          "question": "Is cable bend radius appropriate to its fixed/flex duty and temperature?",
+          "evidence_required": [
+            "Exact cable data and installed path"
+          ]
+        },
+        {
+          "id": "access",
+          "question": "Can connectors latch, unplug and clear the enclosure throughout travel?",
+          "evidence_required": [
+            "Mating envelope and full assembly/travel inspection"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.igus.com/contentData/wpck/pdf/US_en/7_guidelines_for_continuousflex_cables.pdf",
+          "title": "igus continuous-flex cable installation",
+          "supports": [
+            "Free movement, strain relief and cable installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "fault-states",
+      "title": "Project-specific fault behavior",
+      "applies_when": "Selecting controls, enables and operating sequences",
+      "checks": [
+        {
+          "id": "boot",
+          "question": "Are outputs in the intended state during power-up, reset and programming?",
+          "evidence_required": [
+            "Hardware bias network and measured startup trace"
+          ]
+        },
+        {
+          "id": "comms",
+          "question": "What persists after host crash, I2C/UART disconnect or stale command?",
+          "evidence_required": [
+            "Peripheral default/retained state and timeout test"
+          ]
+        },
+        {
+          "id": "stop",
+          "question": "Does the proposed stop action suit the mechanical load?",
+          "evidence_required": [
+            "Distinguish pulse disable, power removal, braking, release and hold"
+          ]
+        },
+        {
+          "id": "disconnect",
+          "question": "How are missing sensors, open harnesses, jams and supply loss detected?",
+          "evidence_required": [
+            "Project-specific detection and response matrix"
+          ]
+        },
+        {
+          "id": "verify",
+          "question": "Has each important mitigation been tested with a clear pass criterion?",
+          "evidence_required": [
+            "Fault injection procedure, observation and revision record"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/master/Adafruit%20PCA9685%20rev%20C.sch",
+          "title": "Adafruit PCA9685 rev-C source schematic",
+          "supports": [
+            "OE pull-down R7 and populated support network"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://learn.adafruit.com/16-channel-pwm-servo-driver/pinouts",
+          "title": "Adafruit PCA9685 carrier pinouts",
+          "supports": [
+            "VCC versus V+, populated pull-ups and output/enable behavior"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.ti.com/document-viewer/lit/html/SNVAA45",
+          "title": "TI inductive-load application brief",
+          "supports": [
+            "Stored inductive energy, clamp topology and turn-off behavior"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.pololu.com/docs/0J73/4.1",
+          "title": "Pololu Jrk motor and supply selection",
+          "supports": [
+            "Motor stall/current and supply selection"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "layout-thermal-rf",
+      "title": "Placement, thermal paths and EMI/RF",
+      "applies_when": "Packaging sensors, switching loads or radio modules",
+      "checks": [
+        {
+          "id": "returns",
+          "question": "Are noisy power loops and their returns kept away from sensitive signals?",
+          "evidence_required": [
+            "Current-path/layout review and relevant measurements"
+          ]
+        },
+        {
+          "id": "sensor-location",
+          "question": "Does the mounting location measure the intended environment rather than local heat or vibration?",
+          "evidence_required": [
+            "Thermal/mechanical placement rationale and representative readings"
+          ]
+        },
+        {
+          "id": "antenna",
+          "question": "Does exact module keep-out remain clear in the complete product?",
+          "evidence_required": [
+            "Board/enclosure/material/cable layout and module-specific drawing"
+          ]
+        },
+        {
+          "id": "rf-test",
+          "question": "Has the final enclosure and harness arrangement been checked for radio performance?",
+          "evidence_required": [
+            "End-product range/throughput evidence under defined conditions"
+          ]
+        },
+        {
+          "id": "hotspots",
+          "question": "Can heat leave the assembly without conflicting with structure or enclosure needs?",
+          "evidence_required": [
+            "Actual thermal path and loaded-enclosure measurements"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html",
+          "title": "Espressif ESP32-C3 PCB layout guide",
+          "supports": [
+            "Module placement, return paths, RF keep-outs and end-product testing"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.igus.com/contentData/wpck/pdf/US_en/7_guidelines_for_continuousflex_cables.pdf",
+          "title": "igus continuous-flex cable installation",
+          "supports": [
+            "Free movement, strain relief and cable installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    },
+    {
+      "id": "prototype-production-release",
+      "title": "Prototype, iteration and production handoff",
+      "applies_when": "Moving from a design to repeatable builds",
+      "checks": [
+        {
+          "id": "sequence",
+          "question": "Is there a staged assembly and bring-up order with expected readings?",
+          "evidence_required": [
+            "Unpowered checks, rail/interface/load steps and instruments"
+          ]
+        },
+        {
+          "id": "acceptance",
+          "question": "Does each requirement have a corresponding test and limit?",
+          "evidence_required": [
+            "Requirement-to-test matrix and results"
+          ]
+        },
+        {
+          "id": "fmea",
+          "question": "Have plausible project failures been reviewed in proportion to their effect?",
+          "evidence_required": [
+            "Cause/effect/detection/mitigation/test table for relevant failures"
+          ]
+        },
+        {
+          "id": "revision",
+          "question": "Are corrected drawings, BOM, firmware and board modifications synchronized?",
+          "evidence_required": [
+            "Revision identifiers and change/retest record"
+          ]
+        },
+        {
+          "id": "dfm",
+          "question": "Can chosen fabrication/assembly processes meet the critical dimensions and access?",
+          "evidence_required": [
+            "Fabricator constraints, fit/assembly review and any process coupons"
+          ]
+        },
+        {
+          "id": "release",
+          "question": "Can another person purchase, assemble, program and test the same revision?",
+          "evidence_required": [
+            "Released package, fixture/test limits, provenance and approved substitution differences"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135",
+          "title": "Prusa modeling for 3D printing",
+          "supports": [
+            "Process-dependent mating clearance and prototype iteration"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB/master/Adafruit%20PCA9685%20rev%20C.sch",
+          "title": "Adafruit PCA9685 rev-C source schematic",
+          "supports": [
+            "OE pull-down R7 and populated support network"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf",
+          "title": "Omron G5V-1 datasheet",
+          "supports": [
+            "Coil voltage/resistance tolerance, package and contact ratings"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        },
+        {
+          "url": "https://www.igus.com/contentData/wpck/pdf/US_en/7_guidelines_for_continuousflex_cables.pdf",
+          "title": "igus continuous-flex cable installation",
+          "supports": [
+            "Free movement, strain relief and cable installation"
+          ],
+          "accessed_on": "2026-10-21",
+          "retrieval_status": "document_excerpt_read"
+        }
+      ]
+    }
+  ]
+}

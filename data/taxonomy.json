@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "note": "Engineering selection fields; categories are not exact reviewed component records.",
+  "categories": [
+    {
+      "id": "microcontroller",
+      "name": "MCU 单片机",
+      "required_fields": [
+        "CPU/toolchain",
+        "supply",
+        "memory",
+        "GPIO/pin mux",
+        "interfaces",
+        "debug",
+        "package"
+      ]
+    },
+    {
+      "id": "wireless_soc",
+      "name": "Wireless SoC 无线芯片",
+      "required_fields": [
+        "radio standards",
+        "bands",
+        "supply/peaks",
+        "SDK",
+        "antenna/RF reference",
+        "certification"
+      ]
+    },
+    {
+      "id": "radio_module",
+      "name": "Radio module 无线模组",
+      "required_fields": [
+        "chip versus module",
+        "exact antenna/band suffix",
+        "protocol/firmware",
+        "logic level",
+        "power peaks"
+      ]
+    },
+    {
+      "id": "voltage_regulator",
+      "name": "Regulator 稳压 降压 升压",
+      "required_fields": [
+        "topology",
+        "VIN/VOUT",
+        "load transients",
+        "IQ",
+        "external parts",
+        "thermal/layout"
+      ]
+    },
+    {
+      "id": "battery_charger",
+      "name": "Battery charging 充电管理",
+      "required_fields": [
+        "chemistry",
+        "series count",
+        "termination voltage",
+        "charge profile/current",
+        "thermal",
+        "power path"
+      ]
+    },
+    {
+      "id": "protection",
+      "name": "Protection 保护 TVS 保险丝",
+      "required_fields": [
+        "working/clamping voltage",
+        "fault current/time",
+        "leakage",
+        "capacitance",
+        "layout return"
+      ]
+    },
+    {
+      "id": "interface",
+      "name": "Interface 接口 电平转换",
+      "required_fields": [
+        "protocol",
+        "direction",
+        "voltage thresholds",
+        "timing",
+        "termination",
+        "isolation"
+      ]
+    },
+    {
+      "id": "sensor",
+      "name": "Sensor 传感器",
+      "required_fields": [
+        "measurand/range",
+        "accuracy/drift",
+        "supply",
+        "interface",
+        "calibration",
+        "placement"
+      ]
+    },
+    {
+      "id": "radar",
+      "name": "Radar 毫米波 人体存在",
+      "required_fields": [
+        "detection mode",
+        "supply/logic",
+        "update rate",
+        "field of view",
+        "enclosure",
+        "firmware"
+      ]
+    },
+    {
+      "id": "analog",
+      "name": "Analog 模拟 运放 比较器",
+      "required_fields": [
+        "supply",
+        "common mode",
+        "input/output range",
+        "noise",
+        "bandwidth",
+        "stability"
+      ]
+    },
+    {
+      "id": "data_conversion",
+      "name": "ADC DAC 数据转换",
+      "required_fields": [
+        "resolution vs effective bits",
+        "sample rate",
+        "reference",
+        "input range",
+        "interface",
+        "analog layout"
+      ]
+    },
+    {
+      "id": "display",
+      "name": "Display 显示屏",
+      "required_fields": [
+        "controller versus complete panel",
+        "FPC/pins",
+        "supply/logic",
+        "interface",
+        "backlight current",
+        "driver"
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Audio 音频",
+      "required_fields": [
+        "mic/line/speaker level",
+        "analog vs I2S/PDM",
+        "format/clock",
+        "power",
+        "differential outputs"
+      ]
+    },
+    {
+      "id": "motor_driver",
+      "name": "Motor control 电机驱动",
+      "required_fields": [
+        "motor topology",
+        "stall/phase current",
+        "supply",
+        "driver vs gate driver",
+        "sense",
+        "thermal"
+      ]
+    },
+    {
+      "id": "actuator",
+      "name": "Actuator 执行器",
+      "required_fields": [
+        "motor/solenoid/servo type",
+        "drive protocol",
+        "stall/start current",
+        "load",
+        "feedback",
+        "mechanics"
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Memory 存储器",
+      "required_fields": [
+        "capacity units",
+        "voltage",
+        "interface/mode",
+        "erase endurance",
+        "package",
+        "write protection"
+      ]
+    },
+    {
+      "id": "timing",
+      "name": "Timing 晶振 时钟",
+      "required_fields": [
+        "frequency",
+        "load/drive",
+        "supply",
+        "accuracy/drift",
+        "startup",
+        "footprint"
+      ]
+    },
+    {
+      "id": "logic",
+      "name": "Logic 逻辑器件",
+      "required_fields": [
+        "function/truth table",
+        "logic family",
+        "thresholds",
+        "supply",
+        "delay",
+        "drive/fanout"
+      ]
+    },
+    {
+      "id": "fpga",
+      "name": "FPGA 可编程逻辑",
+      "required_fields": [
+        "part/package",
+        "I/O-bank voltage",
+        "resources",
+        "configuration memory",
+        "tool support",
+        "constraints"
+      ]
+    },
+    {
+      "id": "vision",
+      "name": "Vision/AI 视觉 AI 模块",
+      "required_fields": [
+        "camera interface",
+        "RAM/storage",
+        "SDK/models",
+        "measured throughput",
+        "power",
+        "image pipeline"
+      ]
+    },
+    {
+      "id": "resistor",
+      "name": "Resistor 电阻",
+      "required_fields": [
+        "resistance",
+        "tolerance",
+        "power/working voltage",
+        "temperature coefficient",
+        "package"
+      ]
+    },
+    {
+      "id": "capacitor",
+      "name": "Capacitor 电容",
+      "required_fields": [
+        "effective capacitance",
+        "dielectric/polarity",
+        "voltage",
+        "ESR/ripple",
+        "temperature/life",
+        "package"
+      ]
+    },
+    {
+      "id": "inductor",
+      "name": "Inductor 电感",
+      "required_fields": [
+        "inductance",
+        "saturation/RMS current",
+        "DCR",
+        "frequency/loss",
+        "shielding",
+        "size"
+      ]
+    },
+    {
+      "id": "diode",
+      "name": "Diode 二极管",
+      "required_fields": [
+        "function",
+        "reverse voltage",
+        "forward current/drop",
+        "leakage",
+        "recovery",
+        "pin orientation"
+      ]
+    },
+    {
+      "id": "transistor",
+      "name": "Transistor MOS 三极管",
+      "required_fields": [
+        "type",
+        "ratings and SOA",
+        "RDS(on) at actual gate drive",
+        "drive requirement",
+        "thermal",
+        "pinout"
+      ]
+    },
+    {
+      "id": "connector",
+      "name": "Connector 连接器",
+      "required_fields": [
+        "series/pitch",
+        "contacts/poles",
+        "view/orientation",
+        "mating housing/terminals",
+        "current",
+        "mechanical drawing"
+      ]
+    },
+    {
+      "id": "switch",
+      "name": "Switch 按键 编码器",
+      "required_fields": [
+        "contacts",
+        "debounce",
+        "pullups",
+        "ratings",
+        "travel/shaft",
+        "mechanics"
+      ]
+    },
+    {
+      "id": "relay",
+      "name": "Relay 继电器",
+      "required_fields": [
+        "coil voltage/current",
+        "suppression",
+        "contact load",
+        "isolation",
+        "mechanical life"
+      ]
+    },
+    {
+      "id": "power_source",
+      "name": "Power source 电池 电源",
+      "required_fields": [
+        "chemistry",
+        "output range/current",
+        "connector/polarity",
+        "charging/protection",
+        "energy",
+        "physical fit"
+      ]
+    },
+    {
+      "id": "test_equipment",
+      "name": "Test 仪器 调试器",
+      "required_fields": [
+        "measurement bandwidth/range",
+        "input limits",
+        "reference/ground",
+        "probe loading",
+        "protocol",
+        "calibration"
+      ]
+    },
+    {
+      "id": "mechanical",
+      "name": "Mechanical 结构 散热",
+      "required_fields": [
+        "dimensions",
+        "mounting",
+        "clearance",
+        "material",
+        "thermal path",
+        "environment"
+      ]
+    }
+  ]
+}

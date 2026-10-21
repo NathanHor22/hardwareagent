@@ -1,0 +1,97 @@
+"""Real local stdio round-trip with the installed official MCP SDK."""
+import asyncio
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+from mcp.client import Client
+from mcp.client.stdio import StdioServerParameters
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def payload(result):
+    data = result.model_dump(mode="json", by_alias=True)
+    if data.get("isError"):
+        raise AssertionError(data)
+    structured = data.get("structuredContent")
+    if structured is not None:
+        return structured
+    return json.loads(next(c["text"] for c in data["content"] if c["type"] == "text"))
+
+
+async def run():
+    reports = []
+    scratch = Path.cwd() / "work" / "hardware-agent-tests"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="mcp-", dir=scratch) as state:
+        for mode in ("2026-07-28", "legacy"):
+            params = StdioServerParameters(command=sys.executable,
+                args=[str(ROOT/"scripts/mcp_server.py")],
+                env=dict(os.environ,HARDWARE_AGENT_STATE=state,HARDWARE_AGENT_CAMERA_ENABLED='0'))
+            async with Client(params, mode=mode, read_timeout_seconds=25) as client:
+                listing = await client.list_tools()
+                names = {tool.name for tool in listing.tools}
+                assert len(names) == 40, names
+                assert {'search_finished_devices','get_device_guide','get_catalog_audit',
+                        'start_camera_session','inspect_camera_session',
+                        'buffered_camera_status','stop_camera_session'} <= names
+                stats = payload(await client.call_tool("hardware_library_stats"))
+                assert stats["components"] >= 100
+                assert stats["validation_errors"] == []
+                devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))
+                assert len(devices['results']) == 3, devices
+                device = payload(await client.call_tool('get_device_guide',{
+                    'component_id':devices['results'][0]['id'],'workflow':'first_use'}))
+                assert device['guide']['steps'] and device['claim_evidence'], device
+                audit = payload(await client.call_tool('get_catalog_audit'))
+                assert audit['baseline_counts']['components'] == 139, audit
+                buffer_status = payload(await client.call_tool('buffered_camera_status'))
+                assert not buffer_status['active'], buffer_status
+                found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))
+                assert found["results"][0]["id"] == "hlk-ld2410c", found
+                part = payload(await client.call_tool("get_component",{"component_id":"hlk-ld2410c"}))
+                assert part["sourcing"]["availability"] == "not_checked"
+                calc = payload(await client.call_tool("check_i2c_pullups",{
+                    "pullup_voltage_v":3.3,"vol_max_v":0.4,"sink_current_ma":3,
+                    "bus_capacitance_pf":100,"rise_time_ns":300,"resistor_ohms":2200}))
+                assert calc["chosen_resistor_within_range"]
+                observation = payload(await client.call_tool("record_observation",{
+                    "observation":{"description":"Smoke-test unknown module","confidence":1.0}}))
+                assert observation["status"] == "unconfirmed"
+                inventory = payload(await client.call_tool("list_inventory"))
+                assert inventory["inventory"] == []
+                boards=payload(await client.call_tool('list_board_profiles'))
+                assert len(boards['boards'])==3
+                pinplan=payload(await client.call_tool('plan_gpio',{'board_id':'raspberry-pi-pico-rp2040-r3',
+                    'signals':[{'name':'coil','function':'digital_output','gpio':'GP14'}]}))
+                assert pinplan['assignments'][0]['physical_header']=='19'
+                count=payload(await client.call_tool('instantiate_circuit_block',{'block_id':'nmos-low-side-switch','channels':2}))
+                assert count['external_discrete_transistor_count']==2
+                guide=payload(await client.call_tool('get_engineering_guide',{'topic':'mechanical-integration'}))
+                assert len(guide['content'])>1000
+                voice=payload(await client.call_tool('get_engineering_guide',{'topic':'voice-workbench'}))
+                assert len(voice['content'])>1000
+                camera=payload(await client.call_tool('camera_status'))
+                assert camera is not None
+                session=payload(await client.call_tool('begin_bench_session'))
+                assert session['mode']=='planning'
+                assert not session['camera_authorized']
+                consent=payload(await client.call_tool('camera_control',{'session_id':session['session_id'],'command':'camera on'}))
+                assert consent['camera_authorized']
+                active=payload(await client.call_tool('set_bench_mode',{'session_id':session['session_id'],
+                    'mode':'identify','camera_index':0}))
+                assert active['inspection_status']=='camera_unavailable'
+                assert active['capture'] is None
+                paused=payload(await client.call_tool('set_bench_mode',{'session_id':session['session_id'],'mode':'paused'}))
+                assert paused['capture'] is None
+                assert not paused['session']['camera_required']
+                reports.append({"mode":mode,"tools":len(names),"components":stats["components"],
+                                "checks":["tool discovery","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
+    print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
+
+
+if __name__ == "__main__":
+    asyncio.run(run())

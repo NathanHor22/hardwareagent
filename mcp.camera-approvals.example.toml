@@ -1,0 +1,48 @@
+# OPTIONAL: preapprove only Sunday's camera/session tools in a supported Codex host.
+# Merge these tables into your existing config; this does not configure the server.
+# Saved host preapproval persists until removed. Sunday still starts camera-disarmed
+# and requires an actual Camera on command for each bench session.
+# Reload the MCP connection and verify the effective policy in your host.
+# https://learn.chatgpt.com/docs/extend/mcp
+
+[mcp_servers.hardware-agent.tools.camera_status]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.list_cameras]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.capture_bench]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.crop_bench]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.get_bench_capture]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.begin_bench_session]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.get_bench_session]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.set_bench_mode]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.inspect_bench_session]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.camera_control]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.start_camera_session]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.inspect_camera_session]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.buffered_camera_status]
+approval_mode = "approve"
+
+[mcp_servers.hardware-agent.tools.stop_camera_session]
+approval_mode = "approve"

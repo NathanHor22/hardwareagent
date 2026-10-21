@@ -1,0 +1,56 @@
+# Sunday v0.6 verification
+
+Reviewed 21 October 2026. This document distinguishes software contracts, documentary checks and actual hardware observations. The final v0.6 run passed 120 unit tests in 36.186 seconds, catalogue validation for all 149 records, and the three MCP smoke programs in both modern and legacy protocol modes.
+
+## Catalogue and engineering evidence
+
+The current catalogue has 149 component/family/module/board records, including 10 finished-device guides. It includes 24 conditional connection patterns, 12 build architectures, 14 circuit blocks, three exact board profiles with 77 GPIO/header entries and 12 engineering checklists. The MCP adapter exposes 40 tools.
+
+[data/catalog-audit.json](data/catalog-audit.json) records a structural audit of the original 139-record seed, plus independent primary-source sampling. Eight component records and the original-Pico header profile were consistent with the checked primary material; one additional record agreed with an indexed official excerpt, and another source remained inaccessible. This is not exhaustive verification of every claim, source-access assertion, electrical limit or circuit.
+
+The SY8089A1AAC source was promoted from indexed-only to page-read after its exact manufacturer page was successfully retrieved. Nine current records retain only indexed/blocked source access. Two records have supplier-only evidence. Evidence summaries expose these qualifications and named independent checks; manufacturer origin and page access are not a blanket verified label.
+
+The finished-device addition records separate product variants and source-linked claims, including Cardputer original/v1.1/ADV, UNO R4 WiFi voltage/bus distinctions and SenseCAP Indicator D1 sensor omissions. Their documentation review does not establish the user's exact specimen, installed application, flash compatibility or physical operation. Setup examples remain distinct from firmware replacement.
+
+The engineering examples are calculated plans, not assembled validation. Exact packages, board revisions, load conditions, thermal paths, firmware, mechanical fits and measurements remain project-specific. Current seller stock, price, authenticity and complete market coverage have not been verified.
+
+## Software and protocol checks
+
+The test suite exercises catalogue structure, source metadata and evidence qualification; completed-device validation; English/Chinese retrieval; candidate-versus-confirmed inventory; concurrent state writes and project revisions; circuit quantities and conditional parts; GPIO routing, peripheral reservations and PWM sharing; and calculations with explicit assumptions.
+
+Camera tests use synthetic JPEGs, injected devices or synthetic spawned readers. They exercise disabled access, input bounds, no-open startup, capture provenance, hashes/dimensions, normalized crops, timeout/release behavior, consent isolation/revocation, active phase rules, stale-result withholding and selected-frame delivery. These tests do not inspect a physical bench.
+
+Buffered-camera tests exercise bounded RAM retention, temporal/quality selection, selected-image persistence, revocation, off during pending operations, idle expiry, stalled readers and parent/process cleanup using synthetic workers. Validation tests reject unsupported verification labels, invalid claim dates, malformed instruction structures and unregistered claim URLs.
+
+The official Python MCP SDK stdio checks exposed all 40 tools in both protocol modes. The saved-image smoke verified JPEG bytes, hashes, crop pixels and provenance. The buffered smoke delivered three selected synthetic JPEGs per mode, checked two-second inspection and evidence persistence, and rejected further inspection after camera off. Successful synthetic image delivery proves pixels reached the host protocol; it does not prove a webcam was used or a model recognized its content.
+
+The Windows sandbox initially blocked Python's async event-loop socket pair before MCP started. The transport checks passed after network access was granted for those tests. No physical camera, microphone or capture sound was used in these software checks.
+
+## Real camera and voice observations
+
+Legacy USB webcam snapshots were successfully captured and inspected through the registered desktop hardware tools on the development Windows setup. A spoken inspect-adjust-inspect interaction also succeeded. These observations establish that the original snapshot path and host voice delegation can work together on that setup; they do not certify every host, device, backend or future version.
+
+Earlier camera probes in the sandboxed coding process failed even though Windows Camera worked. The later successful desktop tool path supersedes the older conclusion that physical webcam access was wholly unverified. Process access differences are context for troubleshooting, not a tested universal explanation for every capture failure.
+
+The **new buffered implementation has not had a physical camera dry run during v0.6 preparation**. Its real-device image quality, latency, capture-sound audibility, native voice flow and actual physical release after off/expiry must be tested separately with fresh explicit Camera on authorization. Camera access remains off while preparing this release.
+
+A capture sound means an image was obtained, not that identification or wiring was correct. No continuous model analysis, independent hotword listener, trained wire detector, instantaneous warning service or automatic inventory confirmation has been established.
+
+## Next live acceptance
+
+After explicit user Camera on, start the buffer, briefly present a board, inspect the selected pixels and request one useful adjustment if needed. Test a deliberate multi-angle scan, the audible cue, unreadable markings and an occluded wire endpoint without inventing identity or continuity.
+
+Then verify Camera off, pause/planning, expiry and restart prevent renewed capture until fresh consent. Confirm actual camera release and no restored worker. Measure presentation-to-result latency and the effect of host approval dialogs; preapproval configuration alone is not proof prompts disappeared. Do not use a software-upgrade or publication request as authorization to open hardware.
+
+## Reproduce software checks
+
+```text
+python scripts/hardware_agent.py validate
+python scripts/hardware_agent.py stats
+python -m unittest discover -s tests -v
+python tests/mcp_smoke.py
+python tests/mcp_camera_smoke.py
+python tests/mcp_buffer_smoke.py
+```
+
+Use the environment containing `requirements-mcp.txt` for protocol checks and `requirements-camera.txt` for image/camera dependencies. No real bench state or camera images should be copied into a public repository. See [runtime.md](references/runtime.md), [buffered-camera.md](references/buffered-camera.md) and [data-contract.md](references/data-contract.md).

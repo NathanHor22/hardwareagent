@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-10-21",
+  "note": "Original architecture suggestions grounded in linked component records, not tested complete projects.",
+  "recipes": [
+    {
+      "id": "room-presence",
+      "title": "Room presence and occupancy",
+      "aliases": [
+        "radar",
+        "presence",
+        "room",
+        "occupancy",
+        "毫米波",
+        "人体存在"
+      ],
+      "functional_blocks": [
+        "MCU with UART",
+        "Exact presence/tracking radar module",
+        "Power rail matching module and logic domains",
+        "Optional network/display"
+      ],
+      "candidate_component_ids": [
+        "hlk-ld2410c",
+        "hlk-ld2420",
+        "hlk-ld2450",
+        "esp32-c3"
+      ],
+      "design_decisions": [
+        "Choose stationary presence versus moving-target tracking",
+        "Match module power and UART levels independently",
+        "Place radar for actual environment and test false triggers"
+      ],
+      "bringup_checks": [
+        "Measure supply and verify serial frames",
+        "Test empty/still/moving cases and enclosure placement"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "wearable-voice",
+      "title": "Wearable voice prototype",
+      "aliases": [
+        "wearable",
+        "voice",
+        "badge",
+        "microphone",
+        "speaker",
+        "audio",
+        "可穿戴",
+        "语音"
+      ],
+      "functional_blocks": [
+        "Audio-capable MCU/processor",
+        "Digital microphone",
+        "Audio amplifier and speaker",
+        "Battery charger/protection and regulator",
+        "Buttons/status/charging connection"
+      ],
+      "candidate_component_ids": [
+        "esp32-s3",
+        "inmp441",
+        "max98357a",
+        "tp4056"
+      ],
+      "design_decisions": [
+        "Budget microphone/amplifier plus radio peak loads",
+        "Match I2S format and clocks",
+        "Select acoustic placement and power path for operation while charging"
+      ],
+      "bringup_checks": [
+        "Record a clean audio sample",
+        "Test speaker output and supply sag at peak volume",
+        "Measure idle/sleep/active battery current"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "environment-logger",
+      "title": "Environmental data logger",
+      "aliases": [
+        "temperature",
+        "humidity",
+        "pressure",
+        "logging",
+        "sensor",
+        "温湿度",
+        "记录"
+      ],
+      "functional_blocks": [
+        "MCU",
+        "Digital environmental sensor",
+        "Storage or network",
+        "Stable low-noise supply"
+      ],
+      "candidate_component_ids": [
+        "aht20",
+        "sht40",
+        "bme280",
+        "esp32-c3"
+      ],
+      "design_decisions": [
+        "Select accuracy/range and calibration needs",
+        "Resolve bus address and pull-ups",
+        "Avoid sensor heating from regulator/radio"
+      ],
+      "bringup_checks": [
+        "Check sensor identity where supported",
+        "Compare against a reference and record timestamps"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "load-cell-scale",
+      "title": "Load-cell scale",
+      "aliases": [
+        "weight",
+        "force",
+        "load",
+        "cell",
+        "scale",
+        "称重",
+        "电桥"
+      ],
+      "functional_blocks": [
+        "Load cell with known bridge wiring",
+        "Bridge ADC",
+        "MCU",
+        "Mechanical load path and excitation supply"
+      ],
+      "candidate_component_ids": [
+        "hx711",
+        "ads1115",
+        "rp2040"
+      ],
+      "design_decisions": [
+        "Choose ADC gain/input common mode for actual bridge",
+        "Confirm bridge excitation and signal pairs",
+        "Treat mounting and calibration as part of measurement"
+      ],
+      "bringup_checks": [
+        "Zero/tare",
+        "Calibrate with known loads",
+        "Test repeatability and creep"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "wireless-link",
+      "title": "Long-range serial link",
+      "aliases": [
+        "LoRa",
+        "telemetry",
+        "wireless",
+        "serial",
+        "数传",
+        "透传"
+      ],
+      "functional_blocks": [
+        "Two compatible radios/modules",
+        "MCU or UART host",
+        "Antenna matched to band",
+        "Supply for transmit peaks"
+      ],
+      "candidate_component_ids": [
+        "ebyte-e22-900m22s",
+        "ebyte-e220-900t22d",
+        "ai-thinker-ra-02"
+      ],
+      "design_decisions": [
+        "Resolve SPI radio versus UART modem",
+        "Match band, modulation, protocol and regional operating requirements",
+        "Do not assume LoRa implies LoRaWAN"
+      ],
+      "bringup_checks": [
+        "Verify configuration and packet format",
+        "Measure packet loss over representative path"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "cellular-monitor",
+      "title": "Cellular remote monitor",
+      "aliases": [
+        "4G",
+        "LTE",
+        "remote",
+        "tracker",
+        "cellular",
+        "远程",
+        "监测"
+      ],
+      "functional_blocks": [
+        "Exact regional cellular module",
+        "SIM and antennas",
+        "Host MCU or module application runtime",
+        "Burst-capable power rail"
+      ],
+      "candidate_component_ids": [
+        "quectel-ec200u",
+        "quectel-eg915u",
+        "simcom-a7670"
+      ],
+      "design_decisions": [
+        "Match regional bands and operator service",
+        "Check main UART voltage and power sequencing",
+        "Use hardware design for supply decoupling and RF layout"
+      ],
+      "bringup_checks": [
+        "Measure rail during registration/transmit",
+        "Verify registration and data transfer on intended operator"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "motor-controller",
+      "title": "Small DC motor controller",
+      "aliases": [
+        "motor",
+        "robot",
+        "actuator",
+        "brushed",
+        "电机",
+        "机器人"
+      ],
+      "functional_blocks": [
+        "MCU",
+        "Integrated H-bridge",
+        "Motor supply and energy handling",
+        "Motor and optional encoder"
+      ],
+      "candidate_component_ids": [
+        "drv8833",
+        "tb6612fng",
+        "magntek-mt6701"
+      ],
+      "design_decisions": [
+        "Select against stall/start current and voltage",
+        "Budget package thermal limits",
+        "Define braking and regeneration behavior"
+      ],
+      "bringup_checks": [
+        "Bring up unloaded at controlled current",
+        "Measure start/stall boundary appropriately",
+        "Verify direction and fault behavior"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "stepper-positioner",
+      "title": "Stepper positioner",
+      "aliases": [
+        "stepper",
+        "CNC",
+        "position",
+        "actuator",
+        "步进",
+        "定位"
+      ],
+      "functional_blocks": [
+        "Step/direction host",
+        "Stepper driver",
+        "Matched motor and current-limited supply",
+        "Home/limit sensing"
+      ],
+      "candidate_component_ids": [
+        "tmc2209",
+        "rp2040"
+      ],
+      "design_decisions": [
+        "Identify motor coil pairs",
+        "Set phase current and cooling for actual carrier",
+        "Plan acceleration, end stops and stall response"
+      ],
+      "bringup_checks": [
+        "Verify coil continuity before connection",
+        "Test movement and temperature at actual current"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "usb-sensor",
+      "title": "USB-connected sensor interface",
+      "aliases": [
+        "USB",
+        "UART",
+        "sensor",
+        "serial",
+        "调试",
+        "采集"
+      ],
+      "functional_blocks": [
+        "USB-UART bridge or native USB MCU",
+        "Sensor",
+        "Connector/protection",
+        "Matched logic supplies"
+      ],
+      "candidate_component_ids": [
+        "ch340-family",
+        "ch343-family",
+        "cp2102n-family",
+        "ch32v203"
+      ],
+      "design_decisions": [
+        "Separate USB VBUS from signal-domain power",
+        "Validate D+/D- and UART endpoint mapping",
+        "Check bridge variant support parts and host driver"
+      ],
+      "bringup_checks": [
+        "Verify enumeration",
+        "Loopback bridge where appropriate",
+        "Read sensor data and validate framing"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "touch-dashboard",
+      "title": "Touch display dashboard",
+      "aliases": [
+        "display",
+        "touchscreen",
+        "dashboard",
+        "显示",
+        "触摸",
+        "屏幕"
+      ],
+      "functional_blocks": [
+        "MCU or processor with suitable display interface",
+        "Exact display module/panel",
+        "Touch controller if needed",
+        "Backlight power/driver"
+      ],
+      "candidate_component_ids": [
+        "esp32-s3",
+        "st7789v",
+        "goodix-gt911",
+        "ssd1306"
+      ],
+      "design_decisions": [
+        "Resolve controller versus actual module/FPC",
+        "Budget display bandwidth and memory",
+        "Match panel/backlight rails and touch addresses"
+      ],
+      "bringup_checks": [
+        "Run solid-color and orientation tests",
+        "Validate touch coordinates and bus integrity"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "wired-industrial-node",
+      "title": "Wired sensor node",
+      "aliases": [
+        "RS485",
+        "CAN",
+        "industrial",
+        "long",
+        "cable",
+        "工业",
+        "总线"
+      ],
+      "functional_blocks": [
+        "MCU with correct controller/UART",
+        "Transceiver",
+        "Connector and bus protection",
+        "Termination/bias/isolation as needed"
+      ],
+      "candidate_component_ids": [
+        "thvd1450",
+        "tcan332",
+        "max485",
+        "iso7721"
+      ],
+      "design_decisions": [
+        "Controller and transceiver are separate functions",
+        "Define bus topology and reference potential",
+        "Check termination, failsafe and common-mode conditions"
+      ],
+      "bringup_checks": [
+        "Test with representative cable/termination",
+        "Inspect differential signals and error counters"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    },
+    {
+      "id": "ethernet-node",
+      "title": "Ethernet hardware node",
+      "aliases": [
+        "Ethernet",
+        "network",
+        "wired",
+        "SPI",
+        "以太网"
+      ],
+      "functional_blocks": [
+        "MCU",
+        "Ethernet controller or ready IO module",
+        "Magnetics/RJ45 or documented integrated module",
+        "Supply and reset/clock network"
+      ],
+      "candidate_component_ids": [
+        "w5500",
+        "w5500-io",
+        "rp2040"
+      ],
+      "design_decisions": [
+        "Module simplifies magnetics but requires its own pinout",
+        "Budget SPI bandwidth and buffers",
+        "Validate power/reset and connector shields"
+      ],
+      "bringup_checks": [
+        "Check link",
+        "Test IP communication and reconnect handling"
+      ],
+      "evidence": "See each candidate component and applicable connection pattern; candidates are alternatives, not a single approved BOM."
+    }
+  ]
+}

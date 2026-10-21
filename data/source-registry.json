@@ -1,0 +1,2139 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "lcsc",
+      "name": "LCSC Electronics",
+      "kind": "distributor",
+      "url": "https://www.lcsc.com/",
+      "aliases": [
+        "ICs",
+        "modules",
+        "passives",
+        "connectors",
+        "BOM",
+        "China"
+      ],
+      "use_for": "Exact manufacturer SKU, parameter search and dated purchasing evidence.",
+      "reviewed_on": "2026-10-21",
+      "retrieval_status": "page_read",
+      "availability": "not_checked"
+    },
+    {
+      "id": "szlcsc",
+      "name": "立创商城",
+      "kind": "distributor",
+      "url": "https://www.szlcsc.com/catalog.html",
+      "aliases": [
+        "国产",
+        "单片机",
+        "电子元器件",
+        "模块",
+        "连接器",
+        "China"
+      ],
+      "use_for": "Chinese-language component taxonomy and exact SKU discovery.",
+      "reviewed_on": "2026-10-21",
+      "retrieval_status": "page_read",
+      "availability": "not_checked"
+    },
+    {
+      "id": "seeed",
+      "name": "Seeed Studio Wiki",
+      "kind": "module_vendor_documentation",
+      "url": "https://wiki.seeedstudio.com/",
+      "aliases": [
+        "Grove",
+        "XIAO",
+        "sensors",
+        "AI",
+        "LoRa",
+        "modules"
+      ],
+      "use_for": "Vendor module pinouts, schematics, examples and official store links.",
+      "reviewed_on": "2026-10-21",
+      "retrieval_status": "page_read",
+      "availability": "not_checked"
+    },
+    {
+      "id": "dfrobot",
+      "name": "DFRobot Wiki",
+      "kind": "module_vendor_documentation",
+      "url": "https://wiki.dfrobot.com/",
+      "aliases": [
+        "Gravity",
+        "Fermion",
+        "sensors",
+        "robotics",
+        "modules"
+      ],
+      "use_for": "Named module documentation and build references; match exact SKU.",
+      "reviewed_on": "2026-10-21",
+      "retrieval_status": "page_read",
+      "availability": "not_checked"
+    },
+    {
+      "id": "m5stack",
+      "name": "M5Stack Docs",
+      "kind": "module_vendor_documentation",
+      "url": "https://docs.m5stack.com/en/start",
+      "aliases": [
+        "Atom",
+        "Core",
+        "Unit",
+        "ESP32",
+        "sensors",
+        "modules"
+      ],
+      "use_for": "Named board and Unit documentation, including actual connector definitions.",
+      "reviewed_on": "2026-10-21",
+      "retrieval_status": "page_read",
+      "availability": "not_checked"
+    },
+    {
+      "id": "sipeed",
+      "name": "Sipeed hardware Wiki",
+      "kind": "module_vendor_documentation",
+      "url": "https://wiki.sipeed.com/hardware/en/maixcam/maixcam2.html",
+      "aliases": [
+        "FPGA",
+        "Gowin",
+        "AI",
+        "vision",
+        "camera",
+        "Tang",
+        "MaixCAM",
+        "Taobao",
+        "AliExpress"
+      ],
+      "use_for": "Vendor hardware documents and manufacturer-linked Taobao/AliExpress stores.",
+      "reviewed_on": "2026-10-21",
+      "retrieval_status": "page_read",
+      "availability": "not_checked"
+    },
+    {
+      "id": "taobao",
+      "name": "Taobao / Tmall",
+      "kind": "marketplace_discovery",
+      "aliases": [
+        "淘宝",
+        "天猫",
+        "模块",
+        "开发板",
+        "核心板"
+      ],
+      "use_for": "Search exact MPN plus functional terms. Obtain seller-specific listing, photos, revision, schematic and purchasing evidence. No catalogue or listing was scraped for this release.",
+      "reviewed_on": null,
+      "retrieval_status": "not_crawled",
+      "availability": "not_checked"
+    },
+    {
+      "id": "1688",
+      "name": "1688",
+      "kind": "marketplace_discovery",
+      "aliases": [
+        "阿里巴巴",
+        "批发",
+        "模组",
+        "连接器",
+        "线束"
+      ],
+      "use_for": "Search exact MPN plus functional terms. Obtain seller-specific listing, photos, revision, schematic and purchasing evidence. No catalogue or listing was scraped for this release.",
+      "reviewed_on": null,
+      "retrieval_status": "not_crawled",
+      "availability": "not_checked"
+    },
+    {
+      "id": "aliexpress",
+      "name": "AliExpress",
+      "kind": "marketplace_discovery",
+      "aliases": [
+        "module",
+        "development board",
+        "breakout"
+      ],
+      "use_for": "Search exact MPN plus functional terms. Obtain seller-specific listing, photos, revision, schematic and purchasing evidence. No catalogue or listing was scraped for this release.",
+      "reviewed_on": null,
+      "retrieval_status": "not_crawled",
+      "availability": "not_checked"
+    },
+    {
+      "id": "alibaba",
+      "name": "Alibaba",
+      "kind": "marketplace_discovery",
+      "aliases": [
+        "OEM module",
+        "manufacturer",
+        "MOQ"
+      ],
+      "use_for": "Search exact MPN plus functional terms. Obtain seller-specific listing, photos, revision, schematic and purchasing evidence. No catalogue or listing was scraped for this release.",
+      "reviewed_on": null,
+      "retrieval_status": "not_crawled",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-avia-semiconductor",
+      "name": "AVIA Semiconductor",
+      "manufacturer": "AVIA Semiconductor",
+      "kind": "component_document_directory",
+      "categories": [
+        "bridge_adc"
+      ],
+      "component_ids": [
+        "hx711"
+      ],
+      "documents": [
+        {
+          "url": "https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-ai-thinker",
+      "name": "Ai-Thinker / 安信可",
+      "manufacturer": "Ai-Thinker / 安信可",
+      "kind": "component_document_directory",
+      "categories": [
+        "radio_module",
+        "subghz_radio",
+        "voice_module",
+        "wifi_bluetooth_module"
+      ],
+      "component_ids": [
+        "ai-m61-32s",
+        "ai-m62-12f",
+        "ai-thinker-ai-m62",
+        "ai-thinker-ra-02",
+        "ai-wb2-12f",
+        "esp-01s",
+        "esp-12f",
+        "vc-02"
+      ],
+      "documents": [
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m61/index.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m62/index.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m62/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://en.ai-thinker.com/pro_view-57.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.ai-thinker.com/en/wb2/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://en.ai-thinker.com/Uploads/file/20190627/20190627171810_11996.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://aithinker-static.oss-cn-shenzhen.aliyuncs.com/docs/Public%20Document%20Center/WiFi/esp8266/Specification/ESP-12F%20Specification-20220807.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://aithinker-static.oss-cn-shenzhen.aliyuncs.com/docs/Public%20Document%20Center/VoiceModule/vc/Specification/VC-02_V1.0.2%20Specification-20260421.pdf",
+          "retrieval_status": "document_excerpt_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-alpha-omega-semiconductor",
+      "name": "Alpha & Omega Semiconductor",
+      "manufacturer": "Alpha & Omega Semiconductor",
+      "kind": "component_document_directory",
+      "categories": [
+        "nmos",
+        "pmos"
+      ],
+      "component_ids": [
+        "aos-ao3400a",
+        "aos-ao3401a"
+      ],
+      "documents": [
+        {
+          "url": "https://www.aosmd.com/res/data_sheets/AO3400A.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.aosmd.com/res/data_sheets/AO3401A.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-analog-devices",
+      "name": "Analog Devices",
+      "manufacturer": "Analog Devices",
+      "kind": "component_document_directory",
+      "categories": [
+        "audio_amplifier",
+        "interface_transceiver",
+        "real_time_clock",
+        "stepper_driver",
+        "temperature_sensor"
+      ],
+      "component_ids": [
+        "ds18b20",
+        "ds3231",
+        "max485",
+        "max98357a",
+        "tmc2209"
+      ],
+      "documents": [
+        {
+          "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.analog.com/en/products/ds3231.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.analog.com/en/products/max485.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.analog.com/en/products/max98357a.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.analog.com/en/products/tmc2209.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-aosong-asair",
+      "name": "Aosong / ASAIR",
+      "manufacturer": "Aosong / ASAIR",
+      "kind": "component_document_directory",
+      "categories": [
+        "temperature_humidity"
+      ],
+      "component_ids": [
+        "aht20",
+        "am2302",
+        "dht20"
+      ],
+      "documents": [
+        {
+          "url": "https://www.aosong.com/userfiles/files/media/AHT20%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%B9%A6%28%E4%B8%AD%E6%96%87%E7%89%88%29%20B2-0630.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.aosong.com/uploadfiles/2025/04/20250417105409216.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.aosong.com/userfiles/files/media/DHT20%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%B9%A6%28%E4%B8%AD%E6%96%87%E7%89%88%29%20A3-202409.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-arduino",
+      "name": "Arduino",
+      "manufacturer": "Arduino",
+      "kind": "component_document_directory",
+      "categories": [
+        "development_board"
+      ],
+      "component_ids": [
+        "arduino-uno-r4-wifi-abx00087"
+      ],
+      "documents": [
+        {
+          "url": "https://docs.arduino.cc/hardware/uno-r4-wifi/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/arduino/docs-content/main/content/hardware/uno/boards/uno-r4-wifi/datasheet/datasheet.md",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-board-manager?queryID=631d38308318885863aa0e9b0f649d7d",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-artery",
+      "name": "Artery/雅特力",
+      "manufacturer": "Artery/雅特力",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "at32f403a",
+        "at32f415"
+      ],
+      "documents": [
+        {
+          "url": "https://arterychip.com/en/product/AT32F403A.jsp",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.arterychip.com/en/product/AT32F415.jsp",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-beken",
+      "name": "Beken/博通集成",
+      "manufacturer": "Beken/博通集成",
+      "kind": "component_document_directory",
+      "categories": [
+        "wireless_soc"
+      ],
+      "component_ids": [
+        "bk7231n"
+      ],
+      "documents": [
+        {
+          "url": "https://www.bekencorp.com/en/goods/detail/cid/39.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-bosch-sensortec",
+      "name": "Bosch Sensortec",
+      "manufacturer": "Bosch Sensortec",
+      "kind": "component_document_directory",
+      "categories": [
+        "environmental_sensor"
+      ],
+      "component_ids": [
+        "bme280"
+      ],
+      "documents": [
+        {
+          "url": "https://www.bosch-sensortec.com/en/products/environmental-sensors/humidity-sensors-bme280",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-bouffalo-lab",
+      "name": "Bouffalo Lab/博流",
+      "manufacturer": "Bouffalo Lab/博流",
+      "kind": "component_document_directory",
+      "categories": [
+        "wireless_soc"
+      ],
+      "component_ids": [
+        "bl602",
+        "bl616"
+      ],
+      "documents": [
+        {
+          "url": "https://www.bouffalolab.com/product/?id=1&type=detail",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://github.com/bouffalolab/bouffalo_sdk",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.ai-thinker.com/en/ai_m62/index.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-chipintelli",
+      "name": "Chipintelli/启英泰伦",
+      "manufacturer": "Chipintelli/启英泰伦",
+      "kind": "component_document_directory",
+      "categories": [
+        "speech_soc"
+      ],
+      "component_ids": [
+        "ci1302"
+      ],
+      "documents": [
+        {
+          "url": "https://crm.chipintelli.com/en/chip/index.html?category_id=189",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-diodes-incorporated",
+      "name": "Diodes Incorporated",
+      "manufacturer": "Diodes Incorporated",
+      "kind": "component_document_directory",
+      "categories": [
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "ap2112-family"
+      ],
+      "documents": [
+        {
+          "url": "https://www.diodes.com/datasheet/download/AP2112.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-eg-micro",
+      "name": "EG Micro",
+      "manufacturer": "EG Micro",
+      "kind": "component_document_directory",
+      "categories": [
+        "motor_driver"
+      ],
+      "component_ids": [
+        "eg2133"
+      ],
+      "documents": [
+        {
+          "url": "https://egmicro.com/products/detail/?lang=zh&name=EG2133",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-eta-solutions",
+      "name": "ETA Solutions",
+      "manufacturer": "ETA Solutions",
+      "kind": "component_document_directory",
+      "categories": [
+        "battery_charger"
+      ],
+      "component_ids": [
+        "eta6095",
+        "eta6986"
+      ],
+      "documents": [
+        {
+          "url": "https://www.eta-semi.com/wp-content/uploads/2022/03/ETA6095_V1.9.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.eta-semi.com/wp-content/uploads/2022/03/ETA6986_V1.3.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-ebyte",
+      "name": "Ebyte",
+      "manufacturer": "Ebyte",
+      "kind": "component_document_directory",
+      "categories": [
+        "subghz_radio",
+        "subghz_uart_modem"
+      ],
+      "component_ids": [
+        "ebyte-e22-900m22s",
+        "ebyte-e22-900t22d",
+        "ebyte-e220-900t22d"
+      ],
+      "documents": [
+        {
+          "url": "https://www.cdebyte.com/products/E22-900M22S/7",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.cdebyte.com/products/E22-900T22D",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.cdebyte.com/products/E220-900T22D",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-espressif",
+      "name": "Espressif/乐鑫",
+      "manufacturer": "Espressif/乐鑫",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller",
+        "radio_module",
+        "wireless_soc"
+      ],
+      "component_ids": [
+        "esp32-c3",
+        "esp32-c6",
+        "esp32-h2",
+        "esp32-p4",
+        "esp32-s3",
+        "esp32-wroom-32e"
+      ],
+      "documents": [
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-c3",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-c6",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-h2",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-p4",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.espressif.com/en/products/socs/esp32-s3",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-fortior-technology",
+      "name": "Fortior Technology",
+      "manufacturer": "Fortior Technology",
+      "kind": "component_document_directory",
+      "categories": [
+        "motor_driver"
+      ],
+      "component_ids": [
+        "fd6288"
+      ],
+      "documents": [
+        {
+          "url": "https://fortiortech.com/en/product/hvic/hvic/fd6288",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-fudan-microelectronics",
+      "name": "Fudan Microelectronics/复旦微",
+      "manufacturer": "Fudan Microelectronics/复旦微",
+      "kind": "component_document_directory",
+      "categories": [
+        "memory"
+      ],
+      "component_ids": [
+        "fm24c02b",
+        "fm24c256a",
+        "fm25640"
+      ],
+      "documents": [
+        {
+          "url": "https://eng.fmsh.com/ea78de2e-2f5a-e700-2221-7101cff37d8d/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-gigadevice",
+      "name": "GigaDevice/兆易创新",
+      "manufacturer": "GigaDevice/兆易创新",
+      "kind": "component_document_directory",
+      "categories": [
+        "memory",
+        "microcontroller"
+      ],
+      "component_ids": [
+        "gd25q64e",
+        "gd32e230k8t6",
+        "gd32f303",
+        "gd32vf103cbt6"
+      ],
+      "documents": [
+        {
+          "url": "https://download.gigadevice.com/Datasheet/DS-00484-GD25Q64E-Rev1.6.pdf",
+          "retrieval_status": "document_excerpt_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.gigadevice.com/product/mcu/entry-level-mcus/gd32e23x-series/gd32e230",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.gigadevice.com/product/mcu/main-stream-mcus/gd32f30x-series/gd32f303",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.gigadevice.com/product/mcu/main-stream-mcus/gd32vf103-series",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-goodix",
+      "name": "Goodix",
+      "manufacturer": "Goodix",
+      "kind": "component_document_directory",
+      "categories": [
+        "capacitive_touch_controller"
+      ],
+      "component_ids": [
+        "goodix-gt911"
+      ],
+      "documents": [
+        {
+          "url": "https://www.goodix.com/en/product/touch/touch_screen_controller",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-hi-link",
+      "name": "Hi-Link / 海凌科",
+      "manufacturer": "Hi-Link / 海凌科",
+      "kind": "component_document_directory",
+      "categories": [
+        "presence_radar",
+        "tracking_radar",
+        "voice_module"
+      ],
+      "component_ids": [
+        "hlk-ld2410b",
+        "hlk-ld2410c",
+        "hlk-ld2412",
+        "hlk-ld2420",
+        "hlk-ld2450",
+        "hlk-v20"
+      ],
+      "documents": [
+        {
+          "url": "https://www.hlktech.com/NewsInfo-276.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.hlktech.com/en/NewsInfo-356.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.hlktech.com/en/Goods-239.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.hlktech.net/index.php?cateid=755&id=1076",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://h.hlktech.com/download/HLK-LD2420-24G/1/HLK-LD2420%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C%28V1.3.2%29.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://r0.hlktech.com/download/HLK-LD2450-24G/1/HLK%20LD2450%201T2R%E8%BF%90%E5%8A%A8%E7%9B%AE%E6%A0%87%E6%A3%80%E6%B5%8B%E8%BF%BD%E8%B8%AA%E6%A8%A1%E7%BB%84%E8%AF%B4%E6%98%8E%E4%B9%A6%20V1.02%20.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.hlktech.com/cn/Goods-98.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-injoinic",
+      "name": "Injoinic",
+      "manufacturer": "Injoinic",
+      "kind": "component_document_directory",
+      "categories": [
+        "battery_charger",
+        "power_management"
+      ],
+      "component_ids": [
+        "ip2312-4v35",
+        "ip5306-family"
+      ],
+      "documents": [
+        {
+          "url": "https://www.lcsc.com/product-detail/DC-DC-Converters_INJOINIC-IP2312-4V35_C605433.html",
+          "retrieval_status": "supplier_listing_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.injoinic.com/api/static/uploads/20250528/20250528180813_6836e08d3eb50.pdf",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-lilygo",
+      "name": "LILYGO",
+      "manufacturer": "LILYGO",
+      "kind": "component_document_directory",
+      "categories": [
+        "portable_computer"
+      ],
+      "component_ids": [
+        "lilygo-t-deck-original"
+      ],
+      "documents": [
+        {
+          "url": "https://lilygo.cc/products/t-deck",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Xinyuan-LilyGO/T-Deck/master/README.MD",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-m5stack",
+      "name": "M5Stack",
+      "manufacturer": "M5Stack",
+      "kind": "component_document_directory",
+      "categories": [
+        "integrated_controller",
+        "portable_computer"
+      ],
+      "component_ids": [
+        "m5stack-cardputer-adv-k132-adv",
+        "m5stack-cardputer-k132",
+        "m5stack-cardputer-v11-k132-v11",
+        "m5stack-cores3-k128",
+        "m5stack-stickc-plus2-k016-p2"
+      ],
+      "documents": [
+        {
+          "url": "https://docs.m5stack.com/en/core/Cardputer-Adv",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5cardputer/program",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/library.properties",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/m5stack/M5Cardputer/master/README.md",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/core/Cardputer",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/core/Cardputer_v1.1",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/core/CoreS3",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5cores3/program",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/core/StickC-Plus2",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.m5stack.com/en/arduino/m5stickc_plus2/program",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-magntek",
+      "name": "MagnTek",
+      "manufacturer": "MagnTek",
+      "kind": "component_document_directory",
+      "categories": [
+        "magnetic_angle_sensor"
+      ],
+      "component_ids": [
+        "magntek-mt6701"
+      ],
+      "documents": [
+        {
+          "url": "https://www.magntek.com.cn/upload/pdf/202407/MT6701_Rev.1.8.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-micro-bit-educational-foundation",
+      "name": "Micro:bit Educational Foundation",
+      "manufacturer": "Micro:bit Educational Foundation",
+      "kind": "component_document_directory",
+      "categories": [
+        "educational_device"
+      ],
+      "component_ids": [
+        "bbc-microbit-v22x"
+      ],
+      "documents": [
+        {
+          "url": "https://tech.microbit.org/hardware/2-2-revision/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://microbit.org/get-started/user-guide/transfer-code-to-the-microbit/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-microchip-technology",
+      "name": "Microchip Technology",
+      "manufacturer": "Microchip Technology",
+      "kind": "component_document_directory",
+      "categories": [
+        "data_conversion",
+        "gpio_expander"
+      ],
+      "component_ids": [
+        "mcp23017-e-sp",
+        "mcp3008-i-p"
+      ],
+      "documents": [
+        {
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-MCP23S17-16-Bit-IO-Expander-with-Serial-Interface-DS20001952.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/21295d.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-mindmotion",
+      "name": "MindMotion/灵动微",
+      "manufacturer": "MindMotion/灵动微",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "mm32f003",
+        "mm32f3270"
+      ],
+      "documents": [
+        {
+          "url": "https://www.mindmotion.com.cn/en/products/mm32mcu/mm32f/mm32f_others/mm32f003/",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.mindmotion.com.cn/products/mm32mcu/mm32f/mm32f_mainstream/mm32f3270/",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.mindmotion.com.cn/download/products/DS_MM32F3270_EN.pdf",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-monolithic-power-systems",
+      "name": "Monolithic Power Systems",
+      "manufacturer": "Monolithic Power Systems",
+      "kind": "component_document_directory",
+      "categories": [
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "mp1584"
+      ],
+      "documents": [
+        {
+          "url": "https://www.monolithicpower.com/en/products/power-management/switching-converters-controllers/step-down-buck/converters/mp1584.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-nxp",
+      "name": "NXP",
+      "manufacturer": "NXP",
+      "kind": "component_document_directory",
+      "categories": [
+        "pwm_controller"
+      ],
+      "component_ids": [
+        "pca9685"
+      ],
+      "documents": [
+        {
+          "url": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-nanjing-microne-micro-one",
+      "name": "Nanjing Microne (Micro One)",
+      "manufacturer": "Nanjing Microne (Micro One)",
+      "kind": "component_document_directory",
+      "categories": [
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "me6211-family"
+      ],
+      "documents": [
+        {
+          "url": "https://www.microne.com.cn/en/ldo-linear-regulator",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-nations-technologies",
+      "name": "Nations Technologies/国民技术",
+      "manufacturer": "Nations Technologies/国民技术",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "n32g031",
+        "n32g455"
+      ],
+      "documents": [
+        {
+          "url": "https://www.nationstech.com/product/general/n32g/n32g03x/n32g031",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.nationstech.com/product/general/n32g/n32g45x/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-nordic-semiconductor",
+      "name": "Nordic Semiconductor",
+      "manufacturer": "Nordic Semiconductor",
+      "kind": "component_document_directory",
+      "categories": [
+        "wireless_soc"
+      ],
+      "component_ids": [
+        "nrf52840"
+      ],
+      "documents": [
+        {
+          "url": "https://www.nordicsemi.com/-/media/Software-and-other-downloads/Product-Briefs/nRF52840-SoC-product-brief.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-padauk",
+      "name": "PADAUK/应广",
+      "manufacturer": "PADAUK/应广",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "pms150c"
+      ],
+      "documents": [
+        {
+          "url": "https://www.padauk.com.tw/upload/doc/PMS15A,PMS150C%20datasheet_CN_V110_20230216.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-puya",
+      "name": "Puya/普冉",
+      "manufacturer": "Puya/普冉",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "py32f002bw15u7",
+        "py32f003",
+        "py32f030"
+      ],
+      "documents": [
+        {
+          "url": "https://www.puyasemi.com/en/py32f002b/3462.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.puyasemi.com/py32_xilie.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.puyasemi.com/py32f030xilie.html?tag=15",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-quectel",
+      "name": "Quectel",
+      "manufacturer": "Quectel",
+      "kind": "component_document_directory",
+      "categories": [
+        "cellular_modem"
+      ],
+      "component_ids": [
+        "quectel-ec200u",
+        "quectel-eg915u"
+      ],
+      "documents": [
+        {
+          "url": "https://developer.quectel.com/modules-cat/ec200u-series",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://developer.quectel.com/en/modules-cat/eg915u-series",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://quectel.com/content/uploads/2024/02/Quectel_EG915U_Series_Hardware_Design_V1.1.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-raspberry-pi",
+      "name": "Raspberry Pi",
+      "manufacturer": "Raspberry Pi",
+      "kind": "component_document_directory",
+      "categories": [
+        "development_board",
+        "microcontroller"
+      ],
+      "component_ids": [
+        "raspberry-pi-pico",
+        "rp2040"
+      ],
+      "documents": [
+        {
+          "url": "https://www.raspberrypi.com/products/raspberry-pi-pico/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.raspberrypi.com/products/rp2040/specifications/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-sgmicro",
+      "name": "SGMICRO",
+      "manufacturer": "SGMICRO",
+      "kind": "component_document_directory",
+      "categories": [
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "sgm2019-family",
+        "sgm2036s-family",
+        "sgm62110"
+      ],
+      "documents": [
+        {
+          "url": "https://www.sg-micro.com/product/SGM2019",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.sg-micro.com/product/SGM2036S",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.sg-micro.com/product/SGM62110",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-simcom",
+      "name": "SIMCom",
+      "manufacturer": "SIMCom",
+      "kind": "component_document_directory",
+      "categories": [
+        "cellular_modem"
+      ],
+      "component_ids": [
+        "simcom-a7670"
+      ],
+      "documents": [
+        {
+          "url": "https://cn.simcom.com/product/A7670X.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-stcmicro",
+      "name": "STCmicro/宏晶",
+      "manufacturer": "STCmicro/宏晶",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "stc8h8k64u"
+      ],
+      "documents": [
+        {
+          "url": "https://stcmicro.com/stc/stc8h8k64u.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-stmicroelectronics",
+      "name": "STMicroelectronics",
+      "manufacturer": "STMicroelectronics",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller",
+        "time_of_flight"
+      ],
+      "component_ids": [
+        "stm32g031k8",
+        "vl53l0x"
+      ],
+      "documents": [
+        {
+          "url": "https://www.st.com/en/microcontrollers-microprocessors/stm32g031k8.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.st.com/resource/datasheet/vl53l0x.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-seeed-studio",
+      "name": "Seeed Studio",
+      "manufacturer": "Seeed Studio",
+      "kind": "component_document_directory",
+      "categories": [
+        "integrated_controller"
+      ],
+      "component_ids": [
+        "seeed-sensecap-indicator-d1",
+        "seeed-wio-terminal"
+      ],
+      "documents": [
+        {
+          "url": "https://wiki.seeedstudio.com/Sensor/SenseCAP/SenseCAP_Indicator/Get_started_with_SenseCAP_Indicator/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/SenseCAP_Indicator_Native_Firmware/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/SenseCAP_Indicator_How_To_Flash_The_Default_Firmware/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/Wio-Terminal-Getting-Started/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/Wio-Terminal-LCD-Overview/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/Wio-Terminal-Network-Overview/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-sensirion",
+      "name": "Sensirion",
+      "manufacturer": "Sensirion",
+      "kind": "component_document_directory",
+      "categories": [
+        "temperature_humidity"
+      ],
+      "component_ids": [
+        "sht40"
+      ],
+      "documents": [
+        {
+          "url": "https://sensirion.com/products/catalog/SHT40",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-silergy",
+      "name": "Silergy",
+      "manufacturer": "Silergy",
+      "kind": "component_document_directory",
+      "categories": [
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "sy8089a1aac"
+      ],
+      "documents": [
+        {
+          "url": "https://www.silergy.com/zh/productsview/SY8089A1AAC",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-silicon-labs",
+      "name": "Silicon Labs",
+      "manufacturer": "Silicon Labs",
+      "kind": "component_document_directory",
+      "categories": [
+        "usb_bridge"
+      ],
+      "component_ids": [
+        "cp2102n-family"
+      ],
+      "documents": [
+        {
+          "url": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-sipeed",
+      "name": "Sipeed/矽速",
+      "manufacturer": "Sipeed/矽速",
+      "kind": "component_document_directory",
+      "categories": [
+        "fpga_board",
+        "vision_board"
+      ],
+      "component_ids": [
+        "maixcam2",
+        "tang-nano-20k",
+        "tang-nano-9k"
+      ],
+      "documents": [
+        {
+          "url": "https://wiki.sipeed.com/hardware/en/maixcam/maixcam2.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://dl.sipeed.com/fileList/TANG/Nano_20K/1_Datasheet/Sipeed%20Tang%20nano%2020K%20Datasheet%20V1.3-en_US.pdf",
+          "retrieval_status": "document_excerpt_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://dl.sipeed.com/fileList/TANG/Nano%209K/1_Specification/Sipeed_Tang_nano_9K_Datasheet_ENV1.0.pdf",
+          "retrieval_status": "document_excerpt_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-sitronix",
+      "name": "Sitronix",
+      "manufacturer": "Sitronix",
+      "kind": "component_document_directory",
+      "categories": [
+        "tft_controller"
+      ],
+      "component_ids": [
+        "st7789v"
+      ],
+      "documents": [
+        {
+          "url": "https://www.sitronix.com.tw/tw/products-service/aiot-device-ddi/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-solomon-systech",
+      "name": "Solomon Systech",
+      "manufacturer": "Solomon Systech",
+      "kind": "component_document_directory",
+      "categories": [
+        "oled_controller"
+      ],
+      "component_ids": [
+        "ssd1306"
+      ],
+      "documents": [
+        {
+          "url": "https://www.solomon-systech.com/product-search",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-southchip",
+      "name": "Southchip",
+      "manufacturer": "Southchip",
+      "kind": "component_document_directory",
+      "categories": [
+        "battery_charger",
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "sc8721a",
+        "sc8815"
+      ],
+      "documents": [
+        {
+          "url": "https://cn.southchip.com/upload/file/SC8721A_datasheet_brief_en.pdf",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.southchip.com/product/SC8815",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-tdk-invensense",
+      "name": "TDK InvenSense",
+      "manufacturer": "TDK InvenSense",
+      "kind": "component_document_directory",
+      "categories": [
+        "digital_microphone"
+      ],
+      "component_ids": [
+        "inmp441"
+      ],
+      "documents": [
+        {
+          "url": "https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-texas-instruments",
+      "name": "Texas Instruments",
+      "manufacturer": "Texas Instruments",
+      "kind": "component_document_directory",
+      "categories": [
+        "battery_charger",
+        "current_power_monitor",
+        "gpio_expander",
+        "i2c_switch",
+        "interface_transceiver",
+        "isolation",
+        "led_driver",
+        "level_translator",
+        "logic",
+        "low_side_driver",
+        "motor_driver",
+        "motor_gate_driver",
+        "operational_amplifier",
+        "power_management",
+        "precision_adc",
+        "protection",
+        "schmitt_buffer",
+        "usb_typec_controller"
+      ],
+      "component_ids": [
+        "ads1115",
+        "bq2970-family",
+        "drv8833",
+        "ina219",
+        "iso7721",
+        "pcf8574",
+        "sn74hc595n",
+        "sn74hct595pw",
+        "tca9406",
+        "tca9548a",
+        "tcan332",
+        "thvd1450",
+        "ti-bq24074",
+        "ti-drv8701",
+        "ti-opa320",
+        "ti-sn74lvc1g17",
+        "tlc5947",
+        "tpd2eusb30",
+        "tps2113a",
+        "tps22918",
+        "tusb320lai",
+        "uln2003a"
+      ],
+      "documents": [
+        {
+          "url": "https://www.ti.com/product/ADS1115",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/ads1115.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/BQ2970",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/DRV8833",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/INA219",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/ISO7721",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/PCF8574",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/sn74hct595.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TCA9406",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TCA9548A",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TCAN332",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/THVD1450",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/bq24072.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ug/sluu332/sluu332.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/drv8701.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/opa320.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TLC5947",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TPD2EUSB30",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TPS2113A",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TPS22918",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/TUSB320LAI",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.ti.com/product/ULN2003A",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-top-power-asic",
+      "name": "Top Power ASIC",
+      "manufacturer": "Top Power ASIC",
+      "kind": "component_document_directory",
+      "categories": [
+        "battery_charger"
+      ],
+      "component_ids": [
+        "tp4056"
+      ],
+      "documents": [
+        {
+          "url": "https://toppwr.com/eproduct/",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-toshiba",
+      "name": "Toshiba",
+      "manufacturer": "Toshiba",
+      "kind": "component_document_directory",
+      "categories": [
+        "motor_driver"
+      ],
+      "component_ids": [
+        "tb6612fng"
+      ],
+      "documents": [
+        {
+          "url": "https://toshiba.semicon-storage.com/info/docget.jsp?did=10660&prodName=TB6612FNG",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-wch",
+      "name": "WCH / 沁恒",
+      "manufacturer": "WCH / 沁恒",
+      "kind": "component_document_directory",
+      "categories": [
+        "gpio_expander",
+        "microcontroller",
+        "usb_bridge",
+        "usb_pd_controller",
+        "wireless_soc"
+      ],
+      "component_ids": [
+        "ch224-family",
+        "ch32v003",
+        "ch32v203",
+        "ch32x035",
+        "ch340-family",
+        "ch343-family",
+        "ch582m",
+        "ch583m",
+        "ch9102-family",
+        "wch-ch423s"
+      ],
+      "documents": [
+        {
+          "url": "https://www.wch-ic.com/products/productsCenter/mcuInterface?categoryId=1",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.wch-ic.com/downloads/CH224DS1_PDF.html",
+          "retrieval_status": "blocked",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://github.com/openwch/ch32v003",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://github.com/openwch/ch32v20x",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://github.com/openwch/ch32x035",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.wch-ic.com/downloads/CH340DS1_PDF.html",
+          "retrieval_status": "blocked",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.wch-ic.com/downloads/CH343SER_ZIP.html",
+          "retrieval_status": "search_index_only",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://github.com/openwch/ch583",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.lcsc.com/product-detail/I-O-Expanders_WCH-Jiangsu-Qin-Heng-CH423S_C111663.html",
+          "retrieval_status": "supplier_listing_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-wiznet",
+      "name": "WIZnet",
+      "manufacturer": "WIZnet",
+      "kind": "component_document_directory",
+      "categories": [
+        "ethernet_controller",
+        "ethernet_module"
+      ],
+      "component_ids": [
+        "w5500",
+        "w5500-io"
+      ],
+      "documents": [
+        {
+          "url": "https://docs.wiznet.io/Product/Chip/Ethernet/W5500?module=hat",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://docs.wiznet.io/Product/ioModule/W5500-io",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-winnermicro",
+      "name": "WinnerMicro/联盛德",
+      "manufacturer": "WinnerMicro/联盛德",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller",
+        "wireless_soc"
+      ],
+      "component_ids": [
+        "w800",
+        "w806"
+      ],
+      "documents": [
+        {
+          "url": "https://doc.winnermicro.net/download/soc_pdf/w800/chip_specification.pdf",
+          "retrieval_status": "document_excerpt_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.winnermicro.com/html/1/156/248/571.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://doc.winnermicro.net/w800/en/2.3-beta.2/soc_guides/index.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-xlsemi",
+      "name": "XLSEMI",
+      "manufacturer": "XLSEMI",
+      "kind": "component_document_directory",
+      "categories": [
+        "voltage_regulator"
+      ],
+      "component_ids": [
+        "xl1509-family",
+        "xl1509s-family",
+        "xl4015"
+      ],
+      "documents": [
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL1509-CN.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL1509S-EN.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.xlsemi.com/datasheet/XL4015-EN.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-xtx",
+      "name": "XTX/芯天下",
+      "manufacturer": "XTX/芯天下",
+      "kind": "component_document_directory",
+      "categories": [
+        "memory"
+      ],
+      "component_ids": [
+        "xt25f64fssigt"
+      ],
+      "documents": [
+        {
+          "url": "https://www.xtxtech.com/Products/info.aspx?productModel=XT25F64FSSIGT",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-xiaohua-semiconductor-hdsc-ecosystem",
+      "name": "Xiaohua Semiconductor/小华 (HDSC ecosystem)",
+      "manufacturer": "Xiaohua Semiconductor/小华 (HDSC ecosystem)",
+      "kind": "component_document_directory",
+      "categories": [
+        "microcontroller"
+      ],
+      "component_ids": [
+        "hc32l110"
+      ],
+      "documents": [
+        {
+          "url": "https://www.xhsc.com.cn/product/1244.html",
+          "retrieval_status": "page_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-ams-osram",
+      "name": "ams OSRAM",
+      "manufacturer": "ams OSRAM",
+      "kind": "component_document_directory",
+      "categories": [
+        "magnetic_angle_sensor"
+      ],
+      "component_ids": [
+        "as5600"
+      ],
+      "documents": [
+        {
+          "url": "https://look.ams-osram.com/m/4f8342513a447495/original/AS5600_UG000254_2-00.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    },
+    {
+      "id": "maker-onsemi",
+      "name": "onsemi",
+      "manufacturer": "onsemi",
+      "kind": "component_document_directory",
+      "categories": [
+        "bjt",
+        "nmos"
+      ],
+      "component_ids": [
+        "onsemi-2n3904",
+        "onsemi-bss138"
+      ],
+      "documents": [
+        {
+          "url": "https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        },
+        {
+          "url": "https://assets.nexperia.com/documents/application-note/AN10441.pdf",
+          "retrieval_status": "document_text_read",
+          "accessed_on": "2026-10-21"
+        }
+      ],
+      "use_for": "Read the applicable full component record and its claim/access limitations. Source links are not stock or complete design verification.",
+      "availability": "not_checked"
+    }
+  ]
+}
