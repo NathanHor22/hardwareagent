@@ -6,7 +6,8 @@
    "reference_manual": "Manufacturer reference / hardware design guide",
    "manufacturer_page": "Manufacturer's own product page (only when no datasheet exists, e.g. hobby motors)",
    "application_note": "Manufacturer application note",
-   "measurement": "Your own bench measurement (becomes MEASURED)"
+   "measurement": "Your own bench measurement (becomes MEASURED)",
+   "standard": "Published standard (ISO, IEC, DIN, ASTM, IPC) for standardised parts: fasteners, wire, bearings dimensions"
   },
   "rejected_types": [
    "reseller",
@@ -151,6 +152,269 @@
     "backlight"
    ],
    "where": "Panel + controller datasheets"
+  },
+  "material": {
+   "required": [
+    "identity.grade",
+    "mechanical.youngs_modulus",
+    "mechanical.strength",
+    "mechanical.density"
+   ],
+   "recommended": [
+    "mechanical.max_service_temperature",
+    "mechanical.elongation",
+    "print_orientation_factor"
+   ],
+   "where": "Manufacturer's technical data sheet for the exact grade (filament brand + material, plate/sheet grade, timber species and grade standard). Printed parts: note test orientation."
+  },
+  "fastener": {
+   "required": [
+    "identity.standard",
+    "mechanical.thread",
+    "mechanical.tensile_stress_area",
+    "mechanical.proof_strength",
+    "mechanical.property_class"
+   ],
+   "recommended": [
+    "mechanical.shear_strength",
+    "mechanical.head_dimensions"
+   ],
+   "where": "Thread/strength standard (e.g. ISO 898-1, ISO 3506) or the fastener maker's datasheet"
+  },
+  "bearing": {
+   "required": [
+    "mechanical.bore",
+    "mechanical.outer_diameter",
+    "mechanical.width",
+    "ratings.dynamic_C",
+    "ratings.static_C0",
+    "ratings.limiting_speed"
+   ],
+   "recommended": [
+    "ratings.fatigue_limit",
+    "mechanical.mass"
+   ],
+   "where": "Bearing manufacturer's catalogue page for the exact designation"
+  },
+  "structural_profile": {
+   "required": [
+    "mechanical.section_I",
+    "mechanical.mass_per_length",
+    "material"
+   ],
+   "recommended": [
+    "mechanical.slot_size",
+    "mechanical.section_W"
+   ],
+   "where": "Profile manufacturer's datasheet"
+  },
+  "dc_gearmotor": {
+   "required": [
+    "electrical.rated_voltage",
+    "electrical.stall_current",
+    "electrical.no_load_current",
+    "performance.stall_torque",
+    "performance.rated_torque",
+    "performance.no_load_speed",
+    "mechanical.gear_ratio",
+    "mechanical.shaft"
+   ],
+   "recommended": [
+    "mechanical.mass",
+    "mechanical.mounting",
+    "performance.efficiency"
+   ],
+   "where": "Manufacturer datasheet with torque–speed data"
+  },
+  "stepper_motor": {
+   "required": [
+    "electrical.rated_current",
+    "electrical.phase_resistance",
+    "electrical.inductance",
+    "performance.holding_torque",
+    "mechanical.step_angle",
+    "mechanical.frame_size",
+    "mechanical.shaft"
+   ],
+   "recommended": [
+    "performance.pull_out_curve",
+    "mechanical.mass",
+    "performance.rotor_inertia"
+   ],
+   "where": "Manufacturer datasheet; pull-out torque curve for speed sizing"
+  },
+  "servo": {
+   "required": [
+    "electrical.voltage_range",
+    "performance.stall_torque",
+    "performance.speed",
+    "electrical.stall_current",
+    "control.signal",
+    "mechanical.dimensions"
+   ],
+   "recommended": [
+    "mechanical.mass",
+    "mechanical.gear_material"
+   ],
+   "where": "Manufacturer spec sheet; torque and speed at stated voltage"
+  },
+  "linear_motion": {
+   "required": [
+    "mechanical.type",
+    "ratings.dynamic_load",
+    "ratings.static_load",
+    "mechanical.travel"
+   ],
+   "recommended": [
+    "ratings.moment_loads",
+    "mechanical.lead"
+   ],
+   "where": "Rail/screw manufacturer catalogue"
+  },
+  "spring": {
+   "required": [
+    "mechanical.rate",
+    "mechanical.free_length",
+    "mechanical.max_deflection",
+    "material"
+   ],
+   "recommended": [
+    "mechanical.solid_length"
+   ],
+   "where": "Spring maker's datasheet"
+  },
+  "power_supply": {
+   "required": [
+    "power_inputs",
+    "power_outputs",
+    "protection"
+   ],
+   "recommended": [
+    "efficiency",
+    "ripple"
+   ],
+   "where": "Manufacturer datasheet"
+  },
+  "voltage_regulator": {
+   "required": [
+    "absolute_maximum",
+    "recommended_operating",
+    "electrical.output_current",
+    "electrical.dropout",
+    "thermal"
+   ],
+   "recommended": [
+    "electrical.quiescent_current"
+   ],
+   "where": "Regulator IC datasheet (and module schematic if a module)"
+  },
+  "battery_li_ion": {
+   "required": [
+    "electrical.nominal_voltage",
+    "electrical.capacity",
+    "electrical.max_discharge_current",
+    "electrical.charge_voltage",
+    "electrical.min_voltage",
+    "mechanical.mass",
+    "mechanical.dimensions"
+   ],
+   "recommended": [
+    "electrical.internal_resistance",
+    "thermal.operating_range"
+   ],
+   "where": "Cell manufacturer datasheet (not a re-wrap listing)"
+  },
+  "wire_cable": {
+   "required": [
+    "electrical.cross_section",
+    "electrical.conductor_material",
+    "electrical.ampacity",
+    "electrical.insulation_voltage",
+    "thermal.max_temperature"
+   ],
+   "recommended": [
+    "mechanical.outer_diameter",
+    "mechanical.strand_count"
+   ],
+   "where": "Cable maker's datasheet or conductor standard (IEC 60228)"
+  },
+  "connector": {
+   "required": [
+    "electrical.current_rating",
+    "electrical.voltage_rating",
+    "mechanical.pitch",
+    "mechanical.mating_part"
+   ],
+   "recommended": [
+    "mechanical.mating_cycles",
+    "electrical.contact_resistance"
+   ],
+   "where": "Connector manufacturer datasheet"
+  },
+  "sensor_ic": {
+   "required": [
+    "absolute_maximum",
+    "recommended_operating",
+    "logic",
+    "interface",
+    "electrical.consumption"
+   ],
+   "recommended": [
+    "timing",
+    "accuracy"
+   ],
+   "where": "Sensor IC datasheet"
+  },
+  "actuator_solenoid": {
+   "required": [
+    "electrical.rated_voltage",
+    "electrical.coil_resistance",
+    "performance.force_vs_stroke",
+    "duty_cycle"
+   ],
+   "recommended": [
+    "mechanical.mass"
+   ],
+   "where": "Manufacturer datasheet"
+  },
+  "gear": {
+   "required": [
+    "mechanical.module",
+    "mechanical.teeth",
+    "mechanical.pressure_angle",
+    "mechanical.face_width",
+    "material"
+   ],
+   "recommended": [
+    "ratings.torque"
+   ],
+   "where": "Gear maker's catalogue"
+  },
+  "wheel_tire": {
+   "required": [
+    "mechanical.diameter",
+    "mechanical.width",
+    "ratings.load",
+    "mechanical.hub"
+   ],
+   "recommended": [
+    "mechanical.mass",
+    "friction"
+   ],
+   "where": "Manufacturer page"
+  },
+  "generic": {
+   "required": [
+    "absolute_maximum or ratings",
+    "recommended_operating or ratings",
+    "mechanical.dimensions",
+    "mechanical.mass"
+   ],
+   "recommended": [
+    "material",
+    "hazards"
+   ],
+   "where": "Manufacturer datasheet / technical drawing for the exact part"
   }
  }
 }

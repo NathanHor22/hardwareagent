@@ -1,5 +1,11 @@
 # Sunday verification
 
+## v0.11 (9 December 2026)
+
+- General physics for any project: 12 checks in a registry (`physics_check`, `list_physics_checks`) plus a feature-to-checks planner (`plan_physics_checks`). The gate covers 27 part types (materials, fasteners, bearings, profiles, gearmotors, steppers, servos, linear motion, springs, supplies, regulators, Li-ion, wire, connectors, sensors, solenoids, gears, wheels, plus a generic fallback); unknown types get the generic brief. Standards (ISO/IEC/DIN/ASTM/IPC) are accepted sources for standardised parts.
+- Hand-checked examples, now tests: a pine shelf (wL²/8, 5wL⁴/384EI), the reactions of a simply supported load, Euler buckling of an 8 mm rod, winch motor sizing, wire drop with IEC 60028 copper, battery runtime, and the planner.
+- 165 unit tests and all three MCP smoke programs passed; 56 tools; plugin validates.
+
 ## v0.10 (9 December 2026)
 
 - Accuracy gate: `require_part_sheet` and `submit_part_sheet`, plus per-category requirements and a source policy (`data/sheet-requirements.json`). 6 tests cover: library parts pass; an unknown part is blocked with a brief; reseller sources are rejected; a partial official sheet is saved but stays blocked; library sheets can't be overwritten; ESP32 values are page-cited.

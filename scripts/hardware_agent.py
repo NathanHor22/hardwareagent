@@ -243,7 +243,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.10.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.11.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -846,6 +846,17 @@ class HardwareAgent:
             result["converted"] = part_sheets.value_to_q(value).show(unit)
         return result
 
+    def list_physics_checks(self):
+        return mechanics.describe_checks()
+
+    def physics_check(self, check, inputs):
+        return mechanics.run_check(check, inputs)
+
+    def plan_physics_checks(self, features):
+        plan = mechanics.plan_checks(features)
+        plan["part_categories"] = sorted(self.sheets.requirements.get("categories", {}))
+        return plan
+
     def require_part_sheet(self, part, category, purpose=""):
         """Accuracy gate: return a complete sourced sheet, or a precise brief of what to fetch before answering."""
         hits = self.sheets.find(part)
@@ -994,6 +1005,7 @@ TOOL_NAMES = (
     "render_assembly_guide", "get_assembly_guide_example",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
+    "plan_physics_checks", "list_physics_checks", "physics_check",
 )
 
 

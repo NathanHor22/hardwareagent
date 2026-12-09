@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 53, names
+                assert len(names) == 56, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -64,6 +64,12 @@ async def run():
                 assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
                 gate = payload(await client.call_tool('require_part_sheet',{'part':'T-Motor F1404 3800KV','category':'bldc_motor'}))
                 assert gate['status'] == 'BLOCKED_NEEDS_DATASHEET', gate
+                plan = payload(await client.call_tool('plan_physics_checks',{'features':['holds_load','motor_driven']}))
+                assert any(c['check'] == 'simply_supported_beam' for c in plan['checks']), plan
+                shelf = payload(await client.call_tool('physics_check',{'check':'simply_supported_beam','inputs':{'span':{'value':800},
+                    'section':{'type':'rect','width':{'value':200},'height':{'value':18}},'youngs_modulus':{'value':10},
+                    'strength':{'value':35},'udl':{'value':367,'unit':'N/m'}}}))
+                assert shelf['verdicts'][0]['pass'], shelf
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))

@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.10.0",
+    "hardware-agent", version="0.11.0",
     instructions=(
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "
@@ -243,6 +243,34 @@ def get_engineering_guide(topic: str) -> dict:
 
 
 @server.tool()
+def plan_physics_checks(features: list[str]) -> dict:
+    """For ANY physical project: list which physics checks must run and which part types to gate first.
+
+    features (pick all that apply): holds_load, overhang_or_arm, legs_struts_columns, rotating_shaft, motor_driven,
+    accelerates_mass, spinning_rotor_turned, flies_multirotor, battery_powered, carries_current, printed_or_wooden_parts.
+    """
+    return agent.plan_physics_checks(features)
+
+
+@server.tool()
+def list_physics_checks() -> dict:
+    """Describe every physics check (inputs with default units, formulas, what it teaches) and reference constants."""
+    return agent.list_physics_checks()
+
+
+@server.tool()
+def physics_check(check: str, inputs: dict) -> dict:
+    """Run one worst-case physics check: planar_equilibrium, simply_supported_beam, cantilever, euler_buckling, shaft_torsion,
+    fastener_joint, drive_requirement, rotational_dynamics, gyroscopic_bearing_load, bearing_life, wire_drop, battery_runtime.
+
+    inputs are quantities {min,max|value, unit, label}; sections {type: rect|round|tube|given, ...} in mm.
+    Material and part properties must come from require_part_sheet sources or be labelled ESTIMATED. Returns values,
+    formulas, verdicts, what it teaches and a propagated confidence label.
+    """
+    return agent.physics_check(check, inputs)
+
+
+@server.tool()
 def require_part_sheet(part: str, category: str, purpose: str = "") -> dict:
     """ACCURACY GATE. Call this FIRST for every part you will give numbers, wiring, limits or physics for.
 
@@ -250,7 +278,8 @@ def require_part_sheet(part: str, category: str, purpose: str = "") -> dict:
     where to look, which sources are accepted (manufacturer datasheets/pages) or rejected (resellers, blogs, forums,
     AI summaries) and the rules. When blocked: tell the user, search the web for the official source, extract,
     then submit_part_sheet. Never fill gaps from memory or reseller listings.
-    Categories: mcu_module, transistor_bjt, bldc_motor, propeller, battery_lipo, flight_controller, sensor_module, display.
+    Categories: see plan_physics_checks()['part_categories'] (motors, servos, steppers, materials, fasteners, bearings, profiles,
+    batteries, regulators, wire, connectors, sensors, displays, ...); unknown types use 'generic'.
     """
     return agent.require_part_sheet(part, category, purpose)
 

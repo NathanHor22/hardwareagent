@@ -290,13 +290,15 @@ class SheetStore:
                     return False
                 node = node[k]
             return not (isinstance(node, dict) and node.get("kind") == "unknown")
-        missing = [p for p in cat.get("required", []) if not present(p)]
-        weak = [p for p in cat.get("recommended", []) if not present(p)]
+        ok = lambda path: any(present(alt.strip()) for alt in path.split(" or "))
+        missing = [p for p in cat.get("required", []) if not ok(p)]
+        weak = [p for p in cat.get("recommended", []) if not ok(p)]
         return {"category_known": bool(cat), "missing_required": missing, "missing_recommended": weak,
                 "complete": bool(cat) and not missing}
 
     def research_brief(self, part, category, purpose="", reason="no sheet"):
-        cat = self.requirements.get("categories", {}).get(category)
+        cats = self.requirements.get("categories", {})
+        cat = cats.get(category) or cats.get("generic")
         policy = self.requirements.get("source_policy", {})
         return {
             "status": "BLOCKED_NEEDS_DATASHEET", "reason": reason, "part": part, "category": category, "purpose": purpose,
