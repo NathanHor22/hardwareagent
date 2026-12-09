@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "hardware-agent": {
+      "type": "stdio",
+      "command": "uv",
+      "cwd": "${PLUGIN_ROOT}",
+      "args": [
+        "run",
+        "--no-project",
+        "--quiet",
+        "--python",
+        "3.12",
+        "--with-requirements",
+        "./requirements-mcp.txt",
+        "--with-requirements",
+        "./requirements-camera.txt",
+        "python",
+        "./scripts/mcp_server.py"
+      ],
+      "env": {
+        "HARDWARE_AGENT_CAMERA_ENABLED": "1"
+      }
+    }
+  }
+}

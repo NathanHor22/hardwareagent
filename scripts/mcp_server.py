@@ -7,7 +7,14 @@ import base64
 import atexit
 import hashlib
 import json
+import os
 from pathlib import Path
+
+# Plugin installs: keep private state out of the (replaceable) plugin folder.
+if not os.environ.get("HARDWARE_AGENT_STATE"):
+    _data = os.environ.get("CLAUDE_PLUGIN_DATA") or os.environ.get("PLUGIN_DATA")
+    os.environ["HARDWARE_AGENT_STATE"] = str(Path(_data) / "state" if _data else Path.home() / ".sunday" / "state")
+
 from hardware_agent import HardwareAgent
 
 try:
@@ -19,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.6.0",
+    "hardware-agent", version="0.7.0",
     instructions=(
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "

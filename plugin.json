@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sunday",
+  "version": "0.7.0",
+  "description": "Sunday hardware engineering agent: sourced part sheets, worst-case electrical rules, circuit and GPIO planning, project memory, webcam bench sessions and visual LEGO-style teaching.",
+  "author": {
+    "name": "Nathan Hor",
+    "url": "https://github.com/NathanHor22"
+  },
+  "homepage": "https://github.com/NathanHor22/hardwareagent",
+  "repository": "https://github.com/NathanHor22/hardwareagent",
+  "keywords": [
+    "hardware",
+    "electronics",
+    "esp32",
+    "datasheet",
+    "teaching",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sunday",
+        "shortDescription": "Design, check and teach hardware builds",
+        "developerName": "Nathan Hor",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}

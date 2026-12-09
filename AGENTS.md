@@ -6,7 +6,8 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 
 | Path | What |
 |---|---|
-| `SKILL.md` | Main skill (routing to tools and references) |
+| `.claude-plugin/`, `plugin.json`, `mcp.json`, `.agents/plugins/` | Plugin manifests (Claude Code and Codex): one install bundles skills + MCP server |
+| `skills/hardware-agent/SKILL.md` | Main skill (routing to tools; reference notes via `get_engineering_guide`) |
 | `scripts/hardware_agent.py` | Core library and CLI; `validate`, `stats`, `call <tool>` |
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
 | `scripts/mcp_server.py` | MCP adapter exposing the tools |
@@ -23,4 +24,5 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 3. **Encode recurring checks as rules in `scripts/sheets.py`, with tests,** rather than as prose guidance.
 4. **Teach visually** per `skills/learn-visual/`, using the chat lesson layout: `### L### · Topic · Level N` → figures → Numbers table → Read more → checkpoint → note link.
 5. **Keep learner state, inventory, captures and credentials in the private state directory, never in commits.** Don't commit datasheet PDFs; store the URL, revision and pages.
-6. Before committing, run: `python scripts/hardware_agent.py validate` and `python -m unittest discover -s tests`.
+6. Keep the plugin manifests' versions in sync, and run `claude plugin validate .`.
+7. Before committing, run: `python scripts/hardware_agent.py validate` and `python -m unittest discover -s tests`.

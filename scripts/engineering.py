@@ -23,6 +23,13 @@ GUIDES = {
     "engineering-tools": "engineering-tools.md",
     "buffered-camera": "buffered-camera.md",
     "bench-coach": "bench-coach.md",
+    "processors": "processors.md",
+    "power-interfaces": "power-interfaces.md",
+    "sensors-modules": "sensors-modules.md",
+    "specialty": "specialty.md",
+    "catalogue-index": "catalogue-index.md",
+    "runtime": "runtime.md",
+    "data-contract": "data-contract.md",
 }
 
 

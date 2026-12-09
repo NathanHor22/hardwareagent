@@ -20,7 +20,23 @@ The [catalogue audit](data/catalog-audit.json) checks the original 139-record se
 
 Exact ordering codes, board revisions, electrical limits, firmware compatibility, stock and prices need verification for each project. Photographs cannot establish hidden continuity, an unreadable marking or component health. Circuit examples and setup guides are not reports of physically tested assemblies.
 
-## Install on Windows
+## Install (one step, as a plugin)
+
+Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (46 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
+
+**Claude Code:**
+
+```
+/plugin install sunday --marketplace NathanHor22/hardwareagent
+```
+
+or from a shell: `claude plugin marketplace add NathanHor22/hardwareagent` then `claude plugin install sunday@hardwareagent`. Update later with `claude plugin update sunday@hardwareagent`.
+
+**Codex:** `codex plugin marketplace add NathanHor22/hardwareagent`, then install **sunday** from the Plugins directory.
+
+Private state (projects, inventory, saved camera evidence) lives in the plugin data directory, or `~/.sunday/state` when the host provides none. It is never written into the plugin folder. The camera adapter is available, but every session starts camera-off; only an explicit "Camera on" enables it.
+
+## Install manually on Windows
 
 Use Python 3.11 or newer. Clone this repository, then run the setup commands:
 
@@ -52,7 +68,7 @@ The server uses **stdio**, not an HTTP endpoint. Starting it directly waits for 
 
 For a Codex host that supports per-tool policies, the optional [camera approval example](mcp.camera-approvals.example.toml) preapproves just the camera/session tools. Merge it deliberately and reload the connection. This saved host setting persists until removed; Sunday's Camera on/off rule still applies to every bench session. Other hosts may offer different approval controls. See the [official MCP configuration documentation](https://learn.chatgpt.com/docs/extend/mcp).
 
-For hosts supporting skills, install the complete package in the host's skill directory and invoke `$hardware-agent`. The agent's display name is **Sunday**; `hardware-agent` remains its technical name for compatibility. Other hosts can load [SKILL.md](SKILL.md) as instructions and expose the MCP tools.
+For hosts supporting skills, install the complete package in the host's skill directory and invoke `$hardware-agent`. The agent's display name is **Sunday**; `hardware-agent` remains its technical name for compatibility. Other hosts can load [skills/hardware-agent/SKILL.md](skills/hardware-agent/SKILL.md) as instructions and expose the MCP tools.
 
 ## Workbench voice and camera
 
@@ -94,7 +110,7 @@ Numbers come from code, not from the model's memory:
 
 Through MCP, use `search_finished_devices` and `get_device_guide` for finished hardware, `get_catalog_audit` for evidence limits, and `hardware_library_stats` for current capabilities. Lexical search results are candidates, not image-identification confidence.
 
-Research and wiring workflows are in [SKILL.md](SKILL.md), with further notes under [references](references/). `research_component` prepares queries and known source candidates; the chat host must actually browse to conduct fresh research.
+Research and wiring workflows are in [skills/hardware-agent/SKILL.md](skills/hardware-agent/SKILL.md), with further notes under [references](references/). `research_component` prepares queries and known source candidates; the chat host must actually browse to conduct fresh research.
 
 ## Verification
 

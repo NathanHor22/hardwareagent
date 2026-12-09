@@ -1,0 +1,16 @@
+{
+  "name": "hardwareagent",
+  "owner": {
+    "name": "Nathan Hor",
+    "url": "https://github.com/NathanHor22"
+  },
+  "description": "Sunday hardware agent marketplace",
+  "plugins": [
+    {
+      "name": "sunday",
+      "source": "./",
+      "description": "Sunday hardware engineering agent: sourced part sheets, worst-case electrical rules, circuit and GPIO planning, project memory, webcam bench sessions and visual LEGO-style teaching.",
+      "version": "0.7.0"
+    }
+  ]
+}

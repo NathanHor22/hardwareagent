@@ -2,7 +2,7 @@
 
 Sunday is a reusable hardware engineering agent toolkit. Your chat host supplies its model, web research, image understanding and spoken conversation. The package supplies sourced retrieval, calculations, project memory and optional local camera tools. It does not train a new model or require a separate model API key for this native MCP path.
 
-Invoke `$hardware-agent` where the skill is installed, or connect its local MCP server and load [SKILL.md](SKILL.md) as the host's instructions. The display name is Sunday; `hardware-agent` remains the technical name for compatibility.
+Invoke `$hardware-agent` where the skill is installed, or connect its local MCP server and load [skills/hardware-agent/SKILL.md](skills/hardware-agent/SKILL.md) as the host's instructions. Easiest: install the **sunday** plugin (see README), which bundles both skills and the MCP server. The display name is Sunday; `hardware-agent` remains the technical name for compatibility.
 
 ## Build something
 

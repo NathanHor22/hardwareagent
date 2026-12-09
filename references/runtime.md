@@ -49,7 +49,7 @@ For Codex-compatible hosts, the equivalent is an `[mcp_servers.hardware-agent]` 
 
 Reconnect the host after changes so its tool list reflects the running server. Host tool approvals and managed policy are separate from Sunday consent. A saved configuration alone is not proof a policy is active, and the adapter cannot submit a spoken yes to the host's security dialog. Use the documented scoped/per-tool policy where available; do not broaden unrelated access to remove camera prompts.
 
-A host supporting skills can install this full directory as `hardware-agent` and invoke `$hardware-agent`. Other hosts can load `SKILL.md` and expose MCP tools. A remote web conversation needs a supported connection to the local process; a filesystem path is not a remote MCP URL.
+Claude Code and Codex install everything as the `sunday` plugin (`.claude-plugin/` and the portable `plugin.json` + `mcp.json`); the MCP server starts through `uv`. Other hosts can load `skills/hardware-agent/SKILL.md` and expose the MCP tools. A remote web conversation needs a supported connection to the local process; a filesystem path is not a remote MCP URL.
 
 ## Camera and voice
 
