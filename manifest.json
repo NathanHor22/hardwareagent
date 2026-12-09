@@ -294,7 +294,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "146b223d8a49878379965293517092b288862a36dd3ac577cfe22baa05c83b63",
+      "sha256": "02b8bacc33f8e8b546e05d5becd0b98ff489ea1701c9c9510b84c41e52f5aef1",
       "bytes": 6777
     },
     {
@@ -349,8 +349,8 @@
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "2abb323ba1ff6d785311d664b4e5fb7239b615239cb6e839b6d554a33cfa0d52",
-      "bytes": 27292
+      "sha256": "2ca17717107b690c295b0b75280afd14b3f73c0f6f2a3bc878ba2a88fa237996",
+      "bytes": 27296
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
