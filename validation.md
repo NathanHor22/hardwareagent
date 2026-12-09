@@ -1,5 +1,16 @@
 # Sunday verification
 
+## v0.16 (9 December 2026)
+
+- New example `smart-glasses-xiao`, built from an exact parts list:
+  - **Electronics:** Seeed XIAO ESP32-S3 and Adafruit 0.96" OLED (ID 326)
+  - **Optics:** 25 mm f ≈ 36 mm biconvex lens and a 25 × 15 × 3 mm 50:50 beam splitter
+  - **Mount:** 6 printed parts and M3 hardware
+  - **Steps (10):** solder headers, wire VIN/GND/DATA/CLK to 3V3/GND/D4/D5, short test, load program, print mount, set the screen ~36 mm from the lens, splitter at 45°, focus, clip on glasses, rail check
+  - **Rail check:** PLA Pro sheet values give SF 40.6–203 and deflection ≤ 0.164 mm (ESTIMATED loads)
+- Parts page shows each part at a readable size and labels it with count and short name (count only when text is off).
+- Codex: a global `~/.codex/AGENTS.md` rule (outside this repo) makes build requests render the guide with `open_in_browser=True`.
+
 ## v0.15 (9 December 2026)
 
 - Build guides are voice-first:

@@ -327,13 +327,14 @@ function buildKit() {
     for (const it of show) { it.obj.position.copy(it.obj.userData.home); it.obj.updateMatrixWorld(true); box.expandByObject(it.obj); }
     groupsK.push({label, qty, show, box, color: items[0].spec.color});
   }
-  let cell = 0; for (const g of groupsK) { const sz = g.box.getSize(new THREE.Vector3()); cell = Math.max(cell, Math.min(140, Math.max(sz.x, sz.z))); }
-  cell += 34; const n = groupsK.length, cols = Math.ceil(Math.sqrt(n * 1.5)), rows = Math.ceil(n / cols);
+  // every part drawn at a readable size on this page (tiny boards enlarged, big frames shrunk); real sizes return in the steps
+  const cell = 80, n = groupsK.length, cols = Math.ceil(Math.sqrt(n * 1.5)), rows = Math.ceil(n / cols);
   groupsK.forEach((g, i) => {
     const c = g.box.getCenter(new THREE.Vector3()), sz = g.box.getSize(new THREE.Vector3());
+    g.scale = Math.min(3, 0.62 * cell / Math.max(sz.x, sz.z, sz.y * 1.5, 1));
     const tx = ((i % cols) - (cols - 1) / 2) * cell, tz = (Math.floor(i / cols) - (rows - 1) / 2) * cell;
-    g.offset = new THREE.Vector3(tx - c.x, floor - g.box.min.y, tz - c.z);
-    g.label3d = [tx, floor + sz.y + 4, tz];
+    g.center = c; g.target = new THREE.Vector3(tx, floor + (c.y - g.box.min.y) * g.scale, tz);
+    g.label3d = [tx, floor + sz.y * g.scale + 4, tz];
   });
   // fit the whole table in view from the frame's field of view (works for any number of parts)
   const w = cols * cell, d = rows * cell, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -346,8 +347,10 @@ function showKit(st) {
   for (const {obj} of Object.values(parts)) { obj.visible = false; setGlow(obj, false); setOpacity(obj, 1); }
   st._forceLabels = [];
   for (const g of kit.groups) {
-    for (const it of g.show) { it.obj.visible = true; it.obj.position.copy(it.obj.userData.home).add(g.offset); }
-    st._forceLabels.push({at: g.label3d, text: `${g.qty}×`});
+    for (const it of g.show) { it.obj.visible = true; it.obj.scale.setScalar(g.scale);
+      it.obj.position.copy(it.obj.userData.home).sub(g.center).multiplyScalar(g.scale).add(g.target); }
+    const short = g.label.split(/[(,]/)[0].trim();
+    st._forceLabels.push({at: g.label3d, text: document.body.classList.contains("quiet") ? `${g.qty}×` : `${g.qty}× ${short}`});
   }
   st.camera ||= kit.camera; st.target ||= kit.target;
   st.say ||= "Here is everything you need. " + kit.groups.map(g => `${g.qty} ${g.label}`).join(", ") + ".";
@@ -372,7 +375,7 @@ function go(i) {
   const shown = stepState(step), fresh = new Set(expand(st.add)), hi = new Set([...fresh, ...expand(st.highlight)]);
   anim = [];
   for (const [id, {obj}] of Object.entries(parts)) {
-    obj.visible = shown.has(id); setGlow(obj, hi.has(id)); obj.position.copy(obj.userData.home);
+    obj.visible = shown.has(id); setGlow(obj, hi.has(id)); obj.position.copy(obj.userData.home); obj.scale.setScalar(1);
     setOpacity(obj, hi.size && !hi.has(id) ? (st.fade ?? .35) : 1);
     if (fresh.has(id)) { const off = new THREE.Vector3(...(st.explode || [0, 40, 0])); obj.position.add(off); setOpacity(obj, 0); anim.push({obj, from: obj.position.clone(), to: obj.userData.home.clone(), t0: performance.now()}); }
   }
@@ -458,7 +461,7 @@ function showMore(st) {
 let camFrom, camTo, tgtFrom, tgtTo, camT0 = 0;
 document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);
 const textBtn = document.getElementById("textbtn"), voiceBtn = document.getElementById("voice"), micBtn = document.getElementById("mic");
-function setText(on) { document.body.classList.toggle("quiet", !on); textBtn.classList.toggle("on", on); resize(); }
+function setText(on) { document.body.classList.toggle("quiet", !on); textBtn.classList.toggle("on", on); resize(); if (SPEC.steps[step]?.kit && go.started) goKit(SPEC.steps[step]); }
 setText(SPEC.text !== false);   // the step heading always shows; Aa hides the how-to lines for hands-free use
 textBtn.onclick = () => setText(document.body.classList.contains("quiet"));
 if (!("speechSynthesis" in window)) voiceBtn.style.display = "none";

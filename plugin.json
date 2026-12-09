@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sunday",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "description": "Sunday hardware engineering agent: sourced part sheets, worst-case electrical rules, circuit and GPIO planning, project memory, webcam bench sessions and visual LEGO-style teaching.",
   "author": {
     "name": "Nathan Hor",

@@ -63,7 +63,7 @@ if __name__ == '__main__':
 
 class VoiceFirstGuideTests(unittest.TestCase):
     def test_parts_page_voice_and_plain_language(self):
-        for name in ('mini-fpv-3in', 'smart-glasses-hud'):
+        for name in ('mini-fpv-3in', 'smart-glasses-hud', 'smart-glasses-xiao'):
             spec = json.loads((ROOT / 'examples' / 'guides' / f'{name}.json').read_text(encoding='utf-8'))
             summary = assembly_guide.validate_spec(spec)
             self.assertEqual([], summary['plain_language'], name)
