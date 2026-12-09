@@ -1,8 +1,8 @@
 {
-  "release": "0.17.0",
+  "release": "0.18.0",
   "research_date": "2026-12-09",
   "stats": {
-    "version": "0.17.0",
+    "version": "0.18.0",
     "display_name": "Sunday",
     "components": 149,
     "connection_patterns": 24,
@@ -206,7 +206,7 @@
   "voice": "Host supplies voice and vision. Legacy snapshots and spoken inspection were tested on the development Windows setup; the new buffer, sound and physical release still need a consented live test.",
   "mcp_tools": 66,
   "software_verification": {
-    "unit_tests": 202,
+    "unit_tests": 204,
     "unit_test_seconds": 28.4,
     "unit_test_result": "passed",
     "catalogue_validation": "passed",

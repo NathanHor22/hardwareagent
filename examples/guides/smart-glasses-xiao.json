@@ -1,7 +1,7 @@
 {
  "title": "Smart glasses (XIAO ESP32-S3 + Adafruit OLED)",
  "project": "smart-glasses-xiao",
- "floor": -12,
+ "floor": -1,
  "forceScale": 40,
  "features": [
   "carries_current",
@@ -13,41 +13,39 @@
    "id": "xiao",
    "label": "Seeed XIAO ESP32-S3",
    "shape": "model",
+   "model": "xiao-esp32s3",
    "position": [
     0,
-    -12,
-    25
+    0,
+    40
    ],
-   "color": "#1d4e2b",
-   "qty": 1,
-   "model": "xiao-esp32s3",
    "rotation": [
     0,
-    90,
+    0,
     0
-   ]
+   ],
+   "qty": 1
   },
   {
    "id": "oled",
    "label": "Adafruit 0.96\" OLED (ID 326)",
    "shape": "model",
+   "model": "adafruit-326",
    "position": [
     0,
-    0,
-    -30
+    10.5,
+    -20
    ],
-   "color": "#14181f",
-   "qty": 1,
-   "model": "adafruit-326",
    "rotation": [
     0,
     0,
     0
-   ]
+   ],
+   "qty": 1
   },
   {
    "id": "headers",
-   "label": "Header pins",
+   "label": "Header pins for the XIAO",
    "qty": 2,
    "shape": "box",
    "size": [
@@ -56,9 +54,9 @@
     2.5
    ],
    "position": [
-    -40,
-    -9,
-    0
+    -45,
+    3,
+    40
    ],
    "color": "#c9a227"
   },
@@ -74,7 +72,7 @@
    ],
    "position": [
     45,
-    -11,
+    1,
     0
    ],
    "color": "#8c959f"
@@ -89,9 +87,9 @@
     3
    ],
    "position": [
-    -38,
-    -10,
-    20
+    -40,
+    2,
+    40
    ],
    "rotation": [
     0,
@@ -103,46 +101,46 @@
   },
   {
    "id": "rail",
-   "label": "Printed rail (PLA)",
-   "shape": "box",
-   "size": [
-    90,
-    5,
-    12
-   ],
+   "label": "Printed rail (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-rail",
    "position": [
     0,
-    -9.5,
+    -0.4,
     -120
    ],
-   "color": "#e5534b",
+   "rotation": [
+    0,
+    0,
+    0
+   ],
    "qty": 1
   },
   {
    "id": "oled-holder",
-   "label": "Printed OLED holder (PLA)",
-   "shape": "box",
-   "size": [
-    6,
-    32,
-    32
-   ],
+   "label": "Printed OLED holder (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-oled-holder",
    "position": [
-    -44,
-    9,
+    20,
+    2.1,
     -120
    ],
-   "color": "#e5534b",
+   "rotation": [
+    0,
+    90,
+    0
+   ],
    "qty": 1
   },
   {
    "id": "oled-b",
    "label": "Adafruit 0.96\" OLED (ID 326)",
-   "qty": 0,
    "shape": "model",
+   "model": "adafruit-326",
    "position": [
-    -40,
-    9,
+    21.5,
+    21.98,
     -120
    ],
    "rotation": [
@@ -150,43 +148,33 @@
     0,
     90
    ],
-   "color": "#14181f",
-   "model": "adafruit-326"
+   "qty": 0
   },
   {
    "id": "lens-ring",
-   "label": "Printed lens ring (PLA)",
-   "shape": "disc",
-   "size": [
-    16,
-    4,
-    16
-   ],
+   "label": "Printed lens ring (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-lens-ring",
    "position": [
-    -4,
-    9,
+    -16,
+    2.1,
     -120
    ],
    "rotation": [
     0,
-    0,
-    90
+    90,
+    0
    ],
-   "color": "#e5534b",
    "qty": 1
   },
   {
    "id": "lens",
    "label": "Biconvex lens 25 mm, f ≈ 36 mm",
-   "shape": "disc",
-   "size": [
-    12.5,
-    3,
-    12.5
-   ],
+   "shape": "model",
+   "model": "lens-biconvex-25-f36",
    "position": [
-    -4,
-    9,
+    -16,
+    22.1,
     -120
    ],
    "rotation": [
@@ -194,38 +182,33 @@
     0,
     90
    ],
-   "color": "#9cc9ff",
    "qty": 1
   },
   {
-   "id": "combiner-holder",
-   "label": "Printed beam-splitter holder (PLA)",
-   "shape": "box",
-   "size": [
-    20,
-    4,
-    20
-   ],
+   "id": "splitter-holder",
+   "label": "Printed beam-splitter holder (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-splitter-holder",
    "position": [
-    30,
-    -5,
+    -30,
+    2.1,
     -120
    ],
-   "color": "#e5534b",
+   "rotation": [
+    0,
+    0,
+    0
+   ],
    "qty": 1
   },
   {
    "id": "splitter",
    "label": "Beam splitter 25 × 15 × 3 mm, 50:50",
-   "shape": "box",
-   "size": [
-    25,
-    15,
-    3
-   ],
+   "shape": "model",
+   "model": "beamsplitter-25x15x3",
    "position": [
-    30,
-    9,
+    -30,
+    22.0,
     -120
    ],
    "rotation": [
@@ -233,7 +216,6 @@
     45,
     0
    ],
-   "color": "#b9d4ec",
    "qty": 1
   },
   {
@@ -247,45 +229,11 @@
     7
    ],
    "position": [
-    30,
-    9,
+    -30,
+    22,
     -85
    ],
    "color": "#f3f4f6"
-  },
-  {
-   "id": "clamp-outer",
-   "label": "Printed temple clamp, outer (PLA)",
-   "shape": "box",
-   "size": [
-    14,
-    14,
-    24
-   ],
-   "position": [
-    -75,
-    -5,
-    -60
-   ],
-   "color": "#e5534b",
-   "qty": 1
-  },
-  {
-   "id": "clamp-jaw",
-   "label": "Printed clamp jaw (PLA)",
-   "shape": "box",
-   "size": [
-    6,
-    14,
-    24
-   ],
-   "position": [
-    -60,
-    -5,
-    -60
-   ],
-   "color": "#e5534b",
-   "qty": 1
   },
   {
    "id": "screws",
@@ -299,10 +247,27 @@
    ],
    "position": [
     70,
-    -8,
+    5,
     -60
    ],
    "color": "#9aa0a6"
+  },
+  {
+   "id": "clamp",
+   "label": "Printed temple clamp (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-temple-clamp",
+   "position": [
+    -70,
+    4,
+    -60
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "qty": 1
   },
   {
    "id": "tether",
@@ -315,7 +280,7 @@
    ],
    "position": [
     75,
-    -11,
+    1,
     10
    ],
    "color": "#e6edf3",
@@ -324,13 +289,8 @@
   {
    "id": "glasses",
    "label": "Your glasses",
-   "qty": 1,
-   "shape": "box",
-   "size": [
-    130,
-    6,
-    4
-   ],
+   "shape": "model",
+   "model": "glasses-generic",
    "position": [
     0,
     20,
@@ -341,201 +301,165 @@
     0,
     0
    ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "g-lens-l",
-   "label": "Your glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    52,
-    34,
-    2
-   ],
-   "position": [
-    -30,
-    14,
-    130
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9d7e3"
-  },
-  {
-   "id": "g-lens-r",
-   "label": "Your glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    52,
-    34,
-    2
-   ],
-   "position": [
-    30,
-    14,
-    130
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "color": "#c9d7e3"
-  },
-  {
-   "id": "g-temple-l",
-   "label": "Your glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    4,
-    4,
-    120
-   ],
-   "position": [
-    -64,
-    20,
-    190
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "g-temple-r",
-   "label": "Your glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    4,
-    4,
-    120
-   ],
-   "position": [
-    64,
-    20,
-    190
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "m-clamp",
-   "label": "Printed temple clamp, outer (PLA)",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    10,
-    14,
-    22
-   ],
-   "position": [
-    68,
-    20,
-    160
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "color": "#e5534b"
+   "qty": 1
   },
   {
    "id": "m-rail",
-   "label": "Printed rail (PLA)",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    12,
-    5,
-    60
-   ],
+   "label": "Printed rail (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-rail",
    "position": [
-    74,
-    30,
-    128
+    65,
+    -0.4,
+    118
    ],
    "rotation": [
     0,
     0,
     0
    ],
-   "color": "#e5534b"
+   "qty": 0
+  },
+  {
+   "id": "m-holder",
+   "label": "Printed OLED holder (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-oled-holder",
+   "position": [
+    85,
+    2.1,
+    118
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ],
+   "qty": 0
   },
   {
    "id": "m-oled",
    "label": "Adafruit 0.96\" OLED (ID 326)",
-   "qty": 0,
    "shape": "model",
+   "model": "adafruit-326",
    "position": [
-    74,
-    40,
-    152
+    86.5,
+    21.98,
+    118
    ],
    "rotation": [
-    90,
     0,
+    0,
+    90
+   ],
+   "qty": 0
+  },
+  {
+   "id": "m-ring",
+   "label": "Printed lens ring (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-lens-ring",
+   "position": [
+    49,
+    2.1,
+    118
+   ],
+   "rotation": [
+    0,
+    90,
     0
    ],
-   "color": "#14181f",
-   "model": "adafruit-326"
+   "qty": 0
   },
   {
    "id": "m-lens",
    "label": "Biconvex lens 25 mm, f ≈ 36 mm",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    12.5,
-    3,
-    12.5
-   ],
+   "shape": "model",
+   "model": "lens-biconvex-25-f36",
    "position": [
-    74,
-    40,
-    116
+    49,
+    22.1,
+    118
    ],
    "rotation": [
-    90,
+    0,
+    0,
+    90
+   ],
+   "qty": 0
+  },
+  {
+   "id": "m-sholder",
+   "label": "Printed beam-splitter holder (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-splitter-holder",
+   "position": [
+    35,
+    2.1,
+    118
+   ],
+   "rotation": [
+    0,
     0,
     0
    ],
-   "color": "#9cc9ff"
+   "qty": 0
   },
   {
    "id": "m-splitter",
    "label": "Beam splitter 25 × 15 × 3 mm, 50:50",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    25,
-    15,
-    3
-   ],
+   "shape": "model",
+   "model": "beamsplitter-25x15x3",
    "position": [
-    62,
-    40,
-    98
+    35,
+    22.0,
+    118
    ],
    "rotation": [
     0,
-    -45,
+    45,
     0
    ],
-   "color": "#b9d4ec"
+   "qty": 0
+  },
+  {
+   "id": "m-clamp",
+   "label": "Printed temple clamp (Sunday mount v0)",
+   "shape": "model",
+   "model": "mount-temple-clamp",
+   "position": [
+    65.5,
+    30,
+    140
+   ],
+   "rotation": [
+    0,
+    0,
+    180
+   ],
+   "qty": 0
+  },
+  {
+   "id": "m-arm",
+   "label": "Printed arm (Sunday mount v0)",
+   "qty": 1,
+   "shape": "box",
+   "size": [
+    8,
+    4,
+    26.1
+   ],
+   "position": [
+    65.5,
+    11.55,
+    131
+   ],
+   "rotation": [
+    -46.4,
+    0,
+    0
+   ],
+   "color": "#e5534b"
   },
   {
    "id": "m-eye",
@@ -548,14 +472,9 @@
     7
    ],
    "position": [
-    30,
-    18,
-    144
-   ],
-   "rotation": [
-    0,
-    0,
-    0
+    35,
+    20,
+    148
    ],
    "color": "#f3f4f6"
   }
@@ -569,29 +488,19 @@
     "headers"
    ],
    "camera": [
+    80,
     90,
-    110,
-    120
+    100
    ],
    "target": [
     0,
-    -10,
-    0
+    5,
+    10
    ],
    "do": [
-    "XIAO: push the short pin ends up through the board from underneath; solder on the shiny shield side.",
-    "Screen: the pins go in from the back (the side with the white connectors) and are soldered on the glass side.",
+    "XIAO: push the short pin ends up through the board from underneath; solder on the top (shield) side.",
+    "Screen: its pins already come out of the back, next to the white connectors. Solder them on the glass side.",
     "One quick touch per pin; no blobs joining pins."
-   ],
-   "checks": [
-    {
-     "icon": "temp",
-     "expect": "Iron 330–350 °C, flux"
-    },
-    {
-     "icon": "eye",
-     "expect": "No solder bridges between pins"
-    }
    ],
    "arrows": [
     {
@@ -601,16 +510,17 @@
       1,
       0
      ],
-     "text": "Glass side"
+     "len": 16,
+     "text": "Glass side up"
     },
     {
      "at": "xiao:D0",
      "dir": [
+      1,
       0,
-      0,
-      1
+      0
      ],
-     "len": 18,
+     "len": 16,
      "text": "USB-C end"
     }
    ],
@@ -622,6 +532,16 @@
       0,
       0
      ]
+    }
+   ],
+   "checks": [
+    {
+     "icon": "temp",
+     "expect": "Iron 330–350 °C, flux"
+    },
+    {
+     "icon": "eye",
+     "expect": "No solder bridges between pins"
     }
    ]
   },
@@ -635,14 +555,14 @@
     "oled"
    ],
    "camera": [
+    70,
     60,
-    120,
-    100
+    90
    ],
    "target": [
     0,
-    -10,
-    -5
+    5,
+    10
    ],
    "do": [
     {
@@ -654,23 +574,23 @@
      "color": "#1f2328"
     },
     {
-     "text": "Screen **DATA** → XIAO **D4**",
+     "text": "Screen **Data** → XIAO **D4**",
      "color": "#1f6feb"
     },
     {
-     "text": "Screen **CLK** → XIAO **D5**",
+     "text": "Screen **Clk** → XIAO **D5**",
      "color": "#bf8700"
     },
-    "Leave the screen's **RST** pin empty. Go by the printed labels, not the pin order."
+    "Leave the other screen pins empty. Go by the printed labels, not the pin order."
    ],
    "wires": [
     {
      "points": [
       "xiao:3V3_OUT",
       [
-       -8,
+       -6,
        14,
-       0
+       12
       ],
       "oled:VIN"
      ],
@@ -680,9 +600,9 @@
      "points": [
       "xiao:GND",
       [
-       -3,
+       -2,
        12,
-       0
+       12
       ],
       "oled:GND"
      ],
@@ -692,9 +612,9 @@
      "points": [
       "xiao:D4",
       [
-       4,
+       3,
        12,
-       0
+       12
       ],
       "oled:Data"
      ],
@@ -704,19 +624,13 @@
      "points": [
       "xiao:D5",
       [
-       9,
+       8,
        14,
-       0
+       12
       ],
       "oled:Clk"
      ],
      "color": "#bf8700"
-    }
-   ],
-   "checks": [
-    {
-     "icon": "eye",
-     "expect": "VIN goes to 3V3, not 5V"
     }
    ],
    "callouts": [
@@ -760,7 +674,14 @@
      "text": "Clk",
      "color": "yellow"
     }
-   ]
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "VIN goes to 3V3, not 5V"
+    }
+   ],
+   "why_topic": "common_ground"
   },
   {
    "title": "Test for shorts",
@@ -769,18 +690,30 @@
    ],
    "camera": [
     50,
-    110,
-    80
+    70,
+    90
    ],
    "target": [
     0,
-    -10,
-    15
+    2,
+    40
    ],
    "do": [
     "Multimeter on the beep setting. Touch **3V3** and **GND** on the XIAO: it must NOT beep.",
     "Plug in the USB-C cable. Measure 3V3 to GND: about 3.3 V.",
     "Reads 0 V? Unplug and recheck the wires."
+   ],
+   "callouts": [
+    {
+     "at": "xiao:3V3_OUT",
+     "text": "3V3",
+     "color": "red"
+    },
+    {
+     "at": "xiao:GND",
+     "text": "GND",
+     "color": "black"
+    }
    ],
    "checks": [
     {
@@ -803,13 +736,13 @@
    ],
    "camera": [
     40,
-    120,
-    70
+    90,
+    80
    ],
    "target": [
     0,
-    -10,
-    -10
+    5,
+    0
    ],
    "do": [
     "Plug the XIAO into your computer with the USB-C data cable.",
@@ -826,39 +759,33 @@
    "more": "Test program (starter, not yet tested on your board): I²C on GPIO5 (D4) / GPIO6 (D5), address 0x3C, 128 × 64 SSD1306. Type a message in Serial Monitor at 115200 baud with Newline and it appears on the screen. Ask Sunday for the full sketch."
   },
   {
-   "title": "Print the 6 mount parts",
+   "title": "Print the mount parts",
    "add": [
     "rail",
     "oled-holder",
     "lens-ring",
-    "combiner-holder",
-    "clamp-outer",
-    "clamp-jaw"
+    "splitter-holder",
+    "clamp"
    ],
    "camera": [
-    140,
-    130,
-    -10
+    60,
+    120,
+    10
    ],
    "target": [
-    0,
-    -5,
-    -95
+    -15,
+    5,
+    -100
    ],
    "do": [
-    "Print the clamp (outer + jaw) first and try it on your glasses arm.",
-    "Then print the rail, OLED holder, lens ring and splitter holder.",
-    "PLA, 0.12 mm layers, 4 walls. Keep support out of the screw holes."
+    "Print the temple clamp first and try it on your glasses arm (it is sized for a 3 × 4.5 mm arm: measure yours).",
+    "Then print the rail, OLED holder, lens ring and splitter holder. Sunday gives you the STL files.",
+    "PLA, 0.12 mm layers, 4 walls. Keep support out of the slot and holes."
    ],
    "checks": [
     {
      "icon": "eye",
      "expect": "Clamp fits before printing the rest"
-    },
-    {
-     "icon": "eye",
-     "expect": "Measure the screen: the holder may need resizing",
-     "ask": true
     }
    ],
    "why_topic": "cantilever"
@@ -871,48 +798,33 @@
    ],
    "highlight": [
     "oled-holder",
-    "lens-ring"
+    "lens-ring",
+    "oled-b",
+    "lens"
    ],
    "camera": [
-    60,
-    70,
-    -40
+    25,
+    95,
+    -15
    ],
    "target": [
-    -20,
-    8,
+    0,
+    15,
     -120
    ],
    "do": [
-    "Press the screen into its holder, glowing side facing the lens.",
-    "Drop the lens into its ring so it sits flat.",
+    "Screw the screen to its holder with its **glass facing the lens**; the pins point away.",
+    "Drop the lens into its ring so it sits flat behind the lip.",
     "Set the screen about **36 mm** from the lens to start."
    ],
    "callouts": [
     {
      "at": [
-      -22,
-      22,
+      2,
+      36,
       -120
      ],
      "text": "≈ 36 mm"
-    }
-   ],
-   "wires": [
-    {
-     "points": [
-      [
-       -39,
-       9,
-       -120
-      ],
-      [
-       -5,
-       9,
-       -120
-      ]
-     ],
-     "color": "#f5d90a"
     }
    ],
    "wrong": [
@@ -931,6 +843,23 @@
      "text": "glass facing away",
      "right": "glass faces the lens"
     }
+   ],
+   "wires": [
+    {
+     "points": [
+      [
+       20,
+       22,
+       -120
+      ],
+      [
+       -16,
+       22,
+       -120
+      ]
+     ],
+     "color": "#f5d90a"
+    }
    ]
   },
   {
@@ -942,22 +871,34 @@
    ],
    "highlight": [
     "splitter",
-    "combiner-holder"
+    "splitter-holder"
    ],
    "camera": [
+    10,
     100,
-    80,
-    -20
+    -10
    ],
    "target": [
-    10,
-    8,
-    -110
+    -5,
+    15,
+    -118
    ],
    "do": [
-    "Slide the beam splitter into its holder, turned to **45°**.",
-    "Screw the holders onto the rail with M3 screws, just snug.",
-    "Look into the splitter from the side: the text floats in front of you."
+    "Slide the splitter into its holder, **coated face (purple, arrow tab) toward the lens**.",
+    "It stands at **45°**, so the screen's light turns toward your eye.",
+    "Screw the holders to the rail with M3 screws, just snug."
+   ],
+   "arrows": [
+    {
+     "at": "splitter:coated_face",
+     "dir": [
+      0.707,
+      0,
+      0.707
+     ],
+     "len": 16,
+     "text": "Coated face"
+    }
    ],
    "callouts": [
     {
@@ -970,19 +911,24 @@
     {
      "points": [
       [
-       -39,
-       9,
+       20,
+       22,
        -120
       ],
       [
-       30,
-       9,
+       -16,
+       22,
        -120
       ],
       [
-       30,
-       9,
-       -90
+       -30,
+       22,
+       -120
+      ],
+      [
+       -30,
+       22,
+       -92
       ]
      ],
      "color": "#f5d90a"
@@ -1002,38 +948,43 @@
     "lens"
    ],
    "camera": [
+    -10,
     80,
-    60,
-    -60
+    0
    ],
    "target": [
-    0,
-    8,
+    -5,
+    18,
     -120
    ],
    "do": [
     "Power on and show a short message.",
-    "Slide the screen closer or further from the lens until the text is sharp.",
-    "Tilt the splitter until the text sits where you can read it comfortably.",
+    "Look into the splitter from the eye side. Slide the screen closer or further until the text is sharp.",
+    "Turn the splitter a little until the text sits where you can read it.",
     "Tighten the screws gently."
    ],
    "wires": [
     {
      "points": [
       [
-       -39,
-       9,
+       20,
+       22,
        -120
       ],
       [
-       30,
-       9,
+       -16,
+       22,
        -120
       ],
       [
-       30,
-       9,
-       -90
+       -30,
+       22,
+       -120
+      ],
+      [
+       -30,
+       22,
+       -92
       ]
      ],
      "color": "#f5d90a"
@@ -1048,11 +999,10 @@
     "oled-b",
     "lens-ring",
     "lens",
-    "combiner-holder",
+    "splitter-holder",
     "splitter",
     "eye-b",
-    "clamp-outer",
-    "clamp-jaw",
+    "clamp",
     "xiao",
     "oled",
     "headers",
@@ -1062,43 +1012,42 @@
    ],
    "add": [
     "glasses",
-    "g-lens-l",
-    "g-lens-r",
-    "g-temple-l",
-    "g-temple-r",
-    "m-clamp",
     "m-rail",
+    "m-holder",
     "m-oled",
+    "m-ring",
     "m-lens",
+    "m-sholder",
     "m-splitter",
+    "m-clamp",
+    "m-arm",
     "m-eye",
     "tether"
    ],
    "highlight": [
     "m-clamp",
+    "m-arm",
     "m-rail",
-    "m-oled",
-    "m-lens",
     "m-splitter"
    ],
    "camera": [
-    230,
-    140,
+    200,
+    110,
     20
    ],
    "target": [
-    40,
-    25,
-    130
+    50,
+    18,
+    125
    ],
    "explode": [
-    50,
-    30,
+    40,
+    20,
     0
    ],
    "do": [
-    "Clamp the mount onto the right arm of your glasses.",
-    "Swing the splitter in front of your right eye, at the top corner.",
+    "Clamp onto the right arm of your glasses, close to the hinge.",
+    "The arm joins the clamp to the rail, so the splitter sits in front of your right lens.",
     "Tie the tether from the mount to the glasses.",
     "Run the wires along the arm; keep the XIAO and cable off the frame."
    ],
@@ -1106,24 +1055,19 @@
     {
      "points": [
       [
-       74,
-       40,
-       151
+       85,
+       22,
+       118
       ],
       [
-       74,
-       40,
-       98
+       35,
+       22,
+       118
       ],
       [
-       62,
-       40,
-       98
-      ],
-      [
-       32,
-       19,
-       142
+       35,
+       21,
+       146
       ]
      ],
      "color": "#f5d90a"
@@ -1142,24 +1086,25 @@
    "physics": true,
    "highlight": [
     "m-rail",
-    "m-oled"
+    "m-oled",
+    "m-arm"
    ],
    "camera": [
-    230,
-    110,
-    -60
+    200,
+    80,
+    40
    ],
    "target": [
     70,
-    30,
-    130
+    15,
+    120
    ],
    "forces": [
     {
      "at": [
-      74,
-      40,
-      105
+      86.5,
+      22,
+      118
      ],
      "dir": [
       0,
@@ -1188,7 +1133,7 @@
     }
    ],
    "why_topic": "cantilever",
-   "more": "The rail is a cantilever held by the clamp, loaded at the far end by the screen, lens and splitter.\nLoad 15–25 g of parts, ×3 for bumps = 0.15–0.75 N (ESTIMATED until weighed).\nRail 60 mm, section 12 × 5 mm, printed PLA Pro across layers: E 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6).\nSafety factor 40.6–203, tip deflection 0.0328–0.164 mm. The weak points are the screw threads in plastic and the clamp grip, not the rail.\nJumper wires: 0.00258–0.0103 V lost at 30–120 mA: negligible."
+   "more": "The rail is a cantilever held by the clamp arm, loaded at the far end by the screen, lens and splitter.\nLoad 15–25 g of parts, ×3 for bumps = 0.15–0.75 N (ESTIMATED until weighed).\nRail 60 mm effective, section 12 × 5 mm, printed PLA Pro across layers: E 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6).\nSafety factor 40.6–203, tip deflection 0.033–0.164 mm. The weak points are the screw threads in plastic and the clamp grip, not the rail."
   }
  ]
 }

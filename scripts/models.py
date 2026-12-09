@@ -257,10 +257,14 @@ def fetch(model_id, cache):
         glb, bbox, anchors, extra = eagle_board_model(brd, m["build"])
         meta = {"board": extra}
         src_hash = hashlib.sha256(brd).hexdigest()
+    elif m["source"]["type"] == "generated":
+        glb, bbox, anchors, extra = generate(model_id, m, cache)
+        meta = {"generated": extra, "params": m.get("params", {})}
+        src_hash = hashlib.sha256(json.dumps(m, sort_keys=True).encode()).hexdigest()
     else:
         raise ValueError(f"Unsupported source type {m['source']['type']}")
     meta.update({"id": model_id, "label": m["label"], "bbox_mm": bbox, "anchors": anchors, "orientation": m.get("orientation", {}),
-                 "provenance": {"type": m["source"]["type"], "url": m["source"]["url"], "licence": m["source"].get("licence"),
+                 "provenance": {"type": m["source"]["type"], "url": m["source"].get("url"), "licence": m["source"].get("licence"),
                                 "attribution": m["source"].get("attribution"), "sha256": src_hash,
                                 "approximate": m["source"].get("approximate", [])}})
     check = m.get("check_size_mm")
@@ -271,7 +275,8 @@ def fetch(model_id, cache):
     cache.mkdir(parents=True, exist_ok=True)
     out_glb.write_bytes(glb)
     out_meta.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {**meta, "glb_path": str(out_glb), "glb_kb": round(len(glb) / 1024, 1)}
+    stl = cache / f"{model_id}.stl"
+    return {**meta, "glb_path": str(out_glb), "glb_kb": round(len(glb) / 1024, 1), **({"stl_path": str(stl)} if stl.exists() else {})}
 
 
 def load_for_spec(spec, cache):
@@ -300,3 +305,186 @@ if __name__ == "__main__":
     a = ap.parse_args()
     res = fetch(a.model_id, a.cache)
     print(json.dumps({k: v for k, v in res.items() if k != "anchors"} | {"anchors": sorted(res["anchors"])}, ensure_ascii=False, indent=1))
+
+
+# ---------------------------------------------------------------- generated parts (no official CAD exists)
+# Shapes computed from the part's own specification (focal length, plate size, board outline), never eyeballed.
+
+def _pbr(mesh, color, alpha=255, metal=0.05, rough=0.5):
+    import trimesh
+    rgba = [int(color[i:i + 2], 16) for i in (1, 3, 5)] + [alpha]
+    mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
+        baseColorFactor=rgba, metallicFactor=metal, roughnessFactor=rough, alphaMode="BLEND" if alpha < 255 else "OPAQUE"))
+    return mesh
+
+
+def _z_to_y():
+    import numpy as np
+    return np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], dtype=float)   # rotate +Z axis onto +Y
+
+
+def gen_biconvex_lens(diameter, focal_length, n=1.517, edge=1.0, **_):
+    """Symmetric biconvex lens. Lensmaker (thin lens): 1/f = (n-1)(2/R) → R = 2f(n-1). Axis along +Y."""
+    import numpy as np
+    import trimesh
+    R = 2 * focal_length * (n - 1)
+    a = diameter / 2
+    sag = R - math.sqrt(R * R - a * a)
+    ct = edge + 2 * sag
+    prof = []
+    for t in np.linspace(0, 1, 24):                      # front surface from axis to edge
+        r = a * t
+        prof.append([r, ct / 2 - (R - math.sqrt(R * R - r * r))])
+    prof += [[a, -edge / 2]]
+    for t in np.linspace(1, 0, 24):                      # back surface from edge to axis
+        r = a * t
+        prof.append([r, -ct / 2 + (R - math.sqrt(R * R - r * r))])
+    mesh = trimesh.creation.revolve(np.array(prof), sections=64)
+    mesh.apply_transform(_z_to_y())
+    _pbr(mesh, "#9cc9ff", alpha=120, rough=0.05)
+    anchors = {"centre": [0, 0, 0], "front": [0, round(ct / 2, 3), 0], "back": [0, round(-ct / 2, 3), 0]}
+    return [mesh], anchors, {"radius_of_curvature_mm": round(R, 2), "centre_thickness_mm": round(ct, 2), "sag_mm": round(sag, 2),
+                             "assumed_index": n}
+
+
+def gen_plate_beamsplitter(width, height, thickness, **_):
+    """Plate beam splitter: clear glass with the partially reflective coating on ONE face (+Y), marked by a
+    coloured film and an arrow tab on the edge pointing at the coated side."""
+    import trimesh
+    # standing plate: width along X, height along Y, thickness along Z; coated face is +Z
+    glass = trimesh.creation.box(extents=[width, height, thickness])
+    _pbr(glass, "#cfe6ff", alpha=90, rough=0.02)
+    coat = trimesh.creation.box(extents=[width - 0.4, height - 0.4, 0.06])
+    coat.apply_translation([0, 0, thickness / 2 + 0.03])
+    _pbr(coat, "#c084fc", alpha=140, metal=0.6, rough=0.1)
+    tab = trimesh.creation.cone(radius=1.2, height=2.0, sections=12)
+    tab.apply_translation([width / 2 - 2.5, height / 2 - 1.5, thickness / 2 + 0.1])
+    _pbr(tab, "#c084fc")
+    return [glass, coat, tab], {"coated_face": [0, 0, round(thickness / 2, 3)], "uncoated_face": [0, 0, round(-thickness / 2, 3)]}, {}
+
+
+def _rounded_rect(w, h, r):
+    from shapely.geometry import box
+    return box(-w / 2 + r, -h / 2 + r, w / 2 - r, h / 2 - r).buffer(r, 16)
+
+
+def gen_glasses(lens_width=52, lens_height=36, bridge=18, temple=140, rim=3.0, depth=4.0, **_):
+    """Generic full-rim glasses (typical frame sizes: lens width, bridge, temple length as printed inside a temple).
+    Front faces -Z (the wearer looks toward -Z); right temple at +X."""
+    import trimesh
+    from shapely.affinity import translate
+    cx = lens_width / 2 + bridge / 2
+    outer = translate(_rounded_rect(lens_width + 2 * rim, lens_height + 2 * rim, 9), -cx).union(
+        translate(_rounded_rect(lens_width + 2 * rim, lens_height + 2 * rim, 9), cx)).union(
+        translate(_rounded_rect(bridge + 6, 5, 2), 0, lens_height / 2 - 3))      # bridge between the rims
+    holes = translate(_rounded_rect(lens_width, lens_height, 7), -cx).union(translate(_rounded_rect(lens_width, lens_height, 7), cx))
+    front = trimesh.creation.extrude_polygon(outer.difference(holes), depth)
+    front.apply_translation([0, 0, -depth / 2])
+    meshes = [_pbr(front, "#2b2b2b")]
+    for sx in (-cx, cx):
+        lens = trimesh.creation.extrude_polygon(translate(_rounded_rect(lens_width, lens_height, 7), sx), 1.6)
+        lens.apply_translation([0, 0, -0.8])
+        meshes.append(_pbr(lens, "#c9d7e3", alpha=70, rough=0.05))
+    ex = cx + lens_width / 2 + rim
+    for side in (-1, 1):
+        hinge = trimesh.creation.box(extents=[4, 6, 8]); hinge.apply_translation([side * (ex + 1), lens_height / 2 - 8, depth / 2 + 3])
+        arm = trimesh.creation.box(extents=[3, 4.5, temple]); arm.apply_translation([side * (ex + 1.5), lens_height / 2 - 8, depth / 2 + temple / 2 + 4])
+        meshes += [_pbr(hinge, "#2b2b2b"), _pbr(arm, "#2b2b2b")]
+    pads = [trimesh.creation.icosphere(subdivisions=2, radius=3) for _ in range(2)]
+    for p_, sx in zip(pads, (-bridge / 2 - 1, bridge / 2 + 1)):
+        p_.apply_translation([sx, -lens_height / 2 + 12, depth / 2 + 4]); meshes.append(_pbr(p_, "#e6edf3", alpha=180))
+    y_arm = lens_height / 2 - 8
+    anchors = {"right_temple_hinge": [round(ex + 1.5, 2), y_arm, depth / 2 + 6], "right_temple_mid": [round(ex + 1.5, 2), y_arm, depth / 2 + 40],
+               "right_lens_centre": [round(cx, 2), 0, 0], "right_lens_top_outer": [round(cx + lens_width / 2 - 8, 2), lens_height / 2 - 6, -depth / 2],
+               "left_lens_centre": [round(-cx, 2), 0, 0], "right_eye": [round(cx, 2), -2, 18]}
+    return meshes, anchors, {"frame_mm": {"lens_width": lens_width, "bridge": bridge, "temple": temple}}
+
+
+def _box(ext, at, color):
+    import trimesh
+    b = trimesh.creation.box(extents=ext); b.apply_translation(at); return _pbr(b, color)
+
+
+def gen_mount_rail(length=90, width=12, height=5, slot=3.4, **_):
+    """Sunday mount v0: rail with a through slot for M3 screws (holders slide and lock anywhere along it)."""
+    side = (width - slot) / 2
+    c = "#e5534b"
+    meshes = [_box([length, height, side], [0, 0, -(slot + side) / 2], c), _box([length, height, side], [0, 0, (slot + side) / 2], c),
+              _box([6, height, slot], [-length / 2 + 3, 0, 0], c), _box([6, height, slot], [length / 2 - 3, 0, 0], c)]
+    return meshes, {"clamp_end": [-length / 2 + 3, height / 2, 0], "slot_start": [-length / 2 + 8, height / 2, 0], "slot_end": [length / 2 - 8, height / 2, 0]}, {}
+
+
+def gen_oled_holder(board_w=29.21, board_h=31.75, window_w=21.744, window_h=10.864, wall=2.0, plate=2.0, hole=2.5, inset=2.54, **_):
+    """Sunday mount v0: frame plate for the Adafruit 326 board (outline and holes from Adafruit's board file),
+    with a window over the active area, standing on a foot that screws to the rail. Plate in the XY plane, facing -Z."""
+    import trimesh
+    from shapely.geometry import box, Point
+    W, H = board_w + 2 * wall, board_h + 2 * wall
+    poly = box(-W / 2, -H / 2, W / 2, H / 2).difference(box(-window_w / 2 - 1, -window_h / 2 - 1, window_w / 2 + 1, window_h / 2 + 1))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            poly = poly.difference(Point(sx * (board_w / 2 - inset), sy * (board_h / 2 - inset)).buffer(hole / 2 + 0.15, 20))
+    p = trimesh.creation.extrude_polygon(poly, plate)
+    p.apply_translation([0, H / 2 + 2, -plate])          # plate face toward the lens at z = -plate, board behind it at z = 0
+    _pbr(p, "#e5534b")
+    foot = _box([W, 4, 12], [0, 2, 0], "#e5534b")
+    return [p, foot], {"foot": [0, 0, 0], "board_centre": [0, round(H / 2 + 2, 3), 0]}, {}
+
+
+def gen_lens_ring(diameter=25.0, lens_edge=1.0, wall=2.5, lip=1.0, **_):
+    """Sunday mount v0: ring with a 0.2 mm clearance seat for the lens edge and a retaining lip, on a foot."""
+    import trimesh
+    from shapely.geometry import Point
+    seat = Point(0, 0).buffer(diameter / 2 + 0.2, 64)
+    outer = Point(0, 0).buffer(diameter / 2 + wall, 64)
+    ring = trimesh.creation.extrude_polygon(outer.difference(seat), lens_edge + 0.6)
+    lipm = trimesh.creation.extrude_polygon(outer.difference(Point(0, 0).buffer(diameter / 2 - lip, 64)), 1.0)
+    lipm.apply_translation([0, 0, lens_edge + 0.6])
+    meshes = []
+    for m in (ring, lipm):
+        m.apply_translation([0, diameter / 2 + wall + 5, -(lens_edge + 1.6) / 2])
+        meshes.append(_pbr(m, "#e5534b"))
+    meshes.append(_box([diameter + 2 * wall, 5, 12], [0, 2.5, 0], "#e5534b"))
+    return meshes, {"foot": [0, 0, 0], "lens_centre": [0, round(diameter / 2 + wall + 5, 2), 0]}, {}
+
+
+def gen_splitter_holder(width=25, height=15, thickness=3, angle=45, riser=7.4, **_):
+    """Sunday mount v0: two jaws gripping the lower part of the standing plate, turned `angle` degrees about the
+    vertical axis (same convention as the plate model's rotation), 0.2 mm clearance, on a riser foot."""
+    import trimesh
+    a = math.radians(angle)
+    meshes = [_box([width + 8, 5 + riser, 14], [0, (5 + riser) / 2, 0], "#e5534b")]
+    for side in (-1, 1):
+        jaw = trimesh.creation.box(extents=[width * 0.8, height * 0.5, 3])
+        jaw.apply_transform(trimesh.transformations.rotation_matrix(a, [0, 1, 0]))
+        off = (thickness / 2 + 0.1 + 1.5) * side            # along the plate normal (sin a, 0, cos a)
+        jaw.apply_translation([off * math.sin(a), 5 + riser + height * 0.25, off * math.cos(a)])
+        meshes.append(_pbr(jaw, "#e5534b"))
+    return meshes, {"foot": [0, 0, 0], "plate_centre": [0, round(5 + riser + height / 2, 2), 0]}, {}
+
+
+def gen_temple_clamp(temple_w=3.0, temple_h=4.5, wall=2.5, length=22, **_):
+    """Sunday mount v0: C-clamp around the glasses temple (measure yours: width × height) with an M3 boss on top
+    for the rail. Temple runs along Z."""
+    w, h = temple_w + 0.4, temple_h + 0.4
+    c = "#e5534b"
+    meshes = [_box([w + 2 * wall, wall, length], [0, h / 2 + wall / 2, 0], c), _box([wall, h + 2 * wall, length], [-(w + wall) / 2, 0, 0], c),
+              _box([wall, h + wall, length], [(w + wall) / 2, wall / 2, 0], c), _box([8, 4, 8], [0, h / 2 + wall + 2, 0], c)]
+    return meshes, {"rail_boss": [0, round(h / 2 + wall + 4, 2), 0], "temple_slot": [0, 0, 0]}, {"fits_temple_mm": [temple_w, temple_h]}
+
+
+GENERATORS = {"biconvex_lens": gen_biconvex_lens, "plate_beamsplitter": gen_plate_beamsplitter, "glasses": gen_glasses,
+              "mount_rail": gen_mount_rail, "oled_holder": gen_oled_holder, "lens_ring": gen_lens_ring,
+              "splitter_holder": gen_splitter_holder, "temple_clamp": gen_temple_clamp}
+
+
+def generate(model_id, m, cache):
+    import trimesh
+    meshes, anchors, extra = GENERATORS[m["generator"]](**m.get("params", {}))
+    scene = trimesh.Scene(meshes)
+    glb = scene.export(file_type="glb")
+    if m.get("printable"):
+        solid = trimesh.util.concatenate([mm.copy() for mm in meshes])
+        (Path(cache) / f"{model_id}.stl").write_bytes(solid.export(file_type="stl"))
+    bb = scene.bounds
+    return glb, {"min": bb[0].tolist(), "max": bb[1].tolist()}, anchors, extra

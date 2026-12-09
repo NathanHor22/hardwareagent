@@ -1,5 +1,21 @@
 # Sunday verification
 
+## v0.18 (9 December 2026)
+
+- Generated part models where no official CAD exists, computed from the part's specification:
+  - **Biconvex lens:** shape from the lensmaker equation. 25 mm, f 36 mm, n 1.517 assumed: R = 37.22 mm, centre thickness 5.32 mm.
+  - **Plate beam splitter:** the coated face is marked with a purple film and an arrow tab.
+  - **Glasses:** a generic 52-18-140 frame with rims, bridge, hinges, arms and nose pads.
+- Sunday mount v0, an untested design, exported as printable STL: rail with M3 slot, OLED holder (outline and holes from Adafruit's board file, window over the active area), lens ring with seat and lip, 45° splitter holder, temple clamp (3 × 4.5 mm arm: measure yours). Holder, ring and splitter centres are within 0.13 mm of the same optical height.
+- Smart glasses guide rebuilt from these models:
+  - real Adafruit OLED with its pins wired by name
+  - lens and splitter on the rail with the light path drawn
+  - "glass faces the lens" ✓/✗ ghost
+  - coated-face arrow
+  - mount on the glasses arm via clamp, arm and rail
+- The XIAO model still needs build123d (download in progress).
+- 204 unit tests (2 skipped without the CAD extras; 6/6 model tests pass with them) and the MCP smoke test passed.
+
 ## v0.17 (9 December 2026)
 
 - Detailed part models (`scripts/models.py`, `data/models.json`, tools `list_part_models` and `fetch_part_model`, 66 tools). Models are fetched from official sources, converted to GLB, cached privately and embedded in guides.

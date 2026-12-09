@@ -249,7 +249,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.17.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.18.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -942,9 +942,10 @@ class HardwareAgent:
             res = part_models.fetch(model_id, cache)
         except ImportError:
             import subprocess
-            cmd = ["uv", "run", "--no-project", "--quiet", "--python", "3.12", "--with", "build123d", "--with", "trimesh",
-                   "--with", "shapely", "--with", "mapbox-earcut", "python", str(self.root / "scripts" / "models.py"),
-                   "fetch", model_id, "--cache", str(cache)]
+            needs_cad = part_models.registry().get(model_id, {}).get("source", {}).get("type") == "step_zip"
+            cmd = ["uv", "run", "--no-project", "--quiet", "--python", "3.12", *(["--with", "build123d"] if needs_cad else []),
+                   "--with", "trimesh", "--with", "shapely", "--with", "mapbox-earcut", "--with", "numpy",
+                   "python", str(self.root / "scripts" / "models.py"), "fetch", model_id, "--cache", str(cache)]
             out = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
             if out.returncode:
                 raise RuntimeError("Model conversion failed: " + out.stderr[-800:])

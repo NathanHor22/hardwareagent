@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.17.0",
+    "hardware-agent", version="0.18.0",
     instructions=(
         "BUILD REQUESTS ARE VISUAL, NEVER A TEXT WALKTHROUGH. When the user asks how to build, make, assemble or wire anything "
         "(smart glasses, a drone, a robot, a shelf...), call render_assembly_guide with a full spec: every part as a 3D shape, "

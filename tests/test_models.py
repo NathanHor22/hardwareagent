@@ -51,3 +51,25 @@ class ModelTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+try:
+    import trimesh  # noqa: F401
+    import shapely  # noqa: F401
+    HAVE_MESH = True
+except ImportError:
+    HAVE_MESH = False
+
+
+@unittest.skipUnless(HAVE_MESH, 'needs the CAD extras (trimesh, shapely)')
+class GeneratedModelTests(unittest.TestCase):
+    def test_lens_follows_lensmaker(self):
+        meshes, anchors, extra = models.gen_biconvex_lens(25.0, 36.0, 1.517, 1.0)
+        self.assertAlmostEqual(2 * 36.0 * 0.517, extra['radius_of_curvature_mm'], places=1)
+        self.assertGreater(extra['centre_thickness_mm'], 1.0)
+
+    def test_optical_centres_line_up(self):
+        h = models.gen_oled_holder()[1]['board_centre'][1]
+        r = models.gen_lens_ring(25.0)[1]['lens_centre'][1]
+        s = models.gen_splitter_holder()[1]['plate_centre'][1]
+        self.assertLess(max(h, r, s) - min(h, r, s), 0.3)
