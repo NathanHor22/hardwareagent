@@ -27,6 +27,7 @@ import uuid
 from engineering import EngineeringLibrary, calculate_design
 import sheets as part_sheets
 import assembly_guide
+import mechanics
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
@@ -242,7 +243,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.8.1", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.9.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -872,6 +873,39 @@ class HardwareAgent:
         target = Path(output_dir) if output_dir else self.state_dir / "guides"
         return assembly_guide.write_guide(spec, target, layout, height)
 
+    # ---- mechanics (worst-case statics, beams, gyroscopic and bearing loads)
+
+    def analyze_multirotor(self, mass, motor_positions_mm, max_thrust_per_motor, cg_mm=None):
+        m = mechanics.from_input(mass, "g")
+        t = mechanics.from_input(max_thrust_per_motor, "N")
+        pos = [(p[0] / 1000, p[1] / 1000) for p in motor_positions_mm]
+        cg = tuple(v / 1000 for v in (cg_mm or [0, 0]))
+        return mechanics.multirotor_statics(m, pos, t, cg)
+
+    def beam_bending(self, force, length, section, youngs_modulus, strength):
+        sec = {"type": section.get("type")}
+        for key in ("width", "height", "outer", "inner"):
+            if key in section:
+                sec[key] = mechanics.from_input(section[key], "mm")
+        return mechanics.cantilever(mechanics.from_input(force, "N"), mechanics.from_input(length, "mm"), sec,
+                                    mechanics.from_input(youngs_modulus, "GPa"), mechanics.from_input(strength, "MPa"))
+
+    def gyroscopic_bearing_check(self, prop_inertia, prop_speed, body_rate, bearing_spacing, thrust,
+                                 bearing_dynamic_rating=None, bearing_static_rating=None):
+        fi = mechanics.from_input
+        speed = fi(prop_speed, "rpm")
+        thrust_q = fi(thrust, "N")
+        result = mechanics.gyroscopic_bearing_load(fi(prop_inertia, "g·mm²"), speed, fi(body_rate, "deg/s"),
+                                                   fi(bearing_spacing, "mm"), thrust_q)
+        if bearing_dynamic_rating and bearing_static_rating:
+            r = result["bearing_radial_load_each"]
+            radial = mechanics.q(r["min"], r["max"], "N", r["label"])
+            result["bearing"] = mechanics.bearing_life(radial, thrust_q, fi(bearing_dynamic_rating, "N"),
+                                                       fi(bearing_static_rating, "N"), speed)
+        else:
+            result["bearing"] = {"label": "UNKNOWN", "note": "Bearing life needs the bearing's C and C0 ratings from its datasheet."}
+        return result
+
     def get_assembly_guide_example(self, name="mini-fpv-3in"):
         path = self.root / "examples" / "guides" / f"{name}.json"
         if not path.exists():
@@ -905,6 +939,7 @@ TOOL_NAMES = (
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence",
     "render_assembly_guide", "get_assembly_guide_example",
+    "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
 )
 
 

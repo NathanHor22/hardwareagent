@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 48, names
+                assert len(names) == 51, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -58,7 +58,10 @@ async def run():
                 assert sequence['rail_order'] == ['5V','3V3'], sequence
                 example = payload(await client.call_tool('get_assembly_guide_example'))
                 guide = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state}))
-                assert guide['steps'] == 12 and guide['path'].endswith('.html'), guide
+                assert guide['steps'] == 15 and guide['path'].endswith('.html'), guide
+                statics = payload(await client.call_tool('analyze_multirotor',{'mass':{'value':200,'unit':'g'},
+                    'motor_positions_mm':[[50,50],[50,-50],[-50,50],[-50,-50]],'max_thrust_per_motor':{'value':5,'unit':'N'}}))
+                assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))

@@ -24,7 +24,14 @@ When the user wants to build, assemble, wire or put something together, **lead w
 
    Then reply with **one line plus the link.** No step-by-step prose in chat. Prose belongs only in each step's `more` (the viewer's "Read more").
 4. Every number on a callout or check comes from a part sheet or a tool (`query_part_value`, `design_bjt_switch`, `plan_power_sequence`), or it is marked as an estimate in `more`. Pad layouts differ between boards: say so in the spec's `note` unless you have that board's diagram.
-5. For a concept ("how does a transistor work?"), use the bundled `learn-visual` skill: figure first, metaphor with a mapping table, then a checkpoint.
+5. **Teach the physics in the guide, with tools, not prose.**
+   - Static equilibrium and thrust (`analyze_multirotor`)
+   - Arm or bracket strength and deflection (`beam_bending`)
+   - Angular momentum, gyroscopic moment and bearing loads (`gyroscopic_bearing_check`)
+
+   Put the results on the model as `forces` arrows (magnitude in N), callouts and check chips. Put the formulas in `more`. Material, thrust, inertia and bearing data come from datasheets, or are passed as ESTIMATED. Never present an estimate as exact.
+6. **Accuracy before printing.** Representative shapes are for teaching only. Before anyone prints or machines a part, use exact dimensions from the part sheets' `mechanical` section, and say which dimensions are still unknown.
+7. For a concept ("how does a transistor work?"), use the bundled `learn-visual` skill: figure first, metaphor with a mapping table, then a checkpoint.
 
 Text-only answers are acceptable only for quick factual questions, or when the user explicitly asks for text.
 

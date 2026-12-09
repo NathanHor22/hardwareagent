@@ -17,7 +17,7 @@ from pathlib import Path
 import re
 
 SHAPES = {"box", "cylinder", "disc", "motor", "prop", "board", "sphere", "camera", "battery", "phone", "screw"}
-CHECK_ICONS = {"multimeter", "smoke", "eye", "props-off", "usb", "plug", "phone", "hover", "battery", "fire", "temp", "radio"}
+CHECK_ICONS = {"calc", "multimeter", "smoke", "eye", "props-off", "usb", "plug", "phone", "hover", "battery", "fire", "temp", "radio"}
 SPIN = {"cw", "ccw"}
 
 
@@ -79,6 +79,11 @@ def validate_spec(spec):
                     raise ValueError(f"{where}.callout targets unknown part {c['at']!r}")
             else:
                 _vec(c.get("at"), f"{where}.callouts.at")
+        for f in step.get("forces", []):
+            _vec(f.get("at"), f"{where}.forces.at")
+            _vec(f.get("dir"), f"{where}.forces.dir")
+            if not isinstance(f.get("newtons"), (int, float)) or f["newtons"] <= 0:
+                raise ValueError(f"{where}.forces need a positive 'newtons' magnitude for arrow length")
         for chk in step.get("checks", []):
             if chk.get("icon") not in CHECK_ICONS:
                 raise ValueError(f"{where}.checks icon must be one of {sorted(CHECK_ICONS)}")
@@ -234,6 +239,7 @@ function spinArrow(at, dir) {
   outer.position.set(...at); outer.userData.spin = dir === "cw" ? -1 : 1; scene.add(outer); return outer;
 }
 const ICONS = {
+  calc:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/>',
   multimeter:'<rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="5"/><circle cx="12" cy="16" r="3"/>',
   smoke:'<path d="M6 18c-2 0-3-2-2-3 1-2 3-1 4-3 1-3 5-3 6 0 2-1 5 1 4 3s-2 3-4 3z"/>',
   eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -266,9 +272,19 @@ function go(i) {
     setOpacity(obj, hi.size && !hi.has(id) ? (st.fade ?? .35) : 1);
     if (fresh.has(id)) { const off = new THREE.Vector3(...(st.explode || [0, 40, 0])); obj.position.add(off); setOpacity(obj, 0); anim.push({obj, from: obj.position.clone(), to: obj.userData.home.clone(), t0: performance.now()}); }
   }
-  for (const e of extras) scene.remove(e); extras = [];
+  for (const e of extras) scene.remove(e); extras = []; st._forceLabels = [];
   for (const w of st.wires||[]) { const m = wire(w.points, w.color); scene.add(m); extras.push(m); }
   for (const a of st.spins||[]) extras.push(spinArrow(a.at, a.dir));
+  for (const f of st.forces||[]) {
+    const dir = new THREE.Vector3(...f.dir).normalize(), len = Math.min(70, Math.max(14, f.newtons * (SPEC.forceScale || 10)));
+    const ah = new THREE.Group(), col = f.color || "#f59e0b", head = Math.min(10, len*.35);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, len - head, 12), mat(col)); shaft.position.y = (len - head)/2;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(3.4, head, 16), mat(col)); cone.position.y = len - head/2;
+    ah.add(shaft, cone); ah.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir); ah.position.set(...f.at);
+    ah.traverse(o => { if (o.material) { o.material.depthTest = false; o.material.emissive?.set(0x111111); } }); ah.renderOrder = 9;
+    scene.add(ah); extras.push(ah);
+    if (f.label) (st._forceLabels ||= []).push({at: [f.at[0]+dir.x*len, f.at[1]+dir.y*len, f.at[2]+dir.z*len], text: f.label, color: f.labelColor || ""});
+  }
   document.getElementById("stepno").textContent = step + 1;
   document.getElementById("stepname").textContent = st.title || "";
   const box = document.getElementById("partsbox"), counts = new Map();
@@ -291,7 +307,7 @@ camera.position.set(...(SPEC.camera || [150, 140, 190])); controls.target.set(..
 const v = new THREE.Vector3();
 function placeCallouts() {
   const st = SPEC.steps[step]; let h = "";
-  for (const c of st.callouts||[]) {
+  for (const c of [...(st.callouts||[]), ...(st._forceLabels||[])]) {
     if (typeof c.at === "string") { parts[c.at].obj.getWorldPosition(v); v.y += c.lift ?? 10; } else v.set(...c.at);
     v.project(camera); if (v.z > 1) continue;
     const x = (v.x*.5+.5)*app.clientWidth, y = (-v.y*.5+.5)*app.clientHeight;

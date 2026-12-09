@@ -15,7 +15,7 @@ EXAMPLE = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(enco
 class AssemblyGuideTests(unittest.TestCase):
     def test_example_validates_and_renders_self_contained_html(self):
         summary = assembly_guide.validate_spec(EXAMPLE)
-        self.assertEqual(12, summary['steps'])
+        self.assertEqual(15, summary['steps'])
         page, _ = assembly_guide.render_html(EXAMPLE)
         self.assertIn('three@0.160.0', page)
         self.assertIn('"Motor wires"', page)

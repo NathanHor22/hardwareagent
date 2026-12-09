@@ -1,5 +1,11 @@
 # Sunday verification
 
+## v0.9 (9 December 2026)
+
+- New `scripts/mechanics.py` with tools `analyze_multirotor`, `beam_bending` and `gyroscopic_bearing_check`. 10 tests check them against hand calculations: equal split and the lever rule for an offset CG, σ = Mc/I and δ = FL³/3EI, tube I, L = Iω and M = LΩ, and L10 = (C/P)³·10⁶.
+- Guides support `forces` arrows. The FPV example gains 3 physics steps (hover equilibrium, arm bending carbon vs PLA, gyroscopic bearing load) with numbers computed by the tools. Inputs are labelled ESTIMATED until the exact parts are chosen.
+- 152 unit tests; all three MCP smoke programs passed; 51 tools; plugin validates.
+
 ## v0.8.1 (9 December 2026)
 
 - `render_assembly_guide(layout="embed")`: a fixed-height, theme-aware block for showing the guide inline in chat. Checked inline in an HTML preview at 728 px. One new test (142 total).
