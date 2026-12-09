@@ -1,5 +1,14 @@
 # Sunday verification
 
+## v0.13 (9 December 2026)
+
+- Citation checker (`scripts/citations.py`): official PDFs are fetched into the private state cache and never committed. Every `stated` min/typ/max must be printed on its cited page. Results are verified, `page_mismatch` (with the right page), `not_found`, or `explained` (a `citation_note` for drawings and conversions). `submit_part_sheet` rejects mis-cited sheets with `REJECTED_CITATIONS` and stamps passing ones with the PDF hash. New tools: `fetch_datasheet`, `render_datasheet_page`, `verify_part_citations`.
+- Library re-checked against the official PDFs:
+  - ESP32-S3-WROOM-1 v1.8: 19/19 verified.
+  - PN2222A Rev 1.1.0: 37 verified. 4 package dimensions come from a vector drawing and were checked by eye on the rendered page. The onsemi cover page needed `page_offset: 1`.
+- Why-cards (`data/explanations.json`, `scripts/explain.py`): 23 cards (every physics check, BJT saturation, flyback, decoupling, pull-ups, common ground, logic levels, min/typ/max, the accuracy gate, PCB layout, PCB vs chip design), each with a plain reason, a metaphor, a mapping table, works/fails and common mix-ups. Physics results carry a `why` focused on their verdict. Guide steps take `why_topic`, and the guide's Why? panel has Why / Like… / Details tabs (checked by screenshot). New tools: `explain_why`, `list_explanations`.
+- 191 unit tests and all three MCP smoke programs passed; 64 tools.
+
 ## v0.12 (9 December 2026)
 
 - Physics gate (`scripts/physics_ledger.py`):

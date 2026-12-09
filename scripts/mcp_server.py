@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.12.0",
+    "hardware-agent", version="0.13.0",
     instructions=(
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "
@@ -311,13 +311,57 @@ def require_part_sheet(part: str, category: str, purpose: str = "") -> dict:
 
 
 @server.tool()
-def submit_part_sheet(sheet: dict, save: bool = True) -> dict:
+def submit_part_sheet(sheet: dict, save: bool = True, verify_citations: bool = True, pdfs: dict | None = None) -> dict:
     """Validate and save a part sheet you extracted from an official source (schema sunday.component-sheet/v1).
 
     Rejects unsourced, unitless, out-of-order or reseller/blog-sourced values. Saves to the private sheet library as
     submitted_unreviewed; reports which required fields are still missing (those stay UNKNOWN).
     """
-    return agent.submit_part_sheet(sheet, save)
+    return agent.submit_part_sheet(sheet, save, verify_citations, pdfs)
+
+
+@server.tool()
+def explain_why(topic: str, style: str = "both", outcome: str = "") -> dict:
+    """Explain WHY something works or fails, for a learner: style plain | metaphor | both; outcome works | fails | "".
+
+    Topics: every physics check (e.g. cantilever, euler_buckling, wire_drop), rules (flyback, saturation), and concepts
+    (decoupling, pull-up, common ground, logic levels, datasheet min/typ/max, accuracy gate, PCB layout, PCB vs chip design).
+    The metaphor comes with a mapping table (real thing -> metaphor). Use it when the user asks why, or offer it after a step.
+    """
+    return agent.explain_why(topic, style, outcome)
+
+
+@server.tool()
+def list_explanations() -> dict:
+    """List every why-card topic and its question."""
+    return agent.list_explanations()
+
+
+@server.tool()
+def fetch_datasheet(source: str, pages: str = "", find: list[str] | None = None) -> dict:
+    """Download the OFFICIAL datasheet PDF (https URL from the manufacturer) into the private cache, or open a local PDF,
+    and return page-marked text: pages="1-3,7" and/or find=["Absolute Maximum", "VCE"] (pages containing a term).
+    Extract values from this text with the PDF page number from the markers. PDFs are never committed."""
+    return agent.fetch_datasheet(source, pages, find)
+
+
+@server.tool()
+def render_datasheet_page(source: str, page: int, scale: float = 1.6) -> CallToolResult:
+    """Render one datasheet page as an image to read package drawings, graphs and tables that have no text layer."""
+    info = agent.render_datasheet_page(source, page, scale)
+    data = Path(info["image_path"]).read_bytes()
+    return CallToolResult(content=[
+        TextContent(type="text", text=json.dumps(info, ensure_ascii=False)),
+        ImageContent(type="image", data=base64.b64encode(data).decode("ascii"), mime_type="image/png"),
+    ], structured_content=info)
+
+
+@server.tool()
+def verify_part_citations(sheet_id: str = "", sheet: dict | None = None, pdfs: dict | None = None) -> dict:
+    """Prove a sheet: every stated min/typ/max must be printed on its cited page of the official PDF.
+    Reports verified, page_mismatch (with the right page), not_found, explained (citation_note) and unreachable sources.
+    pdfs optionally maps source id -> local path or URL; default is each source's url."""
+    return agent.verify_part_citations(sheet_id, sheet, pdfs)
 
 
 @server.tool()
@@ -369,7 +413,8 @@ def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page"
     Use this FIRST whenever the user asks how to build or assemble something: show the guide, not a text walkthrough.
     spec = {title, note?, camera?, parts:[{id, group?, label, qty?, shape, size, position, rotation, color, badges?, pads?, text?}],
             steps:[{title, add:[ids|groups], highlight?, explode?, wires?:[{points,color}], spins?:[{at,dir:cw|ccw}],
-                    callouts?:[{at:id|[x,y,z], text, color?}], checks?:[{icon, expect, bad?}], bring?, camera?, target?, more?}]}.
+                    callouts?:[{at:id|[x,y,z], text, color?}], checks?:[{icon, expect, bad?}], bring?, camera?, target?, more?,
+                    why_topic? (a list_explanations topic: fills the step's "Why?" panel with plain / metaphor tabs)}]}.
     Units mm, y up, front = -z. Numbers on callouts must come from part sheets or tools. Call get_assembly_guide_example for a full worked spec.
     layout="embed" makes a fixed-height block that uses the host's theme; use it to show the guide inline in chat
     (claude.ai artifact, Claude Desktop, or an HTML-preview tool). layout="page" fills a browser window.

@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 59, names
+                assert len(names) == 64, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -77,6 +77,9 @@ async def run():
                 waived = payload(await client.call_tool('waive_physics_check',{'check':'fastener_joint','reason':'shelf rests on cleats, no bolts carry load'}))
                 cov = payload(await client.call_tool('physics_coverage',{'features':['holds_load']}))
                 assert 'simply_supported_beam' in cov['done'] and cov['missing'] == ['planar_equilibrium'], cov
+                why = payload(await client.call_tool('explain_why',{'topic':'tapeout','style':'metaphor'}))
+                assert why['topic'] == 'pcb_vs_chip_design' and why['mapping'], why
+                assert shelf['why']['topic'] == 'simply_supported_beam', shelf['why']
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))

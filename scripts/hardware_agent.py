@@ -29,6 +29,8 @@ import sheets as part_sheets
 import assembly_guide
 import mechanics
 import physics_ledger
+import citations
+import explain
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
@@ -222,6 +224,7 @@ class HardwareAgent:
         self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
         self.errors.extend(self.sheets.errors)
         self.physics = physics_ledger.PhysicsLedger(self.state_dir)
+        self.explainer = explain.Explainer(self.root)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
         self._buffered_camera = None
@@ -245,7 +248,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.12.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.13.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -854,7 +857,15 @@ class HardwareAgent:
     def physics_check(self, check, inputs, project="", part=""):
         result = mechanics.run_check(check, inputs)
         result["ledger"] = self.physics.record(project or "default", check, inputs, result, part)
+        result["why"] = self.explainer.for_result(check, result)
         return result
+
+    def explain_why(self, topic, style="both", outcome=""):
+        """Plain reason and/or metaphor (with mapping) for a check, rule or concept; outcome 'works' or 'fails' focuses it."""
+        return self.explainer.card(topic, style, outcome)
+
+    def list_explanations(self):
+        return {"topics": {k: c["question"] for k, c in self.explainer.cards.items()}, "aliases": self.explainer.aliases}
 
     def infer_project_features(self, spec=None, bom=None, declared=None):
         """Deterministic features from the 3D spec and parts list, merged with the model's own list."""
@@ -901,7 +912,53 @@ class HardwareAgent:
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 
-    def submit_part_sheet(self, sheet, save=True):
+    # ---- datasheet fetching and citation checks (PDFs live in the private state dir, never the repo)
+
+    def _pdf(self, source):
+        return citations.fetch_pdf(source, self.state_dir / "datasheets")
+
+    def fetch_datasheet(self, source, pages="", find=None):
+        """Download an official datasheet PDF (https) or open a local one; return page-marked text to extract from."""
+        path, sha = self._pdf(source)
+        out = citations.extract(path, pages, find)
+        return {"source": source, "sha256": sha, **out,
+                "instruction": ("Cite pages as the PDF page numbers shown in the markers (or set the source's page_offset). "
+                                "Numbers in drawings are not in the text: use render_datasheet_page to read them.")}
+
+    def render_datasheet_page(self, source, page, scale=1.6):
+        """Render one PDF page to PNG, for reading drawings, graphs and tables the text layer misses."""
+        import pypdfium2 as pdfium
+        path, sha = self._pdf(source)
+        doc = pdfium.PdfDocument(str(path))
+        if not 1 <= int(page) <= len(doc):
+            raise ValueError(f"page must be 1..{len(doc)}")
+        out = self.state_dir / "datasheets" / f"{sha[:16]}-p{int(page)}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        doc[int(page) - 1].render(scale=float(min(max(scale, 0.5), 3))).to_pil().save(out)
+        return {"source": source, "page": int(page), "page_count": len(doc), "image_path": str(out), "sha256": sha}
+
+    def verify_part_citations(self, sheet_id="", sheet=None, pdfs=None):
+        """Check every stated number in a sheet appears on its cited page of the official PDF."""
+        if sheet is None:
+            sheet = self.sheets.require(sheet_id)
+        pdfs = dict(pdfs or {})
+        hashes, unavailable = {}, {}
+        for src in sheet.get("sources", []):
+            sid = src.get("id")
+            target = pdfs.get(sid) or src.get("url")
+            if not target:
+                continue
+            try:
+                path, sha = self._pdf(target)
+                pdfs[sid], hashes[sid] = path, sha
+            except Exception as error:  # web pages and unreachable links are reported, not guessed
+                pdfs.pop(sid, None)
+                unavailable[sid] = str(error)[:300]
+        report = citations.verify_sheet(sheet, pdfs)
+        report.pop("results") if len(report["results"]) > 80 else None
+        return {**report, "pdf_sha256": hashes, "unavailable_sources": unavailable}
+
+    def submit_part_sheet(self, sheet, save=True, verify_citations=True, pdfs=None):
         """Validate a sheet extracted from an official source; save it to the private sheet library if it passes."""
         if not isinstance(sheet, dict):
             raise ValueError("sheet must be an object")
@@ -911,6 +968,16 @@ class HardwareAgent:
         if errors or problems:
             return {"status": "REJECTED", "errors": errors, "source_problems": problems,
                     "instruction": "Fix these using the official source, then resubmit. Do not use this part's values meanwhile."}
+        cite = None
+        if verify_citations:
+            cite = self.verify_part_citations(sheet=sheet, pdfs=pdfs)
+            if cite["counts"].get("not_found") or cite["counts"].get("page_mismatch"):
+                return {"status": "REJECTED_CITATIONS", "problems": cite["problems"], "counts": cite["counts"],
+                        "instruction": ("These numbers are not printed on their cited pages. Re-read the datasheet "
+                                        "(fetch_datasheet / render_datasheet_page), fix the value or page, then resubmit. "
+                                        "Use citation_note only for honest transcriptions such as unit conversions or drawings.")}
+            if cite["checked"]:
+                citations.stamp(sheet, cite, cite["pdf_sha256"], datetime.now(timezone.utc).date().isoformat())
         sid = sheet["id"]
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", sid):
             raise ValueError("sheet id must be a lowercase slug (manufacturer-part)")
@@ -925,7 +992,12 @@ class HardwareAgent:
             path = folder / f"{sid}.json"
             write_json(path, sheet)
             self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
+        if cite is not None and not cite["checked"]:
+            sheet["review"]["citations"] = {"status": "unverified", "reason": cite["unavailable_sources"] or "no PDF sources"}
+            if path:
+                write_json(path, sheet)
         return {"status": "SAVED" if comp["complete"] else "SAVED_INCOMPLETE", "sheet_id": sid, "path": str(path) if path else None,
+                "citations": None if cite is None else {k: cite[k] for k in ("checked", "counts", "unavailable_sources")},
                 "values": sum(counts.values()), "unknown_values": counts.get("unknown", 0), "completeness": comp,
                 "instruction": ("Complete: values may be used, labelled CALCULATED; mention the sheet is unreviewed."
                                 if comp["complete"] else
@@ -960,6 +1032,7 @@ class HardwareAgent:
         layout="page" fills a browser window; layout="embed" is a fixed-height block that
         inherits the host theme, for inline display in chat (claude.ai artifacts, HTML previews)."""
         assembly_guide.validate_spec(spec)
+        spec, why_missing = self.explainer.fill_steps(spec)
         project = project or spec.get("project") or "default"
         if confirm_features:
             inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
@@ -979,6 +1052,8 @@ class HardwareAgent:
                                     "user explicitly wants a draft: it marks every step as unchecked.")}
         target = Path(output_dir) if output_dir else self.state_dir / "guides"
         result = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, layout, height)
+        if why_missing:
+            result["why_topics_not_found"] = why_missing
         result["physics"] = {k: cov[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
         result["status"] = "RENDERED_UNCHECKED" if cov["missing"] else ("RENDERED_WITH_FAILURES" if cov["failing"] else "RENDERED")
         return result
@@ -991,6 +1066,7 @@ class HardwareAgent:
         pos = [(p[0] / 1000, p[1] / 1000) for p in motor_positions_mm]
         cg = tuple(v / 1000 for v in (cg_mm or [0, 0]))
         result = mechanics.multirotor_statics(m, pos, t, cg)
+        result["why"] = self.explainer.for_result("multirotor_statics", result)
         result["ledger"] = self.physics.record(project or "default", "multirotor_statics",
                                                {"mass": mass, "motor_positions_mm": motor_positions_mm,
                                                 "max_thrust_per_motor": max_thrust_per_motor, "cg_mm": cg_mm}, result)
@@ -1067,6 +1143,8 @@ TOOL_NAMES = (
     "require_part_sheet", "submit_part_sheet",
     "plan_physics_checks", "list_physics_checks", "physics_check",
     "infer_project_features", "physics_coverage", "waive_physics_check",
+    "fetch_datasheet", "render_datasheet_page", "verify_part_citations",
+    "explain_why", "list_explanations",
 )
 
 

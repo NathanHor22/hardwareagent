@@ -1,0 +1,225 @@
+{
+  "schema": "sunday.explanations/v1",
+  "note": "Why-cards: a plain reason, a metaphor with an explicit mapping, what makes it work, what makes it fail, and common mix-ups. No part numbers here: numbers always come from sheets and tools.",
+  "cards": {
+    "planar_equilibrium": {
+      "question": "Why must forces and turning effects balance?",
+      "plain": "A thing that stays still has every push cancelled by another push, and every twist cancelled by another twist. The supports provide whatever is missing, so you size them for that.",
+      "metaphor": "A seesaw: a heavy kid near the middle balances a light kid far out.",
+      "mapping": [["weight", "kid"], ["distance from support", "how far out the kid sits"], ["support reaction", "the pivot pushing up"]],
+      "works": "Supports sit either side of the weight, so each takes a share.",
+      "fails": "All the weight is beyond one support: the other support must pull down, the seesaw flips, the shelf tips.",
+      "mixups": ["A support nearer the load carries more of it, not less."]
+    },
+    "simply_supported_beam": {
+      "question": "Why does a shelf sag in the middle, and why does thickness matter so much?",
+      "plain": "Load bends the board; the top squeezes and the bottom stretches. Stiffness grows with thickness cubed, so doubling thickness makes it 8× stiffer, while doubling width only doubles it.",
+      "metaphor": "A ruler across two books: flat it sags easily, on its edge it barely moves.",
+      "mapping": [["board thickness", "ruler on its edge"], ["span", "gap between the books"], ["sag", "how far the middle dips"]],
+      "works": "Short spans, thick boards, the material's strong direction (wood grain along the span).",
+      "fails": "Long spans: sag grows with span to the fourth power, so 2× the gap gives 16× the sag.",
+      "mixups": ["Wider is not stiffer in the same way as thicker."]
+    },
+    "cantilever": {
+      "question": "Why do arms and brackets break at the root?",
+      "plain": "A load at the tip makes a turning effect that is biggest where the arm is fixed. That is where it cracks, and where it needs the most material.",
+      "metaphor": "A diving board: it bends most and would snap at the clamp, not at the end.",
+      "mapping": [["tip load", "diver"], ["arm length", "board length"], ["root", "the clamp"]],
+      "works": "Short arms, deep sections at the root, fillets instead of sharp inside corners.",
+      "fails": "Long thin arms, sharp corners at the root, printed layers that run across the bend.",
+      "mixups": ["For 3D prints, layer direction matters: layers peel apart much more easily than they bend."]
+    },
+    "euler_buckling": {
+      "question": "Why does a thin leg fold suddenly long before the material is crushed?",
+      "plain": "A slender column under push has a tipping point: past it, any tiny bow grows by itself and the leg folds sideways. Length is the enemy, squared.",
+      "metaphor": "Pushing down on a drinking straw: it doesn't squash, it kinks sideways all at once.",
+      "mapping": [["leg", "straw"], ["axial load", "your push"], ["buckling load", "the moment it kinks"]],
+      "works": "Short, fat or tubular legs; a brace at mid-height halves the free length and makes the leg 4× harder to buckle.",
+      "fails": "Long thin rods and struts with free ends; there is no warning before it goes.",
+      "mixups": ["A strong material does not stop buckling; stiffness and shape do."]
+    },
+    "shaft_torsion": {
+      "question": "Why do shafts twist off?",
+      "plain": "Torque twists the shaft; the outer skin carries most of the twisting stress. Strength grows with diameter cubed.",
+      "metaphor": "Wringing a wet towel: a thin towel twists easily, a thick rolled one fights back.",
+      "mapping": [["torque", "your wrists twisting"], ["diameter", "how thick the roll is"]],
+      "works": "Slightly bigger diameter, or a tube: most strength without much weight.",
+      "fails": "Flats, grub-screw holes and keyways cut into the outer skin where the stress is highest.",
+      "mixups": []
+    },
+    "fastener_joint": {
+      "question": "Why does the number and size of screws matter?",
+      "plain": "Sideways load tries to slice screws (shear), pulling load tries to stretch them (tension). Load shares between screws, and the weakest link is often the material around the screw, not the screw.",
+      "metaphor": "Scissors cutting a pencil: one pencil snaps, four side by side share the cut.",
+      "mapping": [["shear load", "scissor blades"], ["each screw", "one pencil"]],
+      "works": "Several screws spread apart, washers, enough thread engaged (in plastic and wood: much more).",
+      "fails": "One screw taking it all, screws into thin plastic or end grain that strips before the screw breaks.",
+      "mixups": ["A stronger screw does not help if the hole strips first."]
+    },
+    "drive_requirement": {
+      "question": "Why does a motor need gearing?",
+      "plain": "Motors make power as fast spin with small twist. Wheels and winches need slow spin with big twist. Gears trade one for the other, minus friction losses.",
+      "metaphor": "Bicycle gears: low gear climbs a hill easily but slowly; high gear is fast but you can't start uphill in it.",
+      "mapping": [["motor", "your legs"], ["gear ratio", "bike gear"], ["load torque", "the hill"]],
+      "works": "Ratio chosen so required torque is well under the motor's rated torque with margin for starting.",
+      "fails": "Sizing by speed only: the motor stalls, heats and burns at start-up.",
+      "mixups": ["Stall torque is not continuous torque; running near stall overheats."]
+    },
+    "rotational_dynamics": {
+      "question": "Why is it hard to spin things up, and why are spinning things dangerous?",
+      "plain": "Mass far from the centre resists speeding up and stores energy that grows with speed squared. Twice the speed is four times the energy to stop.",
+      "metaphor": "A merry-go-round: hard to get going, hard to stop, and the kids on the rim fly off first.",
+      "mapping": [["inertia", "how heavy the merry-go-round is and how far out the kids sit"], ["spin-up torque", "your push"], ["stored energy", "what hits you if it breaks"]],
+      "works": "Keep spinning mass small and close to the axis; guard anything that stores real energy.",
+      "fails": "Heavy rims at high speed with printed hubs: the hub lets go and parts leave fast.",
+      "mixups": []
+    },
+    "gyroscopic_bearing_load": {
+      "question": "Why does turning a spinning rotor load the bearings?",
+      "plain": "A spinning rotor resists being tilted. Tilt it and it pushes back sideways, and that push goes through the bearings as a pair of opposite forces.",
+      "metaphor": "Holding a spinning bicycle wheel by the axle and turning: it twists in your hands in an unexpected direction.",
+      "mapping": [["prop or rotor", "bike wheel"], ["body turning", "you turning"], ["bearing load", "the twist in your hands"]],
+      "works": "Bearings spaced further apart carry less load each (the twist is shared over a longer lever).",
+      "fails": "Heavy props, high rpm, fast flips and bearings close together.",
+      "mixups": []
+    },
+    "bearing_life": {
+      "question": "Why do bearings wear out, and why does a small extra load matter so much?",
+      "plain": "Balls rolling over the races slowly fatigue the metal. Life drops with load cubed: 2× the load is 1/8 the life.",
+      "metaphor": "Shoe soles: a heavier backpack wears them out far faster, not just a bit faster.",
+      "mapping": [["load", "backpack"], ["rated load C", "how tough the sole is"], ["L10 life", "distance until 1 in 10 pairs is worn through"]],
+      "works": "Load well below the rating, clean and lubricated, correct fit.",
+      "fails": "Shock loads above the static rating dent the races at once (brinelling): rough and noisy from then on.",
+      "mixups": ["L10 means 10 % fail by then, not all of them."]
+    },
+    "wire_drop": {
+      "question": "Why do thin or long wires cause brown-outs and get hot?",
+      "plain": "Every wire has resistance; current through it loses voltage and makes heat. Longer and thinner is worse, and the current goes there and back.",
+      "metaphor": "A long, narrow garden hose: less pressure at the far end, and the tap has to work harder.",
+      "mapping": [["voltage", "water pressure"], ["current", "flow"], ["wire cross-section", "hose width"], ["length", "hose length"]],
+      "works": "Short, thick power leads; the return (ground) wire as thick as the supply wire.",
+      "fails": "Long thin leads to motors: the board resets when the motor starts.",
+      "mixups": ["Ground wires carry the same current back; they need the same size."]
+    },
+    "battery_runtime": {
+      "question": "Why does the battery run out sooner than the label suggests?",
+      "plain": "Runtime is usable energy divided by average power. Not all of the rated energy is usable, and peaks drain and sag it faster.",
+      "metaphor": "A water tank with a tap: the tank size is capacity, the tap is your power draw, and the last bit at the bottom never comes out.",
+      "mapping": [["Wh", "tank size"], ["W", "tap flow"], ["usable fraction", "water above the outlet"]],
+      "works": "Size from the average draw, then check the peaks separately.",
+      "fails": "Using the label capacity at full discharge, or ignoring motor peaks.",
+      "mixups": ["mAh alone is not energy; multiply by voltage."]
+    },
+    "multirotor_statics": {
+      "question": "Why must a drone have spare thrust, and why does balance matter?",
+      "plain": "To hover, total thrust equals weight and the motors must balance around the centre of gravity. You need spare thrust to climb, turn and recover.",
+      "metaphor": "Four people carrying a table: if the load sits off-centre, the people at the heavy end work harder and tire first.",
+      "mapping": [["motors", "people at the corners"], ["centre of gravity", "where the load sits on the table"], ["thrust-to-weight", "how much stronger the team is than the table"]],
+      "works": "CG in the middle, thrust-to-weight well above 2.",
+      "fails": "A battery mounted off-centre: one pair of motors saturates and the craft can't correct.",
+      "mixups": []
+    },
+    "bjt_saturation": {
+      "question": "Why push a transistor 'fully on' instead of a little bit on?",
+      "plain": "A switching transistor should be either fully off or fully on. Half on, it drops voltage and burns power as heat. You give the base extra current so it stays fully on.",
+      "metaphor": "A tap: fully open or fully closed is fine; half open with a lot of pressure behind it makes the pipe shake and wastes effort.",
+      "mapping": [["base current", "how far you turn the handle"], ["collector current", "water flow"], ["VCE", "pressure lost across the tap"]],
+      "works": "Forced gain well below the datasheet's minimum gain at that current.",
+      "fails": "Base resistor sized from typical gain: the next part from the reel has lower gain and runs half on and hot.",
+      "mixups": ["Typical gain is not guaranteed; design with the minimum."]
+    },
+    "flyback_diode": {
+      "question": "Why does a motor or relay need a diode across it?",
+      "plain": "A coil stores energy in its magnetic field. When you switch it off, it forces current to keep flowing and makes a large voltage spike that kills the transistor. The diode gives that current a safe loop.",
+      "metaphor": "Water hammer: shut a tap fast on a moving water column and the pipe bangs. A relief valve gives the water somewhere to go.",
+      "mapping": [["coil", "moving water column"], ["switching off", "slamming the tap"], ["flyback diode", "relief valve"]],
+      "works": "Diode right across the coil, stripe to the positive side.",
+      "fails": "No diode, or one fitted backwards (a short circuit when on).",
+      "mixups": []
+    },
+    "decoupling_capacitor": {
+      "question": "Why does every chip need a small capacitor right next to its power pin?",
+      "plain": "Chips draw current in sudden gulps. The long path back to the power supply can't respond instantly, so the voltage dips. A capacitor right at the pin supplies the gulp locally.",
+      "metaphor": "A water tower next to the house: when everyone showers at once, the tower covers it before the distant pumping station reacts.",
+      "mapping": [["capacitor", "local water tower"], ["power supply", "distant pumping station"], ["trace length", "length of the main pipe"]],
+      "works": "Capacitor within a few mm of the pin, with a short path to ground.",
+      "fails": "Capacitor far away or on a long thin trace: it might as well not be there.",
+      "mixups": ["Position matters more than the exact value."]
+    },
+    "pull_up_resistor": {
+      "question": "Why do buttons and I²C lines need pull-up resistors?",
+      "plain": "An input pin connected to nothing floats and reads random values. A resistor to the supply gives it a definite 'high' until something actively pulls it low.",
+      "metaphor": "A door on a spring: it stays closed by default, and someone has to push it open. Without the spring it swings in the wind.",
+      "mapping": [["pull-up", "door spring"], ["floating pin", "door swinging in the wind"], ["button or device", "person pushing the door"]],
+      "works": "Value strong enough for the line speed and weak enough for the driver to pull low.",
+      "fails": "No pull-up: random readings. Too strong: the device can't pull low.",
+      "mixups": []
+    },
+    "common_ground": {
+      "question": "Why must two boards share ground?",
+      "plain": "A voltage is always measured between two points. If the boards don't share a reference, '3.3 V' on one means nothing to the other.",
+      "metaphor": "Two people measuring heights, one from the floor and one from the table top: the same number means different things.",
+      "mapping": [["ground", "the floor you measure from"], ["signal voltage", "the height"]],
+      "works": "Connect grounds first, then signals.",
+      "fails": "Signals with no shared ground: erratic behaviour or current flowing through the signal pins.",
+      "mixups": []
+    },
+    "logic_levels": {
+      "question": "Why can't a 5 V board talk directly to a 3.3 V chip?",
+      "plain": "Each pin has a maximum it can survive and thresholds it understands. 5 V into a 3.3 V pin exceeds its absolute maximum and slowly or instantly damages it.",
+      "metaphor": "Shouting into a whisper microphone: the words get through for a while, then the mic is ruined.",
+      "mapping": [["5 V signal", "shout"], ["3.3 V input", "sensitive mic"], ["level shifter", "translator who speaks at the right volume"]],
+      "works": "Level shifter, divider for slow one-way signals, or a 5 V-tolerant input documented in the datasheet.",
+      "fails": "'It worked on my bench' with no tolerance stated in the datasheet.",
+      "mixups": []
+    },
+    "datasheet_min_typ_max": {
+      "question": "Why do we design with min and max, not 'typical'?",
+      "plain": "Typical is what an average part does at room temperature. Your part, at your temperature, can be anywhere between min and max. Only those are guaranteed.",
+      "metaphor": "A bus timetable says it 'typically' arrives at 8:05; you plan for the latest it can arrive.",
+      "mapping": [["typ", "usual arrival"], ["min/max", "earliest and latest arrival"]],
+      "works": "Worst-case design: every combination of limits still works.",
+      "fails": "Designing to typical: works on the prototype, fails on one in twenty production units.",
+      "mixups": []
+    },
+    "accuracy_gate": {
+      "question": "Why does Sunday refuse to give numbers without the official datasheet?",
+      "plain": "Numbers from memory, shops and forums are often for a different variant or simply wrong. A wrong current limit burns parts; a wrong strength drops things on people.",
+      "metaphor": "A pharmacist won't hand out medicine from memory of the label; they read the actual label for the actual bottle.",
+      "mapping": [["datasheet", "the medicine's label"], ["exact part number", "the exact bottle"], ["reseller listing", "a friend saying 'it's usually 500 mg'"]],
+      "works": "Exact part number, official document, page cited, checked by code.",
+      "fails": "'Close enough' parts and copied listings.",
+      "mixups": []
+    },
+    "pcb_why_layout": {
+      "question": "Why are circuit boards laid out the way they are, instead of just drawing wires anywhere?",
+      "plain": "On a board, wires are copper roads. Current needs wide roads, fast signals need short and smooth roads with a solid ground right underneath to return on, power needs local reservoirs (capacitors), and noisy or hot parts need distance from sensitive ones. The 'rules' are just physics made visible.",
+      "metaphor": "Planning a city: highways for heavy traffic (power), short direct streets to the shops (fast signals), water towers in each neighbourhood (decoupling), the airport away from the hospital (noisy switchers away from sensors and the antenna), and a multi-storey car park when the ground floor runs out of room (extra layers).",
+      "mapping": [["trace width", "road lanes"], ["ground plane", "the return route every car must take home, best directly underneath"], ["decoupling capacitor", "local water tower"], ["layers", "storeys of a car park"], ["antenna keep-out", "no tall buildings next to the radio mast"]],
+      "works": "Short return paths, a solid ground plane, capacitors at the pins, separated noisy and quiet areas.",
+      "fails": "Long loops, a ground plane cut in two under a fast signal, an antenna surrounded by copper: noise, resets, poor radio range.",
+      "mixups": ["Board layout is physics, not licensing: free tools like KiCad make professional boards."]
+    },
+    "pcb_vs_chip_design": {
+      "question": "Do you need Arm or Nvidia licences, IP and tapeouts to design a circuit board?",
+      "plain": "No. There are two different worlds. A circuit board connects finished chips you buy; anyone can design one for free (KiCad) and have it made cheaply. Licences, IP cores and tapeouts belong to designing the chip itself: the microscopic circuitry inside the package, made in a semiconductor fab.",
+      "metaphor": "LEGO versus making the LEGO bricks. Designing a board is building with bricks you buy: anyone can do it. Designing a chip is designing and casting new bricks: you need the moulds (tapeout masks, very expensive), often licensed brick designs (Arm CPU cores, other IP), and a brick factory (the fab).",
+      "mapping": [["chip", "a LEGO brick"], ["circuit board", "the model you build from bricks"], ["IP core (e.g. Arm CPU)", "a licensed brick design"], ["tapeout", "making the moulds"], ["fab", "the brick factory"], ["datasheet", "the brick's instruction label"]],
+      "works": "Use off-the-shelf chips and modules, follow their datasheet reference designs, and lay out the board yourself.",
+      "fails": "Thinking you must license anything to make a board: what you need are the parts' datasheets and good layout rules.",
+      "mixups": ["Proprietary pieces still exist at board level: some chips' full documentation is under NDA, and some modules hide their internals. That limits which parts are easy to use, not whether you can design a board."]
+    }
+  },
+  "aliases": {
+    "beam": "simply_supported_beam", "shelf": "simply_supported_beam", "buckling": "euler_buckling",
+    "torsion": "shaft_torsion", "bolts": "fastener_joint", "screws": "fastener_joint", "motor sizing": "drive_requirement",
+    "gyroscopic": "gyroscopic_bearing_load", "bearing": "bearing_life", "voltage drop": "wire_drop", "runtime": "battery_runtime",
+    "hover": "multirotor_statics", "equilibrium": "planar_equilibrium", "saturation": "bjt_saturation", "flyback": "flyback_diode",
+    "decoupling": "decoupling_capacitor", "pullup": "pull_up_resistor", "pull-up": "pull_up_resistor", "ground": "common_ground",
+    "level shifting": "logic_levels", "pcb": "pcb_why_layout", "pcb layout": "pcb_why_layout", "chip design": "pcb_vs_chip_design",
+    "tapeout": "pcb_vs_chip_design", "ip": "pcb_vs_chip_design", "datasheet": "datasheet_min_typ_max", "typical": "datasheet_min_typ_max",
+    "reset": "wire_drop", "resets": "wire_drop", "brownout": "wire_drop", "brown-out": "wire_drop",
+    "license": "pcb_vs_chip_design", "licence": "pcb_vs_chip_design", "nvidia": "pcb_vs_chip_design", "schematic ip": "pcb_vs_chip_design",
+    "bjt.saturation": "bjt_saturation", "load.flyback": "flyback_diode", "drive.base_resistor": "bjt_saturation"
+  }
+}

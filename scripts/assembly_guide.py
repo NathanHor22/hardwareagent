@@ -153,7 +153,11 @@ __BASECSS__
 #nav button:disabled{opacity:.35;cursor:default}#dots{display:flex;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer}.dot.on{background:var(--accent)}.dot.done{background:var(--muted)}
 #more{position:absolute;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
-#more summary{cursor:pointer;font-weight:700;color:var(--muted)}#more div{margin-top:6px;white-space:pre-wrap;font-size:14px}
+#more summary{cursor:pointer;font-weight:700;color:var(--muted)}#moretext{margin-top:6px;white-space:pre-wrap;font-size:14px;max-height:40vh;overflow:auto}
+#tabs{display:flex;gap:6px;margin-top:6px}#tabs button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:2px 10px;cursor:pointer}
+#tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.map{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;margin-top:8px;font-size:13px}.map b{font-weight:700}.map i{color:var(--muted);font-style:normal}
+.verdict-ok{color:var(--ok);font-weight:700}.verdict-bad{color:var(--bad);font-weight:700}
 #note{position:absolute;left:18px;top:110px;font-size:12px;color:var(--muted);max-width:260px}
 @media (max-width:640px){#stepno{font-size:44px}#partsbox{min-width:0;max-width:52vw;font-size:13px}#more{max-width:calc(100vw - 28px)}#checks{bottom:150px}}
 </style>
@@ -162,7 +166,7 @@ __BASECSS__
 <div id="app"><div id="stage"></div><div id="labels"></div>
 <div id="stepno">1</div><div id="stepname"></div><div id="note"></div>
 <div id="partsbox"></div><div id="checks"></div>
-<details id="more"><summary>Read more</summary><div id="moretext"></div></details>
+<details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>
 <div id="nav"><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button></div></div>
 <script type="module">
 import * as THREE from "three";
@@ -293,11 +297,36 @@ function go(i) {
   box.innerHTML = counts.size ? [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${p.color||'#8c959f'}"></span><span class="qty">${n}×</span><span>${k}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>` : "")).join("") : '<div class="prow"><span class="qty">✓</span></div>';
   box.style.display = st.hideParts ? "none" : counts.size || step === 0 ? "" : "none";
   document.getElementById("checks").innerHTML = (st.checks||[]).map(c => `<div class="check ${c.ask ? 'ask' : c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${c.expect||""}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
-  const more = document.getElementById("more"); document.getElementById("moretext").textContent = st.more || ""; more.style.display = st.more ? "" : "none"; more.open = false;
+  showMore(st);
   [...dots.children].forEach((d, k) => d.className = "dot" + (k === step ? " on" : k < step ? " done" : ""));
   document.getElementById("prev").disabled = step === 0; document.getElementById("next").disabled = step === SPEC.steps.length-1;
   if (st.camera) { camFrom = camera.position.clone(); tgtFrom = controls.target.clone(); camTo = new THREE.Vector3(...st.camera); tgtTo = new THREE.Vector3(...(st.target || [0,0,0])); camT0 = performance.now(); }
   if (!EMBED) location.hash = "step-" + (step + 1);
+}
+// "Why?" panel: plain reason, a metaphor with its mapping, and the detailed read-more text.
+function showMore(st) {
+  const more = document.getElementById("more"), tabs = document.getElementById("tabs"), body = document.getElementById("moretext");
+  const w = st.why || {}, views = [];
+  if (w.plain) views.push(["Why", () => {
+    body.textContent = w.plain;
+    for (const [cls, txt] of [["verdict-ok", w.works && "✓ " + w.works], ["verdict-bad", w.fails && "✗ " + w.fails]]) {
+      if (!txt) continue; const d = document.createElement("div"); d.className = cls; d.style.marginTop = "6px"; d.textContent = txt; body.appendChild(d);
+    }
+  }]);
+  if (w.metaphor) views.push(["Like…", () => {
+    body.textContent = w.metaphor;
+    if (w.mapping?.length) { const g = document.createElement("div"); g.className = "map";
+      for (const [real, like] of w.mapping) for (const [tag, t] of [["b", real], ["i", "→"], ["span", like]]) { const e = document.createElement(tag); e.textContent = t; g.appendChild(e); }
+      body.appendChild(g); }
+  }]);
+  if (st.more) views.push(["Details", () => { body.textContent = st.more; }]);
+  tabs.innerHTML = "";
+  views.forEach(([name, fill], k) => { const b = document.createElement("button"); b.textContent = name;
+    b.onclick = e => { e.preventDefault(); [...tabs.children].forEach(x => x.classList.remove("on")); b.classList.add("on"); fill(); };
+    tabs.appendChild(b); if (k === 0) { b.classList.add("on"); fill(); } });
+  tabs.style.display = views.length > 1 ? "" : "none";
+  document.getElementById("moresum").textContent = w.plain ? "Why?" : "Read more";
+  more.style.display = views.length ? "" : "none"; more.open = false;
 }
 let camFrom, camTo, tgtFrom, tgtTo, camT0 = 0;
 document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);

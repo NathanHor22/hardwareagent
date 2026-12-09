@@ -35,12 +35,12 @@ class AccuracyGateTests(unittest.TestCase):
         self.assertIn('Do not give numbers', r['instruction'])
 
     def test_reseller_sources_are_rejected(self):
-        r = self.agent.submit_part_sheet(dict(MOTOR))
+        r = self.agent.submit_part_sheet(dict(MOTOR), verify_citations=False)
         self.assertEqual('REJECTED', r['status'])
 
     def test_partial_official_sheet_is_saved_but_stays_blocked(self):
         sheet = dict(MOTOR, sources=[{'id': 's', 'url': 'https://www.tmotor.com/f1404', 'type': 'manufacturer_page', 'revision': '2026'}])
-        r = self.agent.submit_part_sheet(sheet)
+        r = self.agent.submit_part_sheet(sheet, verify_citations=False)
         self.assertEqual('SAVED_INCOMPLETE', r['status'])
         self.assertTrue(Path(r['path']).exists())
         gate = self.agent.require_part_sheet('F1404 3800KV', 'bldc_motor')
@@ -50,7 +50,7 @@ class AccuracyGateTests(unittest.TestCase):
     def test_library_sheets_cannot_be_overwritten_by_submission(self):
         sheet = self.agent.get_part_sheet('onsemi-pn2222a')['content']
         with self.assertRaises(ValueError):
-            self.agent.submit_part_sheet(dict(sheet))
+            self.agent.submit_part_sheet(dict(sheet), verify_citations=False)
 
     def test_esp32_values_are_page_cited(self):
         v = self.agent.query_part_value('espressif-esp32-s3-wroom-1', 'recommended_operating.VDD33')

@@ -1,8 +1,8 @@
 {
-  "release": "0.12.0",
+  "release": "0.13.0",
   "research_date": "2026-12-09",
   "stats": {
-    "version": "0.12.0",
+    "version": "0.13.0",
     "display_name": "Sunday",
     "components": 149,
     "connection_patterns": 24,
@@ -156,7 +156,7 @@
     },
     "part_sheets": {
       "sheets": 2,
-      "fingerprint": "f2fd3938b5fc6c9e",
+      "fingerprint": "ff7c4e1d6b07df59",
       "rules": 6,
       "values": 79,
       "unknown_values": 2
@@ -204,10 +204,10 @@
     "EasyEDA control"
   ],
   "voice": "Host supplies voice and vision. Legacy snapshots and spoken inspection were tested on the development Windows setup; the new buffer, sound and physical release still need a consented live test.",
-  "mcp_tools": 59,
+  "mcp_tools": 64,
   "software_verification": {
-    "unit_tests": 177,
-    "unit_test_seconds": 27.92,
+    "unit_tests": 191,
+    "unit_test_seconds": 28.4,
     "unit_test_result": "passed",
     "catalogue_validation": "passed",
     "mcp_modes": [

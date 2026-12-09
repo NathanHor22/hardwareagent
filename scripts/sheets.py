@@ -335,7 +335,8 @@ class SheetStore:
     def list(self, category=""):
         return [{"id": s["id"], "category": s["category"], "part_number": s["identity"].get("part_number"),
                  "manufacturer": s["identity"].get("manufacturer"), "coverage": self.coverage[s["id"]],
-                 "review": s.get("review", {}).get("status")}
+                 "review": s.get("review", {}).get("status"),
+                 "citations_checked": s.get("review", {}).get("citations", {}).get("checked")}
                 for s in self.sheets.values() if not category or s["category"] == category]
 
     def node(self, sheet_id, path):

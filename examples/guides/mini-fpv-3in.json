@@ -1207,7 +1207,8 @@
      "expect": "350 °C · flux · tin pads"
     }
    ],
-   "more": "Cut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram."
+   "more": "Cut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram.",
+   "why_topic": "common_ground"
   },
   {
    "title": "Battery lead",
@@ -1308,7 +1309,8 @@
      "bad": true
     }
    ],
-   "more": "Red to BAT+, black to GND. Solder the capacitor across the same two pads; its stripe marks the negative leg, which goes to GND. Skip the capacitor if your board already has one."
+   "more": "Red to BAT+, black to GND. Solder the capacitor across the same two pads; its stripe marks the negative leg, which goes to GND. Skip the capacitor if your board already has one.",
+   "why_topic": "decoupling_capacitor"
   },
   {
    "title": "Camera + video",
@@ -1844,7 +1846,8 @@
      "bad": true
     }
    ],
-   "more": "Hover means equilibrium: ΣF_y = T1+T2+T3+T4 − W = 0 and ΣM about the centre of gravity = 0.\nW = m·g = 1.77–2.26 N for an all-up mass of 180–230 g (estimate).\nThe battery sits 4 mm rearward, so the rear motors (T1, T3) push harder than the front (T2, T4) to balance the moment.\nThrust-to-weight = 4·T_max/W = 7.09–13.6 (max thrust 4–6 N per motor is an estimate; use your motor's thrust table).\nHover needs 0.0799–0.153 of maximum thrust.\nLabel: ESTIMATED — becomes CALCULATED once mass is weighed and thrust comes from the motor datasheet."
+   "more": "Hover means equilibrium: ΣF_y = T1+T2+T3+T4 − W = 0 and ΣM about the centre of gravity = 0.\nW = m·g = 1.77–2.26 N for an all-up mass of 180–230 g (estimate).\nThe battery sits 4 mm rearward, so the rear motors (T1, T3) push harder than the front (T2, T4) to balance the moment.\nThrust-to-weight = 4·T_max/W = 7.09–13.6 (max thrust 4–6 N per motor is an estimate; use your motor's thrust table).\nHover needs 0.0799–0.153 of maximum thrust.\nLabel: ESTIMATED — becomes CALCULATED once mass is weighed and thrust comes from the motor datasheet.",
+   "why_topic": "multirotor_statics"
   },
   {
    "physics": true,
@@ -1909,7 +1912,8 @@
      "bad": true
     }
    ],
-   "more": "Each arm is a cantilever: fixed at the body, pushed up at the motor by thrust.\nBending moment M = F·L = (4–6 N)(45 mm) = 0.18–0.27 N·m.\nSection 9 × 3 mm: I = b·h³/12 = 20.2 mm⁴; stress σ = M·c/I = 13.3–20 MPa.\nCarbon fibre (E 50–70 GPa, strength 400–600 MPa, estimates): SF 20–45, tip deflection 0.0857–0.18 mm.\nSame arm printed in PLA (E 2–3.5 GPa, 40–60 MPa, estimates): SF 2–4.5, deflection 1.71–4.5 mm — too flexible and below SF 3 for printed parts, so print a thicker arm or use carbon.\nCrashes add impact loads far above thrust; static SF is a minimum, not a crash rating."
+   "more": "Each arm is a cantilever: fixed at the body, pushed up at the motor by thrust.\nBending moment M = F·L = (4–6 N)(45 mm) = 0.18–0.27 N·m.\nSection 9 × 3 mm: I = b·h³/12 = 20.2 mm⁴; stress σ = M·c/I = 13.3–20 MPa.\nCarbon fibre (E 50–70 GPa, strength 400–600 MPa, estimates): SF 20–45, tip deflection 0.0857–0.18 mm.\nSame arm printed in PLA (E 2–3.5 GPa, 40–60 MPa, estimates): SF 2–4.5, deflection 1.71–4.5 mm — too flexible and below SF 3 for printed parts, so print a thicker arm or use carbon.\nCrashes add impact loads far above thrust; static SF is a minimum, not a crash rating.",
+   "why_topic": "cantilever"
   },
   {
    "physics": true,
@@ -1999,7 +2003,8 @@
      "bad": true
     }
    ],
-   "more": "A spinning prop stores angular momentum L = I·ω.\nWith I = 1500–2000 g·mm² and 20–30k rpm (estimates): L = 0.00314–0.00628 N·m·s.\nFlipping the drone at Ω = 1000°/s tilts that momentum, which needs a gyroscopic moment M = L·Ω = 0.0548–0.11 N·m.\nThe motor's two bearings, 5–7 mm apart, react it as an opposite pair of radial forces F_r = M/s = 7.83–21.9 N each, on top of the axial thrust 4–6 N.\nThat is several times the hover thrust, which is why bearings wear and shafts bend in hard freestyle. Bearing life (L10) needs the bearing's C and C0 ratings from its datasheet."
+   "more": "A spinning prop stores angular momentum L = I·ω.\nWith I = 1500–2000 g·mm² and 20–30k rpm (estimates): L = 0.00314–0.00628 N·m·s.\nFlipping the drone at Ω = 1000°/s tilts that momentum, which needs a gyroscopic moment M = L·Ω = 0.0548–0.11 N·m.\nThe motor's two bearings, 5–7 mm apart, react it as an opposite pair of radial forces F_r = M/s = 7.83–21.9 N each, on top of the axial thrust 4–6 N.\nThat is several times the hover thrust, which is why bearings wear and shafts bend in hard freestyle. Bearing life (L10) needs the bearing's C and C0 ratings from its datasheet.",
+   "why_topic": "gyroscopic_bearing_load"
   }
  ],
  "forceScale": 30

@@ -1,0 +1,184 @@
+"""Citation checker: prove every stated number in a part sheet is printed on its cited datasheet page.
+
+Datasheet PDFs are fetched into the private state directory (never the repository), text is extracted
+per page, and every `kind: stated` value's min/typ/max must appear on the cited page. A number found
+only on a neighbouring page is reported (printed page numbers often differ from PDF page indexes by
+one or two); a number found nowhere is a failure unless the value carries a `citation_note` that
+explains the transcription (for example "printed as 500 mA").
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import urllib.request
+from pathlib import Path
+
+NUMERIC = ("min", "typ", "max")
+DASHES = dict.fromkeys(map(ord, "−–—‐‑"), "-")
+_TEXT_CACHE = {}
+
+
+def fetch_pdf(source, cache_dir):
+    """Return (path, sha256) for a local PDF path or an https URL (downloaded once into cache_dir)."""
+    cache_dir = Path(cache_dir)
+    if re.match(r"https?://", str(source)):
+        if not str(source).startswith("https://"):
+            raise ValueError("Only https datasheet URLs are fetched")
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        key = hashlib.sha256(str(source).encode()).hexdigest()[:16]
+        path = cache_dir / f"{key}.pdf"
+        if not path.exists():
+            req = urllib.request.Request(str(source), headers={"User-Agent": "Mozilla/5.0 (datasheet citation check)",
+                                                               "Accept": "application/pdf,*/*"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = resp.read(60 * 1024 * 1024)
+            if not data.startswith(b"%PDF"):
+                raise ValueError(f"{source} did not return a PDF (got {data[:20]!r}); find the direct PDF link")
+            path.write_bytes(data)
+    else:
+        path = Path(source)
+        if not path.exists():
+            raise ValueError(f"PDF not found: {source}")
+    data = path.read_bytes()
+    return path, hashlib.sha256(data).hexdigest()
+
+
+def page_texts(path):
+    """Text of every page (index 0 = PDF page 1), normalised dashes and spaces. Cached per file hash."""
+    data = Path(path).read_bytes()
+    key = hashlib.sha256(data).hexdigest()
+    if key not in _TEXT_CACHE:
+        import logging
+        from pypdf import PdfReader  # imported lazily: only the citation tools need it
+        logging.getLogger("pypdf").setLevel(logging.ERROR)
+        reader = PdfReader(str(path))
+        pages = []
+        for page in reader.pages:
+            try:
+                text = page.extract_text() or ""
+            except Exception:  # a damaged page must not hide the others
+                text = ""
+            pages.append(re.sub(r"[ \t ]+", " ", text.translate(DASHES)))
+        _TEXT_CACHE[key] = pages
+    return _TEXT_CACHE[key]
+
+
+def extract(path, pages="", find=None, max_chars=40000):
+    """Page-marked text for the model to read: selected pages (e.g. "1-3,7") and/or pages containing any `find` term."""
+    texts = page_texts(path)
+    chosen = set()
+    for part in filter(None, (pages or "").replace(" ", "").split(",")):
+        a, _, b = part.partition("-")
+        chosen.update(range(int(a), int(b or a) + 1))
+    for term in find or []:
+        chosen.update(i + 1 for i, t in enumerate(texts) if term.lower() in t.lower())
+    if not chosen:
+        chosen = set(range(1, min(len(texts), 6) + 1))
+    out, used = [], 0
+    for n in sorted(p for p in chosen if 1 <= p <= len(texts)):
+        block = f"=== PDF page {n} ===\n{texts[n - 1]}\n"
+        if used + len(block) > max_chars:
+            out.append(f"=== truncated: ask for fewer pages (stopped before page {n}) ===")
+            break
+        out.append(block)
+        used += len(block)
+    return {"page_count": len(texts), "pages": sorted(chosen), "text": "".join(out)}
+
+
+def number_patterns(x):
+    """Regexes that match x as printed: 3.6 / 3.60, 0.5 / .5, -0.3 / – 0.3, 1000 / 1,000 / 1 000."""
+    forms = set()
+    for v in {x, abs(x)}:
+        s = f"{v:.6f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
+        forms.add(s)
+        if s.startswith("0."):
+            forms.add(s[1:])
+        if "." not in s and len(s.lstrip("-")) > 3:
+            digits = s.lstrip("-")
+            grouped = f"{int(digits):,}"
+            forms.update({grouped, grouped.replace(",", " ")})
+    pats = []
+    for f in forms:
+        body = re.escape(f).replace(r"\-", r"-\s?")
+        tail = r"(?:\.0+)?" if "." not in f else r"0*"
+        pats.append(re.compile(rf"(?<![\d.]){body}{tail}(?![\d])"))
+    return pats
+
+
+def _found(x, text):
+    return any(p.search(text) for p in number_patterns(x))
+
+
+def _values(node, path=""):
+    if isinstance(node, dict):
+        if "kind" in node and node is not None:
+            yield path, node
+        for k, v in node.items():
+            if k != "derived":
+                yield from _values(v, f"{path}.{k}" if path else k)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _values(v, f"{path}[{i}]")
+
+
+def verify_sheet(sheet, pdfs, near=2):
+    """Check stated values against their PDFs. pdfs = {source_id: path}. Returns per-value results and a summary."""
+    offsets = {s.get("id"): int(s.get("page_offset", 0)) for s in sheet.get("sources", [])}
+    texts = {sid: page_texts(p) for sid, p in pdfs.items()}
+    results = []
+    for path, v in _values(sheet):
+        kind = v.get("kind")
+        nums = [(k, v[k]) for k in NUMERIC if isinstance(v.get(k), (int, float)) and not isinstance(v.get(k), bool)]
+        if kind != "stated" or not nums:
+            continue
+        sid, page = v.get("source"), v.get("page")
+        row = {"path": path, "source": sid, "page": page, "numbers": dict(nums)}
+        if sid not in texts:
+            row["status"] = "no_pdf"
+            results.append(row)
+            continue
+        pages = texts[sid]
+        idx = (page if isinstance(page, int) else -1) + offsets.get(sid, 0)
+        missing = [k for k, x in nums if not (1 <= idx <= len(pages) and _found(x, pages[idx - 1]))]
+        if not missing:
+            row["status"] = "verified"
+        else:
+            nearby = [n for n in range(max(1, idx - near), min(len(pages), idx + near) + 1)
+                      if n != idx and all(_found(x, pages[n - 1]) for k, x in nums if k in missing)]
+            anywhere = [n for n in range(1, len(pages) + 1) if all(_found(x, pages[n - 1]) for k, x in nums if k in missing)]
+            if nearby:
+                row.update(status="page_mismatch", found_on_pdf_pages=nearby,
+                           fix=f"Cited page {page} but printed on PDF page {nearby[0]}: correct the page or set the source's page_offset")
+            elif v.get("citation_note"):
+                row.update(status="explained", missing=missing, note=v["citation_note"])
+            else:
+                row.update(status="not_found", missing=missing, found_elsewhere_on_pdf_pages=anywhere[:8],
+                           fix="Not printed on the cited page: re-read the datasheet, fix the number or page, or add citation_note "
+                               "explaining the transcription (unit conversion, table formula)")
+        results.append(row)
+    counts = {}
+    for r in results:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    checked = sum(1 for r in results if r["status"] != "no_pdf")
+    return {"sheet": sheet.get("id"), "checked": checked, "counts": counts,
+            "passed": checked > 0 and not any(r["status"] in ("not_found", "page_mismatch") for r in results),
+            "problems": [r for r in results if r["status"] in ("not_found", "page_mismatch", "no_pdf")],
+            "results": results}
+
+
+def stamp(sheet, report, pdf_hashes, date):
+    """Record a passed citation check in the sheet's review block."""
+    sheet.setdefault("review", {})["citations"] = {
+        "checked": date, "values_checked": report["checked"], "counts": report["counts"],
+        "pdf_sha256": pdf_hashes, "tool": "scripts/citations.py"}
+    return sheet
+
+
+if __name__ == "__main__":  # python scripts/citations.py sheet.json src-1=path.pdf
+    import sys
+    sheet = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    pdfs = dict(a.split("=", 1) for a in sys.argv[2:])
+    rep = verify_sheet(sheet, pdfs)
+    print(json.dumps({k: rep[k] for k in ("sheet", "checked", "counts", "passed", "problems")}, ensure_ascii=False, indent=2))

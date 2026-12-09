@@ -1,1 +1,4 @@
 mcp==2.3.0
+pypdf>=5,<8
+pypdfium2>=4.30,<6
+pillow>=10

@@ -86,10 +86,10 @@
     "tf": {"max": 60, "unit": "ns", "condition": "VCC = 30 V, IC = 150 mA, IB1 = IB2 = 15 mA", "kind": "stated", "source": "src-1", "page": 3}
   },
   "mechanical": {
-    "body_width": {"min": 4.32, "max": 5.20, "unit": "mm", "kind": "stated", "source": "src-1", "page": 4, "section": "Figure 1"},
-    "body_height": {"min": 4.32, "max": 5.33, "unit": "mm", "kind": "stated", "source": "src-1", "page": 4, "section": "Figure 1"},
-    "lead_pitch": {"typ": 1.27, "unit": "mm", "condition": "Bulk, straight leads (Figure 1)", "kind": "stated", "source": "src-1", "page": 4},
-    "lead_pitch_formed": {"min": 2.40, "max": 2.80, "unit": "mm", "condition": "Ammo / tape and reel, formed leads (Figure 2)", "kind": "stated", "source": "src-1", "page": 5}
+    "body_width": {"min": 4.32, "max": 5.20, "unit": "mm", "kind": "stated", "source": "src-1", "page": 4, "section": "Figure 1", "citation_note": "Read from the package outline drawing (vector graphic, no extractable text); checked visually against the rendered page on 2026-12-09"},
+    "body_height": {"min": 4.32, "max": 5.33, "unit": "mm", "kind": "stated", "source": "src-1", "page": 4, "section": "Figure 1", "citation_note": "Read from the package outline drawing (vector graphic, no extractable text); checked visually against the rendered page on 2026-12-09"},
+    "lead_pitch": {"typ": 1.27, "unit": "mm", "condition": "Bulk, straight leads (Figure 1)", "kind": "stated", "source": "src-1", "page": 4, "citation_note": "Read from the package outline drawing (vector graphic, no extractable text); checked visually against the rendered page on 2026-12-09"},
+    "lead_pitch_formed": {"min": 2.40, "max": 2.80, "unit": "mm", "condition": "Ammo / tape and reel, formed leads (Figure 2)", "kind": "stated", "source": "src-1", "page": 5, "citation_note": "Read from the package outline drawing (vector graphic, no extractable text); checked visually against the rendered page on 2026-12-09"}
   },
   "hazards": [
     {
@@ -140,8 +140,10 @@
       "url": "https://www.onsemi.com/pdf/datasheet/pn2222a-d.pdf",
       "type": "datasheet",
       "page_numbering": "Printed datasheet page numbers (page 1 = first datasheet page after the onsemi cover)",
+      "page_offset": 1,
       "retrieved": "2026-12-09"
     }
   ],
-  "review": {"status": "extracted", "extracted_by": "Claude", "reviewed_by": null, "date": "2026-12-09"}
+  "review": {
+    "citations": {"checked": "2026-12-09", "values_checked": 41, "counts": {"verified": 37, "explained": 4}, "pdf_sha256": {"src-1": "f1eda8482f5f227f5c80c8ba750ae28ff2159139e268158bd656bc8f0db0a6d2"}, "tool": "scripts/citations.py"},"status": "extracted", "extracted_by": "Claude", "reviewed_by": null, "date": "2026-12-09"}
 }
