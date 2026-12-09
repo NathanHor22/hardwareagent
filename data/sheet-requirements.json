@@ -1,0 +1,156 @@
+{
+ "schema": "sunday.sheet-requirements/v1",
+ "source_policy": {
+  "accepted_types": {
+   "datasheet": "Manufacturer datasheet (PDF), exact part and revision",
+   "reference_manual": "Manufacturer reference / hardware design guide",
+   "manufacturer_page": "Manufacturer's own product page (only when no datasheet exists, e.g. hobby motors)",
+   "application_note": "Manufacturer application note",
+   "measurement": "Your own bench measurement (becomes MEASURED)"
+  },
+  "rejected_types": [
+   "reseller",
+   "marketplace",
+   "blog",
+   "forum",
+   "video",
+   "ai_summary",
+   "wiki"
+  ],
+  "rules": [
+   "Exact part number and variant; never a 'similar' part.",
+   "Record revision/date, page and section for every value.",
+   "Copy test conditions with each value (voltage, temperature, prop, throttle).",
+   "Typical ≠ guaranteed: keep min/typ/max exactly as printed.",
+   "If the official source lacks a value, leave it 'unknown'. Do not fill from resellers.",
+   "If sources conflict, keep both with their sources; do not average."
+  ]
+ },
+ "categories": {
+  "mcu_module": {
+   "required": [
+    "recommended_operating.VDD33",
+    "absolute_maximum.VDD33",
+    "logic.VIH",
+    "logic.VIL",
+    "logic.VOH",
+    "logic.VOL",
+    "consumption",
+    "strapping"
+   ],
+   "recommended": [
+    "logic.IOH",
+    "logic.per_pin_max_current",
+    "recommended_operating.supply_current_capability"
+   ],
+   "where": "Module datasheet: Electrical Characteristics; Boot/Strapping section"
+  },
+  "transistor_bjt": {
+   "required": [
+    "absolute_maximum.VCEO",
+    "absolute_maximum.IC",
+    "electrical.hFE",
+    "electrical.VCE_sat",
+    "electrical.VBE_sat",
+    "thermal.PD",
+    "thermal.RthJA",
+    "pinout"
+   ],
+   "recommended": [
+    "recommended_use.IC_design_max",
+    "switching"
+   ],
+   "where": "Datasheet: Absolute Maximum Ratings, Electrical and Thermal Characteristics"
+  },
+  "bldc_motor": {
+   "required": [
+    "identity.kv",
+    "mechanical.mass",
+    "mechanical.mounting_pattern",
+    "mechanical.shaft_diameter",
+    "electrical.internal_resistance",
+    "electrical.max_current",
+    "electrical.cells",
+    "performance.thrust_table"
+   ],
+   "recommended": [
+    "mechanical.dimensions",
+    "electrical.idle_current",
+    "electrical.max_power",
+    "mechanical.bearing"
+   ],
+   "where": "Manufacturer product page or test report for the EXACT KV. Thrust table must name prop, voltage and throttle."
+  },
+  "propeller": {
+   "required": [
+    "mechanical.diameter",
+    "mechanical.pitch",
+    "mechanical.mass",
+    "mechanical.hub_hole",
+    "mechanical.blade_count"
+   ],
+   "recommended": [
+    "mechanical.inertia"
+   ],
+   "where": "Manufacturer product page"
+  },
+  "battery_lipo": {
+   "required": [
+    "electrical.cells",
+    "electrical.capacity",
+    "electrical.c_rating",
+    "mechanical.mass",
+    "mechanical.dimensions",
+    "connector"
+   ],
+   "recommended": [
+    "electrical.internal_resistance"
+   ],
+   "where": "Manufacturer product page / label"
+  },
+  "flight_controller": {
+   "required": [
+    "power_inputs",
+    "esc.continuous_current",
+    "esc.burst_current",
+    "pads",
+    "mounting_pattern",
+    "firmware_target"
+   ],
+   "recommended": [
+    "power_outputs",
+    "uarts",
+    "receiver"
+   ],
+   "where": "Manufacturer manual / wiring diagram for the exact board revision"
+  },
+  "sensor_module": {
+   "required": [
+    "power_inputs",
+    "logic",
+    "interface",
+    "i2c_address"
+   ],
+   "recommended": [
+    "consumption",
+    "timing"
+   ],
+   "where": "Sensor IC datasheet + breakout schematic"
+  },
+  "display": {
+   "required": [
+    "technology",
+    "resolution",
+    "controller",
+    "interface",
+    "power_inputs",
+    "refresh"
+   ],
+   "recommended": [
+    "refresh.derived_max_fps",
+    "backlight"
+   ],
+   "where": "Panel + controller datasheets"
+  }
+ }
+}

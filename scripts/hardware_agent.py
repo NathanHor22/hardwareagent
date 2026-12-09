@@ -218,7 +218,7 @@ class HardwareAgent:
         self.catalog_audit = self._optional('catalog-audit.json', {'checks':[]})
         self.engineering = EngineeringLibrary(self.root)
         self.errors.extend(self.engineering.errors)
-        self.sheets = part_sheets.SheetStore(self.root)
+        self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
         self.errors.extend(self.sheets.errors)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
@@ -243,7 +243,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.9.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.10.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -846,6 +846,59 @@ class HardwareAgent:
             result["converted"] = part_sheets.value_to_q(value).show(unit)
         return result
 
+    def require_part_sheet(self, part, category, purpose=""):
+        """Accuracy gate: return a complete sourced sheet, or a precise brief of what to fetch before answering."""
+        hits = self.sheets.find(part)
+        if not hits:
+            return self.sheets.research_brief(part, category, purpose, "No sheet in the library for this exact part")
+        sid = hits[0]
+        sheet = self.sheets.sheets[sid]
+        comp = self.sheets.completeness(sheet)
+        source_problems = self.sheets.check_sources(sheet)
+        result = {"sheet_id": sid, "origin": self.sheets.origin[sid], "category": sheet["category"],
+                  "review": sheet.get("review", {}).get("status"), "completeness": comp, "source_problems": source_problems,
+                  "other_matches": hits[1:]}
+        if sheet["category"] != category:
+            result["warning"] = f"Matched sheet is category {sheet['category']}, not {category}; confirm it is the same part"
+        if comp["missing_required"] or source_problems:
+            brief = self.sheets.research_brief(part, sheet["category"], purpose, "Sheet exists but is incomplete or badly sourced")
+            brief["must_extract"] = comp["missing_required"]
+            return {**result, **brief}
+        result["status"] = "OK"
+        result["instruction"] = ("Use only values from this sheet (get_part_sheet / query_part_value) and report their labels. "
+                                 + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
+        return result
+
+    def submit_part_sheet(self, sheet, save=True):
+        """Validate a sheet extracted from an official source; save it to the private sheet library if it passes."""
+        if not isinstance(sheet, dict):
+            raise ValueError("sheet must be an object")
+        sheet.setdefault("schema", part_sheets.SCHEMA)
+        errors, counts = part_sheets.validate_sheet(sheet, sheet.get("id", "submitted"))
+        problems = self.sheets.check_sources(sheet)
+        if errors or problems:
+            return {"status": "REJECTED", "errors": errors, "source_problems": problems,
+                    "instruction": "Fix these using the official source, then resubmit. Do not use this part's values meanwhile."}
+        sid = sheet["id"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", sid):
+            raise ValueError("sheet id must be a lowercase slug (manufacturer-part)")
+        if self.sheets.origin.get(sid) == "library":
+            raise ValueError(f"{sid} already exists in the reviewed library; submit corrections as a repository change")
+        comp = self.sheets.completeness(sheet)
+        sheet.setdefault("review", {})["status"] = "submitted_unreviewed"
+        path = None
+        if save:
+            folder = self.state_dir / "sheets" / sheet["category"]
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / f"{sid}.json"
+            write_json(path, sheet)
+            self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
+        return {"status": "SAVED" if comp["complete"] else "SAVED_INCOMPLETE", "sheet_id": sid, "path": str(path) if path else None,
+                "values": sum(counts.values()), "unknown_values": counts.get("unknown", 0), "completeness": comp,
+                "instruction": ("Complete: values may be used, labelled CALCULATED; mention the sheet is unreviewed."
+                                if comp["complete"] else
+                                "Incomplete: the missing fields stay UNKNOWN. Tell the user which numbers cannot be given yet and why.")}
+
     def check_operating_point(self, sheet_id, operating_point):
         return part_sheets.run_rules(self.sheets, sheet_id, part_sheets.parse_operating_point(operating_point))
 
@@ -940,6 +993,7 @@ TOOL_NAMES = (
     "design_bjt_switch", "plan_power_sequence",
     "render_assembly_guide", "get_assembly_guide_example",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
+    "require_part_sheet", "submit_part_sheet",
 )
 
 

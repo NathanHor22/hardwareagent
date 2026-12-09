@@ -1,0 +1,374 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "espressif-esp32-s3-wroom-1",
+ "category": "mcu_module",
+ "identity": {
+  "manufacturer": "Espressif Systems",
+  "part_number": "ESP32-S3-WROOM-1",
+  "variants": [
+   "N4",
+   "N8",
+   "N16",
+   "H4",
+   "N4R2",
+   "N8R2",
+   "N16R2",
+   "N4R8",
+   "N8R8",
+   "N16R8",
+   "N16R16V (see Table 1-1)"
+  ],
+  "type": "2.4 GHz Wi-Fi + Bluetooth LE module, ESP32-S3 SoC, PCB antenna (WROOM-1U: external antenna connector)",
+  "size": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "section": "Table 1-1",
+   "min": 18.0,
+   "max": 25.5,
+   "unit": "mm",
+   "note": "Module outline 18.0 × 25.5 × 3.1 mm"
+  },
+  "not_the_same_as": [
+   "ESP32-S3 chip (bare SoC, separate datasheet)",
+   "ESP32-S3-MINI-1",
+   "dev boards built on this module (board adds regulator, USB, LEDs: needs its own sheet)"
+  ]
+ },
+ "absolute_maximum": {
+  "note": "Stress ratings only (Table 6-1).",
+  "VDD33": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-1",
+   "min": -0.3,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "T_store": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-1",
+   "min": -40,
+   "max": 105,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VDD33": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-2",
+   "min": 3.0,
+   "typ": 3.3,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "supply_current_capability": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-2",
+   "min": 0.5,
+   "unit": "A",
+   "note": "Current the external supply must be able to deliver"
+  },
+  "T_ambient": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 27,
+    "section": "Table 6-2",
+    "min": -40,
+    "max": 85,
+    "unit": "°C",
+    "condition": "85 °C variants"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 27,
+    "section": "Table 6-2",
+    "min": -40,
+    "max": 65,
+    "unit": "°C",
+    "condition": "65 °C variants (R8, R16V)"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 27,
+    "section": "Table 6-2",
+    "min": -40,
+    "max": 105,
+    "unit": "°C",
+    "condition": "105 °C variant (H4)"
+   }
+  ]
+ },
+ "logic": {
+  "note": "Table 6-3 at VDD = 3.3 V, 25 °C. Thresholds are ratios of VDD; numeric values below are derived at 3.3 V.",
+  "VIH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "derived": {
+    "formula": "0.75 × VDD … VDD + 0.3",
+    "at": "VDD = 3.3 V"
+   },
+   "min": 2.475,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "VIL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "derived": {
+    "formula": "−0.3 … 0.25 × VDD",
+    "at": "VDD = 3.3 V"
+   },
+   "min": -0.3,
+   "max": 0.825,
+   "unit": "V"
+  },
+  "VOH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "derived": {
+    "formula": "≥ 0.8 × VDD (high-impedance load)",
+    "at": "VDD = 3.3 V"
+   },
+   "min": 2.64,
+   "unit": "V"
+  },
+  "VOL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "derived": {
+    "formula": "≤ 0.1 × VDD (high-impedance load)",
+    "at": "VDD = 3.3 V"
+   },
+   "max": 0.33,
+   "unit": "V"
+  },
+  "IOH": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "typ": 40,
+   "unit": "mA",
+   "condition": "VDD = 3.3 V, VOH ≥ 2.64 V, PAD_DRIVER = 3",
+   "note": "TYPICAL only; no guaranteed maximum in this datasheet"
+  },
+  "IOL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "typ": 28,
+   "unit": "mA",
+   "condition": "VDD = 3.3 V, VOL = 0.495 V, PAD_DRIVER = 3",
+   "note": "TYPICAL only"
+  },
+  "IIH": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "max": 50,
+   "unit": "nA"
+  },
+  "IIL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "max": 50,
+   "unit": "nA"
+  },
+  "C_in": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "typ": 2,
+   "unit": "pF"
+  },
+  "R_pullup": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "typ": 45,
+   "unit": "kΩ"
+  },
+  "R_pulldown": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27,
+   "section": "Table 6-3",
+   "typ": 45,
+   "unit": "kΩ"
+  },
+  "five_volt_tolerant": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 27,
+   "derived": {
+    "formula": "VIH max = VDD + 0.3 V = 3.6 V",
+    "at": "VDD = 3.3 V"
+   },
+   "value": false,
+   "note": "Inputs are NOT 5 V tolerant"
+  },
+  "per_pin_max_current": {
+   "kind": "unknown",
+   "note": "Not given in the module datasheet; see ESP32-S3 Series Datasheet. Do not assume 40 mA is safe."
+  }
+ },
+ "consumption": {
+  "wifi_tx_peak": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "section": "Table 6-4",
+   "max": 355,
+   "unit": "mA",
+   "condition": "802.11b 1 Mbps @ 20.5 dBm, 3.3 V, 25 °C, 100 % duty"
+  },
+  "wifi_rx": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "section": "Table 6-4",
+   "typ": 97,
+   "unit": "mA",
+   "condition": "802.11n HT40"
+  },
+  "ble_tx_peak": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "section": "Table 6-5",
+   "max": 344,
+   "unit": "mA",
+   "condition": "BLE @ 20.0 dBm"
+  },
+  "ble_rx": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "section": "Table 6-5",
+   "typ": 93,
+   "unit": "mA"
+  }
+ },
+ "strapping": {
+  "pins": [
+   {
+    "gpio": "GPIO0",
+    "default": "weak pull-up → 1"
+   },
+   {
+    "gpio": "GPIO3",
+    "default": "floating"
+   },
+   {
+    "gpio": "GPIO45",
+    "default": "weak pull-down → 0"
+   },
+   {
+    "gpio": "GPIO46",
+    "default": "weak pull-down → 0"
+   }
+  ],
+  "kind": "stated",
+  "source": "src-1",
+  "page": 13,
+  "section": "Table 4-1",
+  "note": "Sampled at reset; external circuits on these pins can change boot mode or flash voltage."
+ },
+ "hazards": [
+  {
+   "id": "hz-5v-input",
+   "condition": "Any GPIO driven above VDD + 0.3 V (e.g. a 5 V sensor output)",
+   "consequence": "Input damage / latch-up",
+   "severity": "damages_part",
+   "picture": {
+    "wrong": "5 V signal → GPIO",
+    "right": "level shifter or divider"
+   },
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27
+  },
+  {
+   "id": "hz-supply",
+   "condition": "VDD33 above 3.6 V",
+   "consequence": "Exceeds absolute maximum",
+   "severity": "destroys_part",
+   "picture": {
+    "wrong": "5 V → 3V3 pin",
+    "right": "3.3 V regulator ≥ 0.5 A"
+   },
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27
+  },
+  {
+   "id": "hz-weak-supply",
+   "condition": "Supply that cannot deliver 0.5 A",
+   "consequence": "Brown-out resets during Wi-Fi TX (355 mA peaks)",
+   "severity": "malfunction",
+   "picture": {
+    "wrong": "thin USB / small LDO",
+    "right": "≥ 0.5 A rail + bulk capacitor"
+   },
+   "kind": "stated",
+   "source": "src-1",
+   "page": 27
+  },
+  {
+   "id": "hz-strapping",
+   "condition": "Loading GPIO0/3/45/46 at reset",
+   "consequence": "Wrong boot mode or flash voltage",
+   "severity": "malfunction",
+   "picture": {
+    "wrong": "LED/pull on GPIO46",
+    "right": "use non-strapping pins"
+   },
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "ESP32-S3-WROOM-1 & WROOM-1U Datasheet",
+   "publisher": "Espressif Systems",
+   "revision": "v1.8, 2026-03-02",
+   "url": "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers (match the printed footer)"
+  }
+ ],
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "reviewed_by": null,
+  "date": "2026-12-09"
+ }
+}

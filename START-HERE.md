@@ -1,4 +1,4 @@
-# Sunday v0.9
+# Sunday v0.10
 
 Sunday is a reusable hardware engineering agent toolkit. Your chat host supplies its model, web research, image understanding and spoken conversation. The package supplies sourced retrieval, calculations, project memory and optional local camera tools. It does not train a new model or require a separate model API key for this native MCP path.
 
@@ -17,7 +17,7 @@ A concrete design should include requirements and assumptions, functional blocks
 
 ## Coverage and evidence
 
-The v0.9 seed contains **149 component/family/module/board records**, **10 finished-device guides**, **24 conditional connection patterns**, **12 build architectures**, **14 circuit blocks**, **3 exact GPIO profiles**, **12 engineering checklists** and **7 scoped calculation helpers**, plus **sourced part sheets** with a worst-case rule engine (6 rules), a transistor-switch designer and a power-sequence planner. Build answers lead with an interactive, wordless **3D step-by-step assembly guide** (`render_assembly_guide`). Guides teach the physics too: equilibrium, beam bending and gyroscopic and bearing loads, drawn as force arrows (`analyze_multirotor`, `beam_bending`, `gyroscopic_bearing_check`). The MCP server exposes **51 tools**. Install everything as the `sunday` plugin. Run `stats` for current coverage.
+The v0.10 seed contains **149 component/family/module/board records**, **10 finished-device guides**, **24 conditional connection patterns**, **12 build architectures**, **14 circuit blocks**, **3 exact GPIO profiles**, **12 engineering checklists** and **7 scoped calculation helpers**, plus **sourced part sheets** with a worst-case rule engine (6 rules), a transistor-switch designer and a power-sequence planner. Build answers lead with an interactive, wordless **3D step-by-step assembly guide** (`render_assembly_guide`). Guides teach the physics too: equilibrium, beam bending and gyroscopic and bearing loads, drawn as force arrows (`analyze_multirotor`, `beam_bending`, `gyroscopic_bearing_check`). An **accuracy gate** (`require_part_sheet` / `submit_part_sheet`) blocks numbers for any part without a complete, manufacturer-sourced sheet, and tells the AI exactly what to fetch. The MCP server exposes **53 tools**. Install everything as the `sunday` plugin. Run `stats` for current coverage.
 
 Finished-device guides distinguish Cardputer original, v1.1 and ADV, alongside other documented boards and complete devices. They separate product/SKU, hardware revision, installed firmware, existing-app observation, programming and accessory compatibility. A finished-device record does not automatically add a GPIO allocation profile.
 

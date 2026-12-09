@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.9.0",
+    "hardware-agent", version="0.10.0",
     instructions=(
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "
@@ -240,6 +240,29 @@ def calculate_design(calculation: str, parameters: dict) -> dict:
 def get_engineering_guide(topic: str) -> dict:
     """Read project-engineering, mechanical-integration, discrete-circuit-design, gpio-and-expansion, engineering-tools, connection-design, bench-vision, voice-workbench or research-method. topic=list lists guides/checklists; checklist:<id> reads one checklist."""
     return agent.get_engineering_guide(topic)
+
+
+@server.tool()
+def require_part_sheet(part: str, category: str, purpose: str = "") -> dict:
+    """ACCURACY GATE. Call this FIRST for every part you will give numbers, wiring, limits or physics for.
+
+    Returns status OK with the sourced sheet id, or BLOCKED_NEEDS_DATASHEET with exactly which fields to extract,
+    where to look, which sources are accepted (manufacturer datasheets/pages) or rejected (resellers, blogs, forums,
+    AI summaries) and the rules. When blocked: tell the user, search the web for the official source, extract,
+    then submit_part_sheet. Never fill gaps from memory or reseller listings.
+    Categories: mcu_module, transistor_bjt, bldc_motor, propeller, battery_lipo, flight_controller, sensor_module, display.
+    """
+    return agent.require_part_sheet(part, category, purpose)
+
+
+@server.tool()
+def submit_part_sheet(sheet: dict, save: bool = True) -> dict:
+    """Validate and save a part sheet you extracted from an official source (schema sunday.component-sheet/v1).
+
+    Rejects unsourced, unitless, out-of-order or reseller/blog-sourced values. Saves to the private sheet library as
+    submitted_unreviewed; reports which required fields are still missing (those stay UNKNOWN).
+    """
+    return agent.submit_part_sheet(sheet, save)
 
 
 @server.tool()

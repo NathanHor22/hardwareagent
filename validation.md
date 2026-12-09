@@ -1,5 +1,12 @@
 # Sunday verification
 
+## v0.10 (9 December 2026)
+
+- Accuracy gate: `require_part_sheet` and `submit_part_sheet`, plus per-category requirements and a source policy (`data/sheet-requirements.json`). 6 tests cover: library parts pass; an unknown part is blocked with a brief; reseller sources are rejected; a partial official sheet is saved but stays blocked; library sheets can't be overwritten; ESP32 values are page-cited.
+- New sheet: Espressif ESP32-S3-WROOM-1, datasheet v1.8 (2026-03-02), 30 values with pages. Per-pin maximum current is `unknown` (only typical IOH/IOL are given).
+- Live check: T-Motor's official F1404 product page returned 404, and resellers disagree on resistance, shaft and weight, so no motor sheet was created. The gate blocks it.
+- 158 unit tests; all three MCP smoke programs passed; 53 tools; plugin validates.
+
 ## v0.9 (9 December 2026)
 
 - New `scripts/mechanics.py` with tools `analyze_multirotor`, `beam_bending` and `gyroscopic_bearing_check`. 10 tests check them against hand calculations: equal split and the lever rule for an offset CG, σ = Mc/I and δ = FL³/3EI, tube I, L = Iω and M = LΩ, and L10 = (C/P)³·10⁶.

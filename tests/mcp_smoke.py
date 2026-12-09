@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 51, names
+                assert len(names) == 53, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -62,6 +62,8 @@ async def run():
                 statics = payload(await client.call_tool('analyze_multirotor',{'mass':{'value':200,'unit':'g'},
                     'motor_positions_mm':[[50,50],[50,-50],[-50,50],[-50,-50]],'max_thrust_per_motor':{'value':5,'unit':'N'}}))
                 assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
+                gate = payload(await client.call_tool('require_part_sheet',{'part':'T-Motor F1404 3800KV','category':'bldc_motor'}))
+                assert gate['status'] == 'BLOCKED_NEEDS_DATASHEET', gate
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))

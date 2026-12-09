@@ -1,5 +1,5 @@
 {
-  "release": "0.9.0",
+  "release": "0.10.0",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,13 +14,13 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "89da9c8ac6b89bad995bc05b5e2ee10cf705cb58c958882dae53aaff29ba4a69",
-      "bytes": 481
+      "sha256": "5380852d5bc48b2b363bafa649626ca4885c1c8f1d7d1a829e820f3aa4a423c3",
+      "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "7e9ce9aba877e1b3ef5b9302137e55823586111cc738e4770a267e70476a337a",
-      "bytes": 1176
+      "sha256": "e18a933fc69179f6d47e332ec7b7c832bd4e57ba857675634be74c8fa6a760bb",
+      "bytes": 1177
     },
     {
       "path": ".gitignore",
@@ -39,13 +39,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "ee8908b4257ee658fcdafdc54c61311b58016e1be026eabcfaefaabf61539950",
-      "bytes": 11768
+      "sha256": "23494790cc1c93047a739b5c896c2f9f8589ffe1f3e1a1e37f233b93227eec7b",
+      "bytes": 12168
     },
     {
       "path": "START-HERE.md",
-      "sha256": "165da5bbc99a1ef491438287cbd1f057eac1f25adcc5ad5e0e8cb82edcd9f611",
-      "bytes": 7594
+      "sha256": "ea7711876596a9402f4c1096631d04c53fd0ce2c67a75cf22d69d13ceb08adc1",
+      "bytes": 7778
     },
     {
       "path": "data/board-profiles.json",
@@ -103,9 +103,19 @@
       "bytes": 108455
     },
     {
+      "path": "data/sheet-requirements.json",
+      "sha256": "508f273dcf69b45bcdee56a4cef7c1d12b8a8d533bae1b95ef11600153d60add",
+      "bytes": 3848
+    },
+    {
       "path": "data/sheets/components/bjt/onsemi-pn2222a.json",
       "sha256": "524a69cc2ab980cb29c17334d03131d10e494c109d4437fa4ba446ce17745f22",
       "bytes": 10093
+    },
+    {
+      "path": "data/sheets/components/mcu-module/espressif-esp32-s3-wroom-1.json",
+      "sha256": "f113e36d5d3b3f2d5efb5d10a12d032a72d22aeba0fe5c6cf659561e916512c0",
+      "bytes": 7902
     },
     {
       "path": "data/source-registry.json",
@@ -219,8 +229,8 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "cadef2e0545fe71c2a57f1f2c13ea10feacdce8b321d0d6220c413529593b85c",
-      "bytes": 908
+      "sha256": "ba5d9a94fa1fc985e9fe186324d3c7c1bc1a7f760fbb3b8acc405b1240732db2",
+      "bytes": 909
     },
     {
       "path": "references/bench-coach.md",
@@ -314,8 +324,8 @@
     },
     {
       "path": "release.json",
-      "sha256": "bb55d2dca09a6882a5f5ea53bc606aa5dad9baa264e4aa2ebd612b5fc67fc108",
-      "bytes": 6775
+      "sha256": "774ff8d5569c571ae652bd1637bbf586febda2593b0be7694251f260ad5495c9",
+      "bytes": 6779
     },
     {
       "path": "requirements-camera.txt",
@@ -359,13 +369,13 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "2ea786c965289885e33d066fc0ca5ebf2cf92df1b5c7ab49ea401a3f592cdeae",
-      "bytes": 57884
+      "sha256": "2c55a4bb5808b38f078f6f4a2de2465926cca0d7ab93c8b98cce7867675cf67b",
+      "bytes": 61607
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "3d291cb8976352ceea80e13abde34a9840575419392f57e99843566a4a4ae5a2",
-      "bytes": 28034
+      "sha256": "a6d880ddb5c4de8d3bd19f972afc25a4864890be1b7655b05e9d117f6f421c1e",
+      "bytes": 29312
     },
     {
       "path": "scripts/mechanics.py",
@@ -379,13 +389,13 @@
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "2ca17717107b690c295b0b75280afd14b3f73c0f6f2a3bc878ba2a88fa237996",
-      "bytes": 27296
+      "sha256": "036079d8fa83f1cea774dee4996ab2995edcbebdeadf493e23c55bccc741255a",
+      "bytes": 31608
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "5ddfd0548b611d96acb1248426293c83f4e96f183d138a57bb7d2a5f6167937c",
-      "bytes": 17940
+      "sha256": "68c1f775c2a5de906d63f03d101d6d7957cce7fbc3a0483e75987dd80603ec58",
+      "bytes": 19166
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -434,8 +444,13 @@
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "aefc6a40ac3d9ad8b844498b2f24cc7b235ff497c593832dc12e683cba56086f",
-      "bytes": 7507
+      "sha256": "47d6a31569f483ce8243635c008fddf0300afbb77529f409fe8dcaf0f6e361b7",
+      "bytes": 7713
+    },
+    {
+      "path": "tests/test_accuracy_gate.py",
+      "sha256": "637a6ce712ce8333e9b0eb584d171c095336ea1c4a339897dedb611572eb89aa",
+      "bytes": 2979
     },
     {
       "path": "tests/test_assembly_guide.py",
@@ -499,8 +514,8 @@
     },
     {
       "path": "validation.md",
-      "sha256": "486ecdeb4ef0ab89dd7f71a5ae688f3984045b31abab8d43ae73a052ea7ac128",
-      "bytes": 9239
+      "sha256": "bf8412f1c4f4c74bd988ceb6cdc184aa5ccb5ad5b300700d81fa1a1258e0e5a9",
+      "bytes": 10061
     }
   ]
 }

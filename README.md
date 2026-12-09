@@ -22,7 +22,7 @@ Exact ordering codes, board revisions, electrical limits, firmware compatibility
 
 ## Install (one step, as a plugin)
 
-Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (51 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
+Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (53 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
 
 **Claude Code:**
 
@@ -89,6 +89,7 @@ The model receives selected still images when tools run. It does not continuousl
 
 Numbers come from code, not from the model's memory:
 
+- **Accuracy gate:** `require_part_sheet` returns a complete sourced sheet, or `BLOCKED_NEEDS_DATASHEET` with the exact fields, accepted sources (manufacturer documents only) and rules. `submit_part_sheet` validates what the AI extracted (rejecting reseller, blog and forum sources) and saves it to the private library as unreviewed. Requirements per category live in `data/sheet-requirements.json`.
 - **Part sheets** (`data/sheets/`, schema `sunday.component-sheet/v1`): one sheet per exact part. Every value has min/typ/max, unit, test condition, and datasheet source and page. Unknown values stay `unknown`. `validate` rejects unsourced, unitless or out-of-order values.
 - **Worst-case quantities** (`scripts/sheets.py`): interval arithmetic with dimension checking. Adding volts to milliamps raises an error, and every result is a min–max bound.
 - **Confidence labels** propagate automatically: UNKNOWN < ESTIMATED < CALCULATED < VERIFIED < MEASURED. A result is never stronger than its weakest input.

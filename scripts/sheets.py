@@ -238,11 +238,17 @@ def condition_current(condition, pattern=_IC_COND):
 class SheetStore:
     """Loads, validates and compiles all sheets once; lookups are dictionary hits."""
 
-    def __init__(self, root):
+    def __init__(self, root, user_dir=None):
         self.dir = Path(root) / "data" / "sheets"
-        self.sheets, self.errors, self.coverage = {}, [], {}
+        self.user_dir = Path(user_dir) if user_dir else None
+        self.sheets, self.errors, self.coverage, self.origin = {}, [], {}, {}
+        req_path = Path(root) / "data" / "sheet-requirements.json"
+        self.requirements = json.loads(req_path.read_text(encoding="utf-8")) if req_path.exists() else {"categories": {}, "source_policy": {}}
         digest = hashlib.sha256()
-        for path in sorted(self.dir.rglob("*.json")) if self.dir.exists() else []:
+        paths = [(p, "library") for p in (sorted(self.dir.rglob("*.json")) if self.dir.exists() else [])]
+        if self.user_dir and self.user_dir.exists():
+            paths += [(p, "user") for p in sorted(self.user_dir.rglob("*.json"))]
+        for path, origin in paths:
             raw = path.read_bytes()
             digest.update(path.name.encode() + raw.replace(b"\r\n", b"\n"))  # same fingerprint on every OS
             sheet = json.loads(raw.decode("utf-8-sig"))
@@ -254,9 +260,70 @@ class SheetStore:
                 self.errors.append(f"duplicate sheet id {sheet['id']}")
                 continue
             self.sheets[sheet["id"]] = sheet
+            self.origin[sheet["id"]] = origin
             total = sum(counts.values())
             self.coverage[sheet["id"]] = {"values": total, "unknown": counts.get("unknown", 0), "by_kind": counts}
         self.fingerprint = digest.hexdigest()[:16]
+
+    # ---- accuracy gate: find a sheet, check it is complete, or say exactly what to fetch
+
+    def find(self, query):
+        key = re.sub(r"[^a-z0-9]", "", query.lower())
+        if not key:
+            return []
+        hits = []
+        for sid, s in self.sheets.items():
+            names = [sid, s["identity"].get("part_number", "")] + list(s["identity"].get("orderable", []))
+            norm = [re.sub(r"[^a-z0-9]", "", n.lower()) for n in names if n]
+            if any(key == n for n in norm):
+                hits.insert(0, sid)
+            elif any(key in n or n in key for n in norm if len(n) >= 4):
+                hits.append(sid)
+        return hits
+
+    def completeness(self, sheet):
+        cat = self.requirements.get("categories", {}).get(sheet["category"], {})
+        def present(path):
+            node = sheet
+            for k in path.split("."):
+                if not isinstance(node, dict) or k not in node:
+                    return False
+                node = node[k]
+            return not (isinstance(node, dict) and node.get("kind") == "unknown")
+        missing = [p for p in cat.get("required", []) if not present(p)]
+        weak = [p for p in cat.get("recommended", []) if not present(p)]
+        return {"category_known": bool(cat), "missing_required": missing, "missing_recommended": weak,
+                "complete": bool(cat) and not missing}
+
+    def research_brief(self, part, category, purpose="", reason="no sheet"):
+        cat = self.requirements.get("categories", {}).get(category)
+        policy = self.requirements.get("source_policy", {})
+        return {
+            "status": "BLOCKED_NEEDS_DATASHEET", "reason": reason, "part": part, "category": category, "purpose": purpose,
+            "instruction": ("Do not give numbers, wiring, limits or physics for this part yet. Search the web for the OFFICIAL "
+                            "manufacturer source for the exact part, extract the fields below with page/section and test conditions, "
+                            "then call submit_part_sheet. Tell the user what you are fetching and why."),
+            "must_extract": cat.get("required", []) if cat else ["(unknown category: extract absolute maximum ratings, recommended operating conditions, electrical characteristics, pinout, mechanical outline)"],
+            "should_extract": cat.get("recommended", []) if cat else [],
+            "where_to_look": cat.get("where", "Manufacturer datasheet for the exact part number") if cat else "Manufacturer datasheet for the exact part number",
+            "accepted_sources": policy.get("accepted_types", {}), "rejected_sources": policy.get("rejected_types", []),
+            "rules": policy.get("rules", []),
+            "sheet_format": "sunday.component-sheet/v1: every value {min/typ/max, unit, condition, kind: stated|derived|measured|unknown, source, page, section}; sources[] with https url, revision, type",
+            "example_sheet": "get_part_sheet('espressif-esp32-s3-wroom-1') or get_part_sheet('onsemi-pn2222a')"}
+
+    def check_sources(self, sheet):
+        rejected = set(self.requirements.get("source_policy", {}).get("rejected_types", []))
+        accepted = set(self.requirements.get("source_policy", {}).get("accepted_types", {}))
+        problems = []
+        for s in sheet.get("sources", []):
+            t = s.get("type")
+            if t in rejected:
+                problems.append(f"source {s.get('id')} is a {t}: not accepted for values")
+            elif accepted and t not in accepted:
+                problems.append(f"source {s.get('id')} has type {t!r}; use one of {sorted(accepted)}")
+            if not s.get("revision"):
+                problems.append(f"source {s.get('id')} needs a revision or date")
+        return problems
 
     def require(self, sheet_id):
         if sheet_id not in self.sheets:
