@@ -1,0 +1,190 @@
+{
+ "id": "onsemi-2n7000",
+ "category": "transistor_mosfet",
+ "identity": {
+  "manufacturer": "onsemi",
+  "part_number": "2N7000G",
+  "type": "60 V 200 mA small-signal N-channel MOSFET, TO-92"
+ },
+ "absolute_maximum": {
+  "VDS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "section": "Maximum Ratings",
+   "max": 60,
+   "unit": "V"
+  },
+  "VGS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -20,
+   "max": 20,
+   "unit": "V",
+   "condition": "continuous",
+   "citation_note": "Checked visually on the rendered page (text layer garbles this cell)"
+  },
+  "ID": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 200,
+   "unit": "mA",
+   "condition": "continuous"
+  },
+  "IDM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 500,
+   "unit": "mA",
+   "condition": "pulsed"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -55,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "note": "TC = 25 °C",
+  "VGS_th": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "min": 0.8,
+   "max": 3.0,
+   "unit": "V",
+   "condition": "VDS = VGS, ID = 1.0 mA"
+  },
+  "RDS_on": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 3,
+    "max": 5.0,
+    "unit": "Ω",
+    "condition": "VGS = 10 V, ID = 0.5 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 3,
+    "max": 6.0,
+    "unit": "Ω",
+    "condition": "VGS = 4.5 V, ID = 75 mA"
+   }
+  ],
+  "ID_on": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "min": 75,
+   "unit": "mA",
+   "condition": "VGS = 4.5 V, VDS = 10 V"
+  },
+  "Ciss": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "max": 60,
+   "unit": "pF",
+   "condition": "VDS = 25 V, VGS = 0, f = 1 MHz"
+  }
+ },
+ "thermal": {
+  "PD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 350,
+   "unit": "mW",
+   "condition": "TC = 25 °C"
+  },
+  "PD_derating": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 2.8,
+   "unit": "mW/°C",
+   "condition": "above 25 °C"
+  },
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 357,
+   "unit": "°C/W"
+  }
+ },
+ "pinout": {
+  "package": "TO-92",
+  "view": "Flat face toward you, leads down",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 2,
+  "pins": [
+   {
+    "number": 1,
+    "name": "S",
+    "function": "Source"
+   },
+   {
+    "number": 2,
+    "name": "G",
+    "function": "Gate"
+   },
+   {
+    "number": 3,
+    "name": "D",
+    "function": "Drain"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-not-a-power-fet",
+   "condition": "Switching motors or LED strips",
+   "consequence": "Continuous ID is 200 mA and RDS(on) up to 6 Ω at 4.5 V: it is a level shifter / signal FET, not a load switch"
+  },
+  {
+   "id": "hz-vth-3v",
+   "condition": "3.3 V gate drive",
+   "consequence": "VGS(th) can be as high as 3.0 V, so a 3.3 V gate may barely turn it on"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "2N7000G Small Signal MOSFET (2N7000/D)",
+   "publisher": "onsemi",
+   "revision": "Rev. 8, April 2011",
+   "url": "https://www.onsemi.com/download/data-sheet/pdf/2n7000-d.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers (page 1 is the onsemi notice page)"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 13,
+   "counts": {
+    "verified": 12,
+    "explained": 1
+   },
+   "pdf_sha256": {
+    "src-1": "b9cfecc7be11b19ac817e3160d6c862494f28cae0bdc3e826ab83ab15749c228"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "id": "espressif-esp32-wroom-32e",
+ "category": "mcu_module",
+ "identity": {
+  "manufacturer": "Espressif Systems",
+  "part_number": "ESP32-WROOM-32E",
+  "variants": [
+   "N4",
+   "N8",
+   "N16",
+   "H4…H16 (105 °C)",
+   "WROOM-32UE (external antenna)"
+  ],
+  "type": "2.4 GHz Wi-Fi + Bluetooth module, ESP32 (dual-core LX6), PCB antenna",
+  "not_the_same_as": [
+   "ESP32-WROOM-32 / -32D (older silicon)",
+   "ESP32-S3 modules (different pins and strapping)",
+   "DevKitC boards (add regulator and USB bridge)"
+  ]
+ },
+ "absolute_maximum": {
+  "VDD33": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "min": -0.3,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "storage": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "min": -40,
+   "max": 105,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VDD33": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "min": 3.0,
+   "typ": 3.3,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "supply_current_capability": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "min": 0.5,
+   "unit": "A"
+  },
+  "T_ambient": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 28,
+   "min": -40,
+   "max": 85,
+   "unit": "°C",
+   "condition": "85 °C version"
+  }
+ },
+ "logic": {
+  "note": "Table 15 at VDD = 3.3 V, 25 °C; thresholds are ratios of VDD",
+  "VIH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 28,
+   "derived": {
+    "formula": "0.75 × VDD … VDD + 0.3",
+    "at": "VDD = 3.3 V"
+   },
+   "unit": "V",
+   "min": 2.475,
+   "max": 3.6
+  },
+  "VIL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 28,
+   "derived": {
+    "formula": "−0.3 … 0.25 × VDD",
+    "at": "VDD = 3.3 V"
+   },
+   "unit": "V",
+   "min": -0.3,
+   "max": 0.825
+  },
+  "VOH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 28,
+   "derived": {
+    "formula": "0.8 × VDD",
+    "at": "VDD = 3.3 V"
+   },
+   "unit": "V",
+   "min": 2.64
+  },
+  "VOL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 28,
+   "derived": {
+    "formula": "0.1 × VDD",
+    "at": "VDD = 3.3 V"
+   },
+   "unit": "V",
+   "max": 0.33
+  },
+  "IOH": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 29,
+   "typ": 40,
+   "unit": "mA",
+   "condition": "VDD3P3_CPU / VDD3P3_RTC domain, VOH ≥ 2.64 V",
+   "note": "typical only"
+  },
+  "IOL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 29,
+   "typ": 28,
+   "unit": "mA",
+   "condition": "VOL = 0.495 V"
+  },
+  "per_pin_max_current": {
+   "kind": "unknown",
+   "note": "Not specified as a maximum; only typical IOH/IOL are given"
+  }
+ },
+ "consumption": {
+  "wifi_tx_11b": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 29,
+   "typ": 239,
+   "max": 379,
+   "unit": "mA",
+   "condition": "802.11b 1 Mbps @ 19.5 dBm, 100 % duty"
+  },
+  "wifi_rx": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 29,
+   "typ": 112,
+   "unit": "mA",
+   "condition": "802.11b/g/n 20 MHz"
+  }
+ },
+ "strapping": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 13,
+  "pins": [
+   {
+    "gpio": "GPIO0",
+    "default": "pull-up → 1"
+   },
+   {
+    "gpio": "GPIO2",
+    "default": "pull-down → 0"
+   },
+   {
+    "gpio": "MTDI (GPIO12)",
+    "default": "pull-down → 0"
+   },
+   {
+    "gpio": "MTDO (GPIO15)",
+    "default": "pull-up → 1"
+   },
+   {
+    "gpio": "GPIO5",
+    "default": "pull-up → 1"
+   }
+  ],
+  "boot": "GPIO0 = 0 and GPIO2 = 0 at reset → download mode (Table 6, page 14)"
+ },
+ "hazards": [
+  {
+   "id": "hz-gpio12",
+   "condition": "Pulling GPIO12 (MTDI) high at boot",
+   "consequence": "Strapping pin: changes flash voltage selection and can stop the module booting"
+  },
+  {
+   "id": "hz-tx-peak",
+   "condition": "Weak 3.3 V supply",
+   "consequence": "TX peaks up to 379 mA: brown-out resets unless the supply delivers ≥ 0.5 A with bulk capacitance"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "ESP32-WROOM-32E & ESP32-WROOM-32UE Datasheet",
+   "publisher": "Espressif Systems",
+   "revision": "Version 2.1",
+   "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 9,
+   "counts": {
+    "verified": 9
+   },
+   "pdf_sha256": {
+    "src-1": "4c7a345d1c1bfec34c38665639e39a7f43b79a35a12f6adcc2c7c0f83850f8b8"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

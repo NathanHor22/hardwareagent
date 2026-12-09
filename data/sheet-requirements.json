@@ -403,6 +403,68 @@
    ],
    "where": "Manufacturer page"
   },
+  "transistor_mosfet": {
+   "required": [
+    "absolute_maximum.VDS",
+    "absolute_maximum.VGS",
+    "absolute_maximum.ID",
+    "electrical.RDS_on",
+    "electrical.VGS_th",
+    "thermal.PD",
+    "thermal.RthJA",
+    "pinout"
+   ],
+   "recommended": [
+    "electrical.Qg",
+    "electrical.Ciss",
+    "electrical.VSD"
+   ],
+   "where": "MOSFET datasheet: Absolute Maximum Ratings, Electrical and Thermal Characteristics. RDS(on) only at the stated VGS: check your gate drive reaches it."
+  },
+  "motor_driver": {
+   "required": [
+    "absolute_maximum",
+    "recommended_operating",
+    "electrical.output_current",
+    "logic",
+    "thermal"
+   ],
+   "recommended": [
+    "electrical.RDS_on",
+    "protection",
+    "pinout"
+   ],
+   "where": "Driver IC datasheet (and the carrier board schematic if it is a module)"
+  },
+  "diode": {
+   "required": [
+    "absolute_maximum.VRRM",
+    "absolute_maximum.IF_avg",
+    "electrical.VF",
+    "pinout"
+   ],
+   "recommended": [
+    "absolute_maximum.IFSM",
+    "electrical.IR",
+    "thermal"
+   ],
+   "where": "Diode datasheet: Maximum Ratings and Electrical Characteristics"
+  },
+  "dev_board": {
+   "required": [
+    "power_inputs",
+    "recommended_operating",
+    "logic",
+    "pinout",
+    "mechanical.dimensions"
+   ],
+   "recommended": [
+    "consumption",
+    "boot",
+    "absolute_maximum"
+   ],
+   "where": "Board maker's datasheet / hardware reference for the exact revision, plus the MCU datasheet for pin limits"
+  },
   "generic": {
    "required": [
     "absolute_maximum or ratings",

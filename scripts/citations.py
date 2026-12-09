@@ -18,6 +18,12 @@ from pathlib import Path
 NUMERIC = ("min", "typ", "max")
 DASHES = dict.fromkeys(map(ord, "−–—‐‑"), "-")
 _TEXT_CACHE = {}
+_GLYPH = re.compile(r"/G([0-9]{2,3})")
+
+
+def _glyph(m):
+    n = int(m.group(1))
+    return bytes([n]).decode("cp1252", errors="replace") if 32 <= n < 256 else " "
 
 
 def fetch_pdf(source, cache_dir):
@@ -60,6 +66,7 @@ def page_texts(path):
                 text = page.extract_text() or ""
             except Exception:  # a damaged page must not hide the others
                 text = ""
+            text = _GLYPH.sub(_glyph, text)  # fonts exported as /G53 glyph names (older IR/Infineon sheets)
             pages.append(re.sub(r"[ \t ]+", " ", text.translate(DASHES)))
         _TEXT_CACHE[key] = pages
     return _TEXT_CACHE[key]
@@ -148,11 +155,11 @@ def verify_sheet(sheet, pdfs, near=2):
             nearby = [n for n in range(max(1, idx - near), min(len(pages), idx + near) + 1)
                       if n != idx and all(_found(x, pages[n - 1]) for k, x in nums if k in missing)]
             anywhere = [n for n in range(1, len(pages) + 1) if all(_found(x, pages[n - 1]) for k, x in nums if k in missing)]
-            if nearby:
+            if v.get("citation_note"):  # an explicit, reviewed transcription note wins; keep the evidence visible
+                row.update(status="explained", missing=missing, note=v["citation_note"], also_found_on_pdf_pages=nearby or anywhere[:8])
+            elif nearby:
                 row.update(status="page_mismatch", found_on_pdf_pages=nearby,
                            fix=f"Cited page {page} but printed on PDF page {nearby[0]}: correct the page or set the source's page_offset")
-            elif v.get("citation_note"):
-                row.update(status="explained", missing=missing, note=v["citation_note"])
             else:
                 row.update(status="not_found", missing=missing, found_elsewhere_on_pdf_pages=anywhere[:8],
                            fix="Not printed on the cited page: re-read the datasheet, fix the number or page, or add citation_note "

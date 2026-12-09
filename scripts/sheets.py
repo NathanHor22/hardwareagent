@@ -51,12 +51,31 @@ _SCALE_ONLY = {"%": 0.01}
 NONE_DIM = (0, 0, 0, 0, 0)
 
 
+# Mechanical and energy units (scale to SI, dimension). Mass is V·A·s³/m² in this basis (kg = W·s³/m²).
+_MASS = (1, 1, 3, 0, -2)
+_DERIVED = {
+    "kg": (1.0, _MASS), "g": (1e-3, _MASS), "mg": (1e-6, _MASS), "N": (1.0, (1, 1, 1, 0, -1)), "Pa": (1.0, (1, 1, 1, 0, -3)), "hPa": (100.0, (1, 1, 1, 0, -3)),
+    "J": (1.0, (1, 1, 1, 0, 0)), "N·m": (1.0, (1, 1, 1, 0, 0)), "N·cm": (1e-2, (1, 1, 1, 0, 0)), "N·mm": (1e-3, (1, 1, 1, 0, 0)),
+    "Wh": (3600.0, (1, 1, 1, 0, 0)), "Ah": (3600.0, (0, 1, 1, 0, 0)), "rpm": (2 * 3.141592653589793 / 60, (0, 0, -1, 0, 0)),
+    "°": (3.141592653589793 / 180, NONE_DIM if "NONE_DIM" in globals() else (0, 0, 0, 0, 0)),
+    "m²": (1.0, (0, 0, 0, 0, 2)), "mm²": (1e-6, (0, 0, 0, 0, 2)), "cm²": (1e-4, (0, 0, 0, 0, 2)),
+    "m³": (1.0, (0, 0, 0, 0, 3)), "cm³": (1e-6, (0, 0, 0, 0, 3)), "mm⁴": (1e-12, (0, 0, 0, 0, 4)), "cm⁴": (1e-8, (0, 0, 0, 0, 4)),
+    "g·cm²": (1e-7, (1, 1, 3, 0, 0)), "kg·m²": (1.0, (1, 1, 3, 0, 0)), "LSB": (1.0, (0, 0, 0, 0, 0)), "bit": (1.0, (0, 0, 0, 0, 0)),
+}
+
+
 def _parse_simple(token):
     token = token.strip()
     if token in _BASE:
         return _SCALE_ONLY.get(token, 1.0), _BASE[token]
-    if len(token) > 1 and token[0] in _PREFIX and token[1:] in _BASE:
-        return _PREFIX[token[0]], _BASE[token[1:]]
+    if token in _DERIVED:
+        return _DERIVED[token]
+    if len(token) > 1 and token[0] in _PREFIX:
+        if token[1:] in _BASE:
+            return _PREFIX[token[0]], _BASE[token[1:]]
+        if token[1:] in _DERIVED and token[1:] not in ("g", "kg"):
+            scale, dim = _DERIVED[token[1:]]
+            return _PREFIX[token[0]] * scale, dim
     raise ValueError(f"Unknown unit: {token!r}")
 
 
@@ -267,19 +286,41 @@ class SheetStore:
 
     # ---- accuracy gate: find a sheet, check it is complete, or say exactly what to fetch
 
+    def _names(self, sid):
+        """Normalised full names and core part numbers (first token, e.g. 'LM2596' from 'LM2596 (-3.3, ...)')."""
+        s = self.sheets[sid]
+        raw = [s["identity"].get("part_number", "")] + list(s["identity"].get("orderable", []))
+        full = [re.sub(r"[^a-z0-9]", "", n.lower()) for n in [sid] + raw if n]
+        cores = [re.sub(r"[^a-z0-9]", "", re.split(r"[\s(/]", n.strip())[0].lower()) for n in raw if n]
+        return full, [c for c in cores if c]
+
+    def match_kind(self, query, sid):
+        """'exact' (id, part number or core part number), 'prefix' (query covers most of the core part number,
+        e.g. IRLZ44N → IRLZ44NPbF, or adds a package suffix, e.g. LM2596S) or 'partial' (a generic word such
+        as 'PETG' or 'ESP32' inside a longer name: must be confirmed with the user)."""
+        key = re.sub(r"[^a-z0-9]", "", query.lower())
+        full, cores = self._names(sid)
+        if key in full or key in cores:
+            return "exact"
+        others = [re.sub(r"[^a-z0-9]", "", re.split(r"[\s(/]", o.strip())[0].lower())
+                  for o in self.sheets[sid]["identity"].get("not_the_same_as", [])]
+        if key in others:  # the sheet itself says this name is a different part
+            return "partial"
+        if any((c.startswith(key) and len(key) >= 0.6 * len(c)) or (len(c) >= 4 and key.startswith(c)) for c in cores):
+            return "prefix"
+        return "partial"
+
     def find(self, query):
         key = re.sub(r"[^a-z0-9]", "", query.lower())
         if not key:
             return []
+        rank = {"exact": 0, "prefix": 1, "partial": 2}
         hits = []
-        for sid, s in self.sheets.items():
-            names = [sid, s["identity"].get("part_number", "")] + list(s["identity"].get("orderable", []))
-            norm = [re.sub(r"[^a-z0-9]", "", n.lower()) for n in names if n]
-            if any(key == n for n in norm):
-                hits.insert(0, sid)
-            elif any(key in n or n in key for n in norm if len(n) >= 4):
-                hits.append(sid)
-        return hits
+        for sid in self.sheets:
+            full, cores = self._names(sid)
+            if any(key in n or (len(n) >= 4 and n in key) for n in full + cores):
+                hits.append((rank[self.match_kind(query, sid)], sid))
+        return [sid for _, sid in sorted(hits)]
 
     def completeness(self, sheet):
         cat = self.requirements.get("categories", {}).get(sheet["category"], {})

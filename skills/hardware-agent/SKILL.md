@@ -24,6 +24,8 @@ This applies to drones, robots, furniture, enclosures, e-bikes, 3D printers, pla
 Before giving **any** voltage, current, limit, pinout, dimension, thrust or physics result for a part, call `require_part_sheet(part, category, purpose)`.
 
 - **`OK`:** use only that sheet's values (`get_part_sheet`, `query_part_value`) and their labels. If the sheet is unreviewed, say so.
+- **`CONFIRM_EXACT_PART`:** only a generic name matched ("PETG", "ESP32", "Arduino Uno"). Ask one short question with the candidates as choices. One brand's or variant's numbers never stand in for another's.
+- **`match: "prefix"`:** say which exact part the sheet covers (e.g. "IRLZ44N → IRLZ44NPbF sheet").
 - **`BLOCKED_NEEDS_DATASHEET`:**
   1. Tell the user in one line that you are fetching the official datasheet, and why.
   2. Search the web for the **manufacturer's** document for the **exact** part number and variant: datasheet PDF first; for hobby parts without one, the manufacturer's own product page or test report.

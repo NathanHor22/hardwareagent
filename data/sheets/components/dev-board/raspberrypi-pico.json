@@ -1,0 +1,212 @@
+{
+ "id": "raspberrypi-pico",
+ "category": "dev_board",
+ "identity": {
+  "manufacturer": "Raspberry Pi",
+  "part_number": "Raspberry Pi Pico (RP2040)",
+  "type": "RP2040 board, 3.3 V logic, micro-USB",
+  "not_the_same_as": [
+   "Pico W (adds wireless; some pins differ)",
+   "Pico 2 (RP2350)"
+  ]
+ },
+ "power_inputs": {
+  "VSYS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 12,
+   "min": 1.8,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "VBUS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 11,
+   "typ": 5,
+   "unit": "V",
+   "note": "5 V ± 10 %",
+   "citation_note": "printed as '5 V ± 10%'"
+  },
+  "3V3_out_load": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 9,
+   "max": 300,
+   "unit": "mA",
+   "note": "Recommended maximum load on the 3V3 pin"
+  }
+ },
+ "recommended_operating": {
+  "temperature": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 11,
+   "min": -20,
+   "max": 85,
+   "unit": "°C",
+   "note": "including self-heating"
+  },
+  "ambient_max": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 12,
+   "max": 70,
+   "unit": "°C"
+  }
+ },
+ "absolute_maximum": {
+  "IOVDD": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 591,
+   "min": -0.5,
+   "max": 3.63,
+   "unit": "V"
+  },
+  "pin_voltage": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 592,
+   "note": "−0.5 V to IOVDD + 0.5 V"
+  },
+  "IOVDD_total_current": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 593,
+   "max": 50,
+   "unit": "mA"
+  }
+ },
+ "logic": {
+  "note": "RP2040 at IOVDD = 3.3 V",
+  "VIL": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 593,
+   "min": -0.3,
+   "max": 0.8,
+   "unit": "V"
+  },
+  "VIH": {
+   "kind": "derived",
+   "source": "src-2",
+   "page": 592,
+   "derived": {
+    "formula": "2 V … IOVDD + 0.3 V",
+    "at": "IOVDD = 3.3 V"
+   },
+   "min": 2,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "VOH": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 593,
+   "min": 2.62,
+   "unit": "V",
+   "condition": "IOH = 2/4/8/12 mA per drive setting"
+  },
+  "VOL": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 593,
+   "max": 0.5,
+   "unit": "V",
+   "condition": "IOL = 2/4/8/12 mA per drive setting"
+  },
+  "pull_resistors": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 593,
+   "min": 50,
+   "max": 80,
+   "unit": "kΩ"
+  }
+ },
+ "pinout": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 8,
+  "power": {
+   "40": "VBUS",
+   "39": "VSYS",
+   "37": "3V3_EN",
+   "36": "3V3(OUT)",
+   "35": "ADC_VREF",
+   "33": "AGND",
+   "30": "RUN"
+  },
+  "gpio": "GP0–GP22 and GP26–GP28 on the edge pins; GP26–28 are ADC inputs (must not exceed IOVDD + ~300 mV)"
+ },
+ "mechanical": {
+  "dimensions": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "max": 51,
+   "unit": "mm",
+   "note": "51 × 21 mm, 1 mm thick PCB"
+  },
+  "width": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "max": 21,
+   "unit": "mm"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-5v-gpio",
+   "condition": "5 V signals on GPIO",
+   "consequence": "IOVDD absolute maximum 3.63 V and pins IOVDD + 0.5 V: 5 V logic damages it"
+  },
+  {
+   "id": "hz-adc-backfeed",
+   "condition": "Voltage on GP26–29 while the Pico is unpowered",
+   "consequence": "Current flows through the ADC pin diode into the 3V3 rail"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "Raspberry Pi Pico Datasheet",
+   "publisher": "Raspberry Pi Ltd",
+   "revision": "retrieved 2026-12-09",
+   "url": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "RP2040 Datasheet",
+   "publisher": "Raspberry Pi Ltd",
+   "revision": "retrieved 2026-12-09",
+   "url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers (printed footer = PDF page − 1)"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 13,
+   "counts": {
+    "verified": 13
+   },
+   "pdf_sha256": {
+    "src-1": "bc6c12c43cba947c61e76331fc6c0a9f979545ff50699b8934adcbc39d4410eb",
+    "src-2": "a4c31537d6052d2b83a12c0d550b1e0a172ca12a342d3dee40d8d03416028b4d"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -1,5 +1,21 @@
 # Sunday verification
 
+## v0.14 (9 December 2026)
+
+- 20 new library sheets, each fetched from the official PDF and passed through the citation checker (pdf hash stamped in each sheet):
+  - **Transistors and diodes:** AO3400A, IRLZ44N, 2N7000, 1N4007, 1N5819
+  - **Regulators and drivers:** AP2112K-3.3, L7805C, LM2596, DRV8833, A4988, TMC2209
+  - **Sensors:** BME280, INA219
+  - **Boards and modules:** Arduino UNO R3 (with ATmega328P limits), Raspberry Pi Pico (with RP2040 limits), ESP32-WROOM-32E
+  - **Materials:** Polymaker PolyLite PLA Pro, PolyMax PETG, eastern white pine (USDA Wood Handbook ch. 5)
+  - **Motors:** Nanotec ST4118L1804 (NEMA 17)
+- Values that only exist in images (filament tables, board outline, garbled cells) were read from the rendered page and carry a `citation_note`. The stepper's step angle comes from Nanotec's product page and is counted as not machine-checked (`no_pdf`).
+- Not added, because no official manufacturer source could be found: Molicel P28A (only reseller copies), StepperOnline 17HS4401 (third-party listings that disagree), SKF 608-2Z (distributor pages only), SG90 servo and HC-SR04 sensor (no official datasheet), AMS1117 (TLS failure on the maker's site), MPU-6050 (TDK server 503), Arduino Nano (official datasheet still shows TBC values). The gate keeps these blocked.
+- Citation checker: decodes /Gnn glyph-name fonts (older IR/Infineon PDFs); a reviewed `citation_note` takes precedence over a page mismatch, and the other pages are still reported.
+- Gate: generic names ("PETG", "ESP32", "Arduino Uno", "Pico") and names a sheet lists as different parts (AO3400 vs AO3400A) return `CONFIRM_EXACT_PART`. Prefix matches (IRLZ44N → IRLZ44NPbF) are labelled.
+- New categories: transistor_mosfet, motor_driver, diode, dev_board (31 total). Sheet units now cover mechanics (MPa, GPa, N·cm, kg, g/cm³, mAh, Wh, rpm, °, hPa, g·cm²).
+- 196 unit tests and all three MCP smoke programs passed; 64 tools.
+
 ## v0.13 (9 December 2026)
 
 - Citation checker (`scripts/citations.py`): official PDFs are fetched into the private state cache and never committed. Every `stated` min/typ/max must be printed on its cited page. Results are verified, `page_mismatch` (with the right page), `not_found`, or `explained` (a `citation_note` for drawings and conversions). `submit_part_sheet` rejects mis-cited sheets with `REJECTED_CITATIONS` and stamps passing ones with the PDF hash. New tools: `fetch_datasheet`, `render_datasheet_page`, `verify_part_citations`.

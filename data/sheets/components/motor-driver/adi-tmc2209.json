@@ -1,0 +1,231 @@
+{
+ "id": "adi-tmc2209",
+ "category": "motor_driver",
+ "identity": {
+  "manufacturer": "Analog Devices (Trinamic)",
+  "part_number": "TMC2209",
+  "type": "Silent bipolar stepper driver, STEP/DIR + UART, up to 2 A RMS / 2.8 A peak",
+  "not_the_same_as": [
+   "TMC2208 (no StallGuard)",
+   "TMC2209 carrier boards (sense resistors set current)"
+  ]
+ },
+ "absolute_maximum": {
+  "VS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "min": -0.5,
+   "max": 32,
+   "unit": "V",
+   "condition": "operating with inductive load"
+  },
+  "VS_max": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "max": 33,
+   "unit": "V"
+  },
+  "VIO": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "min": -0.5,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "IOx": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "max": 3,
+   "unit": "A",
+   "condition": "power bridge repetitive output current"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "min": -50,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "min": 5.5,
+   "max": 29,
+   "unit": "V",
+   "condition": "using the internal 5 V regulator"
+  },
+  "VIO": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "min": 3.0,
+   "max": 5.25,
+   "unit": "V"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 75,
+   "min": -40,
+   "max": 125,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "output_current": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 75,
+    "max": 1.4,
+    "unit": "A",
+    "condition": "RMS per coil, design guideline"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 75,
+    "max": 2.0,
+    "unit": "A",
+    "condition": "RMS per coil with duty-cycle limit (e.g. 1 s on, 1 s standby)"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 75,
+    "max": 2.8,
+    "unit": "A",
+    "condition": "peak"
+   }
+  ],
+  "RDS_on": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 76,
+    "typ": 0.17,
+    "max": 0.21,
+    "unit": "Ω",
+    "condition": "low side, 200 mA, 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 76,
+    "typ": 0.17,
+    "max": 0.21,
+    "unit": "Ω",
+    "condition": "high side, 200 mA, 25 °C"
+   }
+  ],
+  "standby_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 76,
+   "typ": 160,
+   "max": 300,
+   "unit": "µA",
+   "condition": "ENN = 0 V, VREF = 0 V"
+  },
+  "internal_5V": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 77,
+   "min": 4.8,
+   "typ": 5.0,
+   "max": 5.25,
+   "unit": "V"
+  }
+ },
+ "logic": {
+  "VIL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 79,
+   "derived": {
+    "formula": "0.3 × VVIO",
+    "at": "VVIO = 3.3 V"
+   },
+   "unit": "V",
+   "max": 0.99
+  },
+  "VIH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 79,
+   "derived": {
+    "formula": "0.7 × VVIO",
+    "at": "VVIO = 3.3 V"
+   },
+   "unit": "V",
+   "min": 2.31
+  }
+ },
+ "thermal": {
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 80,
+   "typ": 30,
+   "unit": "K/W",
+   "condition": "typical board (layout dependent)"
+  },
+  "RthJC": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 80,
+   "typ": 6,
+   "unit": "K/W",
+   "condition": "junction to heat slug"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-rms-vs-peak",
+   "condition": "Setting 2 A on a small board",
+   "consequence": "2 A RMS is only with a duty-cycle limit; 1.4 A RMS is the continuous design value"
+  },
+  {
+   "id": "hz-vs-29",
+   "condition": "24 V printer supplies with spikes",
+   "consequence": "Operating maximum is 29 V and absolute maximum 32–33 V: little headroom for regenerative spikes"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "TMC2209 Datasheet",
+   "publisher": "Analog Devices (Trinamic)",
+   "revision": "Rev. 1.09",
+   "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_datasheet_rev1.09.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 17,
+   "counts": {
+    "verified": 17
+   },
+   "pdf_sha256": {
+    "src-1": "1d9e8eed9ad2edc17b112c1d54e3c468c34102a629bc3dbf729828919a7b0893"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -1,0 +1,225 @@
+{
+ "id": "allegro-a4988",
+ "category": "motor_driver",
+ "identity": {
+  "manufacturer": "Allegro MicroSystems",
+  "part_number": "A4988",
+  "type": "Bipolar stepper driver with translator, 8–35 V, ±2 A, up to 1/16 step",
+  "not_the_same_as": [
+   "A4988 carrier boards (sense resistor value sets the current formula)"
+  ]
+ },
+ "absolute_maximum": {
+  "VBB": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 35,
+   "unit": "V"
+  },
+  "IOUT": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -2,
+   "max": 2,
+   "unit": "A"
+  },
+  "VDD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -0.3,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "logic_input": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -0.3,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "VREF": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "TA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -20,
+   "max": 85,
+   "unit": "°C",
+   "condition": "S temperature range"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VBB": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": 8,
+   "max": 35,
+   "unit": "V",
+   "condition": "operating"
+  },
+  "VDD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": 3,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "VREF": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": 0,
+   "max": 4,
+   "unit": "V"
+  }
+ },
+ "electrical": {
+  "output_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 2,
+   "unit": "A",
+   "note": "Absolute maximum; the real continuous limit depends on cooling (thermal derating chart, page 5)"
+  },
+  "RDS_on": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 4,
+    "typ": 320,
+    "max": 430,
+    "unit": "mΩ",
+    "condition": "source driver, IOUT = −1.5 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 4,
+    "typ": 320,
+    "max": 430,
+    "unit": "mΩ",
+    "condition": "sink driver, IOUT = 1.5 A"
+   }
+  ],
+  "overcurrent_threshold": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": 2.1,
+   "unit": "A"
+  },
+  "thermal_shutdown": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "typ": 165,
+   "unit": "°C"
+  },
+  "VDD_UVLO": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": 2.7,
+   "typ": 2.8,
+   "max": 2.9,
+   "unit": "V",
+   "condition": "VDD rising"
+  }
+ },
+ "logic": {
+  "VIH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 4,
+   "derived": {
+    "formula": "VDD × 0.7",
+    "at": "VDD = 3.3 V"
+   },
+   "unit": "V",
+   "min": 2.31
+  },
+  "VIL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 4,
+   "derived": {
+    "formula": "VDD × 0.3",
+    "at": "VDD = 3.3 V"
+   },
+   "unit": "V",
+   "max": 0.99
+  },
+  "note": "Thresholds are ratios of VDD; values shown at 3.3 V"
+ },
+ "thermal": {
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "typ": 32,
+   "unit": "°C/W",
+   "condition": "four-layer JEDEC PCB"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-no-motor-hotplug",
+   "condition": "Connecting or disconnecting the motor while powered",
+   "consequence": "Inductive spikes can destroy the driver"
+  },
+  {
+   "id": "hz-vmot-min",
+   "condition": "Motor supply below 8 V",
+   "consequence": "Outside the operating VBB range"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "A4988 DMOS Microstepping Driver with Translator and Overcurrent Protection",
+   "publisher": "Allegro MicroSystems",
+   "revision": "4988-DS Rev. 8, April 5, 2022",
+   "url": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 17,
+   "counts": {
+    "verified": 17
+   },
+   "pdf_sha256": {
+    "src-1": "d1dfba3bb7be2cbf2b689f39424569fc78b1f4fd1f427648bbd8f291ebb933ea"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

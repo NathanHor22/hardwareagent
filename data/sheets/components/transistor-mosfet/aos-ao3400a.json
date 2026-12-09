@@ -1,0 +1,262 @@
+{
+ "id": "aos-ao3400a",
+ "category": "transistor_mosfet",
+ "identity": {
+  "manufacturer": "Alpha and Omega Semiconductor",
+  "part_number": "AO3400A",
+  "type": "30 V N-channel logic-level MOSFET, SOT-23",
+  "not_the_same_as": [
+   "AO3400 (older, different limits)",
+   "clones marked A09T from unknown makers"
+  ]
+ },
+ "absolute_maximum": {
+  "note": "TA = 25 °C unless noted",
+  "VDS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "Absolute Maximum Ratings",
+   "max": 30,
+   "unit": "V"
+  },
+  "VGS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "Absolute Maximum Ratings",
+   "min": -12,
+   "max": 12,
+   "unit": "V",
+   "citation_note": "Checked visually on the rendered page (text layer garbles this cell)"
+  },
+  "ID": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 5.7,
+    "unit": "A",
+    "condition": "TA = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 4.7,
+    "unit": "A",
+    "condition": "TA = 70 °C"
+   }
+  ],
+  "IDM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 30,
+   "unit": "A",
+   "note": "pulsed"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "min": -55,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "note": "TJ = 25 °C",
+  "BVDSS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": 30,
+   "unit": "V",
+   "condition": "ID = 250 µA, VGS = 0 V"
+  },
+  "VGS_th": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": 0.65,
+   "typ": 1.05,
+   "max": 1.45,
+   "unit": "V",
+   "condition": "VDS = VGS, ID = 250 µA"
+  },
+  "RDS_on": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "typ": 18,
+    "max": 26.5,
+    "unit": "mΩ",
+    "condition": "VGS = 10 V, ID = 5.7 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "typ": 19,
+    "max": 32,
+    "unit": "mΩ",
+    "condition": "VGS = 4.5 V, ID = 5 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "typ": 24,
+    "max": 48,
+    "unit": "mΩ",
+    "condition": "VGS = 2.5 V, ID = 3 A"
+   }
+  ],
+  "Qg": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "typ": 6,
+   "max": 7,
+   "unit": "nC",
+   "condition": "VGS = 4.5 V, VDS = 15 V, ID = 5.7 A"
+  },
+  "Ciss": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "typ": 630,
+   "unit": "pF",
+   "condition": "VGS = 0 V, VDS = 15 V, f = 1 MHz"
+  },
+  "VSD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "typ": 0.7,
+   "max": 1,
+   "unit": "V",
+   "condition": "IS = 1 A"
+  }
+ },
+ "thermal": {
+  "PD": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 1.4,
+    "unit": "W",
+    "condition": "TA = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 0.9,
+    "unit": "W",
+    "condition": "TA = 70 °C"
+   }
+  ],
+  "RthJA": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 70,
+    "max": 90,
+    "unit": "°C/W",
+    "condition": "t ≤ 10 s, 1 in² FR-4 2 oz copper",
+    "citation_note": "Checked visually on the rendered page (text layer garbles this cell)"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 100,
+    "max": 125,
+    "unit": "°C/W",
+    "condition": "steady state, 1 in² FR-4 2 oz copper",
+    "citation_note": "Checked visually on the rendered page (text layer garbles this cell)"
+   }
+  ],
+  "RthJL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 63,
+   "max": 80,
+   "unit": "°C/W",
+   "condition": "steady state",
+   "citation_note": "Checked visually on the rendered page (text layer garbles this cell)"
+  }
+ },
+ "pinout": {
+  "package": "SOT-23",
+  "view": "Top view, dot at pin 1",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 1,
+  "pins": [
+   {
+    "number": 1,
+    "name": "G",
+    "function": "Gate"
+   },
+   {
+    "number": 2,
+    "name": "S",
+    "function": "Source"
+   },
+   {
+    "number": 3,
+    "name": "D",
+    "function": "Drain"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-rth-board",
+   "condition": "Small copper area",
+   "consequence": "RθJA is for 1 in² of 2 oz copper; a bare footprint runs much hotter, so PD falls well below 1.4 W"
+  },
+  {
+   "id": "hz-vgs-12",
+   "condition": "Gate driven from 12 V or more",
+   "consequence": "VGS absolute maximum is ±12 V: a 12 V gate drive leaves no margin"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "AO3400A 30V N-Channel MOSFET",
+   "publisher": "Alpha and Omega Semiconductor",
+   "revision": "Rev 3.1, July 2023",
+   "url": "https://www.aosmd.com/res/datasheets/AO3400A.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 19,
+   "counts": {
+    "verified": 18,
+    "explained": 1
+   },
+   "pdf_sha256": {
+    "src-1": "9c60d0b6c1ddc7609a4b788a91181468d8ffe6c3e9ba425c3d8ffc5ba88c5033"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

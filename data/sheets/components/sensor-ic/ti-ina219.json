@@ -1,0 +1,240 @@
+{
+ "id": "ti-ina219",
+ "category": "sensor_ic",
+ "identity": {
+  "manufacturer": "Texas Instruments",
+  "part_number": "INA219 (A and B grades)",
+  "type": "26 V bidirectional current/power monitor with I²C, 12-bit ADC",
+  "not_the_same_as": [
+   "INA219 breakouts: the shunt resistor (often 0.1 Ω) sets the current range"
+  ]
+ },
+ "absolute_maximum": {
+  "VS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "max": 6,
+   "unit": "V"
+  },
+  "IN_common_mode": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": -0.3,
+   "max": 26,
+   "unit": "V"
+  },
+  "IN_differential": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": -26,
+   "max": 26,
+   "unit": "V"
+  },
+  "SDA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "max": 6,
+   "unit": "V",
+   "note": "GND − 0.3 V to 6 V"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "min": 3,
+   "max": 5.5,
+   "unit": "V",
+   "condition": "operating supply range"
+  },
+  "TA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": -25,
+   "max": 85,
+   "unit": "°C"
+  }
+ },
+ "logic": {
+  "VIH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 5,
+   "derived": {
+    "formula": "0.7 × VS … 6 V",
+    "at": "VS = 3.3 V"
+   },
+   "unit": "V",
+   "min": 2.31,
+   "max": 6
+  },
+  "VIL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 5,
+   "derived": {
+    "formula": "−0.3 V … 0.3 × VS",
+    "at": "VS = 3.3 V"
+   },
+   "unit": "V",
+   "min": -0.3,
+   "max": 0.99
+  },
+  "VOL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "typ": 0.15,
+   "max": 0.4,
+   "unit": "V",
+   "condition": "ISINK = 3 mA"
+  }
+ },
+ "interface": {
+  "type": "I²C / SMBus, up to 2.56 MHz (high-speed)",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 6,
+  "SCL_max_standard_fast": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "max": 0.4,
+   "unit": "MHz"
+  },
+  "i2c_address": "set by A0/A1 pins (16 addresses, table in datasheet)"
+ },
+ "electrical": {
+  "consumption": {
+   "active": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "typ": 0.7,
+    "max": 1,
+    "unit": "mA"
+   },
+   "power_down": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "typ": 6,
+    "max": 15,
+    "unit": "µA"
+   }
+  },
+  "shunt_range": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -320,
+   "max": 320,
+   "unit": "mV",
+   "condition": "PGA = /8"
+  },
+  "bus_range": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": 0,
+   "max": 32,
+   "unit": "V",
+   "condition": "BRNG = 1: ADC scaling only, never apply more than 26 V"
+  },
+  "adc_resolution": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "typ": 12,
+   "unit": "bit"
+  },
+  "shunt_lsb": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "typ": 10,
+   "unit": "µV"
+  },
+  "bus_lsb": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "typ": 4,
+   "unit": "mV"
+  }
+ },
+ "thermal": {
+  "RthJA": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 4,
+    "typ": 111.3,
+    "unit": "°C/W",
+    "condition": "SOIC-8"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 4,
+    "typ": 135.4,
+    "unit": "°C/W",
+    "condition": "SOT-23-8"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-32v-range",
+   "condition": "Trusting the 32 V bus range",
+   "consequence": "The 32 V setting is ADC scaling only; the pins are rated to 26 V"
+  },
+  {
+   "id": "hz-shunt-power",
+   "condition": "High current through a small breakout shunt",
+   "consequence": "Shunt power I²R can exceed the resistor rating; check the board's shunt"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "INA219 Zerø-Drift, Bidirectional Current/Power Monitor With I2C Interface",
+   "publisher": "Texas Instruments",
+   "revision": "SBOS448 (retrieved revision)",
+   "url": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 18,
+   "counts": {
+    "verified": 18
+   },
+   "pdf_sha256": {
+    "src-1": "58004eda854d07478e6fc6f4398c114f60a3bcf18d4877471c7c1a306d1fa1cb"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

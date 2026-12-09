@@ -1,0 +1,204 @@
+{
+ "id": "bosch-bme280",
+ "category": "sensor_ic",
+ "identity": {
+  "manufacturer": "Bosch Sensortec",
+  "part_number": "BME280",
+  "type": "Humidity, pressure and temperature sensor, I²C/SPI, 2.5 × 2.5 mm LGA",
+  "not_the_same_as": [
+   "BMP280 (no humidity, same address range)",
+   "breakout boards: most add a 3.3 V regulator and level shifting; check the board"
+  ]
+ },
+ "absolute_maximum": {
+  "VDD_VDDIO": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "min": -0.3,
+   "max": 4.25,
+   "unit": "V"
+  },
+  "interface_pins": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "note": "−0.3 V to VDDIO + 0.3 V"
+  },
+  "storage": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "min": -45,
+   "max": 85,
+   "unit": "°C",
+   "condition": "≤ 65 % RH"
+  },
+  "pressure": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "min": 0,
+   "max": 20000,
+   "unit": "hPa"
+  }
+ },
+ "recommended_operating": {
+  "VDD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "min": 1.71,
+   "typ": 1.8,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "VDDIO": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "min": 1.2,
+   "typ": 1.8,
+   "max": 3.6,
+   "unit": "V"
+  },
+  "temperature": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 9,
+   "min": -40,
+   "typ": 25,
+   "max": 85,
+   "unit": "°C"
+  },
+  "humidity": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 9,
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "note": "%RH, non-condensing",
+   "citation_note": "printed as %RH"
+  }
+ },
+ "logic": {
+  "VIL": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 35,
+   "derived": {
+    "formula": "20 % of VDDIO",
+    "at": "VDDIO = 3.3 V"
+   },
+   "unit": "V",
+   "max": 0.66
+  },
+  "VIH": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 35,
+   "derived": {
+    "formula": "80 % of VDDIO",
+    "at": "VDDIO = 3.3 V"
+   },
+   "unit": "V",
+   "min": 2.64
+  },
+  "note": "5 V logic exceeds the absolute maximum (VDDIO + 0.3 V): use a level shifter or a 3.3 V host"
+ },
+ "interface": {
+  "types": [
+   "I²C (up to high-speed mode)",
+   "SPI 3/4-wire (modes 00 and 11)"
+  ],
+  "kind": "stated",
+  "source": "src-1",
+  "page": 32,
+  "i2c_address": {
+   "SDO_to_GND": "0x76",
+   "SDO_to_VDDIO": "0x77",
+   "note": "SDO must not float"
+  }
+ },
+ "electrical": {
+  "consumption": {
+   "sleep": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 8,
+    "typ": 0.1,
+    "max": 0.3,
+    "unit": "µA"
+   },
+   "humidity_1Hz_forced": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 9,
+    "typ": 1.8,
+    "max": 2.8,
+    "unit": "µA",
+    "condition": "1 Hz forced mode, humidity only"
+   },
+   "peak_pressure_measurement": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 8,
+    "max": 714,
+    "unit": "µA",
+    "condition": "max value at −40 °C"
+   }
+  },
+  "humidity_accuracy": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 9,
+   "min": -3,
+   "max": 3,
+   "unit": "%",
+   "note": "±3 %RH absolute accuracy, 20–80 %RH, 25 °C",
+   "citation_note": "printed as ±3 %RH"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-5v",
+   "condition": "Bare sensor on a 5 V bus",
+   "consequence": "Supply absolute maximum is 4.25 V and pins VDDIO + 0.3 V"
+  },
+  {
+   "id": "hz-self-heating",
+   "condition": "Mounted next to a regulator or MCU",
+   "consequence": "Board heat raises the reading and lowers humidity: give it distance or a slot"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "BME280 Data sheet",
+   "publisher": "Bosch Sensortec",
+   "revision": "BST-BME280-DS001-23, Revision 1.23, January 2022",
+   "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 11,
+   "counts": {
+    "verified": 11
+   },
+   "pdf_sha256": {
+    "src-1": "a2ccdb449fec94380742fe8eec851a11d9bd4142252d332b34682b4deecd7d89"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

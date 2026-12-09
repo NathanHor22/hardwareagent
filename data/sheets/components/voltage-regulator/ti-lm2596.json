@@ -1,0 +1,237 @@
+{
+ "id": "ti-lm2596",
+ "category": "voltage_regulator",
+ "identity": {
+  "manufacturer": "Texas Instruments",
+  "part_number": "LM2596 (-3.3, -5.0, -12, -ADJ)",
+  "type": "3 A 150 kHz buck (step-down) switching regulator",
+  "not_the_same_as": [
+   "blue 'LM2596' modules: often clone chips; the module's inductor and capacitors set real limits"
+  ]
+ },
+ "absolute_maximum": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "max": 45,
+   "unit": "V"
+  },
+  "ON_OFF_pin": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "max": 6,
+   "unit": "V",
+   "note": "SD/SS pin input voltage"
+  },
+  "feedback_pin": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -0.3,
+   "max": 25,
+   "unit": "V"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": 4.5,
+   "max": 40,
+   "unit": "V"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -40,
+   "max": 125,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "VOUT_5V": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "min": 4.8,
+    "typ": 5,
+    "max": 5.2,
+    "unit": "V",
+    "condition": "5-V version, 7 V ≤ VIN ≤ 40 V, 0.2–3 A, TJ = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "min": 4.75,
+    "max": 5.25,
+    "unit": "V",
+    "condition": "5-V version, −40–125 °C"
+   }
+  ],
+  "VOUT_3V3": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "min": 3.168,
+   "typ": 3.3,
+   "max": 3.432,
+   "unit": "V",
+   "condition": "3.3-V version, 4.75 V ≤ VIN ≤ 40 V, 0.2–3 A, TJ = 25 °C"
+  },
+  "output_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 3,
+   "unit": "A",
+   "note": "'3-A output load current'"
+  },
+  "current_limit": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "min": 3.6,
+   "typ": 4.5,
+   "max": 6.9,
+   "unit": "A",
+   "condition": "peak, TJ = 25 °C"
+  },
+  "dropout": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "typ": 1.16,
+   "max": 1.4,
+   "unit": "V",
+   "condition": "switch saturation voltage VSAT at IOUT = 3 A, TJ = 25 °C",
+   "note": "A buck's input must exceed VOUT + VSAT + inductor/diode drops"
+  },
+  "switching_frequency": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "min": 127,
+   "typ": 150,
+   "max": 173,
+   "unit": "kHz",
+   "condition": "TJ = 25 °C"
+  },
+  "quiescent_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "typ": 5,
+   "max": 10,
+   "unit": "mA"
+  },
+  "efficiency_5V": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "typ": 80,
+   "unit": "%",
+   "condition": "VIN = 12 V, ILOAD = 3 A, reference circuit"
+  }
+ },
+ "thermal": {
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "typ": 50,
+   "unit": "°C/W",
+   "condition": "TO-220 vertical, ~1 in² 1 oz copper, no heatsink"
+  },
+  "RthJC": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "typ": 2,
+   "unit": "°C/W"
+  }
+ },
+ "pinout": {
+  "package": "TO-220-5 / TO-263-5",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 4,
+  "pins": [
+   {
+    "number": 1,
+    "name": "VIN"
+   },
+   {
+    "number": 2,
+    "name": "Output",
+    "function": "switch node to inductor and catch diode"
+   },
+   {
+    "number": 3,
+    "name": "GND"
+   },
+   {
+    "number": 4,
+    "name": "Feedback"
+   },
+   {
+    "number": 5,
+    "name": "ON/OFF",
+    "function": "low or open = on; above ~1.3 V = off"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-layout",
+   "condition": "Long wires between IC, diode, inductor and input capacitor",
+   "consequence": "Switching noise and overshoot; keep the input capacitor and catch diode loop short"
+  },
+  {
+   "id": "hz-clone-modules",
+   "condition": "Cheap modules sold as LM2596",
+   "consequence": "Not covered by this sheet: check the actual chip marking and the module's parts"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "LM2596 SIMPLE SWITCHER Power Converter 150-kHz 3-A Step-Down Voltage Regulator",
+   "publisher": "Texas Instruments",
+   "revision": "SNVS124G, revised March 2023",
+   "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 17,
+   "counts": {
+    "verified": 17
+   },
+   "pdf_sha256": {
+    "src-1": "2eec90879908cf711b84d4f0c5d534c3cd12c576d25254b7019247435af4ab0f"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

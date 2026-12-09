@@ -1,0 +1,176 @@
+{
+ "id": "polymaker-polylite-pla-pro",
+ "category": "material",
+ "identity": {
+  "manufacturer": "Polymaker",
+  "part_number": "PolyLite PLA Pro (tested SKU PA07057)",
+  "grade": "PolyLite PLA Pro, 3D-printing filament",
+  "not_the_same_as": [
+   "PolyLite PLA (standard)",
+   "other brands' 'PLA+' (different values)"
+  ],
+  "test_print": "230 °C nozzle, 50 °C bed, 100 % infill, 2 shells, 0.4 mm nozzle"
+ },
+ "mechanical": {
+  "note": "Typical values from ISO 527 / ISO 178 specimens printed at 100 % infill; your parts with less infill are weaker",
+  "youngs_modulus": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 2932.2,
+    "unit": "MPa",
+    "condition": "X-Y (in layer plane)",
+    "note": "± 55.3",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 2633.0,
+    "unit": "MPa",
+    "condition": "Z (across layers)",
+    "note": "± 117.4",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   }
+  ],
+  "strength": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 49.8,
+    "unit": "MPa",
+    "condition": "tensile, X-Y",
+    "note": "± 0.4",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 36.5,
+    "unit": "MPa",
+    "condition": "tensile, Z (layer adhesion)",
+    "note": "± 0.6",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   }
+  ],
+  "elongation": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 6.3,
+    "unit": "%",
+    "condition": "X-Y",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 2.4,
+    "unit": "%",
+    "condition": "Z",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   }
+  ],
+  "bending_strength": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 77.9,
+   "unit": "MPa",
+   "condition": "X-Y",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  },
+  "density": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 1.23,
+   "unit": "g/cm³",
+   "condition": "21.5 °C",
+   "citation_note": "printed as '1.23 g/cm³'; superscript merges into the text layer"
+  },
+  "max_service_temperature": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 58,
+   "unit": "°C",
+   "condition": "heat deflection temperature, ISO 75 at 1.8 MPa",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  }
+ },
+ "print_orientation_factor": {
+  "kind": "derived",
+  "source": "src-1",
+  "page": 1,
+  "derived": {
+   "formula": "Z tensile / X-Y tensile = 36.5 / 49.8",
+   "at": "typical values"
+  },
+  "typ": 0.733,
+  "unit": ""
+ },
+ "thermal": {
+  "glass_transition": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 62,
+   "unit": "°C",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-typical-only",
+   "condition": "Designing to these numbers",
+   "consequence": "The sheet says typical values are not design specifications; use a safety factor of 3 or more and test a printed part"
+  },
+  {
+   "id": "hz-heat",
+   "condition": "Car interiors, sunny windows, near motors",
+   "consequence": "Deflects near 58 °C under load"
+  },
+  {
+   "id": "hz-layers",
+   "condition": "Loads that pull layers apart",
+   "consequence": "Across layers it is about 27 % weaker and much more brittle (2.4 % elongation)"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "PolyLite PLA Pro Technical Data Sheet",
+   "publisher": "Polymaker",
+   "revision": "V5.6, 2026-01-05",
+   "url": "https://polymaker.com/wp-content/uploads/TDS_Polymaker_PolyLite-PLA-Pro_V5.6_2026-01-05_EN.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 10,
+   "counts": {
+    "verified": 9,
+    "explained": 1
+   },
+   "pdf_sha256": {
+    "src-1": "bba084a47df69c47d4eccd8a6cdc23d539efbf96b78d51afb36fdc26f3918465"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

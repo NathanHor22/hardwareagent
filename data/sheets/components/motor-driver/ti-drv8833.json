@@ -1,0 +1,252 @@
+{
+ "id": "ti-drv8833",
+ "category": "motor_driver",
+ "identity": {
+  "manufacturer": "Texas Instruments",
+  "part_number": "DRV8833",
+  "type": "Dual H-bridge driver for 2 DC motors or 1 bipolar stepper, 2.7–10.8 V",
+  "not_the_same_as": [
+   "DRV8833 breakout boards: check their sense resistors and VM capacitors"
+  ]
+ },
+ "absolute_maximum": {
+  "VM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -0.3,
+   "max": 11.8,
+   "unit": "V"
+  },
+  "digital_input": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -0.5,
+   "max": 7,
+   "unit": "V"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -40,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "recommended_operating": {
+  "VM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": 2.7,
+   "max": 10.8,
+   "unit": "V"
+  },
+  "digital_input": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -0.3,
+   "max": 5.75,
+   "unit": "V"
+  },
+  "TA": {
+   "kind": "unknown",
+   "note": "Table is given at TA = 25 °C"
+  }
+ },
+ "electrical": {
+  "output_current": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 5,
+    "max": 1.5,
+    "unit": "A",
+    "condition": "per bridge, continuous RMS/DC, RTY (WQFN) package, VM = 5 V, within thermal limits"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 2,
+    "unit": "A",
+    "condition": "peak per H-bridge, PWP/RTY, VM = 5 V, 25 °C",
+    "note": "'1.5-A RMS, 2-A Peak per H-Bridge'"
+   }
+  ],
+  "RDS_on": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "typ": 200,
+    "unit": "mΩ",
+    "condition": "high side, VM = 5 V, IO = 500 mA, TJ = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "max": 325,
+    "unit": "mΩ",
+    "condition": "high side, VM = 5 V, TJ = 85 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "typ": 160,
+    "unit": "mΩ",
+    "condition": "low side, VM = 5 V, TJ = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 6,
+    "max": 275,
+    "unit": "mΩ",
+    "condition": "low side, VM = 5 V, TJ = 85 °C"
+   }
+  ],
+  "overcurrent_trip": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "min": 2,
+   "max": 3.3,
+   "unit": "A"
+  },
+  "sleep_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "typ": 1.6,
+   "max": 2.5,
+   "unit": "µA",
+   "condition": "VM = 5 V"
+  },
+  "UVLO": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "max": 2.6,
+   "unit": "V",
+   "condition": "VM falling"
+  }
+ },
+ "logic": {
+  "VIL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "max": 0.7,
+   "unit": "V",
+   "condition": "all pins except nSLEEP"
+  },
+  "VIH": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "min": 2,
+   "unit": "V",
+   "condition": "all pins except nSLEEP"
+  },
+  "VIH_nSLEEP": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "min": 2.5,
+   "unit": "V"
+  },
+  "pulldown": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "typ": 150,
+   "unit": "kΩ",
+   "condition": "all inputs except nSLEEP"
+  },
+  "note": "3.3 V and 5 V logic both satisfy VIH ≥ 2 V"
+ },
+ "thermal": {
+  "RthJA": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 5,
+    "typ": 40.5,
+    "unit": "°C/W",
+    "condition": "PWP (HTSSOP) JEDEC board"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 5,
+    "typ": 37.2,
+    "unit": "°C/W",
+    "condition": "RTY (WQFN)"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 5,
+    "typ": 103.1,
+    "unit": "°C/W",
+    "condition": "PW (TSSOP)"
+   }
+  ],
+  "shutdown": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 6,
+   "min": 150,
+   "typ": 160,
+   "max": 180,
+   "unit": "°C"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-vm-11v8",
+   "condition": "2S LiPo (8.4 V) is fine; 3S (12.6 V) is not",
+   "consequence": "VM absolute maximum is 11.8 V"
+  },
+  {
+   "id": "hz-stall",
+   "condition": "Stalled motor drawing more than ~2–3.3 A",
+   "consequence": "Overcurrent protection trips and retries; a motor whose stall current exceeds the bridge rating will keep cutting out"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "DRV8833 Dual H-Bridge Motor Driver",
+   "publisher": "Texas Instruments",
+   "revision": "SLVSAR1E, revised July 2015",
+   "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 22,
+   "counts": {
+    "verified": 22
+   },
+   "pdf_sha256": {
+    "src-1": "3e400e333f08f1b93ec99a2d52a6af2a864e88462cc892282208548d9e9f0de4"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

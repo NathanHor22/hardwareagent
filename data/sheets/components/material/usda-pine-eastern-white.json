@@ -1,0 +1,110 @@
+{
+ "id": "usda-pine-eastern-white",
+ "category": "material",
+ "identity": {
+  "manufacturer": "n/a (wood species)",
+  "part_number": "Eastern white pine (Pinus strobus), clear wood",
+  "grade": "Clear, straight-grained, 12 % moisture content (Wood Handbook Table 5-3a)",
+  "not_the_same_as": [
+   "graded construction lumber (knots lower strength: use grade design values)",
+   "southern yellow pine (much stronger)"
+  ]
+ },
+ "mechanical": {
+  "note": "Averages for small clear specimens at 12 % MC; real boards with knots are weaker",
+  "youngs_modulus": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "typ": 8500,
+   "unit": "MPa",
+   "condition": "static bending, 12 % MC"
+  },
+  "strength": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 7,
+    "typ": 59000,
+    "unit": "kPa",
+    "condition": "modulus of rupture (bending), 12 % MC"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 7,
+    "typ": 33100,
+    "unit": "kPa",
+    "condition": "compression parallel to grain"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 7,
+    "typ": 6200,
+    "unit": "kPa",
+    "condition": "shear parallel to grain"
+   }
+  ],
+  "specific_gravity": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "typ": 0.35,
+   "unit": "",
+   "condition": "oven-dry weight, volume at 12 % MC"
+  },
+  "density": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 7,
+   "derived": {
+    "formula": "ρ ≈ SG × 1000 kg/m³ × (1 + MC) = 0.35 × 1000 × 1.12",
+    "at": "MC = 12 %"
+   },
+   "typ": 392,
+   "unit": "kg/m³"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-clear-wood",
+   "condition": "Using these values for a shelf board from a store",
+   "consequence": "Clear-wood averages: knots, slope of grain and variability lower real strength; use a safety factor of 3+ or grade design values"
+  },
+  {
+   "id": "hz-moisture",
+   "condition": "Wet or green wood",
+   "consequence": "Green wood is much weaker (MOR 34,000 kPa vs 59,000 kPa) and sags more over time (creep)"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "Wood Handbook, Chapter 5: Mechanical Properties of Wood (FPL-GTR-282)",
+   "publisher": "USDA Forest Service, Forest Products Laboratory",
+   "revision": "2021",
+   "url": "https://research.fs.usda.gov/download/treesearch/62244.pdf",
+   "type": "standard",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 5,
+   "counts": {
+    "verified": 5
+   },
+   "pdf_sha256": {
+    "src-1": "724c99666ad364c4bd13022b5b1db09bb391166eace37bd920fee1f8d2d23204"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

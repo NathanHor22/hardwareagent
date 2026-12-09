@@ -1,0 +1,170 @@
+{
+ "id": "polymaker-polymax-petg",
+ "category": "material",
+ "identity": {
+  "manufacturer": "Polymaker",
+  "part_number": "PolyMax PETG",
+  "grade": "PolyMax PETG, 3D-printing filament",
+  "not_the_same_as": [
+   "PolyLite PETG (discontinued)",
+   "other brands' PETG"
+  ]
+ },
+ "mechanical": {
+  "note": "Typical values, ISO 527 / ISO 178 printed specimens",
+  "youngs_modulus": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 1684,
+    "unit": "MPa",
+    "condition": "X-Y",
+    "note": "± 135",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 1603,
+    "unit": "MPa",
+    "condition": "Z",
+    "note": "± 40",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   }
+  ],
+  "strength": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 37.9,
+    "unit": "MPa",
+    "condition": "tensile, X-Y",
+    "note": "± 1.4",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 29.4,
+    "unit": "MPa",
+    "condition": "tensile, Z",
+    "note": "± 1.0",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   }
+  ],
+  "elongation": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 5.22,
+    "unit": "%",
+    "condition": "X-Y",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 3.1,
+    "unit": "%",
+    "condition": "Z",
+    "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+   }
+  ],
+  "bending_strength": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 58.3,
+   "unit": "MPa",
+   "condition": "X-Y",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  },
+  "density": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 1.24,
+   "unit": "g/cm³",
+   "condition": "23 °C",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  },
+  "max_service_temperature": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 72,
+   "unit": "°C",
+   "condition": "heat deflection temperature, ISO 75 at 1.8 MPa",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  }
+ },
+ "print_orientation_factor": {
+  "kind": "derived",
+  "source": "src-1",
+  "page": 1,
+  "derived": {
+   "formula": "Z tensile / X-Y tensile = 29.4 / 37.9",
+   "at": "typical values"
+  },
+  "typ": 0.776,
+  "unit": ""
+ },
+ "thermal": {
+  "glass_transition": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 79,
+   "unit": "°C",
+   "citation_note": "Mechanical table is an image in the PDF (no text layer); read from the rendered page on 2026-12-09"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-typical-only",
+   "condition": "Designing to these numbers",
+   "consequence": "Typical values only; use a safety factor and test"
+  },
+  {
+   "id": "hz-flexible",
+   "condition": "Stiff brackets",
+   "consequence": "PETG is about 40 % less stiff than PLA Pro: the same part bends more"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "PolyMax PETG Technical Data Sheet",
+   "publisher": "Polymaker",
+   "revision": "V5.5, 2026-01-06",
+   "url": "https://polymaker.com/wp-content/uploads/TDS_Polymaker_PolyMax-PETG_V5.5_2026-01-06_EN.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 10,
+   "counts": {
+    "verified": 9,
+    "explained": 1
+   },
+   "pdf_sha256": {
+    "src-1": "fd32b5e05f8c7f7975f86ea0fffb3ffb6e4d3631691a7847ac78f9097aa0bbbd"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "id": "onsemi-1n5819",
+ "category": "diode",
+ "identity": {
+  "manufacturer": "onsemi",
+  "part_number": "1N5819",
+  "family": "1N5817–1N5819",
+  "type": "1 A 40 V Schottky barrier rectifier, axial"
+ },
+ "absolute_maximum": {
+  "VRRM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 40,
+   "unit": "V",
+   "condition": "1N5819 column"
+  },
+  "VRSM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 48,
+   "unit": "V"
+  },
+  "IF_avg": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 1.0,
+   "unit": "A",
+   "condition": "TL = 90 °C, RθJA = 80 °C/W"
+  },
+  "IFSM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 25,
+   "unit": "A",
+   "condition": "one 60 Hz cycle"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -65,
+   "max": 125,
+   "unit": "°C",
+   "condition": "reverse voltage applied"
+  }
+ },
+ "electrical": {
+  "VF": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 0.34,
+    "unit": "V",
+    "condition": "iF = 0.1 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 0.6,
+    "unit": "V",
+    "condition": "iF = 1.0 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 0.9,
+    "unit": "V",
+    "condition": "iF = 3.0 A"
+   }
+  ],
+  "IR": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 1.0,
+    "unit": "mA",
+    "condition": "rated VR, TL = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 10,
+    "unit": "mA",
+    "condition": "rated VR, TL = 100 °C"
+   }
+  ]
+ },
+ "thermal": {
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 80,
+   "unit": "°C/W",
+   "condition": "PCB mounting per Note 2"
+  }
+ },
+ "pinout": {
+  "package": "Axial (DO-41)",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 1,
+  "pins": [
+   {
+    "name": "K",
+    "function": "Cathode: the end with the band"
+   },
+   {
+    "name": "A",
+    "function": "Anode"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-leakage-hot",
+   "condition": "Hot environment",
+   "consequence": "Reverse leakage rises from 1 mA to 10 mA (max) between 25 and 100 °C"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "1N5817–1N5819 Axial Lead Rectifiers (Schottky)",
+   "publisher": "onsemi",
+   "revision": "1N5817/D (retrieved revision)",
+   "url": "https://www.onsemi.com/pdf/datasheet/1n5817-d.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 11,
+   "counts": {
+    "verified": 11
+   },
+   "pdf_sha256": {
+    "src-1": "3e3f5c9ff1e9539dbcc2eb6415b74c2e11019a37268446ff632660754cec9596"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

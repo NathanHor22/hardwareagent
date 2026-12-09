@@ -1,0 +1,190 @@
+{
+ "id": "st-l7805c",
+ "category": "voltage_regulator",
+ "identity": {
+  "manufacturer": "STMicroelectronics",
+  "part_number": "L7805C (e.g. L7805CV in TO-220)",
+  "family": "L78",
+  "type": "1.5 A linear regulator, fixed 5 V",
+  "not_the_same_as": [
+   "L7805A / L7805AB (tighter tolerance, separate tables)"
+  ]
+ },
+ "absolute_maximum": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "max": 35,
+   "unit": "V",
+   "condition": "VO = 5 to 18 V"
+  },
+  "TJ_operating": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "min": 0,
+   "max": 125,
+   "unit": "°C",
+   "condition": "L78xxC"
+  }
+ },
+ "recommended_operating": {
+  "VIN_regulating": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "min": 7,
+   "max": 18,
+   "unit": "V",
+   "condition": "IO = 5 mA to 1 A gives VO 4.75–5.25 V"
+  },
+  "min_load": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "min": 5,
+   "unit": "mA",
+   "note": "Minimum load current for regulation"
+  }
+ },
+ "electrical": {
+  "note": "VI = 10 V, IO = 500 mA, TJ = 0–125 °C unless noted (Table 10)",
+  "VOUT": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 13,
+    "min": 4.8,
+    "typ": 5,
+    "max": 5.2,
+    "unit": "V",
+    "condition": "TJ = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 13,
+    "min": 4.75,
+    "typ": 5,
+    "max": 5.25,
+    "unit": "V",
+    "condition": "IO = 5 mA to 1 A, VI = 7 to 18 V"
+   }
+  ],
+  "output_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 1.5,
+   "unit": "A",
+   "note": "'Output current up to 1.5 A' with adequate heatsinking"
+  },
+  "dropout": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "typ": 2,
+   "unit": "V",
+   "condition": "IO = 1 A, TJ = 25 °C"
+  },
+  "quiescent_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "max": 8,
+   "unit": "mA",
+   "condition": "TJ = 25 °C"
+  },
+  "short_circuit_peak": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 13,
+   "typ": 2.2,
+   "unit": "A",
+   "condition": "TJ = 25 °C"
+  }
+ },
+ "thermal": {
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "typ": 50,
+   "unit": "°C/W",
+   "condition": "TO-220, free air",
+   "note": "Table 2 (no min/max column)"
+  },
+  "RthJC": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 4,
+   "typ": 5,
+   "unit": "°C/W",
+   "condition": "TO-220"
+  }
+ },
+ "pinout": {
+  "package": "TO-220",
+  "view": "Front (printed side) toward you, leads down",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 3,
+  "pins": [
+   {
+    "number": 1,
+    "name": "IN"
+   },
+   {
+    "number": 2,
+    "name": "GND",
+    "function": "also the tab"
+   },
+   {
+    "number": 3,
+    "name": "OUT"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-dropout-2v",
+   "condition": "Powering from 6 V or less",
+   "consequence": "Dropout is about 2 V: below ~7 V in, the 5 V output is not guaranteed"
+  },
+  {
+   "id": "hz-heat",
+   "condition": "12 V in, 5 V out at 1 A",
+   "consequence": "7 W of heat; free-air RθJA 50 °C/W means it needs a real heatsink or a buck converter"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "L78 Positive voltage regulator ICs (DS0422)",
+   "publisher": "STMicroelectronics",
+   "revision": "Rev 38, February 2025",
+   "url": "https://www.st.com/resource/en/datasheet/l78.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 12,
+   "counts": {
+    "verified": 12
+   },
+   "pdf_sha256": {
+    "src-1": "ccba643d1b7ced872f7048c58d32edf23cc165febedc984a8592254c47b0ca1a"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

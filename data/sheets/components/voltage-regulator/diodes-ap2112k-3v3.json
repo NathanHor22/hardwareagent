@@ -1,0 +1,213 @@
+{
+ "id": "diodes-ap2112k-3v3",
+ "category": "voltage_regulator",
+ "identity": {
+  "manufacturer": "Diodes Incorporated",
+  "part_number": "AP2112K-3.3",
+  "family": "AP2112",
+  "type": "600 mA CMOS LDO, fixed 3.3 V, SOT25 (K)",
+  "not_the_same_as": [
+   "AMS1117-3.3 (different dropout, needs larger output capacitor)"
+  ]
+ },
+ "absolute_maximum": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "section": "Absolute Maximum Ratings",
+   "max": 6.5,
+   "unit": "V"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "max": 150,
+   "unit": "°C"
+  },
+  "ESD_HBM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "max": 4000,
+   "unit": "V"
+  }
+ },
+ "recommended_operating": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "min": 2.5,
+   "max": 6.0,
+   "unit": "V"
+  },
+  "TA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "min": -40,
+   "max": 85,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "note": "AP2112-3.3 table, VIN = 4.3 V, CIN = COUT = 1 µF ceramic, TA = 25 °C",
+  "VOUT": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 8,
+   "derived": {
+    "formula": "VOUT × 98.5 % … VOUT × 101.5 %",
+    "at": "VOUT = 3.3 V"
+   },
+   "min": 3.2505,
+   "typ": 3.3,
+   "max": 3.3495,
+   "unit": "V",
+   "condition": "1 mA ≤ IOUT ≤ 30 mA"
+  },
+  "output_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "min": 600,
+   "unit": "mA",
+   "condition": "VIN = 4.3 V, VOUT within 3.251–3.350 V"
+  },
+  "dropout": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 8,
+    "typ": 125,
+    "max": 200,
+    "unit": "mV",
+    "condition": "IOUT = 300 mA"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 8,
+    "typ": 250,
+    "max": 400,
+    "unit": "mV",
+    "condition": "IOUT = 600 mA"
+   }
+  ],
+  "quiescent_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "typ": 55,
+   "max": 80,
+   "unit": "µA",
+   "condition": "IOUT = 0 mA"
+  },
+  "EN_VIH": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "min": 1.5,
+   "max": 6.0,
+   "unit": "V"
+  },
+  "EN_VIL": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "min": 0,
+   "max": 0.4,
+   "unit": "V"
+  },
+  "short_current_limit": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 8,
+   "typ": 50,
+   "unit": "mA",
+   "condition": "VOUT = 0 V"
+  }
+ },
+ "thermal": {
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 3,
+   "max": 184,
+   "unit": "°C/W",
+   "condition": "SOT25, no heatsink"
+  }
+ },
+ "pinout": {
+  "package": "SOT25",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 2,
+  "pins": [
+   {
+    "number": 1,
+    "name": "VIN"
+   },
+   {
+    "number": 2,
+    "name": "GND"
+   },
+   {
+    "number": 3,
+    "name": "EN",
+    "function": "High = on; internal 3 MΩ pull-down"
+   },
+   {
+    "number": 4,
+    "name": "NC"
+   },
+   {
+    "number": 5,
+    "name": "VOUT"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-heat",
+   "condition": "Dropping 5 V to 3.3 V at 600 mA",
+   "consequence": "≈1 W in a SOT25 with RθJA 184 °C/W: far above 150 °C junction. Keep (VIN − VOUT) × I small or use a buck converter"
+  },
+  {
+   "id": "hz-en-floating",
+   "condition": "EN left unconnected",
+   "consequence": "EN has an internal pull-down: the regulator stays off. Tie EN to VIN"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "AP2112 600mA CMOS LDO Regulator with Enable",
+   "publisher": "Diodes Incorporated",
+   "revision": "DS39724 Rev. 2-2, June 2017",
+   "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 13,
+   "counts": {
+    "verified": 13
+   },
+   "pdf_sha256": {
+    "src-1": "ef8d376f2ec356e29172eb9e053819a0ebdcc576dba7fc9ab0505c568427920f"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

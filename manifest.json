@@ -1,5 +1,5 @@
 {
-  "release": "0.13.0",
+  "release": "0.14.0",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "70786a0d2817c2cdc0756b2839b3105207c9847b7dd74555ca9c731864789601",
+      "sha256": "0a82e746134d175e053fbcec2eb93d08b8d61716c01e6a1b54b6f07e17021e76",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "c4a02483ee9b8c2679e3f65f46f35829e616c61d005f87c2c2d428d829f4dba0",
+      "sha256": "dcdfdb8bf3f4b4f24a869650585cace5cd176730a01ed1fb77b70383eb6d0aa3",
       "bytes": 1177
     },
     {
@@ -44,8 +44,8 @@
     },
     {
       "path": "START-HERE.md",
-      "sha256": "185e06bc9d66c7c49deadae8e27e4c51d475406a6e0b90589b8c24a784a2c3ae",
-      "bytes": 8603
+      "sha256": "f444b18c1bd48a36e74db119d0db1987af162d7b486c83d47c80706771de72ab",
+      "bytes": 8840
     },
     {
       "path": "data/board-profiles.json",
@@ -109,8 +109,8 @@
     },
     {
       "path": "data/sheet-requirements.json",
-      "sha256": "1295dac3e4b5b2b1e811bd6b442d2c86d322e71641745a8b87a7710e950f1885",
-      "bytes": 10140
+      "sha256": "728a87794628f07e11bdef40d076037170ac22cbe22db72476908030a5526a35",
+      "bytes": 11615
     },
     {
       "path": "data/sheets/components/bjt/onsemi-pn2222a.json",
@@ -118,9 +118,109 @@
       "bytes": 10968
     },
     {
+      "path": "data/sheets/components/dev-board/arduino-uno-r3.json",
+      "sha256": "1fb0864badce6a2439be895371977bebde7d49645577a889d36f4dbc36576788",
+      "bytes": 5203
+    },
+    {
+      "path": "data/sheets/components/dev-board/raspberrypi-pico.json",
+      "sha256": "45544fb476e3892596e6bf8d2ea4a250ee3a7a273747591a40e10f95db63a49c",
+      "bytes": 4429
+    },
+    {
+      "path": "data/sheets/components/diode/onsemi-1n4007.json",
+      "sha256": "511a62c98bb23513699a28a673b75943215cc2dd8c253efc05b7045901c37f11",
+      "bytes": 2663
+    },
+    {
+      "path": "data/sheets/components/diode/onsemi-1n5819.json",
+      "sha256": "f7a41f432e794ae4b2fcb822b445494a57e63146145f672a348c6edb2ba2c1fe",
+      "bytes": 2989
+    },
+    {
+      "path": "data/sheets/components/material/polymaker-polylite-pla-pro.json",
+      "sha256": "30a12a9b921081cd65ac392ee146fcbab16e822398b97d7280f30027c3b2feb4",
+      "bytes": 4903
+    },
+    {
+      "path": "data/sheets/components/material/polymaker-polymax-petg.json",
+      "sha256": "cb645f0f9024f57334729ed7455dbda7503c8e89ca0438aeb5b9bf63456002c9",
+      "bytes": 4444
+    },
+    {
+      "path": "data/sheets/components/material/usda-pine-eastern-white.json",
+      "sha256": "e3609fcbb4ce573cf849c59005ec3b4dac1a579ea1ef51b1baa290c3364f7d39",
+      "bytes": 2815
+    },
+    {
       "path": "data/sheets/components/mcu-module/espressif-esp32-s3-wroom-1.json",
       "sha256": "f724c9ae5440a736e1afc25323063a49c0fa49a6457bd9239da9b6085b6d94d3",
       "bytes": 8121
+    },
+    {
+      "path": "data/sheets/components/mcu-module/espressif-esp32-wroom-32e.json",
+      "sha256": "05383aed11795f4a4ec8e9d63841e40860d613e76ec1ab1add0621c99007eac8",
+      "bytes": 4610
+    },
+    {
+      "path": "data/sheets/components/motor-driver/adi-tmc2209.json",
+      "sha256": "ad122302684eef3aacb718949449855544479f23075b1b3960cd51c31c162a7f",
+      "bytes": 4528
+    },
+    {
+      "path": "data/sheets/components/motor-driver/allegro-a4988.json",
+      "sha256": "c2e12d7ca7c869b9478b026375fa90ccda47a1b105670ec0782e0d5c54a0c7d6",
+      "bytes": 4308
+    },
+    {
+      "path": "data/sheets/components/motor-driver/ti-drv8833.json",
+      "sha256": "8c7f77e520242097767a3dcedd095ff748dfaabce942906ed631abd55a87dae1",
+      "bytes": 4967
+    },
+    {
+      "path": "data/sheets/components/sensor-ic/bosch-bme280.json",
+      "sha256": "48a9a311c45946b4d660dadc02b3f47da370a956f9b4b5dca10ee390b2ab2f4f",
+      "bytes": 4233
+    },
+    {
+      "path": "data/sheets/components/sensor-ic/ti-ina219.json",
+      "sha256": "06f92b60e54437cfbf8428779b1d1ee6b725f7ee858f7e9d08cd30e278251a9f",
+      "bytes": 4585
+    },
+    {
+      "path": "data/sheets/components/stepper-motor/nanotec-st4118l1804.json",
+      "sha256": "dcf42e8a8304cb4763926774a303b6aac4538586522c6b64ecb998f79bc6b12d",
+      "bytes": 4165
+    },
+    {
+      "path": "data/sheets/components/transistor-mosfet/aos-ao3400a.json",
+      "sha256": "0efe9d3f098e1807e71243de5bd646c9f70b690b74318f96e6436c9bf76d2b53",
+      "bytes": 5227
+    },
+    {
+      "path": "data/sheets/components/transistor-mosfet/infineon-irlz44n.json",
+      "sha256": "66e9dada1dca7294c5ee9b7f1b54f16cfa83d176719a8a6685670ccc20d4e12b",
+      "bytes": 4316
+    },
+    {
+      "path": "data/sheets/components/transistor-mosfet/onsemi-2n7000.json",
+      "sha256": "76289cbe27e348ad2145da23d8c0a49e21467329b76273f9807ad0e08630490b",
+      "bytes": 3737
+    },
+    {
+      "path": "data/sheets/components/voltage-regulator/diodes-ap2112k-3v3.json",
+      "sha256": "c5743de898d00da3b88db9f4bb48ac9bf112a5a848d3cf60edda3f340d0f43a4",
+      "bytes": 4114
+    },
+    {
+      "path": "data/sheets/components/voltage-regulator/st-l7805c.json",
+      "sha256": "327db7a5bd6166e8db71c43fee5f530c146a74bb23bd22aabbd6e2239bda6066",
+      "bytes": 3869
+    },
+    {
+      "path": "data/sheets/components/voltage-regulator/ti-lm2596.json",
+      "sha256": "dec01f78c93804ea03b02deb9752d093b12738c1229430f191b92b21a08ba769",
+      "bytes": 4820
     },
     {
       "path": "data/source-registry.json",
@@ -234,7 +334,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "c4d02a8ca050ba791fe648d981677572891cffb70bd6115c2386aa5409cbc0a9",
+      "sha256": "66149d07bc289206b42c40f47cf07547015c54519377349e4cea2c436f68f192",
       "bytes": 909
     },
     {
@@ -329,8 +429,8 @@
     },
     {
       "path": "release.json",
-      "sha256": "f70a034a5fd1b42da5452831810b94d2b5a7ff55feea85bf7a424a470f96d977",
-      "bytes": 6777
+      "sha256": "b1bb43a6966f9926aa7658c62ec40d01e346944d255e761e12ef064b07a8d64e",
+      "bytes": 6779
     },
     {
       "path": "requirements-camera.txt",
@@ -364,8 +464,8 @@
     },
     {
       "path": "scripts/citations.py",
-      "sha256": "659ef39e68a41bbb8e2cf20d1609037c118a89fd16cb9482e2c12671848728c3",
-      "bytes": 8488
+      "sha256": "5c08dd77ec5f9ca096a92860b7c97840e5558bcb83f2bf0c2e1053a10baac36a",
+      "bytes": 8884
     },
     {
       "path": "scripts/device_knowledge.py",
@@ -384,12 +484,12 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "84dbe96fc33180634295ad95578d3c18e5b20c4d400902941ac0c858f796f122",
-      "bytes": 71742
+      "sha256": "e910f1c7ec8edb5d2cf90eae7c208c6b55797dbc89d80606c40c8ccda1b3cb15",
+      "bytes": 72816
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "31dbe88e94ea5b376e30fb12f81420ca94542278dcfb45938e470a6accee616e",
+      "sha256": "a4c3bd1d549ce82eba55d9a11a53b721991383cfab3086eb868e8e655c432c42",
       "bytes": 35813
     },
     {
@@ -409,13 +509,13 @@
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "22e41d4831519aa75b8902a3d84a14c8259a0f3d534e15963d1e9a000e6f8068",
-      "bytes": 31818
+      "sha256": "23d62fb015cb45f8d380a3ccb96c98d370060c31302f70c3424521c2a106c179",
+      "bytes": 34444
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "4553a1dc953d511e953e0c8c7bb9c576351ca650b251690ba5d22035a16a75f4",
-      "bytes": 23438
+      "sha256": "3f169a1d4079098ca2c644e1acae14e6d95033ce96c5b0cd5b07408d6de846d2",
+      "bytes": 23748
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -548,14 +648,19 @@
       "bytes": 4793
     },
     {
+      "path": "tests/test_sheet_library.py",
+      "sha256": "1f5bc2f577c30e4ab4a23d19f4cf359c8ff9b96604db1ba2d668925968c185a4",
+      "bytes": 2973
+    },
+    {
       "path": "tests/test_sheets.py",
       "sha256": "d8eb89dea3191bcdac8f671c3c2b267b277d6d608c6d568719f4393756f6f459",
       "bytes": 6536
     },
     {
       "path": "validation.md",
-      "sha256": "20dc3b76affc873776c5f34668e6d5b3a666cca20bfc38aced45a29ab40cce05",
-      "bytes": 13286
+      "sha256": "85a614806c04c1e8d970f8e769fa7aacb0bb9d4a3db66e3f65e7291de6a4d737",
+      "bytes": 15222
     }
   ]
 }

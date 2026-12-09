@@ -1,0 +1,190 @@
+{
+ "id": "nanotec-st4118l1804",
+ "category": "stepper_motor",
+ "identity": {
+  "manufacturer": "Nanotec",
+  "part_number": "ST4118L1804-A (single shaft) / -B (dual shaft)",
+  "type": "NEMA 17 hybrid stepper, 1.8 A, 4-wire bipolar",
+  "not_the_same_as": [
+   "generic '17HS4401' motors (unknown makers, values vary)"
+  ]
+ },
+ "electrical": {
+  "note": "Current and holding torque measured bipolar series",
+  "rated_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 1.8,
+   "unit": "A",
+   "condition": "per phase"
+  },
+  "phase_resistance": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 1.75,
+   "unit": "Ω"
+  },
+  "inductance": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 3.3,
+   "unit": "mH"
+  }
+ },
+ "performance": {
+  "holding_torque": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 50,
+   "unit": "N·cm"
+  },
+  "rotor_inertia": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 82,
+   "unit": "g·cm²"
+  },
+  "pull_out_curve": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "note": "Torque–speed curves per variant on the series overview (graph only)"
+  }
+ },
+ "mechanical": {
+  "step_angle": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 1,
+   "section": "product page",
+   "typ": 1.8,
+   "unit": "°",
+   "note": "1.8° full step"
+  },
+  "frame_size": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 42.3,
+   "unit": "mm",
+   "note": "NEMA 17 square flange"
+  },
+  "length": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 48.5,
+   "unit": "mm",
+   "note": "body length 'A' (L series)"
+  },
+  "mass": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "typ": 0.34,
+   "unit": "kg"
+  },
+  "shaft": {
+   "diameter": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "min": 4.988,
+    "max": 5.0,
+    "unit": "mm",
+    "note": "Ø5 0/−0.012",
+    "citation_note": "printed as tolerance 'Ø5 0 -0.012'"
+   },
+   "length": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "min": 23.5,
+    "typ": 24,
+    "max": 24.5,
+    "unit": "mm",
+    "note": "24 ± 0.5",
+    "citation_note": "printed as '24±0.5'"
+   }
+  },
+  "mounting": {
+   "pattern": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "min": 30.8,
+    "typ": 31,
+    "max": 31.2,
+    "unit": "mm",
+    "note": "4 × M3 on 31 ± 0.2 mm square",
+    "citation_note": "printed as '31±0.2'"
+   },
+   "pilot": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "typ": 22,
+    "unit": "mm",
+    "note": "Ø22 0/−0.05"
+   }
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-voltage-not-current",
+   "condition": "Running it directly from 12 V",
+   "consequence": "At 1.75 Ω it would draw ~6.9 A: always use a current-limiting stepper driver set to ≤ 1.8 A"
+  },
+  {
+   "id": "hz-holding-vs-running",
+   "condition": "Sizing from holding torque",
+   "consequence": "Torque falls with speed; use the pull-out curve at your speed and supply voltage"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "ST4118 stepper motor series overview (NEMA 17)",
+   "publisher": "Nanotec",
+   "revision": "retrieved 2026-12-09",
+   "url": "https://www.nanotec.com/fileadmin/files/Baureihenuebersichten/Schrittmotoren/ST4118.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "ST4118L1804-A product page",
+   "publisher": "Nanotec",
+   "revision": "retrieved 2026-12-09",
+   "url": "https://nanotec.com/eu/en/products/372-st4118l1804-a",
+   "type": "manufacturer_page",
+   "retrieved": "2026-12-09",
+   "page_numbering": "web page (page 1)"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 12,
+   "counts": {
+    "verified": 9,
+    "no_pdf": 1,
+    "explained": 3
+   },
+   "pdf_sha256": {
+    "src-1": "01c47dab4959f810e3ab7587cf07a3c9e2f28222e74599d7b59ba0151a4b4869"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

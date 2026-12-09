@@ -1,0 +1,135 @@
+{
+ "id": "onsemi-1n4007",
+ "category": "diode",
+ "identity": {
+  "manufacturer": "onsemi",
+  "part_number": "1N4007",
+  "family": "1N4001–1N4007",
+  "type": "1 A general-purpose rectifier, axial"
+ },
+ "absolute_maximum": {
+  "VRRM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 1000,
+   "unit": "V",
+   "condition": "1N4007 column"
+  },
+  "VRSM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 1200,
+   "unit": "V",
+   "condition": "1N4007, non-repetitive"
+  },
+  "IF_avg": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 1.0,
+   "unit": "A",
+   "condition": "60 Hz half-wave, TA = 75 °C"
+  },
+  "IFSM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 30,
+   "unit": "A",
+   "condition": "one 60 Hz cycle"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": -65,
+   "max": 150,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "VF": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "typ": 0.93,
+   "max": 1.1,
+   "unit": "V",
+   "condition": "iF = 1.0 A, TJ = 25 °C"
+  },
+  "IR": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "typ": 0.05,
+    "max": 10,
+    "unit": "µA",
+    "condition": "rated VR, TJ = 25 °C"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "typ": 1.0,
+    "max": 50,
+    "unit": "µA",
+    "condition": "rated VR, TJ = 100 °C"
+   }
+  ]
+ },
+ "pinout": {
+  "package": "Axial (DO-41)",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 1,
+  "pins": [
+   {
+    "name": "K",
+    "function": "Cathode: the end with the band"
+   },
+   {
+    "name": "A",
+    "function": "Anode"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-slow",
+   "condition": "Used as a flyback or rectifier above mains frequency",
+   "consequence": "It is a slow general-purpose rectifier; for switching regulators use a Schottky or fast-recovery diode"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "1N4001–1N4007 Axial-Lead Standard Recovery Rectifiers",
+   "publisher": "onsemi",
+   "revision": "1N4001/D (retrieved revision)",
+   "url": "https://www.onsemi.com/pdf/datasheet/1n4001-d.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 8,
+   "counts": {
+    "verified": 8
+   },
+   "pdf_sha256": {
+    "src-1": "349d1e3cd23fc6aa62ab1eda81b3c114d31de72c5d9bd16e5050292a675fcc40"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

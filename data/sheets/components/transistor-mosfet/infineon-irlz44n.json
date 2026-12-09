@@ -1,0 +1,222 @@
+{
+ "id": "infineon-irlz44n",
+ "category": "transistor_mosfet",
+ "identity": {
+  "manufacturer": "Infineon (International Rectifier)",
+  "part_number": "IRLZ44NPbF",
+  "type": "55 V N-channel logic-level MOSFET, TO-220AB",
+  "not_the_same_as": [
+   "IRFZ44N (standard gate, needs ~10 V)"
+  ]
+ },
+ "absolute_maximum": {
+  "VDS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "VDSS",
+   "max": 55,
+   "unit": "V"
+  },
+  "VGS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "min": -16,
+   "max": 16,
+   "unit": "V"
+  },
+  "ID": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 47,
+    "unit": "A",
+    "condition": "TC = 25 °C, VGS = 10 V"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "max": 33,
+    "unit": "A",
+    "condition": "TC = 100 °C, VGS = 10 V"
+   }
+  ],
+  "IDM": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 160,
+   "unit": "A"
+  },
+  "TJ": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "min": -55,
+   "max": 175,
+   "unit": "°C"
+  }
+ },
+ "electrical": {
+  "BVDSS": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": 55,
+   "unit": "V",
+   "condition": "VGS = 0 V, ID = 250 µA"
+  },
+  "VGS_th": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "min": 1.0,
+   "max": 2.0,
+   "unit": "V",
+   "condition": "VDS = VGS, ID = 250 µA"
+  },
+  "RDS_on": [
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 0.022,
+    "unit": "Ω",
+    "condition": "VGS = 10 V, ID = 25 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 0.025,
+    "unit": "Ω",
+    "condition": "VGS = 5.0 V, ID = 25 A"
+   },
+   {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 2,
+    "max": 0.035,
+    "unit": "Ω",
+    "condition": "VGS = 4.0 V, ID = 21 A"
+   }
+  ],
+  "Qg": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 48,
+   "unit": "nC",
+   "condition": "ID = 25 A, VDS = 44 V, VGS = 5.0 V"
+  },
+  "Ciss": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "typ": 1700,
+   "unit": "pF",
+   "condition": "VGS = 0 V, VDS = 25 V, f = 1 MHz"
+  },
+  "VSD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 2,
+   "max": 1.3,
+   "unit": "V",
+   "condition": "IS = 25 A"
+  }
+ },
+ "thermal": {
+  "PD": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 110,
+   "unit": "W",
+   "condition": "TC = 25 °C (heatsink at 25 °C)"
+  },
+  "RthJC": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 1.4,
+   "unit": "°C/W"
+  },
+  "RthJA": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "max": 62,
+   "unit": "°C/W",
+   "condition": "free air, no heatsink"
+  }
+ },
+ "pinout": {
+  "package": "TO-220AB",
+  "view": "Front (printed side) toward you, leads down",
+  "kind": "stated",
+  "source": "src-1",
+  "page": 8,
+  "pins": [
+   {
+    "number": 1,
+    "name": "G",
+    "function": "Gate"
+   },
+   {
+    "number": 2,
+    "name": "D",
+    "function": "Drain (also the tab)"
+   },
+   {
+    "number": 3,
+    "name": "S",
+    "function": "Source"
+   }
+  ]
+ },
+ "hazards": [
+  {
+   "id": "hz-3v3-gate",
+   "condition": "Gate driven from a 3.3 V GPIO",
+   "consequence": "RDS(on) is only specified down to VGS = 4.0 V; at 3.3 V it is not guaranteed and the FET may run hot"
+  },
+  {
+   "id": "hz-pd-110",
+   "condition": "Using the 110 W rating",
+   "consequence": "110 W assumes the case held at 25 °C; in free air RθJA = 62 °C/W allows only about 2 W"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "IRLZ44NPbF HEXFET Power MOSFET (PD-94831)",
+   "publisher": "International Rectifier / Infineon",
+   "revision": "11/11/03",
+   "url": "https://www.infineon.com/dgdl/irlz44npbf.pdf?fileId=5546d462533600a40153567217c32725",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 17,
+   "counts": {
+    "verified": 17
+   },
+   "pdf_sha256": {
+    "src-1": "b4f1361a4486b8ec84206012a3e4a985111203d140fa6da8d4190b867c9ba077"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -248,7 +248,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.13.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.14.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -896,6 +896,14 @@ class HardwareAgent:
             return self.sheets.research_brief(part, category, purpose, "No sheet in the library for this exact part")
         sid = hits[0]
         sheet = self.sheets.sheets[sid]
+        if self.sheets.match_kind(part, sid) == "partial":
+            return {"status": "CONFIRM_EXACT_PART", "query": part, "candidates": [
+                        {"sheet_id": h, "part_number": self.sheets.sheets[h]["identity"].get("part_number"),
+                         "manufacturer": self.sheets.sheets[h]["identity"].get("manufacturer")} for h in hits[:5]],
+                    "instruction": ("Only a generic name matched. Ask the user for the exact maker and part (one short question, "
+                                    "with these candidates as choices). Values from one brand or variant must not be used for "
+                                    "another. If it is a candidate, call require_part_sheet again with its part number; "
+                                    "otherwise treat it as a new part (BLOCKED_NEEDS_DATASHEET flow).")}
         comp = self.sheets.completeness(sheet)
         source_problems = self.sheets.check_sources(sheet)
         result = {"sheet_id": sid, "origin": self.sheets.origin[sid], "category": sheet["category"],
@@ -908,7 +916,9 @@ class HardwareAgent:
             brief["must_extract"] = comp["missing_required"]
             return {**result, **brief}
         result["status"] = "OK"
-        result["instruction"] = ("Use only values from this sheet (get_part_sheet / query_part_value) and report their labels. "
+        result["match"] = self.sheets.match_kind(part, sid)
+        result["instruction"] = (("Matched by part-number prefix: tell the user which exact part this sheet covers. "
+                                  if result["match"] == "prefix" else "") + "Use only values from this sheet (get_part_sheet / query_part_value) and report their labels. "
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 

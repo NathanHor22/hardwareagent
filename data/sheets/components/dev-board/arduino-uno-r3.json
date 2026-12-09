@@ -1,0 +1,215 @@
+{
+ "id": "arduino-uno-r3",
+ "category": "dev_board",
+ "identity": {
+  "manufacturer": "Arduino",
+  "part_number": "UNO R3 (SKU A000066)",
+  "type": "ATmega328P development board, 5 V logic, 16 MHz",
+  "not_the_same_as": [
+   "UNO R4 Minima/WiFi (different MCU and limits)",
+   "clone boards with CH340 USB chips (different USB bridge; MCU limits still from the ATmega328P datasheet)"
+  ]
+ },
+ "power_inputs": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": 7,
+   "max": 12,
+   "unit": "V",
+   "note": "DC barrel jack / VIN recommended range"
+  },
+  "VIN_absolute_max": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "max": 20,
+   "unit": "V",
+   "note": "Absolute maximum; Arduino does not recommend working near it"
+  },
+  "USB": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "max": 5.5,
+   "unit": "V",
+   "note": "USB connector voltage"
+  }
+ },
+ "recommended_operating": {
+  "temperature": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 5,
+   "min": -40,
+   "max": 85,
+   "unit": "°C",
+   "note": "Conservative thermal limits for the whole board"
+  }
+ },
+ "absolute_maximum": {
+  "per_pin_current": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 322,
+   "section": "30.1 Absolute Maximum Ratings",
+   "max": 40,
+   "unit": "mA",
+   "note": "DC current per I/O pin (ATmega328P)"
+  },
+  "VCC_GND_current": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 322,
+   "max": 200,
+   "unit": "mA"
+  },
+  "pin_voltage": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 322,
+   "note": "−0.5 V to VCC + 0.5 V"
+  }
+ },
+ "logic": {
+  "note": "ATmega328P at VCC = 5 V (board logic). Thresholds are ratios of VCC.",
+  "VIL": {
+   "kind": "derived",
+   "source": "src-2",
+   "page": 322,
+   "derived": {
+    "formula": "0.3 × VCC",
+    "at": "VCC = 5 V"
+   },
+   "unit": "V",
+   "min": -0.5,
+   "max": 1.5
+  },
+  "VIH": {
+   "kind": "derived",
+   "source": "src-2",
+   "page": 322,
+   "derived": {
+    "formula": "0.6 × VCC … VCC + 0.5",
+    "at": "VCC = 5 V"
+   },
+   "unit": "V",
+   "min": 3.0,
+   "max": 5.5
+  },
+  "VOL": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 322,
+   "max": 0.9,
+   "unit": "V",
+   "condition": "IOL = 20 mA, VCC = 5 V, TA = 85 °C"
+  },
+  "VOH": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 323,
+   "min": 4.2,
+   "unit": "V",
+   "condition": "IOH = −20 mA, VCC = 5 V, TA = 85 °C"
+  }
+ },
+ "pinout": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 10,
+  "power_header": [
+   "IOREF (= 5 V)",
+   "RESET",
+   "+3V3",
+   "+5V",
+   "GND",
+   "GND",
+   "VIN"
+  ],
+  "digital": "D0–D13 (D0/D1 are the USB serial link; PWM on 3, 5, 6, 9, 10, 11)",
+  "analog": "A0–A5"
+ },
+ "mechanical": {
+  "dimensions": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 11,
+   "typ": 66.04,
+   "unit": "mm",
+   "note": "Board outline length as dimensioned (2600 mil); width 50.80 mm (2000 mil). Connector overhang not dimensioned.",
+   "citation_note": "Read from the board outline drawing (image, no text layer); checked visually on 2026-12-09"
+  },
+  "width": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 11,
+   "typ": 50.8,
+   "unit": "mm",
+   "citation_note": "Read from the board outline drawing (image, no text layer); checked visually on 2026-12-09"
+  },
+  "mounting_holes": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 11,
+   "typ": 3.2,
+   "unit": "mm",
+   "note": "4 × Ø3.20 mm",
+   "citation_note": "Read from the board outline drawing (image, no text layer); checked visually on 2026-12-09"
+  }
+ },
+ "hazards": [
+  {
+   "id": "hz-3v3-sensors",
+   "condition": "Connecting 3.3 V-only modules to Uno pins",
+   "consequence": "Uno pins drive 5 V; 3.3 V parts need level shifting"
+  },
+  {
+   "id": "hz-pin-40ma",
+   "condition": "Driving motors, relays or many LEDs from pins",
+   "consequence": "40 mA per pin is an absolute maximum, not a working value; the package total is 200 mA"
+  }
+ ],
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "Arduino UNO R3 product reference manual (A000066)",
+   "publisher": "Arduino",
+   "revision": "Modified 07/12/2026",
+   "url": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "ATmega48A/PA/88A/PA/168A/PA/328/P Data Sheet",
+   "publisher": "Microchip",
+   "revision": "DS40002061B, 2020",
+   "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-09",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Claude",
+  "date": "2026-12-09",
+  "citations": {
+   "checked": "2026-12-09",
+   "values_checked": 11,
+   "counts": {
+    "verified": 8,
+    "explained": 3
+   },
+   "pdf_sha256": {
+    "src-1": "f38961a52583e39793b9c088ec863ca06ac216e4043af393532f96ddb8734ea0",
+    "src-2": "b9b9d83cda56a95d999ea8d54fe5a540748ae9020e5e7ae19b913d384ba9320e"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}
