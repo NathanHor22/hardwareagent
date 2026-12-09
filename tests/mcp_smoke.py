@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 46, names
+                assert len(names) == 48, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -56,6 +56,9 @@ async def run():
                 sequence = payload(await client.call_tool('plan_power_sequence',{'rails':[
                     {'id':'5V','voltage_v':5},{'id':'3V3','parent':'5V','voltage_v':3.3}]}))
                 assert sequence['rail_order'] == ['5V','3V3'], sequence
+                example = payload(await client.call_tool('get_assembly_guide_example'))
+                guide = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state}))
+                assert guide['steps'] == 12 and guide['path'].endswith('.html'), guide
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))

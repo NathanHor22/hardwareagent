@@ -26,6 +26,7 @@ from urllib.parse import urlparse
 import uuid
 from engineering import EngineeringLibrary, calculate_design
 import sheets as part_sheets
+import assembly_guide
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
@@ -241,7 +242,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.7.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.8.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -863,6 +864,20 @@ class HardwareAgent:
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
+    def render_assembly_guide(self, spec, output_dir=""):
+        """Write a wordless step-by-step 3D assembly guide (single HTML file)."""
+        target = Path(output_dir) if output_dir else self.state_dir / "guides"
+        return assembly_guide.write_guide(spec, target)
+
+    def get_assembly_guide_example(self, name="mini-fpv-3in"):
+        path = self.root / "examples" / "guides" / f"{name}.json"
+        if not path.exists():
+            raise ValueError("Unknown example; available: " + ", ".join(p.stem for p in (self.root / "examples" / "guides").glob("*.json")))
+        return {"name": name, "spec": read_json(path),
+                "schema_notes": {"shapes": sorted(assembly_guide.SHAPES), "check_icons": sorted(assembly_guide.CHECK_ICONS),
+                                 "units": "mm, y up, front = -z", "step_keys": ["title", "add", "remove", "highlight", "explode", "wires", "spins",
+                                 "callouts", "checks", "bring", "camera", "target", "fade", "more"]}}
+
     def call(self, name, arguments):
         methods = {x: getattr(self, x) for x in TOOL_NAMES}
         if name not in methods:
@@ -886,6 +901,7 @@ TOOL_NAMES = (
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence",
+    "render_assembly_guide", "get_assembly_guide_example",
 )
 
 

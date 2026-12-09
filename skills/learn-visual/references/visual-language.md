@@ -70,6 +70,18 @@ The aim is that learners stop needing the instructions. Track mastery per part t
 
 Moving up a level needs clean checkpoints. A mistake drops that part type or skill back one level.
 
+## 3D assembly guides
+
+For physical builds (drones, robots, enclosures, boards on a frame), use the `render_assembly_guide` tool. It produces the same page types as an interactive 3D viewer:
+- each step animates its new parts into place, with earlier parts faded
+- a parts box shows quantities and badges
+- callouts name pads and pins
+- check chips carry icons, with ✗ marking wrong actions
+- spin arrows show direction
+- "Read more" is collapsed by default
+
+The 2D SVG pages below are for flat breadboard and PCB work.
+
 ## Rendering rules
 
 - Flat top-down drawings (accurate for breadboards and pin positions). Isometric 3D is optional later.

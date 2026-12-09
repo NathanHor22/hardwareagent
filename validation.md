@@ -1,5 +1,12 @@
 # Sunday verification
 
+## v0.8 (9 December 2026)
+
+- New: `render_assembly_guide` and `get_assembly_guide_example` produce wordless 3D step-by-step assembly guides (three.js, one HTML file). The worked example is a 12-step 3-inch FPV drone.
+- 141 unit tests passed, including 4 guide tests: validation, escaping, rejection of bad specs, and file output.
+- All three MCP smoke programs passed. The MCP adapter exposes 48 tools. `claude plugin validate .` passed.
+- The guide was rendered in headless Edge (SwiftShader WebGL). Steps 1, 4, 6, 8 and 11 were inspected: parts animate in, M1–M4 callouts and spin arrows appear, and the parts box and check chips display.
+
 ## v0.7 (9 December 2026)
 
 Run on Windows with Python 3.12.13 (uv-managed venv) and OpenCV installed:

@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.7.0",
+    "hardware-agent", version="0.8.0",
     instructions=(
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "
@@ -281,6 +281,26 @@ def design_bjt_switch(sheet_id: str, drive_v_min: float, drive_v_max: float, loa
 def plan_power_sequence(rails: list[dict], signals: list[dict] | None = None, loads: list[dict] | None = None) -> dict:
     """Order power-on/off from the power tree (rails with parent/after), with current limits per step and backfeed warnings for signals crossing rails."""
     return agent.plan_power_sequence(rails, signals, loads)
+
+
+@server.tool()
+def render_assembly_guide(spec: dict, output_dir: str = "") -> dict:
+    """Build a wordless, LEGO-style 3D step-by-step assembly guide (one HTML file with a three.js viewer).
+
+    Use this FIRST whenever the user asks how to build or assemble something: show the guide, not a text walkthrough.
+    spec = {title, note?, camera?, parts:[{id, group?, label, qty?, shape, size, position, rotation, color, badges?, pads?, text?}],
+            steps:[{title, add:[ids|groups], highlight?, explode?, wires?:[{points,color}], spins?:[{at,dir:cw|ccw}],
+                    callouts?:[{at:id|[x,y,z], text, color?}], checks?:[{icon, expect, bad?}], bring?, camera?, target?, more?}]}.
+    Units mm, y up, front = -z. Numbers on callouts must come from part sheets or tools. Call get_assembly_guide_example for a full worked spec.
+    Returns the HTML path; open it or publish it, then give at most one line of text.
+    """
+    return agent.render_assembly_guide(spec, output_dir)
+
+
+@server.tool()
+def get_assembly_guide_example(name: str = "mini-fpv-3in") -> dict:
+    """Return a complete example assembly-guide spec (default: 3-inch FPV drone, 12 steps) plus the allowed shapes and icons."""
+    return agent.get_assembly_guide_example(name)
 
 
 def camera_image_result(metadata: dict, context: dict | None = None) -> CallToolResult:

@@ -22,7 +22,7 @@ Exact ordering codes, board revisions, electrical limits, firmware compatibility
 
 ## Install (one step, as a plugin)
 
-Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (46 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
+Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (48 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
 
 **Claude Code:**
 
@@ -95,6 +95,7 @@ Numbers come from code, not from the model's memory:
 - **Rule engine:** registered rules return structured findings (severity, status, evidence): absolute limits, recommended-use limits, saturation, junction temperature, flyback paths, base drive.
 - **Designers:** `design_bjt_switch` (E-series base resistor, worst-case base current, thermal) and `plan_power_sequence` (power-tree order, per-step current limits, backfeed warnings, reverse power-off).
 - **Teaching:** [skills/learn-visual](skills/learn-visual/SKILL.md) is a visual-first teaching skill: figure first, wordless LEGO-style build steps, ✗/✓ hazard pictures and training wheels that fade. See the [first lesson](examples/lessons/L001-npn-transistor/note.md).
+- **3D assembly guides:** `render_assembly_guide` turns a build into one self-contained HTML page with a three.js viewer. Parts animate into place step by step, each step has a parts box and check icons, and prose is collapsed. Example: [mini FPV drone](examples/guides/mini-fpv-3-inch-toothpick.html) (spec: [mini-fpv-3in.json](examples/guides/mini-fpv-3in.json)).
 - **Design documents:** [docs/design](docs/design/).
 
 ```powershell

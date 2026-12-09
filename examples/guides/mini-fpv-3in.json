@@ -1,0 +1,1748 @@
+{
+ "title": "Mini FPV 3-inch toothpick",
+ "note": "Representative geometry. Pads: match your flight controller's wiring diagram.",
+ "camera": [
+  150,
+  140,
+  190
+ ],
+ "floor": -12,
+ "parts": [
+  {
+   "id": "arm-a",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 1,
+   "shape": "box",
+   "size": [
+    150,
+    3,
+    9
+   ],
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "color": "#2b2b2b",
+   "badges": [
+    "3\"",
+    "~130 mm"
+   ]
+  },
+  {
+   "id": "arm-b",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    150,
+    3,
+    9
+   ],
+   "rotation": [
+    0,
+    -45,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "plate",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    42,
+    3,
+    42
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "mount-M1",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 0,
+   "shape": "disc",
+   "size": [
+    9,
+    3,
+    0
+   ],
+   "position": [
+    46,
+    0,
+    46
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "motor-M1",
+   "group": "motors",
+   "label": "Motor",
+   "shape": "motor",
+   "size": [
+    7,
+    12,
+    0
+   ],
+   "position": [
+    46,
+    1.5,
+    46
+   ],
+   "color": "#c7ccd1",
+   "badges": [
+    "1404",
+    "~3800 KV",
+    "4S"
+   ]
+  },
+  {
+   "id": "prop-M1",
+   "group": "props",
+   "label": "Prop 3\" CW",
+   "shape": "prop",
+   "size": [
+    76,
+    7,
+    0
+   ],
+   "position": [
+    46,
+    15.5,
+    46
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ],
+   "color": "#1f2328",
+   "badges": [
+    "3\""
+   ]
+  },
+  {
+   "id": "mount-M2",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 0,
+   "shape": "disc",
+   "size": [
+    9,
+    3,
+    0
+   ],
+   "position": [
+    46,
+    0,
+    -46
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "motor-M2",
+   "group": "motors",
+   "label": "Motor",
+   "shape": "motor",
+   "size": [
+    7,
+    12,
+    0
+   ],
+   "position": [
+    46,
+    1.5,
+    -46
+   ],
+   "color": "#c7ccd1",
+   "badges": [
+    "1404",
+    "~3800 KV",
+    "4S"
+   ]
+  },
+  {
+   "id": "prop-M2",
+   "group": "props",
+   "label": "Prop 3\" CCW",
+   "shape": "prop",
+   "size": [
+    76,
+    7,
+    0
+   ],
+   "position": [
+    46,
+    15.5,
+    -46
+   ],
+   "rotation": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#db2777",
+   "badges": [
+    "3\""
+   ]
+  },
+  {
+   "id": "mount-M3",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 0,
+   "shape": "disc",
+   "size": [
+    9,
+    3,
+    0
+   ],
+   "position": [
+    -46,
+    0,
+    46
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "motor-M3",
+   "group": "motors",
+   "label": "Motor",
+   "shape": "motor",
+   "size": [
+    7,
+    12,
+    0
+   ],
+   "position": [
+    -46,
+    1.5,
+    46
+   ],
+   "color": "#c7ccd1",
+   "badges": [
+    "1404",
+    "~3800 KV",
+    "4S"
+   ]
+  },
+  {
+   "id": "prop-M3",
+   "group": "props",
+   "label": "Prop 3\" CCW",
+   "shape": "prop",
+   "size": [
+    76,
+    7,
+    0
+   ],
+   "position": [
+    -46,
+    15.5,
+    46
+   ],
+   "rotation": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#db2777",
+   "badges": [
+    "3\""
+   ]
+  },
+  {
+   "id": "mount-M4",
+   "group": "frame",
+   "label": "Frame 3\" toothpick",
+   "qty": 0,
+   "shape": "disc",
+   "size": [
+    9,
+    3,
+    0
+   ],
+   "position": [
+    -46,
+    0,
+    -46
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "motor-M4",
+   "group": "motors",
+   "label": "Motor",
+   "shape": "motor",
+   "size": [
+    7,
+    12,
+    0
+   ],
+   "position": [
+    -46,
+    1.5,
+    -46
+   ],
+   "color": "#c7ccd1",
+   "badges": [
+    "1404",
+    "~3800 KV",
+    "4S"
+   ]
+  },
+  {
+   "id": "prop-M4",
+   "group": "props",
+   "label": "Prop 3\" CW",
+   "shape": "prop",
+   "size": [
+    76,
+    7,
+    0
+   ],
+   "position": [
+    -46,
+    15.5,
+    -46
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ],
+   "color": "#1f2328",
+   "badges": [
+    "3\""
+   ]
+  },
+  {
+   "id": "so--15--15",
+   "group": "standoffs",
+   "label": "Standoff M2",
+   "shape": "cylinder",
+   "size": [
+    1.6,
+    22,
+    0
+   ],
+   "position": [
+    -15,
+    12.5,
+    -15
+   ],
+   "color": "#d4a72c",
+   "badges": [
+    "M2",
+    "20 mm"
+   ]
+  },
+  {
+   "id": "so--15-15",
+   "group": "standoffs",
+   "label": "Standoff M2",
+   "shape": "cylinder",
+   "size": [
+    1.6,
+    22,
+    0
+   ],
+   "position": [
+    -15,
+    12.5,
+    15
+   ],
+   "color": "#d4a72c",
+   "badges": [
+    "M2",
+    "20 mm"
+   ]
+  },
+  {
+   "id": "so-15--15",
+   "group": "standoffs",
+   "label": "Standoff M2",
+   "shape": "cylinder",
+   "size": [
+    1.6,
+    22,
+    0
+   ],
+   "position": [
+    15,
+    12.5,
+    -15
+   ],
+   "color": "#d4a72c",
+   "badges": [
+    "M2",
+    "20 mm"
+   ]
+  },
+  {
+   "id": "so-15-15",
+   "group": "standoffs",
+   "label": "Standoff M2",
+   "shape": "cylinder",
+   "size": [
+    1.6,
+    22,
+    0
+   ],
+   "position": [
+    15,
+    12.5,
+    15
+   ],
+   "color": "#d4a72c",
+   "badges": [
+    "M2",
+    "20 mm"
+   ]
+  },
+  {
+   "id": "fc",
+   "label": "AIO flight controller",
+   "shape": "board",
+   "size": [
+    25.5,
+    1.6,
+    25.5
+   ],
+   "position": [
+    0,
+    8,
+    0
+   ],
+   "color": "#1d4e2b",
+   "arrow": true,
+   "pads": [
+    {
+     "name": "M1",
+     "at": [
+      10.5,
+      8
+     ]
+    },
+    {
+     "name": "M2",
+     "at": [
+      10.5,
+      -8
+     ]
+    },
+    {
+     "name": "M3",
+     "at": [
+      -10.5,
+      8
+     ]
+    },
+    {
+     "name": "M4",
+     "at": [
+      -10.5,
+      -8
+     ]
+    },
+    {
+     "name": "BAT+",
+     "at": [
+      3.5,
+      11.5
+     ],
+     "size": [
+      4,
+      2.5
+     ]
+    },
+    {
+     "name": "GND",
+     "at": [
+      -3.5,
+      11.5
+     ],
+     "size": [
+      4,
+      2.5
+     ]
+    },
+    {
+     "name": "CAM",
+     "at": [
+      -8,
+      -11.5
+     ]
+    },
+    {
+     "name": "5V",
+     "at": [
+      -3,
+      -11.5
+     ]
+    },
+    {
+     "name": "VTX",
+     "at": [
+      3,
+      -11.5
+     ]
+    },
+    {
+     "name": "9V",
+     "at": [
+      8,
+      -11.5
+     ]
+    },
+    {
+     "name": "TX",
+     "at": [
+      11.5,
+      0
+     ]
+    }
+   ],
+   "badges": [
+    "ELRS RX",
+    "20–25 A ESC",
+    "Betaflight"
+   ]
+  },
+  {
+   "id": "cap",
+   "label": "Capacitor",
+   "shape": "cylinder",
+   "size": [
+    4,
+    12,
+    0
+   ],
+   "position": [
+    0,
+    5,
+    30
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "color": "#1f2328",
+   "badges": [
+    "35 V",
+    "220–470 µF",
+    "low ESR"
+   ]
+  },
+  {
+   "id": "xt30",
+   "label": "XT30 lead",
+   "shape": "box",
+   "size": [
+    10,
+    6,
+    9
+   ],
+   "position": [
+    0,
+    6,
+    50
+   ],
+   "color": "#e3b341",
+   "badges": [
+    "XT30"
+   ]
+  },
+  {
+   "id": "camera",
+   "label": "Micro FPV camera",
+   "shape": "camera",
+   "size": [
+    14,
+    14,
+    14
+   ],
+   "position": [
+    0,
+    14,
+    -27
+   ],
+   "rotation": [
+    25,
+    0,
+    0
+   ],
+   "color": "#2b2b2b",
+   "badges": [
+    "analog"
+   ]
+  },
+  {
+   "id": "vtx",
+   "label": "Video transmitter",
+   "shape": "board",
+   "size": [
+    20,
+    1.6,
+    20
+   ],
+   "position": [
+    0,
+    15.5,
+    0
+   ],
+   "color": "#0b3d91",
+   "badges": [
+    "5.8 GHz",
+    "25–200 mW"
+   ]
+  },
+  {
+   "id": "ant",
+   "group": "antenna",
+   "label": "VTX antenna",
+   "shape": "cylinder",
+   "size": [
+    1,
+    30,
+    0
+   ],
+   "position": [
+    0,
+    26,
+    24
+   ],
+   "rotation": [
+    -40,
+    0,
+    0
+   ],
+   "color": "#444c56",
+   "badges": [
+    "5.8 GHz"
+   ]
+  },
+  {
+   "id": "ant-tip",
+   "group": "antenna",
+   "label": "VTX antenna",
+   "qty": 0,
+   "shape": "sphere",
+   "size": [
+    2.4,
+    0,
+    0
+   ],
+   "position": [
+    0,
+    37.5,
+    33.6
+   ],
+   "color": "#444c56"
+  },
+  {
+   "id": "top",
+   "label": "Top plate",
+   "shape": "box",
+   "size": [
+    42,
+    2,
+    42
+   ],
+   "position": [
+    0,
+    24.5,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "battery",
+   "label": "LiPo battery",
+   "shape": "battery",
+   "size": [
+    28,
+    20,
+    60
+   ],
+   "position": [
+    0,
+    36,
+    4
+   ],
+   "color": "#3b4a6b",
+   "text": "4S 650",
+   "badges": [
+    "4S",
+    "450–650 mAh"
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Battery strap",
+   "shape": "box",
+   "size": [
+    31,
+    1.2,
+    10
+   ],
+   "position": [
+    0,
+    46.7,
+    4
+   ],
+   "color": "#db2777"
+  },
+  {
+   "id": "phone",
+   "group": "phonekit",
+   "label": "Android phone",
+   "shape": "phone",
+   "size": [
+    72,
+    8,
+    150
+   ],
+   "position": [
+    150,
+    -8,
+    40
+   ],
+   "rotation": [
+    0,
+    -15,
+    0
+   ],
+   "badges": [
+    "USB-C",
+    "OTG"
+   ]
+  },
+  {
+   "id": "otg",
+   "group": "phonekit",
+   "label": "5.8 GHz OTG receiver",
+   "shape": "box",
+   "size": [
+    24,
+    8,
+    30
+   ],
+   "position": [
+    166,
+    -8,
+    -48
+   ],
+   "rotation": [
+    0,
+    -15,
+    0
+   ],
+   "color": "#57606a",
+   "badges": [
+    "5.8 GHz",
+    "USB-C"
+   ]
+  },
+  {
+   "id": "otg-ant",
+   "group": "phonekit",
+   "label": "5.8 GHz OTG receiver",
+   "qty": 0,
+   "shape": "cylinder",
+   "size": [
+    1.2,
+    22,
+    0
+   ],
+   "position": [
+    170,
+    6,
+    -62
+   ],
+   "color": "#444c56"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Frame",
+   "add": [
+    "frame"
+   ],
+   "explode": [
+    0,
+    60,
+    0
+   ],
+   "callouts": [
+    {
+     "at": [
+      0,
+      4,
+      -78
+     ],
+     "text": "▲ FRONT"
+    }
+   ],
+   "more": "Screw the frame together. Leave the top plate off until the electronics are tested."
+  },
+  {
+   "title": "Motors",
+   "add": [
+    "motors"
+   ],
+   "callouts": [
+    {
+     "at": "motor-M1",
+     "text": "M1",
+     "lift": 18
+    },
+    {
+     "at": "motor-M2",
+     "text": "M2",
+     "lift": 18
+    },
+    {
+     "at": "motor-M3",
+     "text": "M3",
+     "lift": 18
+    },
+    {
+     "at": "motor-M4",
+     "text": "M4",
+     "lift": 18
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "screw tip clear of coils"
+    }
+   ],
+   "more": "Motor numbers follow Betaflight's Quad X layout: M1 rear-right, M2 front-right, M3 rear-left, M4 front-left. A screw that is too long touches the windings and shorts the motor."
+  },
+  {
+   "title": "Flight controller",
+   "add": [
+    "standoffs",
+    "fc"
+   ],
+   "explode": [
+    0,
+    50,
+    0
+   ],
+   "camera": [
+    70,
+    90,
+    110
+   ],
+   "callouts": [
+    {
+     "at": [
+      0,
+      11,
+      -16
+     ],
+     "text": "▲ arrow → FRONT"
+    }
+   ],
+   "more": "Mount the AIO board on its soft grommets with the arrow forward. If it must face another way, set Board orientation in Betaflight."
+  },
+  {
+   "title": "Motor wires",
+   "highlight": [
+    "fc"
+   ],
+   "wires": [
+    {
+     "color": "#1f2328",
+     "points": [
+      [
+       40.92,
+       3,
+       42.32
+      ],
+      [
+       23.900000000000002,
+       5,
+       25.3
+      ],
+      [
+       14.35,
+       9.9,
+       12.0
+      ],
+      [
+       9.94,
+       8.9,
+       8
+      ]
+     ]
+    },
+    {
+     "color": "#57606a",
+     "points": [
+      [
+       42.32,
+       3,
+       42.32
+      ],
+      [
+       25.3,
+       5,
+       25.3
+      ],
+      [
+       15.75,
+       9.9,
+       12.0
+      ],
+      [
+       10.5,
+       8.9,
+       8
+      ]
+     ]
+    },
+    {
+     "color": "#8c959f",
+     "points": [
+      [
+       43.72,
+       3,
+       42.32
+      ],
+      [
+       26.7,
+       5,
+       25.3
+      ],
+      [
+       17.15,
+       9.9,
+       12.0
+      ],
+      [
+       11.06,
+       8.9,
+       8
+      ]
+     ]
+    },
+    {
+     "color": "#1f2328",
+     "points": [
+      [
+       40.92,
+       3,
+       -42.32
+      ],
+      [
+       23.900000000000002,
+       5,
+       -25.3
+      ],
+      [
+       14.35,
+       9.9,
+       -12.0
+      ],
+      [
+       9.94,
+       8.9,
+       -8
+      ]
+     ]
+    },
+    {
+     "color": "#57606a",
+     "points": [
+      [
+       42.32,
+       3,
+       -42.32
+      ],
+      [
+       25.3,
+       5,
+       -25.3
+      ],
+      [
+       15.75,
+       9.9,
+       -12.0
+      ],
+      [
+       10.5,
+       8.9,
+       -8
+      ]
+     ]
+    },
+    {
+     "color": "#8c959f",
+     "points": [
+      [
+       43.72,
+       3,
+       -42.32
+      ],
+      [
+       26.7,
+       5,
+       -25.3
+      ],
+      [
+       17.15,
+       9.9,
+       -12.0
+      ],
+      [
+       11.06,
+       8.9,
+       -8
+      ]
+     ]
+    },
+    {
+     "color": "#1f2328",
+     "points": [
+      [
+       -43.72,
+       3,
+       42.32
+      ],
+      [
+       -26.7,
+       5,
+       25.3
+      ],
+      [
+       -17.15,
+       9.9,
+       12.0
+      ],
+      [
+       -11.06,
+       8.9,
+       8
+      ]
+     ]
+    },
+    {
+     "color": "#57606a",
+     "points": [
+      [
+       -42.32,
+       3,
+       42.32
+      ],
+      [
+       -25.3,
+       5,
+       25.3
+      ],
+      [
+       -15.75,
+       9.9,
+       12.0
+      ],
+      [
+       -10.5,
+       8.9,
+       8
+      ]
+     ]
+    },
+    {
+     "color": "#8c959f",
+     "points": [
+      [
+       -40.92,
+       3,
+       42.32
+      ],
+      [
+       -23.900000000000002,
+       5,
+       25.3
+      ],
+      [
+       -14.35,
+       9.9,
+       12.0
+      ],
+      [
+       -9.94,
+       8.9,
+       8
+      ]
+     ]
+    },
+    {
+     "color": "#1f2328",
+     "points": [
+      [
+       -43.72,
+       3,
+       -42.32
+      ],
+      [
+       -26.7,
+       5,
+       -25.3
+      ],
+      [
+       -17.15,
+       9.9,
+       -12.0
+      ],
+      [
+       -11.06,
+       8.9,
+       -8
+      ]
+     ]
+    },
+    {
+     "color": "#57606a",
+     "points": [
+      [
+       -42.32,
+       3,
+       -42.32
+      ],
+      [
+       -25.3,
+       5,
+       -25.3
+      ],
+      [
+       -15.75,
+       9.9,
+       -12.0
+      ],
+      [
+       -10.5,
+       8.9,
+       -8
+      ]
+     ]
+    },
+    {
+     "color": "#8c959f",
+     "points": [
+      [
+       -40.92,
+       3,
+       -42.32
+      ],
+      [
+       -23.900000000000002,
+       5,
+       -25.3
+      ],
+      [
+       -14.35,
+       9.9,
+       -12.0
+      ],
+      [
+       -9.94,
+       8.9,
+       -8
+      ]
+     ]
+    }
+   ],
+   "camera": [
+    60,
+    80,
+    90
+   ],
+   "callouts": [
+    {
+     "at": [
+      10.5,
+      10.9,
+      8
+     ],
+     "text": "M1"
+    },
+    {
+     "at": [
+      10.5,
+      10.9,
+      -8
+     ],
+     "text": "M2"
+    },
+    {
+     "at": [
+      -10.5,
+      10.9,
+      8
+     ],
+     "text": "M3"
+    },
+    {
+     "at": [
+      -10.5,
+      10.9,
+      -8
+     ],
+     "text": "M4"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "temp",
+     "expect": "350 °C · flux · tin pads"
+    }
+   ],
+   "more": "Cut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram."
+  },
+  {
+   "title": "Battery lead",
+   "add": [
+    "cap",
+    "xt30"
+   ],
+   "explode": [
+    0,
+    0,
+    40
+   ],
+   "camera": [
+    70,
+    70,
+    120
+   ],
+   "target": [
+    0,
+    5,
+    20
+   ],
+   "wires": [
+    {
+     "color": "#d1242f",
+     "points": [
+      [
+       3.5,
+       8.9,
+       11.5
+      ],
+      [
+       4,
+       7,
+       28
+      ],
+      [
+       2,
+       6,
+       46
+      ]
+     ]
+    },
+    {
+     "color": "#1f2328",
+     "points": [
+      [
+       -3.5,
+       8.9,
+       11.5
+      ],
+      [
+       -4,
+       7,
+       28
+      ],
+      [
+       -2,
+       6,
+       46
+      ]
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "at": [
+      3.5,
+      11.9,
+      11.5
+     ],
+     "text": "BAT+",
+     "color": "red"
+    },
+    {
+     "at": [
+      -3.5,
+      11.9,
+      11.5
+     ],
+     "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": "cap",
+     "text": "stripe → GND",
+     "lift": 8
+    }
+   ],
+   "checks": [
+    {
+     "icon": "temp",
+     "expect": "400 °C"
+    },
+    {
+     "icon": "plug",
+     "expect": "+ ↔ − swapped",
+     "bad": true
+    }
+   ],
+   "more": "Red to BAT+, black to GND. Solder the capacitor across the same two pads; its stripe marks the negative leg, which goes to GND. Skip the capacitor if your board already has one."
+  },
+  {
+   "title": "Camera + video",
+   "add": [
+    "camera",
+    "vtx",
+    "antenna"
+   ],
+   "camera": [
+    90,
+    80,
+    -110
+   ],
+   "target": [
+    0,
+    10,
+    -5
+   ],
+   "wires": [
+    {
+     "color": "#bf8700",
+     "points": [
+      [
+       -2,
+       12,
+       -20
+      ],
+      [
+       -6,
+       10.9,
+       -14
+      ],
+      [
+       -8,
+       8.9,
+       -11.5
+      ]
+     ]
+    },
+    {
+     "color": "#d1242f",
+     "points": [
+      [
+       0,
+       10,
+       -20
+      ],
+      [
+       -3,
+       10.9,
+       -14
+      ],
+      [
+       -3,
+       8.9,
+       -11.5
+      ]
+     ]
+    },
+    {
+     "color": "#bf8700",
+     "points": [
+      [
+       2,
+       15.5,
+       -9
+      ],
+      [
+       3,
+       11.9,
+       -12
+      ],
+      [
+       3,
+       8.9,
+       -11.5
+      ]
+     ]
+    },
+    {
+     "color": "#d1242f",
+     "points": [
+      [
+       6,
+       15.5,
+       -9
+      ],
+      [
+       8,
+       11.9,
+       -12
+      ],
+      [
+       8,
+       8.9,
+       -11.5
+      ]
+     ]
+    },
+    {
+     "color": "#e6edf3",
+     "points": [
+      [
+       9,
+       15.5,
+       0
+      ],
+      [
+       11.5,
+       11.9,
+       0
+      ],
+      [
+       11.5,
+       8.9,
+       0
+      ]
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "at": [
+      -8,
+      11.9,
+      -11.5
+     ],
+     "text": "CAM",
+     "color": "yellow"
+    },
+    {
+     "at": [
+      -3,
+      14.9,
+      -11.5
+     ],
+     "text": "5V",
+     "color": "red"
+    },
+    {
+     "at": [
+      3,
+      11.9,
+      -11.5
+     ],
+     "text": "VTX",
+     "color": "yellow"
+    },
+    {
+     "at": [
+      8,
+      14.9,
+      -11.5
+     ],
+     "text": "9V",
+     "color": "red"
+    },
+    {
+     "at": [
+      11.5,
+      11.9,
+      0
+     ],
+     "text": "TX",
+     "color": "blue"
+    },
+    {
+     "at": "camera",
+     "text": "↑ 20–30°",
+     "lift": 14
+    }
+   ],
+   "checks": [
+    {
+     "icon": "radio",
+     "expect": "VTX powered without antenna",
+     "bad": true
+    }
+   ],
+   "more": "Camera video → CAM, camera power → 5V, ground → GND. VTX video in → VTX pad, VTX power → 9V (check its input range), SmartAudio/Tramp → a free UART TX. Check your camera and VTX voltage ranges against the pads you pick. Never power the VTX without its antenna."
+  },
+  {
+   "title": "Short test",
+   "highlight": [
+    "fc"
+   ],
+   "camera": [
+    50,
+    70,
+    80
+   ],
+   "callouts": [
+    {
+     "at": [
+      3.5,
+      11.9,
+      11.5
+     ],
+     "text": "BAT+",
+     "color": "red"
+    },
+    {
+     "at": [
+      -3.5,
+      11.9,
+      11.5
+     ],
+     "text": "GND",
+     "color": "black"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "props-off",
+     "expect": "props OFF"
+    },
+    {
+     "icon": "multimeter",
+     "expect": "BAT+ ↔ GND: no beep"
+    },
+    {
+     "icon": "smoke",
+     "expect": "1st power via smoke stopper"
+    }
+   ],
+   "more": "Continuity mode: a beep between BAT+ and GND means a short — find it before plugging in a battery. First power-up through a smoke stopper; expect beeps, no smoke, nothing hot."
+  },
+  {
+   "title": "Betaflight",
+   "spins": [
+    {
+     "at": [
+      46,
+      24,
+      46
+     ],
+     "dir": "cw"
+    },
+    {
+     "at": [
+      46,
+      24,
+      -46
+     ],
+     "dir": "ccw"
+    },
+    {
+     "at": [
+      -46,
+      24,
+      46
+     ],
+     "dir": "ccw"
+    },
+    {
+     "at": [
+      -46,
+      24,
+      -46
+     ],
+     "dir": "cw"
+    }
+   ],
+   "camera": [
+    0,
+    190,
+    40
+   ],
+   "callouts": [
+    {
+     "at": "motor-M1",
+     "text": "M1",
+     "lift": 18
+    },
+    {
+     "at": "motor-M2",
+     "text": "M2",
+     "lift": 18
+    },
+    {
+     "at": "motor-M3",
+     "text": "M3",
+     "lift": 18
+    },
+    {
+     "at": "motor-M4",
+     "text": "M4",
+     "lift": 18
+    }
+   ],
+   "bring": [
+    {
+     "label": "USB-C cable",
+     "color": "#8c959f"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "props-off",
+     "expect": "props OFF"
+    },
+    {
+     "icon": "usb",
+     "expect": "flash · calibrate"
+    },
+    {
+     "icon": "radio",
+     "expect": "bind ELRS"
+    }
+   ],
+   "more": "Flash your board's firmware → calibrate accelerometer → Ports: receiver = Serial RX, VTX UART = SmartAudio/Tramp → Receiver CRSF, DShot300 → bind → Modes: ARM, ANGLE, BEEPER, turtle → Motors tab: each motor spins in its arrow's direction (props off) → VTX table, start 25 mW → calibrate voltage → failsafe test. Arrows show Betaflight's default (props in); props-out reverses all four — set it in Betaflight and match the props. Verify against the diagram in Betaflight's Motors tab."
+  },
+  {
+   "title": "Top plate + battery",
+   "add": [
+    "top",
+    "battery",
+    "strap"
+   ],
+   "camera": [
+    150,
+    140,
+    190
+   ],
+   "checks": [
+    {
+     "icon": "fire",
+     "expect": "charge in LiPo bag"
+    }
+   ],
+   "more": "Fit the top plate, then the battery with its strap. Always charge LiPos in a fire bag and never unattended."
+  },
+  {
+   "title": "Props",
+   "add": [
+    "props"
+   ],
+   "spins": [
+    {
+     "at": [
+      46,
+      24,
+      46
+     ],
+     "dir": "cw"
+    },
+    {
+     "at": [
+      46,
+      24,
+      -46
+     ],
+     "dir": "ccw"
+    },
+    {
+     "at": [
+      -46,
+      24,
+      46
+     ],
+     "dir": "ccw"
+    },
+    {
+     "at": [
+      -46,
+      24,
+      -46
+     ],
+     "dir": "cw"
+    }
+   ],
+   "explode": [
+    0,
+    30,
+    0
+   ],
+   "camera": [
+    0,
+    170,
+    120
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "prop pitch matches arrow"
+    }
+   ],
+   "more": "Each prop must match its motor's spin direction. Tighten the nuts. Props go on last, only after the motor test."
+  },
+  {
+   "title": "Video on phone",
+   "add": [
+    "phonekit"
+   ],
+   "camera": [
+    300,
+    170,
+    260
+   ],
+   "target": [
+    80,
+    0,
+    0
+   ],
+   "checks": [
+    {
+     "icon": "phone",
+     "expect": "scan · R1 · 25 mW"
+    }
+   ],
+   "more": "Plug the OTG receiver into the phone, open its app and scan to the VTX channel. You should see the camera image with the OSD overlay. Mostly Android; iPhone support is limited."
+  },
+  {
+   "title": "First hover",
+   "camera": [
+    190,
+    110,
+    230
+   ],
+   "checks": [
+    {
+     "icon": "hover",
+     "expect": "1 m · 30 s · ANGLE"
+    },
+    {
+     "icon": "temp",
+     "expect": "motors cool"
+    },
+    {
+     "icon": "battery",
+     "expect": "land at 3.5 V/cell"
+    }
+   ],
+   "more": "Open field, nobody nearby, ANGLE mode. Hover 1 m for 30 s, land, touch the motors. Hot motors or a twitchy sound: stop and check before flying again. Store batteries at about 3.8 V per cell."
+  }
+ ]
+}

@@ -1,0 +1,296 @@
+"""Render a wordless, LEGO-style 3D assembly guide as one self-contained HTML file.
+
+The agent writes a structured spec (parts as simple 3D primitives, steps that add
+parts, wires, spin arrows, callouts and checks); this module validates it and
+embeds it in a three.js viewer. Each step animates its new parts into place,
+fades earlier parts, shows a parts box and check icons, and keeps prose in an
+optional collapsible "read more".
+
+Coordinates are millimetres, three.js convention: x right, y up, z toward the
+viewer. Rotations are degrees [x, y, z].
+"""
+from __future__ import annotations
+
+import html
+import json
+from pathlib import Path
+import re
+
+SHAPES = {"box", "cylinder", "disc", "motor", "prop", "board", "sphere", "camera", "battery", "phone", "screw"}
+CHECK_ICONS = {"multimeter", "smoke", "eye", "props-off", "usb", "plug", "phone", "hover", "battery", "fire", "temp", "radio"}
+SPIN = {"cw", "ccw"}
+
+
+def _vec(value, path, n=3):
+    if (not isinstance(value, list) or len(value) != n
+            or not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in value)):
+        raise ValueError(f"{path} must be a list of {n} numbers")
+
+
+def validate_spec(spec):
+    if not isinstance(spec, dict):
+        raise ValueError("spec must be an object")
+    for key in ("title", "parts", "steps"):
+        if key not in spec:
+            raise ValueError(f"spec needs {key!r}")
+    ids, groups = set(), set()
+    for i, part in enumerate(spec["parts"]):
+        where = f"parts[{i}]"
+        if not isinstance(part, dict) or not isinstance(part.get("id"), str):
+            raise ValueError(f"{where} needs a string id")
+        if part["id"] in ids:
+            raise ValueError(f"duplicate part id {part['id']}")
+        ids.add(part["id"])
+        if part.get("shape") not in SHAPES:
+            raise ValueError(f"{where}.shape must be one of {sorted(SHAPES)}")
+        _vec(part.get("position", [0, 0, 0]), f"{where}.position")
+        _vec(part.get("rotation", [0, 0, 0]), f"{where}.rotation")
+        if "size" in part:
+            _vec(part["size"], f"{where}.size")
+        if part.get("group"):
+            groups.add(part["group"])
+        for pad in part.get("pads", []):
+            if not isinstance(pad.get("name"), str):
+                raise ValueError(f"{where}.pads need names")
+            _vec(pad.get("at"), f"{where}.pads.at", 2)
+    names = ids | groups
+    if not spec["steps"]:
+        raise ValueError("spec needs at least one step")
+    for i, step in enumerate(spec["steps"]):
+        where = f"steps[{i}]"
+        for ref in step.get("add", []) + step.get("highlight", []) + step.get("remove", []):
+            if ref not in names:
+                raise ValueError(f"{where} references unknown part or group {ref!r}")
+        for w, wire in enumerate(step.get("wires", [])):
+            pts = wire.get("points")
+            if not isinstance(pts, list) or len(pts) < 2:
+                raise ValueError(f"{where}.wires[{w}] needs at least two points")
+            for p in pts:
+                _vec(p, f"{where}.wires[{w}].points")
+        for a in step.get("spins", []):
+            if a.get("dir") not in SPIN:
+                raise ValueError(f"{where}.spins dir must be cw or ccw")
+            _vec(a.get("at"), f"{where}.spins.at")
+        for c in step.get("callouts", []):
+            if not isinstance(c.get("text"), str):
+                raise ValueError(f"{where}.callouts need text")
+            if isinstance(c.get("at"), str):
+                if c["at"] not in ids:
+                    raise ValueError(f"{where}.callout targets unknown part {c['at']!r}")
+            else:
+                _vec(c.get("at"), f"{where}.callouts.at")
+        for chk in step.get("checks", []):
+            if chk.get("icon") not in CHECK_ICONS:
+                raise ValueError(f"{where}.checks icon must be one of {sorted(CHECK_ICONS)}")
+    return {"parts": len(ids), "steps": len(spec["steps"]), "groups": sorted(groups)}
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "guide"
+
+
+def render_html(spec):
+    summary = validate_spec(spec)
+    data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
+    title = html.escape(spec["title"])
+    return TEMPLATE.replace("__TITLE__", title).replace("__SPEC__", data), summary
+
+
+def write_guide(spec, out_dir):
+    page, summary = render_html(spec)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{slug(spec['title'])}.html"
+    path.write_text(page, encoding="utf-8")
+    return {"path": str(path), "uri": path.resolve().as_uri(), **summary,
+            "show_user": "Open this file in a browser (or publish it as an artifact). Lead with it; keep any text to the read-more panel."}
+
+
+TEMPLATE = r"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#ffffff;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--accent:#db2777;--ok:#1a7f37;--bad:#cf222e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--muted:#8d96a0;--line:#30363d}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+#stage{position:fixed;inset:0}#labels{position:fixed;inset:0;pointer-events:none}
+.callout{position:absolute;transform:translate(-50%,-130%);background:var(--panel);border:2px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px #0003}
+.callout.red{border-color:#d1242f}.callout.black{border-color:#2b2b2b}.callout.blue{border-color:#1f6feb}.callout.yellow{border-color:#bf8700}.callout.green{border-color:#1a7f37}
+#stepno{position:fixed;top:14px;left:16px;font-size:64px;font-weight:800;line-height:1;color:var(--accent)}
+#stepname{position:fixed;top:84px;left:18px;font-size:16px;font-weight:700;color:var(--muted)}
+#partsbox{position:fixed;top:14px;right:14px;min-width:190px;max-width:260px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.prow{display:flex;align-items:center;gap:8px;margin:4px 0}.sw{width:16px;height:16px;border-radius:4px;border:1px solid #0004;flex:none}
+.qty{font-weight:800;min-width:28px}.badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0 24px}
+.badge{font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+#checks{position:fixed;right:14px;bottom:86px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.check{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--ok);border-radius:12px;padding:6px 10px;font-weight:700}
+.check svg{width:28px;height:28px}.warn{border-color:var(--bad)}
+#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 10px}
+#nav button{border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;cursor:pointer}
+#nav button:disabled{opacity:.35;cursor:default}#dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer}.dot.on{background:var(--accent)}.dot.done{background:var(--muted)}
+#more{position:fixed;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+#more summary{cursor:pointer;font-weight:700;color:var(--muted)}#more div{margin-top:6px;white-space:pre-wrap;font-size:14px}
+#note{position:fixed;left:18px;top:110px;font-size:12px;color:var(--muted);max-width:260px}
+@media (max-width:640px){#stepno{font-size:44px}#partsbox{min-width:0;max-width:52vw;font-size:13px}#more{max-width:calc(100vw - 28px)}#checks{bottom:150px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="stage"></div><div id="labels"></div>
+<div id="stepno">1</div><div id="stepname"></div><div id="note"></div>
+<div id="partsbox"></div><div id="checks"></div>
+<details id="more"><summary>Read more</summary><div id="moretext"></div></details>
+<div id="nav"><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button></div>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+const SPEC = __SPEC__;
+const D2R = Math.PI/180;
+const stage = document.getElementById("stage"), labels = document.getElementById("labels");
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(80,160,120); scene.add(sun);
+const grid = new THREE.GridHelper(400, 20, 0x999999, 0xcccccc); grid.position.y = SPEC.floor ?? -12; grid.material.opacity=.35; grid.material.transparent=true; scene.add(grid);
+if (SPEC.note) document.getElementById("note").textContent = SPEC.note;
+
+function mat(color, extra={}) { return new THREE.MeshStandardMaterial({color: color||"#8c959f", roughness:.55, metalness:.15, transparent:true, ...extra}); }
+function cyl(r, h, color, seg=32) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat(color)); }
+function boxm(s, color) { return new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[2]), mat(color)); }
+function textSprite(text, color="#1f2328", px=48) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"); g.font = `bold ${px}px Segoe UI, sans-serif`;
+  c.width = Math.ceil(g.measureText(text).width)+16; c.height = px+16; g.font = `bold ${px}px Segoe UI, sans-serif`;
+  g.fillStyle = color; g.textBaseline = "middle"; g.fillText(text, 8, c.height/2);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthTest:false}));
+  s.scale.set(c.width/c.height*4, 4, 1); return s;
+}
+function build(p) {
+  const g = new THREE.Group(), s = p.size || [10,10,10], col = p.color;
+  switch (p.shape) {
+    case "box": g.add(boxm(s, col)); break;
+    case "cylinder": g.add(cyl(s[0], s[1], col)); break;
+    case "disc": g.add(cyl(s[0], s[1]||1, col)); break;
+    case "sphere": g.add(new THREE.Mesh(new THREE.SphereGeometry(s[0], 24, 16), mat(col))); break;
+    case "screw": { const sh = cyl(s[0]*.45, s[1], "#9aa0a6", 12); sh.position.y = -s[1]/2; const hd = cyl(s[0], 1.2, "#5f6368", 16); g.add(sh, hd); break; }
+    case "motor": { const r = s[0], h = s[1]; const base = cyl(r*.95, h*.3, "#3d4148"); base.position.y = h*.15;
+      const bell = cyl(r, h*.6, col||"#c7ccd1"); bell.position.y = h*.6; const cap = cyl(r*.6, h*.08, "#222"); cap.position.y = h*.94;
+      const shaft = cyl(r*.11, h*.45, "#ddd", 12); shaft.position.y = h*1.15; g.add(base, bell, cap, shaft); break; }
+    case "prop": { const d = s[0], w = s[1]||7; const hub = cyl(w*.45, 4, col||"#333"); g.add(hub);
+      for (const a of [0, 180]) { const b = boxm([d/2-3, 1.2, w], col||"#333"); b.position.x = (d/4+1.5)*Math.cos(a*D2R); b.rotation.y = -a*D2R; b.rotation.x = .25; g.add(b); } break; }
+    case "board": { const b = boxm([s[0], s[1]||1.6, s[2]], col||"#1d4e2b"); g.add(b);
+      for (const pad of p.pads||[]) { const pm = boxm([pad.size?.[0]||3, .4, pad.size?.[1]||2], "#d4a72c"); pm.position.set(pad.at[0], (s[1]||1.6)/2+.2, pad.at[1]); g.add(pm);
+        const t = textSprite(pad.name, "#ffffff", 40); t.scale.multiplyScalar(.45); t.position.set(pad.at[0], (s[1]||1.6)/2+2.2, pad.at[1]); g.add(t); }
+      if (p.arrow) { const ar = new THREE.Mesh(new THREE.ConeGeometry(2.5, 6, 3), mat("#ffffff")); ar.rotation.x = -Math.PI/2; ar.position.set(0,(s[1]||1.6)/2+.5,-s[2]*.3); g.add(ar); }
+      break; }
+    case "camera": { const body = boxm(s, col||"#2b2b2b"); const lens = cyl(s[0]*.32, s[2]*.5, "#111"); lens.rotation.x = Math.PI/2; lens.position.z = -s[2]*.7;
+      const glass = cyl(s[0]*.22, .5, "#3b82f6"); glass.rotation.x = Math.PI/2; glass.position.z = -s[2]*.96; g.add(body, lens, glass); break; }
+    case "battery": { g.add(boxm(s, col||"#3b4a6b")); const t = textSprite(p.text||"", "#ffffff", 40); t.position.y = s[1]/2+.5; t.scale.multiplyScalar(.6); g.add(t); break; }
+    case "phone": { g.add(boxm(s, "#1f2328")); const scr = boxm([s[0]*.9, .3, s[2]*.92], "#0b3d91"); scr.position.y = s[1]/2+.2; g.add(scr); break; }
+  }
+  if (p.text && p.shape !== "battery") { const t = textSprite(p.text); t.position.y = (p.size?.[1]||8)/2 + 6; g.add(t); }
+  g.position.set(...(p.position||[0,0,0])); g.rotation.set(...(p.rotation||[0,0,0]).map(v=>v*D2R));
+  g.userData.home = g.position.clone(); g.visible = false; scene.add(g); return g;
+}
+const parts = {}, groups = {};
+for (const p of SPEC.parts) { parts[p.id] = {spec:p, obj:build(p)}; if (p.group) (groups[p.group] ||= []).push(p.id); }
+const expand = refs => (refs||[]).flatMap(r => groups[r] || [r]);
+function setOpacity(obj, o) { obj.traverse(m => { if (m.material) { m.material.opacity = o; m.material.depthWrite = o > .5; } }); }
+function setGlow(obj, on) { obj.traverse(m => { if (m.material?.emissive) m.material.emissive.set(on ? 0x2a0a18 : 0x000000); }); }
+
+let extras = [];
+function wire(points, color) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, 48, .7, 8), mat(color||"#d1242f"));
+}
+function spinArrow(at, dir) {
+  // Arc lies flat; increasing angle is counter-clockwise seen from above. Mirror x for clockwise.
+  const outer = new THREE.Group(), arc = new THREE.Group(), col = dir === "cw" ? "#1f6feb" : "#db2777", R = 14, A = Math.PI*1.4;
+  arc.add(new THREE.Mesh(new THREE.TorusGeometry(R, .9, 8, 48, A), mat(col)));
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(2.4, 5, 16), mat(col)); tip.position.set(R*Math.cos(A), R*Math.sin(A), 0); tip.rotation.z = A; arc.add(tip);
+  arc.rotation.x = -Math.PI/2; if (dir === "cw") arc.scale.x = -1; outer.add(arc);
+  const t = textSprite(dir === "cw" ? "CW" : "CCW", col, 40); t.position.y = 7; t.scale.multiplyScalar(.6); outer.add(t);
+  outer.position.set(...at); outer.userData.spin = dir === "cw" ? -1 : 1; scene.add(outer); return outer;
+}
+const ICONS = {
+  multimeter:'<rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="5"/><circle cx="12" cy="16" r="3"/>',
+  smoke:'<path d="M6 18c-2 0-3-2-2-3 1-2 3-1 4-3 1-3 5-3 6 0 2-1 5 1 4 3s-2 3-4 3z"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  "props-off":'<circle cx="12" cy="12" r="2"/><path d="M12 10V3M12 14v7M3 3l18 18"/>',
+  usb:'<path d="M12 2v16M8 6l4-4 4 4M7 12h10M12 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/>',
+  plug:'<path d="M8 2v5M16 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  hover:'<path d="M4 9h6M14 9h6M7 9v3h10V9M12 12v4M8 20h8"/>',
+  battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M6 10v4M10 10v4"/>',
+  fire:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3 0-6 0-8z"/>',
+  temp:'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>',
+  radio:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M7 8 17 3M8 15h.01M16 15h.01"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||""}</svg>`;
+
+let step = 0, anim = [];
+const dots = document.getElementById("dots");
+SPEC.steps.forEach((_, i) => { const d = document.createElement("div"); d.className = "dot"; d.onclick = () => go(i); dots.appendChild(d); });
+function stepState(i) {
+  const shown = new Set();
+  for (let k = 0; k <= i; k++) { for (const id of expand(SPEC.steps[k].add)) shown.add(id); for (const id of expand(SPEC.steps[k].remove)) shown.delete(id); }
+  return shown;
+}
+function go(i) {
+  step = Math.max(0, Math.min(SPEC.steps.length-1, i)); const st = SPEC.steps[step];
+  const shown = stepState(step), fresh = new Set(expand(st.add)), hi = new Set([...fresh, ...expand(st.highlight)]);
+  anim = [];
+  for (const [id, {obj}] of Object.entries(parts)) {
+    obj.visible = shown.has(id); setGlow(obj, hi.has(id)); obj.position.copy(obj.userData.home);
+    setOpacity(obj, hi.size && !hi.has(id) ? (st.fade ?? .35) : 1);
+    if (fresh.has(id)) { const off = new THREE.Vector3(...(st.explode || [0, 40, 0])); obj.position.add(off); setOpacity(obj, 0); anim.push({obj, from: obj.position.clone(), to: obj.userData.home.clone(), t0: performance.now()}); }
+  }
+  for (const e of extras) scene.remove(e); extras = [];
+  for (const w of st.wires||[]) { const m = wire(w.points, w.color); scene.add(m); extras.push(m); }
+  for (const a of st.spins||[]) extras.push(spinArrow(a.at, a.dir));
+  document.getElementById("stepno").textContent = step + 1;
+  document.getElementById("stepname").textContent = st.title || "";
+  const box = document.getElementById("partsbox"), counts = new Map();
+  for (const id of fresh) { const p = parts[id].spec, key = p.label || p.id; const c = counts.get(key) || {n:0, p}; c.n += p.qty ?? 1; counts.set(key, c); }
+  for (const b of st.bring||[]) counts.set(b.label, {n:b.qty||1, p:{color:b.color||"#8c959f", badges:b.badges}});
+  box.innerHTML = counts.size ? [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${p.color||'#8c959f'}"></span><span class="qty">${n}×</span><span>${k}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>` : "")).join("") : '<div class="prow"><span class="qty">✓</span></div>';
+  box.style.display = counts.size || step === 0 ? "" : "none";
+  document.getElementById("checks").innerHTML = (st.checks||[]).map(c => `<div class="check ${c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${c.expect||""}</span>${c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
+  const more = document.getElementById("more"); document.getElementById("moretext").textContent = st.more || ""; more.style.display = st.more ? "" : "none"; more.open = false;
+  [...dots.children].forEach((d, k) => d.className = "dot" + (k === step ? " on" : k < step ? " done" : ""));
+  document.getElementById("prev").disabled = step === 0; document.getElementById("next").disabled = step === SPEC.steps.length-1;
+  if (st.camera) { camFrom = camera.position.clone(); tgtFrom = controls.target.clone(); camTo = new THREE.Vector3(...st.camera); tgtTo = new THREE.Vector3(...(st.target || [0,0,0])); camT0 = performance.now(); }
+  location.hash = "step-" + (step + 1);
+}
+let camFrom, camTo, tgtFrom, tgtTo, camT0 = 0;
+document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);
+addEventListener("keydown", e => { if (e.key === "ArrowRight") go(step+1); if (e.key === "ArrowLeft") go(step-1); });
+camera.position.set(...(SPEC.camera || [150, 140, 190])); controls.target.set(...(SPEC.target || [0,0,0]));
+
+const v = new THREE.Vector3();
+function placeCallouts() {
+  const st = SPEC.steps[step]; let h = "";
+  for (const c of st.callouts||[]) {
+    if (typeof c.at === "string") { parts[c.at].obj.getWorldPosition(v); v.y += c.lift ?? 10; } else v.set(...c.at);
+    v.project(camera); if (v.z > 1) continue;
+    const x = (v.x*.5+.5)*innerWidth, y = (-v.y*.5+.5)*innerHeight;
+    h += `<div class="callout ${c.color||''}" style="left:${x}px;top:${y}px">${c.text}</div>`;
+  }
+  labels.innerHTML = h;
+}
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const ease = t => 1 - Math.pow(1 - t, 3);
+function tick(now) {
+  for (const a of anim) { const t = Math.min(1, (now - a.t0)/900); a.obj.position.lerpVectors(a.from, a.to, ease(t)); setOpacity(a.obj, Math.min(1, t*1.4)); }
+  if (camT0) { const t = Math.min(1, (now - camT0)/900); camera.position.lerpVectors(camFrom, camTo, ease(t)); controls.target.lerpVectors(tgtFrom, tgtTo, ease(t)); if (t >= 1) camT0 = 0; }
+  for (const e of extras) if (e.userData.spin) e.rotation.y += e.userData.spin * 0.02;
+  controls.update(); renderer.render(scene, camera); placeCallouts(); requestAnimationFrame(tick);
+}
+const start = parseInt((location.hash.match(/step-(\d+)/)||[])[1] || "1", 10) - 1;
+go(start); requestAnimationFrame(tick);
+window.__guideReady = true;
+</script></body></html>
+"""
