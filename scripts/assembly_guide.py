@@ -87,7 +87,39 @@ def validate_spec(spec):
         for chk in step.get("checks", []):
             if chk.get("icon") not in CHECK_ICONS:
                 raise ValueError(f"{where}.checks icon must be one of {sorted(CHECK_ICONS)}")
-    return {"parts": len(ids), "steps": len(spec["steps"]), "groups": sorted(groups)}
+        for d in step.get("do", []):
+            if not isinstance(d, str) and not (isinstance(d, dict) and isinstance(d.get("text"), str)):
+                raise ValueError(f"{where}.do items must be strings or {{text, color?}}")
+    return {"parts": len(ids), "steps": len(spec["steps"]), "groups": sorted(groups), "plain_language": plain_language(spec)}
+
+
+# Words a first-time builder will not know. Allowed in a step's "do" text or "more" only when explained there.
+JARGON = {"flash": "install the firmware", "bind": "pair the radio and receiver", "elrs": "the radio link (ExpressLRS)",
+          "osd": "on-screen numbers in the video", "uart": "a serial port on the board", "smartaudio": "VTX control wire",
+          "tramp": "VTX control wire", "dshot": "motor signal type", "aio": "all-in-one flight board", "vtx": "video transmitter",
+          "props off": "take the propellers off", "calibrate": "set the zero / level",
+          "smoke stopper": "a current-limiting plug for the first power-up", "continuity": "the beep test on a multimeter",
+          "fc": "flight controller board", "esc": "motor speed controller", "lipo": "the drone battery"}
+
+
+def _has_word(text, word):
+    return re.search("(?<![a-z0-9])" + re.escape(word) + "(?![a-z0-9])", text.lower()) is not None
+
+
+def plain_language(spec):
+    """Warnings for jargon in titles, chips and callouts (where there is no room to explain it), and for
+    build steps with no how-to list. Fix them: plain words on the model, explanations in the step's do/more."""
+    out = []
+    for i, st in enumerate(spec.get("steps", [])):
+        # callouts are excluded: they name pads exactly as printed on the board (CAM, VTX, 5V)
+        shown = [st.get("title", "")] + [c.get("expect", "") for c in st.get("checks", [])]
+        explained = " ".join(d if isinstance(d, str) else d.get("text", "") for d in st.get("do", [])).lower()
+        for word, meaning in JARGON.items():
+            if any(_has_word(t, word) for t in shown) and not _has_word(explained, word):
+                out.append({"step": i + 1, "word": word, "say_instead_or_explain": meaning})
+        if not st.get("physics") and (st.get("add") or st.get("wires") or st.get("highlight")) and not st.get("do"):
+            out.append({"step": i + 1, "missing": "do", "fix": "add 2–5 short numbered actions: what goes where, and how (screw, solder, plug, press)"})
+    return out
 
 
 def slug(text):
@@ -105,13 +137,17 @@ EMBED_CSS = (
     ':root{--bg:transparent;--panel:var(--card,#ffffff);--ink:var(--foreground,#1f2328);--muted:var(--muted-foreground,#57606a);--line:var(--border,#d0d7de)}'
     '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
     '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px)}'
-    '#stepno{font-size:44px}#stepname{top:62px}#note{top:84px}#partsbox{min-width:0;max-width:46%;font-size:13px}')
+    '#stepno{font-size:44px}#head{top:62px}#stepname{font-size:16px}#do{font-size:12.5px}#partsbox{min-width:0;max-width:46%;font-size:13px}')
 
 
 def render_html(spec, layout="page", height=560):
     summary = validate_spec(spec)
     if layout not in ("page", "embed"):
         raise ValueError("layout must be page or embed")
+    if spec.get("kit", True) and not any(st.get("kit") for st in spec["steps"]):
+        # LEGO-style first page: every part laid out with its count, before step 1
+        spec = dict(spec, steps=[{"kit": True, "title": "What you need"}] + list(spec["steps"]),
+                    start=(spec["start"] + 1) if isinstance(spec.get("start"), int) else spec.get("start"))
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     title = html.escape(spec["title"])
     css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height)))
@@ -136,11 +172,17 @@ TEMPLATE = r"""<!doctype html>
 <style>
 :root{--accent:#db2777;--ok:#1a7f37;--bad:#cf222e;--ask:#d97706}
 __BASECSS__
-#stage{position:absolute;inset:0}#labels{position:absolute;inset:0;pointer-events:none}
+#stage{position:absolute;inset:0}#labels{position:absolute;inset:0;pointer-events:none;z-index:3}
 .callout{position:absolute;transform:translate(-50%,-130%);background:var(--panel);border:2px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px #0003}
+.leader{position:absolute;width:2px;background:var(--muted);opacity:.7;transform:translateX(-1px)}
 .callout.red{border-color:#d1242f}.callout.black{border-color:#2b2b2b}.callout.blue{border-color:#1f6feb}.callout.yellow{border-color:#bf8700}.callout.green{border-color:#1a7f37}
 #stepno{position:absolute;top:14px;left:16px;font-size:64px;font-weight:800;line-height:1;color:var(--accent)}
-#stepname{position:absolute;top:84px;left:18px;font-size:16px;font-weight:700;color:var(--muted)}
+#head{position:absolute;top:84px;left:18px;width:min(300px,44%);display:flex;flex-direction:column;gap:6px}
+#stepname{font-size:19px;font-weight:800;line-height:1.2;color:var(--ink);text-shadow:0 1px 3px var(--bg)}
+#do{margin:0;padding:7px 9px 7px 28px;background:var(--panel);border:2px solid var(--line);border-radius:12px;font-size:13px;line-height:1.35;opacity:.96}
+#do:empty{display:none}#do li{margin:3px 0}#do li::marker{font-weight:800;color:var(--accent)}
+#do .wire{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #0006;vertical-align:-1px;margin-right:4px}
+#do b{font-weight:800}
 #partsbox{position:absolute;top:14px;right:14px;min-width:190px;max-width:260px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .prow{display:flex;align-items:center;gap:8px;margin:4px 0}.sw{width:16px;height:16px;border-radius:4px;border:1px solid #0004;flex:none}
 .qty{font-weight:800;min-width:28px}.badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0 24px}
@@ -150,7 +192,10 @@ __BASECSS__
 .check svg{width:28px;height:28px}.warn{border-color:var(--bad)}.ask{border-color:var(--ask)}
 #nav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 10px}
 #nav button{border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;cursor:pointer}
-#nav button:disabled{opacity:.35;cursor:default}#dots{display:flex;gap:6px}
+#nav button:disabled{opacity:.35;cursor:default}
+#nav button.tool{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:16px;width:40px;height:40px}#nav button.tool.on{background:var(--accent);border-color:var(--accent);color:#fff}
+body.quiet #stepname,body.quiet #do,body.quiet #more,body.quiet .check span:not(:last-child){display:none}
+body.quiet .check{padding:6px}#dots{display:flex;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer}.dot.on{background:var(--accent)}.dot.done{background:var(--muted)}
 #more{position:absolute;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
 #more summary{cursor:pointer;font-weight:700;color:var(--muted)}#moretext{margin-top:6px;white-space:pre-wrap;font-size:14px;max-height:220px;overflow:auto}
@@ -158,16 +203,15 @@ __BASECSS__
 #tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .map{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;margin-top:8px;font-size:13px}.map b{font-weight:700}.map i{color:var(--muted);font-style:normal}
 .verdict-ok{color:var(--ok);font-weight:700}.verdict-bad{color:var(--bad);font-weight:700}
-#note{position:absolute;left:18px;top:110px;font-size:12px;color:var(--muted);max-width:260px}
 @media (max-width:640px){#stepno{font-size:44px}#partsbox{min-width:0;max-width:52vw;font-size:13px}#more{max-width:calc(100vw - 28px)}#checks{bottom:150px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="app"><div id="stage"></div><div id="labels"></div>
-<div id="stepno">1</div><div id="stepname"></div><div id="note"></div>
+<div id="stepno">1</div><div id="head"><div id="stepname"></div><ol id="do"></ol></div>
 <div id="partsbox"></div><div id="checks"></div>
 <details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>
-<div id="nav"><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button></div></div>
+<div id="nav"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button></div></div>
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
@@ -183,7 +227,6 @@ const controls = new OrbitControls(camera, renderer.domElement); controls.enable
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(80,160,120); scene.add(sun);
 const grid = new THREE.GridHelper(400, 20, 0x999999, 0xcccccc); grid.position.y = SPEC.floor ?? -12; grid.material.opacity=.35; grid.material.transparent=true; scene.add(grid);
-if (SPEC.note) document.getElementById("note").textContent = SPEC.note;
 
 function mat(color, extra={}) { return new THREE.MeshStandardMaterial({color: color||"#8c959f", roughness:.55, metalness:.15, transparent:true, ...extra}); }
 function cyl(r, h, color, seg=32) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat(color)); }
@@ -267,8 +310,64 @@ function stepState(i) {
   for (let k = 0; k <= i; k++) { for (const id of expand(SPEC.steps[k].add)) shown.add(id); for (const id of expand(SPEC.steps[k].remove)) shown.delete(id); }
   return shown;
 }
+// ---- parts kit (LEGO-style "what you need"): one of each part laid out on the table with its count
+let kit = null;
+function buildKit() {
+  const byLabel = new Map(), floor = SPEC.floor ?? -12;
+  for (const [id, {obj, spec}] of Object.entries(parts)) {
+    const k = spec.label || id; if (!byLabel.has(k)) byLabel.set(k, []); byLabel.get(k).push({id, obj, spec});
+  }
+  const groupsK = [];
+  for (const [label, items] of byLabel) {
+    const same = items.every(it => it.spec.shape === items[0].spec.shape && JSON.stringify(it.spec.size) === JSON.stringify(items[0].spec.size));
+    const show = same ? [items[0]] : items;   // identical copies: show one piece; an assembly: show all its pieces
+    const qty = items.reduce((n, it) => n + (it.spec.qty ?? 1), 0), box = new THREE.Box3();
+    if (qty <= 0) continue;   // markers (an eye, a hand) are not parts
+    for (const it of show) { it.obj.position.copy(it.obj.userData.home); it.obj.updateMatrixWorld(true); box.expandByObject(it.obj); }
+    groupsK.push({label, qty, show, box, color: items[0].spec.color});
+  }
+  let cell = 0; for (const g of groupsK) { const sz = g.box.getSize(new THREE.Vector3()); cell = Math.max(cell, Math.min(140, Math.max(sz.x, sz.z))); }
+  cell += 34; const n = groupsK.length, cols = Math.ceil(Math.sqrt(n * 1.5)), rows = Math.ceil(n / cols);
+  groupsK.forEach((g, i) => {
+    const c = g.box.getCenter(new THREE.Vector3()), sz = g.box.getSize(new THREE.Vector3());
+    const tx = ((i % cols) - (cols - 1) / 2) * cell, tz = (Math.floor(i / cols) - (rows - 1) / 2) * cell;
+    g.offset = new THREE.Vector3(tx - c.x, floor - g.box.min.y, tz - c.z);
+    g.label3d = [tx, floor + sz.y + 4, tz];
+  });
+  // fit the whole table in view from the frame's field of view (works for any number of parts)
+  const w = cols * cell, d = rows * cell, t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dist = 0.92 * Math.max((w / 2) / (t * camera.aspect), (d / 2 + 20) / t) + d / 2;
+  const dir = new THREE.Vector3(0, 0.78, 0.62).normalize();
+  kit = {groups: groupsK, camera: dir.multiplyScalar(dist).toArray(), target: [0, floor, 0]};
+}
+function showKit(st) {
+  if (!kit) buildKit();
+  for (const {obj} of Object.values(parts)) { obj.visible = false; setGlow(obj, false); setOpacity(obj, 1); }
+  st._forceLabels = [];
+  for (const g of kit.groups) {
+    for (const it of g.show) { it.obj.visible = true; it.obj.position.copy(it.obj.userData.home).add(g.offset); }
+    st._forceLabels.push({at: g.label3d, text: `${g.qty}×`});
+  }
+  st.camera ||= kit.camera; st.target ||= kit.target;
+  st.say ||= "Here is everything you need. " + kit.groups.map(g => `${g.qty} ${g.label}`).join(", ") + ".";
+}
+
+// ---- voice: read each step aloud; listen for "next", "back", "repeat", "show text"
+let voiceOn = false;
+function spoken(st) {
+  if (st.say) return st.say;
+  const lines = (st.do || []).map(d => (typeof d === "string" ? d : d.text).replace(/\*\*/g, "").replace(/→/g, " to "));
+  const warn = (st.checks || []).filter(c => c.bad).map(c => "Careful: " + c.expect);
+  return [`Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. ${st.title || ""}.`, ...lines, ...warn].join(" ");
+}
+function speak() {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(SPEC.steps[step])); u.rate = 0.95; speechSynthesis.speak(u);
+}
+
 function go(i) {
   step = Math.max(0, Math.min(SPEC.steps.length-1, i)); const st = SPEC.steps[step];
+  if (st.kit) { goKit(st); resize(); return; }
   const shown = stepState(step), fresh = new Set(expand(st.add)), hi = new Set([...fresh, ...expand(st.highlight)]);
   anim = [];
   for (const [id, {obj}] of Object.entries(parts)) {
@@ -289,19 +388,46 @@ function go(i) {
     scene.add(ah); extras.push(ah);
     if (f.label) (st._forceLabels ||= []).push({at: [f.at[0]+dir.x*len, f.at[1]+dir.y*len, f.at[2]+dir.z*len], text: f.label, color: f.labelColor || ""});
   }
-  document.getElementById("stepno").textContent = step + 1;
+  document.getElementById("stepno").textContent = step + 1 - (SPEC.steps[0].kit ? 1 : 0);
   document.getElementById("stepname").textContent = st.title || "";
+  // "do": the numbered how-to for this step. **bold** marks pad/part names; {#color} puts a wire-colour dot.
+  const dol = document.getElementById("do"); dol.innerHTML = "";
+  for (const item of st.do || []) {
+    const li = document.createElement("li"), text = typeof item === "string" ? item : item.text;
+    if (item.color) { const w = document.createElement("span"); w.className = "wire"; w.style.background = item.color; li.appendChild(w); }
+    text.split(/(\*\*[^*]+\*\*)/).forEach(part => { if (!part) return;
+      const n = part.startsWith("**") ? document.createElement("b") : document.createTextNode(part.replace(/\*\*/g, ""));
+      if (part.startsWith("**")) n.textContent = part.slice(2, -2); li.appendChild(n); });
+    dol.appendChild(li);
+  }
   const box = document.getElementById("partsbox"), counts = new Map();
   for (const id of fresh) { const p = parts[id].spec, key = p.label || p.id; const c = counts.get(key) || {n:0, p}; c.n += p.qty ?? 1; counts.set(key, c); }
   for (const b of st.bring||[]) counts.set(b.label, {n:b.qty||1, p:{color:b.color||"#8c959f", badges:b.badges}});
+  for (const [k, c] of counts) if (!c.n) counts.delete(k);   // moved parts (qty 0) are not new parts to fetch
   box.innerHTML = counts.size ? [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${p.color||'#8c959f'}"></span><span class="qty">${n}×</span><span>${k}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>` : "")).join("") : '<div class="prow"><span class="qty">✓</span></div>';
   box.style.display = st.hideParts ? "none" : counts.size || step === 0 ? "" : "none";
   document.getElementById("checks").innerHTML = (st.checks||[]).map(c => `<div class="check ${c.ask ? 'ask' : c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${c.expect||""}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
   showMore(st);
   [...dots.children].forEach((d, k) => d.className = "dot" + (k === step ? " on" : k < step ? " done" : ""));
   document.getElementById("prev").disabled = step === 0; document.getElementById("next").disabled = step === SPEC.steps.length-1;
-  if (st.camera) { camFrom = camera.position.clone(); tgtFrom = controls.target.clone(); camTo = new THREE.Vector3(...st.camera); tgtTo = new THREE.Vector3(...(st.target || [0,0,0])); camT0 = performance.now(); }
+  if (st.camera && !go.started) { camera.position.set(...st.camera); controls.target.set(...(st.target || [0,0,0])); camT0 = 0; }
+  else if (st.camera) { camFrom = camera.position.clone(); tgtFrom = controls.target.clone(); camTo = new THREE.Vector3(...st.camera); tgtTo = new THREE.Vector3(...(st.target || [0,0,0])); camT0 = performance.now(); }
+  go.started = true;
   if (!EMBED) location.hash = "step-" + (step + 1);
+  resize(); speak();
+}
+function goKit(st) {
+  anim = []; for (const e of extras) scene.remove(e); extras = [];
+  showKit(st);
+  document.getElementById("stepno").textContent = "";
+  document.getElementById("stepname").textContent = st.title || "What you need";
+  document.getElementById("do").innerHTML = ""; document.getElementById("partsbox").style.display = "none";
+  document.getElementById("checks").innerHTML = ""; showMore(st);
+  [...dots.children].forEach((d, k) => d.className = "dot" + (k === step ? " on" : k < step ? " done" : ""));
+  document.getElementById("prev").disabled = step === 0; document.getElementById("next").disabled = step === SPEC.steps.length-1;
+  if (!go.started) { camera.position.set(...st.camera); controls.target.set(...st.target); camT0 = 0; }
+  else { camFrom = camera.position.clone(); tgtFrom = controls.target.clone(); camTo = new THREE.Vector3(...st.camera); tgtTo = new THREE.Vector3(...st.target); camT0 = performance.now(); }
+  go.started = true; speak();
 }
 // "Why?" panel: plain reason, a metaphor with its mapping, and the detailed read-more text.
 function showMore(st) {
@@ -330,21 +456,55 @@ function showMore(st) {
 }
 let camFrom, camTo, tgtFrom, tgtTo, camT0 = 0;
 document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);
+const textBtn = document.getElementById("textbtn"), voiceBtn = document.getElementById("voice"), micBtn = document.getElementById("mic");
+function setText(on) { document.body.classList.toggle("quiet", !on); textBtn.classList.toggle("on", on); resize(); }
+setText(SPEC.text === true);
+textBtn.onclick = () => setText(document.body.classList.contains("quiet"));
+if (!("speechSynthesis" in window)) voiceBtn.style.display = "none";
+voiceBtn.onclick = () => { voiceOn = !voiceOn; voiceBtn.classList.toggle("on", voiceOn); if (voiceOn) speak(); else speechSynthesis.cancel(); };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) micBtn.style.display = "none";
+let rec = null;
+micBtn.onclick = () => {
+  if (rec) { rec.onend = null; rec.stop(); rec = null; micBtn.classList.remove("on"); return; }
+  rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = SPEC.lang || "en-US";
+  rec.onresult = e => { const t = e.results[e.results.length - 1][0].transcript.toLowerCase();
+    if (/\b(next|done|forward|okay next)\b/.test(t)) go(step + 1);
+    else if (/\b(back|previous|go back)\b/.test(t)) go(step - 1);
+    else if (/\b(repeat|again|what)\b/.test(t)) { voiceOn = true; voiceBtn.classList.add("on"); speak(); }
+    else if (/\b(show text|text)\b/.test(t)) setText(true);
+    else if (/\b(hide text)\b/.test(t)) setText(false); };
+  rec.onerror = () => { micBtn.classList.remove("on"); rec = null; };
+  rec.onend = () => { if (rec) rec.start(); };
+  if (!voiceOn) { voiceOn = true; voiceBtn.classList.add("on"); }
+  rec.start(); micBtn.classList.add("on"); speak();
+};
 addEventListener("keydown", e => { if (e.key === "ArrowRight") go(step+1); if (e.key === "ArrowLeft") go(step-1); });
 camera.position.set(...(SPEC.camera || [150, 140, 190])); controls.target.set(...(SPEC.target || [0,0,0]));
 
 const v = new THREE.Vector3();
 function placeCallouts() {
-  const st = SPEC.steps[step]; let h = "";
+  const st = SPEC.steps[step], placed = []; let h = "";
   for (const c of [...(st.callouts||[]), ...(st._forceLabels||[])]) {
     if (typeof c.at === "string") { parts[c.at].obj.getWorldPosition(v); v.y += c.lift ?? 10; } else v.set(...c.at);
     v.project(camera); if (v.z > 1) continue;
-    const x = (v.x*.5+.5)*app.clientWidth, y = (-v.y*.5+.5)*app.clientHeight;
+    const x = (v.x*.5+.5)*app.clientWidth, y0 = (-v.y*.5+.5)*app.clientHeight, w = 22 + 8 * String(c.text).length;
+    let y = y0;  // nudge up until this label no longer overlaps one already placed
+    for (let k = 0; k < 12; k++) {
+      const hit = placed.find(p => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - y) < 26);
+      if (!hit) break; y = hit.y - 28;
+    }
+    placed.push({x, y, w});
+    if (y < y0 - 4) h += `<div class="leader" style="left:${x}px;top:${y - 6}px;height:${y0 - y}px"></div>`;
     h += `<div class="callout ${c.color||''}" style="left:${x}px;top:${y}px">${c.text}</div>`;
   }
   labels.innerHTML = h;
 }
-function resize() { const w = app.clientWidth, h = app.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+function resize() { const w = app.clientWidth, h = app.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w/h;
+  // keep the model clear of the instructions column on the left: shift the view right on wide frames
+  const textShown = !document.body.classList.contains("quiet") && !(SPEC.steps[step] || {}).kit;
+  if (w > 480 && textShown) camera.setViewOffset(w, h, -Math.round(w * 0.16), 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(app); resize();
 const ease = t => 1 - Math.pow(1 - t, 3);
 function tick(now) {

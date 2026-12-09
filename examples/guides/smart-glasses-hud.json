@@ -1,0 +1,1021 @@
+{
+ "title": "Smart glasses: one-eye display",
+ "project": "smart-glasses",
+ "camera": [
+  110,
+  120,
+  130
+ ],
+ "floor": -12,
+ "forceScale": 60,
+ "features": [
+  "carries_current",
+  "battery_powered",
+  "overhang_or_arm",
+  "printed_or_wooden_parts"
+ ],
+ "parts": [
+  {
+   "id": "breadboard",
+   "label": "Breadboard",
+   "qty": 1,
+   "shape": "box",
+   "size": [
+    82,
+    9,
+    54
+   ],
+   "position": [
+    0,
+    -7.5,
+    0
+   ],
+   "color": "#e9e4d8"
+  },
+  {
+   "id": "esp32",
+   "label": "ESP32-S3 board",
+   "qty": 1,
+   "shape": "board",
+   "size": [
+    63,
+    1.6,
+    26
+   ],
+   "position": [
+    0,
+    -1.5,
+    8
+   ],
+   "color": "#1d4e2b",
+   "text": "ESP32-S3",
+   "pads": [
+    {
+     "name": "3V3",
+     "at": [
+      -26,
+      -10
+     ]
+    },
+    {
+     "name": "GND",
+     "at": [
+      -19,
+      -10
+     ]
+    },
+    {
+     "name": "8",
+     "at": [
+      6,
+      -10
+     ]
+    },
+    {
+     "name": "9",
+     "at": [
+      12,
+      -10
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oled",
+   "label": "0.96\" OLED screen",
+   "qty": 1,
+   "shape": "board",
+   "size": [
+    27,
+    1.6,
+    27
+   ],
+   "position": [
+    0,
+    2,
+    -48
+   ],
+   "color": "#14181f",
+   "text": "HELLO",
+   "pads": [
+    {
+     "name": "VCC",
+     "at": [
+      -6,
+      11
+     ]
+    },
+    {
+     "name": "GND",
+     "at": [
+      -2,
+      11
+     ]
+    },
+    {
+     "name": "SCL",
+     "at": [
+      2,
+      11
+     ]
+    },
+    {
+     "name": "SDA",
+     "at": [
+      6,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lens",
+   "label": "Magnifying lens",
+   "qty": 1,
+   "shape": "disc",
+   "size": [
+    13,
+    2,
+    13
+   ],
+   "position": [
+    0,
+    30,
+    -48
+   ],
+   "color": "#9cc9ff"
+  },
+  {
+   "id": "combiner",
+   "label": "See-through reflector",
+   "qty": 1,
+   "shape": "box",
+   "size": [
+    30,
+    1,
+    30
+   ],
+   "position": [
+    0,
+    58,
+    -48
+   ],
+   "rotation": [
+    0,
+    0,
+    45
+   ],
+   "color": "#b9d4ec"
+  },
+  {
+   "id": "eye",
+   "label": "Your eye",
+   "qty": 0,
+   "shape": "sphere",
+   "size": [
+    7,
+    7,
+    7
+   ],
+   "position": [
+    46,
+    58,
+    -48
+   ],
+   "color": "#f3f4f6"
+  },
+  {
+   "id": "usb",
+   "label": "USB data cable",
+   "qty": 1,
+   "shape": "cylinder",
+   "size": [
+    3,
+    40,
+    3
+   ],
+   "position": [
+    -46,
+    0,
+    8
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "color": "#30363d"
+  },
+  {
+   "id": "glasses",
+   "label": "Glasses or safety glasses",
+   "qty": 1,
+   "shape": "box",
+   "size": [
+    130,
+    6,
+    4
+   ],
+   "position": [
+    0,
+    20,
+    0
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "lens-l",
+   "label": "Glasses or safety glasses",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    52,
+    34,
+    2
+   ],
+   "position": [
+    -30,
+    14,
+    0
+   ],
+   "color": "#c9d7e3"
+  },
+  {
+   "id": "lens-r",
+   "label": "Glasses or safety glasses",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    52,
+    34,
+    2
+   ],
+   "position": [
+    30,
+    14,
+    0
+   ],
+   "color": "#c9d7e3"
+  },
+  {
+   "id": "temple-l",
+   "label": "Glasses or safety glasses",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    4,
+    4,
+    130
+   ],
+   "position": [
+    -64,
+    20,
+    65
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "temple-r",
+   "label": "Glasses or safety glasses",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    4,
+    4,
+    130
+   ],
+   "position": [
+    64,
+    20,
+    65
+   ],
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "bracket",
+   "label": "Bracket (3D-printed or bent strip)",
+   "qty": 1,
+   "shape": "box",
+   "size": [
+    34,
+    3,
+    10
+   ],
+   "position": [
+    50,
+    26,
+    -8
+   ],
+   "color": "#e5534b"
+  },
+  {
+   "id": "oled-m",
+   "label": "0.96\" OLED screen",
+   "qty": 0,
+   "shape": "board",
+   "size": [
+    27,
+    1.6,
+    27
+   ],
+   "position": [
+    66,
+    26,
+    -8
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "color": "#14181f"
+  },
+  {
+   "id": "lens-m",
+   "label": "Magnifying lens",
+   "qty": 0,
+   "shape": "disc",
+   "size": [
+    13,
+    2,
+    13
+   ],
+   "position": [
+    50,
+    26,
+    -8
+   ],
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9cc9ff"
+  },
+  {
+   "id": "combiner-m",
+   "label": "See-through reflector",
+   "qty": 0,
+   "shape": "box",
+   "size": [
+    24,
+    24,
+    1
+   ],
+   "position": [
+    30,
+    26,
+    -8
+   ],
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "color": "#b9d4ec"
+  },
+  {
+   "id": "eye-m",
+   "label": "Your eye",
+   "qty": 0,
+   "shape": "sphere",
+   "size": [
+    7,
+    7,
+    7
+   ],
+   "position": [
+    30,
+    20,
+    16
+   ],
+   "color": "#f3f4f6"
+  },
+  {
+   "id": "powerbank",
+   "label": "USB power bank",
+   "qty": 1,
+   "shape": "battery",
+   "size": [
+    40,
+    14,
+    90
+   ],
+   "position": [
+    -40,
+    -5,
+    150
+   ],
+   "color": "#3b4a6b",
+   "text": "USB"
+  },
+  {
+   "id": "esp32-p",
+   "label": "ESP32-S3 board",
+   "qty": 0,
+   "shape": "board",
+   "size": [
+    63,
+    1.6,
+    26
+   ],
+   "position": [
+    40,
+    -5,
+    150
+   ],
+   "color": "#1d4e2b",
+   "text": "ESP32-S3"
+  },
+  {
+   "id": "ties",
+   "label": "Cable ties",
+   "qty": 4,
+   "shape": "box",
+   "size": [
+    3,
+    1,
+    40
+   ],
+   "position": [
+    64,
+    22,
+    30
+   ],
+   "color": "#e6edf3"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Put the board on the breadboard",
+   "add": [
+    "breadboard",
+    "esp32"
+   ],
+   "camera": [
+    110,
+    120,
+    130
+   ],
+   "target": [
+    0,
+    0,
+    -10
+   ],
+   "do": [
+    "Unplug the USB cable first.",
+    "Press the ESP32-S3 board into the breadboard so it straddles the middle gap.",
+    "Push evenly on both ends until all pins are in."
+   ],
+   "checks": [
+    {
+     "icon": "plug",
+     "expect": "USB unplugged while wiring"
+    }
+   ],
+   "why_topic": "common_ground"
+  },
+  {
+   "title": "Connect the screen with 4 wires",
+   "add": [
+    "oled"
+   ],
+   "highlight": [
+    "esp32"
+   ],
+   "camera": [
+    90,
+    130,
+    110
+   ],
+   "target": [
+    0,
+    0,
+    -24
+   ],
+   "do": [
+    {
+     "text": "Screen **VCC** → board **3V3**",
+     "color": "#d1242f"
+    },
+    {
+     "text": "Screen **GND** → board **GND**",
+     "color": "#1f2328"
+    },
+    {
+     "text": "Screen **SDA** → board pin **8**",
+     "color": "#1f6feb"
+    },
+    {
+     "text": "Screen **SCL** → board pin **9**",
+     "color": "#bf8700"
+    },
+    "Read the labels on your screen: the pin order differs between makers."
+   ],
+   "wires": [
+    {
+     "points": [
+      [
+       -26,
+       1,
+       -2
+      ],
+      [
+       -20,
+       18,
+       -20
+      ],
+      [
+       -6,
+       4,
+       -37
+      ]
+     ],
+     "color": "#d1242f"
+    },
+    {
+     "points": [
+      [
+       -19,
+       1,
+       -2
+      ],
+      [
+       -12,
+       15,
+       -20
+      ],
+      [
+       -2,
+       4,
+       -37
+      ]
+     ],
+     "color": "#1f2328"
+    },
+    {
+     "points": [
+      [
+       6,
+       1,
+       -2
+      ],
+      [
+       8,
+       15,
+       -20
+      ],
+      [
+       6,
+       4,
+       -37
+      ]
+     ],
+     "color": "#1f6feb"
+    },
+    {
+     "points": [
+      [
+       12,
+       1,
+       -2
+      ],
+      [
+       10,
+       18,
+       -20
+      ],
+      [
+       2,
+       4,
+       -37
+      ]
+     ],
+     "color": "#bf8700"
+    }
+   ],
+   "callouts": [
+    {
+     "at": [
+      -26,
+      4,
+      -2
+     ],
+     "text": "3V3",
+     "color": "red"
+    },
+    {
+     "at": [
+      -19,
+      4,
+      -2
+     ],
+     "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": [
+      6,
+      4,
+      -2
+     ],
+     "text": "8",
+     "color": "blue"
+    },
+    {
+     "at": [
+      12,
+      4,
+      -2
+     ],
+     "text": "9",
+     "color": "yellow"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "3V3, not 5V"
+    },
+    {
+     "icon": "eye",
+     "expect": "Pins 8 and 9 are free on your board",
+     "ask": true
+    }
+   ],
+   "why_topic": "pull_up_resistor"
+  },
+  {
+   "title": "Load the test program",
+   "add": [
+    "usb"
+   ],
+   "highlight": [
+    "oled"
+   ],
+   "camera": [
+    60,
+    140,
+    90
+   ],
+   "target": [
+    0,
+    0,
+    -30
+   ],
+   "do": [
+    "Plug the USB cable into the board and your computer.",
+    "Ask Sunday for the screen test program and press Upload in Arduino IDE.",
+    "The screen shows **HELLO**. Nothing? Check the 4 wires."
+   ],
+   "checks": [
+    {
+     "icon": "usb",
+     "expect": "USB data cable (not charge-only)"
+    }
+   ]
+  },
+  {
+   "title": "Find the focus with the lens",
+   "add": [
+    "lens"
+   ],
+   "highlight": [
+    "lens"
+   ],
+   "camera": [
+    120,
+    70,
+    40
+   ],
+   "target": [
+    0,
+    30,
+    -48
+   ],
+   "do": [
+    "Hold the lens above the screen.",
+    "Move it up and down until HELLO looks sharp from where your eye will be.",
+    "Note that distance: the bracket must keep it."
+   ],
+   "wires": [
+    {
+     "points": [
+      [
+       0,
+       4,
+       -48
+      ],
+      [
+       0,
+       29,
+       -48
+      ]
+     ],
+     "color": "#f5d90a"
+    }
+   ]
+  },
+  {
+   "title": "Add the see-through reflector",
+   "add": [
+    "combiner",
+    "eye"
+   ],
+   "highlight": [
+    "combiner"
+   ],
+   "camera": [
+    140,
+    80,
+    30
+   ],
+   "target": [
+    10,
+    40,
+    -48
+   ],
+   "do": [
+    "Hold the reflector above the lens, tilted at 45°.",
+    "Look into it from the side: you see HELLO floating while still seeing through it.",
+    "If the text is backwards, Sunday flips it in the program."
+   ],
+   "wires": [
+    {
+     "points": [
+      [
+       0,
+       4,
+       -48
+      ],
+      [
+       0,
+       31,
+       -48
+      ],
+      [
+       0,
+       58,
+       -48
+      ],
+      [
+       40,
+       58,
+       -48
+      ]
+     ],
+     "color": "#f5d90a"
+    }
+   ],
+   "callouts": [
+    {
+     "at": "combiner",
+     "text": "45°",
+     "lift": 18
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Low brightness, seated while testing"
+    }
+   ]
+  },
+  {
+   "title": "Mount it on the glasses",
+   "remove": [
+    "breadboard",
+    "esp32",
+    "oled",
+    "lens",
+    "combiner",
+    "eye",
+    "usb"
+   ],
+   "add": [
+    "glasses",
+    "lens-l",
+    "lens-r",
+    "temple-l",
+    "temple-r",
+    "bracket",
+    "oled-m",
+    "lens-m",
+    "combiner-m",
+    "eye-m",
+    "ties"
+   ],
+   "highlight": [
+    "bracket",
+    "oled-m",
+    "lens-m",
+    "combiner-m"
+   ],
+   "camera": [
+    210,
+    120,
+    -170
+   ],
+   "target": [
+    20,
+    18,
+    20
+   ],
+   "explode": [
+    60,
+    30,
+    0
+   ],
+   "do": [
+    "Tie the bracket to the right arm of the glasses with cable ties.",
+    "Fix the screen at the outer end and the lens in the middle, at the distance you found.",
+    "Put the reflector in front of the right lens at 45°, at the top corner, out of your main view."
+   ],
+   "wires": [
+    {
+     "points": [
+      [
+       64,
+       26,
+       -8
+      ],
+      [
+       50,
+       26,
+       -8
+      ],
+      [
+       30,
+       26,
+       -8
+      ],
+      [
+       30,
+       21,
+       12
+      ]
+     ],
+     "color": "#f5d90a"
+    }
+   ]
+  },
+  {
+   "title": "Power it from the power bank",
+   "add": [
+    "powerbank",
+    "esp32-p"
+   ],
+   "camera": [
+    180,
+    140,
+    260
+   ],
+   "target": [
+    20,
+    10,
+    80
+   ],
+   "do": [
+    "Keep the board and power bank in your pocket.",
+    "Run the 4 screen wires along the glasses arm to the board.",
+    "Plug the board into the power bank."
+   ],
+   "wires": [
+    {
+     "points": [
+      [
+       64,
+       24,
+       10
+      ],
+      [
+       64,
+       20,
+       90
+      ],
+      [
+       50,
+       0,
+       140
+      ],
+      [
+       40,
+       -3,
+       140
+      ]
+     ],
+     "color": "#8c959f"
+    },
+    {
+     "points": [
+      [
+       -20,
+       -3,
+       150
+      ],
+      [
+       10,
+       -3,
+       150
+      ]
+     ],
+     "color": "#30363d"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "battery",
+     "expect": "Runs about 20–48 h"
+    },
+    {
+     "icon": "eye",
+     "expect": "Never wear it while driving or walking",
+     "bad": true
+    }
+   ]
+  },
+  {
+   "title": "Check: will the bracket hold?",
+   "physics": true,
+   "highlight": [
+    "bracket",
+    "oled-m"
+   ],
+   "camera": [
+    150,
+    70,
+    -110
+   ],
+   "target": [
+    50,
+    24,
+    -8
+   ],
+   "forces": [
+    {
+     "at": [
+      66,
+      26,
+      -8
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "newtons": 0.45,
+     "color": "#dc2626",
+     "label": "0.08–0.45 N"
+    }
+   ],
+   "forceScale": 60,
+   "checks": [
+    {
+     "icon": "calc",
+     "expect": "40–228× stronger than needed"
+    },
+    {
+     "icon": "calc",
+     "expect": "Bends under 0.07 mm"
+    },
+    {
+     "icon": "eye",
+     "expect": "Weights are estimates",
+     "bad": true
+    }
+   ],
+   "why_topic": "cantilever",
+   "more": "The bracket is a cantilever: held at the glasses arm, loaded by the screen and lens at the end.\nLoad: 8–15 g of parts, times 3 for bumps = 0.08–0.45 N (ESTIMATED).\nArm 30 mm, section 10 × 3 mm, printed PLA Pro across layers: E = 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6, Z direction).\nσ = M·c/I gives a safety factor of 40.6–228 and a tip deflection of 0.012–0.068 mm: the bracket is nowhere near its limit. Label ESTIMATED until the parts are weighed."
+  },
+  {
+   "title": "Check: how long will it run?",
+   "physics": true,
+   "highlight": [
+    "powerbank"
+   ],
+   "camera": [
+    120,
+    120,
+    260
+   ],
+   "target": [
+    0,
+    0,
+    150
+   ],
+   "checks": [
+    {
+     "icon": "battery",
+     "expect": "About 20–48 hours"
+    },
+    {
+     "icon": "eye",
+     "expect": "Power draw is an estimate",
+     "bad": true
+    }
+   ],
+   "why_topic": "battery_runtime",
+   "more": "Runtime = usable energy ÷ average power.\nPower bank 15–18.5 Wh (a typical 5000 mAh bank, ESTIMATED), 80–90 % usable after conversion losses.\nESP32-S3 + OLED showing text: 0.35–0.6 W (ESTIMATED; Wi-Fi or Bluetooth on raises it).\nRuntime 20–47.6 h. The 0.8 m of jumper wire loses 0.011–0.032 V at 50–150 mA: negligible."
+  }
+ ]
+}

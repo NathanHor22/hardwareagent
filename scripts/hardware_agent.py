@@ -248,7 +248,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.14.1", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.15.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -1033,7 +1033,7 @@ class HardwareAgent:
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
     def render_assembly_guide(self, spec, output_dir="", layout="page", height=560, project="", bom=None, allow_unchecked=False,
-                              confirm_features=False):
+                              confirm_features=False, open_in_browser=False):
         """Write a wordless step-by-step 3D assembly guide (single HTML file).
 
         Physics gate: features are inferred from the spec (and bom), and every required check must be in
@@ -1066,6 +1066,13 @@ class HardwareAgent:
             result["why_topics_not_found"] = why_missing
         result["physics"] = {k: cov[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
         result["status"] = "RENDERED_UNCHECKED" if cov["missing"] else ("RENDERED_WITH_FAILURES" if cov["failing"] else "RENDERED")
+        if open_in_browser:
+            import webbrowser
+            page = result["path"]
+            if layout == "embed":  # a full-window copy reads better in a browser tab
+                page = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, "page", height)["path"]
+            result["opened"] = bool(webbrowser.open(Path(page).resolve().as_uri()))
+            result["opened_path"] = page
         return result
 
     # ---- mechanics (worst-case statics, beams, gyroscopic and bearing loads)

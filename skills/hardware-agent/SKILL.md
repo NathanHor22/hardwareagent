@@ -43,6 +43,14 @@ When the user wants to build, assemble, wire or put something together, **lead w
 2. Call `get_assembly_guide_example` once to see the spec format. Then write a spec for this build:
    - parts as simple 3D shapes at their real positions (mm, front = -z)
    - one step per action, adding 1–4 parts
+   - the guide opens with a **parts page** (every part laid out with its count, LEGO style) automatically; give every real part a `qty` and markers (an eye, a hand) `qty: 0`
+   - it is **voice-first**: 🔊 reads each step (title + `do` lines + warnings), 🎙 listens for "next / back / repeat", and text stays hidden until the user taps **Aa**. Write `do` lines so they sound right read aloud; use `say` on a step to override the spoken text
+   - **no text walkthrough in chat**: one line plus the guide. Code (Arduino sketches etc.) goes in the step's `more` or comes only when asked
+   - Codex and terminals: `render_assembly_guide(..., open_in_browser=True)`
+   - **titles are instructions**: "Attach the camera", "Screw on the 4 motors", never a noun like "Camera + video"
+   - **`do`: 2–5 short numbered actions per build step** saying what goes where and how (screw, solder, plug, push). Name pads in **bold** exactly as printed on the board; give wires their colour: `{"text": "Camera yellow wire → **CAM** pad", "color": "#bf8700"}`
+   - **plain words on chips and titles**: "No propellers on", not "props off"; "Install the firmware ("flash")", not "flash". Jargon is allowed only inside a `do` line that explains it. `render_assembly_guide` returns `plain_language` warnings: fix every one before showing the guide
+   - no disclaimers on the model; put caveats in the step's `more`
    - wires coloured by function (red +, black GND, yellow video/signal)
    - spin arrows, callouts with pad and pin names, and check icons with expected values
 3. Call `render_assembly_guide`. **Show it inside the chat whenever the host can render HTML.**

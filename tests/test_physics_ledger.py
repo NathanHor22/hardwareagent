@@ -81,7 +81,7 @@ class LedgerGateTests(unittest.TestCase):
         self.assertEqual('RENDERED', ok['status'])
         self.assertTrue(ok['physics']['waived'])
         html = Path(ok['path']).read_text(encoding='utf-8')
-        self.assertIn('waived: ', html)
+        self.assertNotIn('waived: ', html)  # recorded in the result, not cluttering the model
 
     def test_allow_unchecked_puts_red_chips_on_every_step(self):
         out = self.agent.render_assembly_guide(shelf_spec(), self.tmp.name, project='draft', allow_unchecked=True)

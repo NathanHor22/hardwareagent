@@ -1,5 +1,5 @@
 {
-  "release": "0.14.1",
+  "release": "0.15.0",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "6da4b854013656eeaafc4d86ee974e3041552e308577f6f3a69ceafb1d2ba08e",
+      "sha256": "7bb9fa81943d3ce16f14365439ce35d6d348ab2a3aa6948d7602bde5c167a173",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "34b575d2247a33947607af7d229d068570150ba5cf72575f03d4eac6f399a5c7",
+      "sha256": "7586ef6b70d37cd7ee8da73b33d9bc6e913fd89bb9efde717c4b555aea899d69",
       "bytes": 1177
     },
     {
@@ -284,8 +284,13 @@
     },
     {
       "path": "examples/guides/mini-fpv-3in.json",
-      "sha256": "1834f87d482bccc48eb7d0d8c1cd23952768bcf1d1d71ac01da0fafe4b62ffdb",
-      "bytes": 28203
+      "sha256": "c6bf25509c168e26ce743bb2467b8937737d306e9a12effb6e5ab3dab56e57f2",
+      "bytes": 31942
+    },
+    {
+      "path": "examples/guides/smart-glasses-hud.json",
+      "sha256": "338c20beafd82ac694bd36744b1357d862e213fac37ee8f98457de5ab7d39a39",
+      "bytes": 14114
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -334,7 +339,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "f1ded5b3da6016bace25d9c25705dc4c4c84044b0cec1eb28cb6f95c5c7d21e4",
+      "sha256": "226828e1094fe41e33f569112b5419cc218f5d165f13235bac0f109d2e7304b2",
       "bytes": 909
     },
     {
@@ -429,7 +434,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "198d804535c42bdee19488980b515e8981f51b65ffb74900e24d6f4edd7dd8a5",
+      "sha256": "d8a5836eb2f10a8a0928d75bdfa4d8799492c21e34aa4ed36b493dc944c68c19",
       "bytes": 6779
     },
     {
@@ -444,8 +449,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "408dca1bd2850027220a2885360cc2ab2875e4413e0e37f895d2b2508ea16b86",
-      "bytes": 26397
+      "sha256": "275f46dd1072cfb2c757ee4dc5fc6ed3ed56e627de5222282871e34280d19595",
+      "bytes": 38129
     },
     {
       "path": "scripts/bench_camera.py",
@@ -484,13 +489,13 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "4ee53b69ab71109cc98846084e5496a954d5448c063740504a034e0cc803d5e8",
-      "bytes": 72816
+      "sha256": "c327b53f7aad410909674ee25515011c12904c5180cbd6c43dea74890a010b31",
+      "bytes": 73266
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "1d51b253b82e88d5b14d22d62adc771d3840057ba682b8e829897711843833d3",
-      "bytes": 35813
+      "sha256": "fb8b54d1aafbf701e17475117d67f57aa53999ff8e982dd3013388c32fb13f9b",
+      "bytes": 37024
     },
     {
       "path": "scripts/mechanics.py",
@@ -499,8 +504,8 @@
     },
     {
       "path": "scripts/physics_ledger.py",
-      "sha256": "ba959a6018e43cefafdbd07e7bc50d9cda62d8958c29c1acd32d02e3190df180",
-      "bytes": 16240
+      "sha256": "faa5e5680d1874666434fb09baffdfd996bf9d1c2a34ce4ba9ec4ff86fddc0d6",
+      "bytes": 16233
     },
     {
       "path": "scripts/rebuild_index.py",
@@ -514,8 +519,8 @@
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "3f169a1d4079098ca2c644e1acae14e6d95033ce96c5b0cd5b07408d6de846d2",
-      "bytes": 23748
+      "sha256": "369f10397ba39e97d77f25e72f580fe48d6819e9d55fb7fee5041f0583abdeab",
+      "bytes": 25146
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -574,8 +579,8 @@
     },
     {
       "path": "tests/test_assembly_guide.py",
-      "sha256": "5427c64d91fe0af2272c25b9170732b760b8382794ae192edb60e73676bee323",
-      "bytes": 2722
+      "sha256": "70ff3093c9e2a7c0aff06c73bc8ff672fda5ee245280c925962793c547c7a434",
+      "bytes": 4091
     },
     {
       "path": "tests/test_bench_session.py",
@@ -639,8 +644,8 @@
     },
     {
       "path": "tests/test_physics_ledger.py",
-      "sha256": "cbec81fec708d6a0e56abbccc2d7a602c669e8665315a4b5c72bdc166390fca1",
-      "bytes": 6273
+      "sha256": "44f0bd589ddd84d80c00b187274245103e02aac09d8fd94f775e0fb8d93be350",
+      "bytes": 6328
     },
     {
       "path": "tests/test_session_camera.py",
@@ -659,8 +664,8 @@
     },
     {
       "path": "validation.md",
-      "sha256": "85a614806c04c1e8d970f8e769fa7aacb0bb9d4a3db66e3f65e7291de6a4d737",
-      "bytes": 15222
+      "sha256": "be4bd6e9dcc746725e9c81d8517ca811120df044c81eb60131b7f1c558179b91",
+      "bytes": 16931
     }
   ]
 }

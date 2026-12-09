@@ -26,8 +26,14 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.14.1",
+    "hardware-agent", version="0.15.0",
     instructions=(
+        "BUILD REQUESTS ARE VISUAL, NEVER A TEXT WALKTHROUGH. When the user asks how to build, make, assemble or wire anything "
+        "(smart glasses, a drone, a robot, a shelf...), call render_assembly_guide with a full spec: every part as a 3D shape, "
+        "one action per step with plain 'do' lines and wires coloured by function. The guide opens with a parts page and reads "
+        "each step aloud; text is hidden unless the user taps Aa. Show it inline when the host can render HTML; otherwise pass "
+        "open_in_browser=True (Codex, terminals). Reply with ONE line. Code, sketches and long explanations go in the step's "
+        "'more' or come only when asked. Gate every part with require_part_sheet and run the physics checks first. "
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "
         "Evidence summaries distinguish source origin/access from independently checked claims; provisional entries need further research. "
@@ -407,12 +413,13 @@ def plan_power_sequence(rails: list[dict], signals: list[dict] | None = None, lo
 
 @server.tool()
 def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page", height: int = 560, project: str = "",
-                          bom: list | None = None, allow_unchecked: bool = False, confirm_features: bool = False) -> dict:
+                          bom: list | None = None, allow_unchecked: bool = False, confirm_features: bool = False,
+                          open_in_browser: bool = False) -> dict:
     """Build a wordless, LEGO-style 3D step-by-step assembly guide (one HTML file with a three.js viewer).
 
     Use this FIRST whenever the user asks how to build or assemble something: show the guide, not a text walkthrough.
     spec = {title, note?, camera?, parts:[{id, group?, label, qty?, shape, size, position, rotation, color, badges?, pads?, text?}],
-            steps:[{title, add:[ids|groups], highlight?, explode?, wires?:[{points,color}], spins?:[{at,dir:cw|ccw}],
+            steps:[{title (an instruction: 'Attach the camera'), do:[2-5 short actions, '**PAD**' bold, {text,color} for wires], add:[ids|groups], highlight?, explode?, wires?:[{points,color}], spins?:[{at,dir:cw|ccw}],
                     callouts?:[{at:id|[x,y,z], text, color?}], checks?:[{icon, expect, bad?}], bring?, camera?, target?, more?,
                     why_topic? (a list_explanations topic: fills the step's "Why?" panel with plain / metaphor tabs)}]}.
     Units mm, y up, front = -z. Numbers on callouts must come from part sheets or tools. Call get_assembly_guide_example for a full worked spec.
@@ -424,9 +431,11 @@ def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page"
     project's ledger (physics_check / analyze_multirotor with the same project, or waive_physics_check). Otherwise returns
     BLOCKED_PHYSICS_UNCHECKED with what to run. confirm_features=True renders one step with the inferred features marked
     on the model and the questions to ask, for the user to confirm first. allow_unchecked=True (only if the user wants a
-    draft) renders with red "unchecked" chips on every step.
+    draft) renders with red "unchecked" chips on every step. open_in_browser=True opens the page for the user (use it in
+    Codex and terminal hosts that cannot show HTML inline). The guide starts with a LEGO-style parts page, speaks each step
+    (🔊), listens for "next / back / repeat" (🎙), and hides text unless Aa is tapped.
     """
-    return agent.render_assembly_guide(spec, output_dir, layout, height, project, bom, allow_unchecked, confirm_features)
+    return agent.render_assembly_guide(spec, output_dir, layout, height, project, bom, allow_unchecked, confirm_features, open_in_browser)
 
 
 @server.tool()

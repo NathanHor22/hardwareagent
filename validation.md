@@ -1,5 +1,19 @@
 # Sunday verification
 
+## v0.15 (9 December 2026)
+
+- Build guides are voice-first:
+  - They open with a LEGO-style parts page: one of each part on the table with its count, with the camera fitted to any number of parts.
+  - 🔊 reads each step aloud (title, how-to lines, warnings), and 🎙 listens for "next", "back", "repeat" and "show text" (Web Speech API, where the browser supports it).
+  - Text is hidden until the user taps Aa.
+- Steps carry `do` lines (2–5 actions, **bold** pad names, wire-colour dots), and titles are instructions. The constant disclaimer was removed.
+- Labels avoid each other and are drawn above the panels. The view shifts right only while text is shown. Parts moved between steps (qty 0) no longer show as 0×. The first step's camera is set directly instead of animating in.
+- `plain_language` lint returned by `validate_spec` and `render_assembly_guide`: it flags jargon in titles and chips that no `do` line explains, and build steps without a how-to.
+- The MCP server instructions now require a guide (not a text walkthrough) for every build request. `render_assembly_guide(open_in_browser=True)` opens the guide for hosts like Codex that can't show HTML inline.
+- New example: smart glasses, one-eye display (ESP32-S3 + 0.96" OLED + lens + reflector). It passed the physics gate: bracket cantilever using PLA Pro sheet values (SF 40–228, deflection ≤ 0.07 mm), power bank runtime 20–48 h, and jumper wire drop ≤ 0.032 V. All are ESTIMATED where the parts are not yet confirmed. Three non-applicable checks were waived with reasons.
+- FPV example rewritten in plain language. Waived checks no longer add chips to every step.
+- 198 unit tests and all three MCP smoke programs passed.
+
 ## v0.14 (9 December 2026)
 
 - 20 new library sheets, each fetched from the official PDF and passed through the citation checker (pdf hash stamped in each sheet):

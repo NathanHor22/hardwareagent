@@ -1,6 +1,5 @@
 {
  "title": "Mini FPV 3-inch toothpick",
- "note": "Representative geometry. Pads: match your flight controller's wiring diagram.",
  "camera": [
   150,
   140,
@@ -771,7 +770,7 @@
  ],
  "steps": [
   {
-   "title": "Frame",
+   "title": "Put the frame together",
    "add": [
     "frame"
    ],
@@ -790,10 +789,15 @@
      "text": "▲ FRONT"
     }
    ],
-   "more": "Screw the frame together. Leave the top plate off until the electronics are tested."
+   "more": "Screw the frame together. Leave the top plate off until the electronics are tested.\nShapes are simplified. Pad positions differ between flight boards: check your board's wiring picture.",
+   "do": [
+    "Lay the two arms in a cross, **▲ FRONT** arrow pointing away from you.",
+    "Place the bottom plate on top.",
+    "Screw the plate to the arms with the short frame screws. Snug, not crushed."
+   ]
   },
   {
-   "title": "Motors",
+   "title": "Screw on the 4 motors",
    "add": [
     "motors"
    ],
@@ -822,13 +826,18 @@
    "checks": [
     {
      "icon": "eye",
-     "expect": "screw tip clear of coils"
+     "expect": "Screws must not touch the copper coils"
     }
    ],
-   "more": "Motor numbers follow Betaflight's Quad X layout: M1 rear-right, M2 front-right, M3 rear-left, M4 front-left. A screw that is too long touches the windings and shorts the motor."
+   "more": "Motor numbers follow Betaflight's Quad X layout: M1 rear-right, M2 front-right, M3 rear-left, M4 front-left. A screw that is too long touches the windings and shorts the motor.",
+   "do": [
+    "Put one motor at the end of each arm, wires pointing to the middle.",
+    "Screw each motor on from under the arm with its short screws.",
+    "Use the numbers on the model: **M1** back-right, **M2** front-right, **M3** back-left, **M4** front-left."
+   ]
   },
   {
-   "title": "Flight controller",
+   "title": "Mount the flight board",
    "add": [
     "standoffs",
     "fc"
@@ -853,10 +862,16 @@
      "text": "▲ arrow → FRONT"
     }
    ],
-   "more": "Mount the AIO board on its soft grommets with the arrow forward. If it must face another way, set Board orientation in Betaflight."
+   "more": "Mount the AIO board on its soft grommets with the arrow forward. If it must face another way, set Board orientation in Betaflight.",
+   "do": [
+    "Screw the 4 posts into the middle of the frame.",
+    "Put the soft rubber rings on the posts.",
+    "Press the flight board onto the posts, its **arrow pointing FRONT**.",
+    "Add the nuts finger-tight."
+   ]
   },
   {
-   "title": "Motor wires",
+   "title": "Solder the motor wires",
    "highlight": [
     "fc"
    ],
@@ -1204,14 +1219,20 @@
    "checks": [
     {
      "icon": "temp",
-     "expect": "350 °C · flux · tin pads"
+     "expect": "Iron 350 °C, flux, pre-tin the pads"
     }
    ],
    "more": "Cut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram.",
-   "why_topic": "common_ground"
+   "why_topic": "common_ground",
+   "do": [
+    "Heat the iron to 350 °C. Add a little solder to every motor pad first.",
+    "Cut each motor's 3 wires so they just reach its corner of the board.",
+    "Solder the 3 wires of **M1** to the 3 pads marked M1. Repeat for M2, M3, M4.",
+    "Any order within the 3 wires is fine: spin direction is set later in software."
+   ]
   },
   {
-   "title": "Battery lead",
+   "title": "Solder the battery plug",
    "add": [
     "cap",
     "xt30"
@@ -1301,19 +1322,31 @@
    "checks": [
     {
      "icon": "temp",
-     "expect": "400 °C"
+     "expect": "Iron 400 °C for the big pads"
     },
     {
      "icon": "plug",
-     "expect": "+ ↔ − swapped",
+     "expect": "Red and black swapped = burnt board",
      "bad": true
     }
    ],
    "more": "Red to BAT+, black to GND. Solder the capacitor across the same two pads; its stripe marks the negative leg, which goes to GND. Skip the capacitor if your board already has one.",
-   "why_topic": "decoupling_capacitor"
+   "why_topic": "decoupling_capacitor",
+   "do": [
+    {
+     "text": "Red wire → **BAT+** pad.",
+     "color": "#d1242f"
+    },
+    {
+     "text": "Black wire → **GND** pad.",
+     "color": "#1f2328"
+    },
+    "Solder the capacitor's legs to the same two pads: striped leg → **GND**.",
+    "Iron to 400 °C here: these pads are big and need more heat."
+   ]
   },
   {
-   "title": "Camera + video",
+   "title": "Attach the camera and video transmitter",
    "add": [
     "camera",
     "vtx",
@@ -1434,9 +1467,9 @@
    "callouts": [
     {
      "at": [
-      -8,
-      11.9,
-      -11.5
+      -10,
+      11,
+      -14
      ],
      "text": "CAM",
      "color": "yellow"
@@ -1444,7 +1477,7 @@
     {
      "at": [
       -3,
-      14.9,
+      24,
       -11.5
      ],
      "text": "5V",
@@ -1452,17 +1485,17 @@
     },
     {
      "at": [
-      3,
-      11.9,
-      -11.5
+      4,
+      11,
+      -14
      ],
      "text": "VTX",
      "color": "yellow"
     },
     {
      "at": [
-      8,
-      14.9,
+      9,
+      24,
       -11.5
      ],
      "text": "9V",
@@ -1486,14 +1519,30 @@
    "checks": [
     {
      "icon": "radio",
-     "expect": "VTX powered without antenna",
+     "expect": "Power on without antenna = burnt transmitter",
      "bad": true
     }
    ],
-   "more": "Camera video → CAM, camera power → 5V, ground → GND. VTX video in → VTX pad, VTX power → 9V (check its input range), SmartAudio/Tramp → a free UART TX. Check your camera and VTX voltage ranges against the pads you pick. Never power the VTX without its antenna."
+   "more": "Camera video → CAM, camera power → 5V, ground → GND. VTX video in → VTX pad, VTX power → 9V (check its input range), SmartAudio/Tramp → a free UART TX. Check your camera and VTX voltage ranges against the pads you pick. Never power the VTX without its antenna.",
+   "do": [
+    "Push the camera into the front mount and tilt it up 20–30°.",
+    {
+     "text": "Camera yellow (video) wire → **CAM** pad.",
+     "color": "#bf8700"
+    },
+    {
+     "text": "Camera red → **5V**, camera black → **GND**.",
+     "color": "#d1242f"
+    },
+    {
+     "text": "Video transmitter (VTX) yellow → **VTX** pad, red → **9V**, black → **GND**.",
+     "color": "#bf8700"
+    },
+    "Screw the antenna onto the video transmitter now, before any power."
+   ]
   },
   {
-   "title": "Short test",
+   "title": "Test for shorts before the first battery",
    "highlight": [
     "fc"
    ],
@@ -1525,21 +1574,27 @@
    "checks": [
     {
      "icon": "props-off",
-     "expect": "props OFF"
+     "expect": "No propellers on"
     },
     {
      "icon": "multimeter",
-     "expect": "BAT+ ↔ GND: no beep"
+     "expect": "BAT+ to GND: no beep"
     },
     {
      "icon": "smoke",
-     "expect": "1st power via smoke stopper"
+     "expect": "First power through a smoke stopper"
     }
    ],
-   "more": "Continuity mode: a beep between BAT+ and GND means a short — find it before plugging in a battery. First power-up through a smoke stopper; expect beeps, no smoke, nothing hot."
+   "more": "Continuity mode: a beep between BAT+ and GND means a short — find it before plugging in a battery. First power-up through a smoke stopper; expect beeps, no smoke, nothing hot.",
+   "do": [
+    "Propellers must not be on.",
+    "Set the multimeter to the beep (continuity) mode.",
+    "Touch one probe to **BAT+**, the other to **GND**. It must NOT beep.",
+    "First power-up: plug the battery in through a smoke stopper (a fuse plug that limits current)."
+   ]
   },
   {
-   "title": "Betaflight",
+   "title": "Set up the flight software",
    "spins": [
     {
      "at": [
@@ -1610,21 +1665,28 @@
    "checks": [
     {
      "icon": "props-off",
-     "expect": "props OFF"
+     "expect": "No propellers on"
     },
     {
      "icon": "usb",
-     "expect": "flash · calibrate"
+     "expect": "USB-C to computer"
     },
     {
      "icon": "radio",
-     "expect": "bind ELRS"
+     "expect": "Radio paired with the drone"
     }
    ],
-   "more": "Flash your board's firmware → calibrate accelerometer → Ports: receiver = Serial RX, VTX UART = SmartAudio/Tramp → Receiver CRSF, DShot300 → bind → Modes: ARM, ANGLE, BEEPER, turtle → Motors tab: each motor spins in its arrow's direction (props off) → VTX table, start 25 mW → calibrate voltage → failsafe test. Arrows show Betaflight's default (props in); props-out reverses all four — set it in Betaflight and match the props. Verify against the diagram in Betaflight's Motors tab."
+   "more": "Flash your board's firmware → calibrate accelerometer → Ports: receiver = Serial RX, VTX UART = SmartAudio/Tramp → Receiver CRSF, DShot300 → bind → Modes: ARM, ANGLE, BEEPER, turtle → Motors tab: each motor spins in its arrow's direction (props off) → VTX table, start 25 mW → calibrate voltage → failsafe test. Arrows show Betaflight's default (props in); props-out reverses all four — set it in Betaflight and match the props. Verify against the diagram in Betaflight's Motors tab.",
+   "do": [
+    "Propellers off. Plug the drone into a computer with the USB-C cable.",
+    "Open Betaflight Configurator and install the firmware for your board (\"flash\").",
+    "With the drone sitting flat, press **Calibrate Accelerometer** to set level.",
+    "Pair your radio with the drone's receiver (\"bind\", ExpressLRS / ELRS).",
+    "Motors tab: spin each motor and check it turns the way its arrow shows."
+   ]
   },
   {
-   "title": "Top plate + battery",
+   "title": "Fit the top plate and battery",
    "add": [
     "top",
     "battery",
@@ -1638,13 +1700,18 @@
    "checks": [
     {
      "icon": "fire",
-     "expect": "charge in LiPo bag"
+     "expect": "Charge batteries in a fireproof bag"
     }
    ],
-   "more": "Fit the top plate, then the battery with its strap. Always charge LiPos in a fire bag and never unattended."
+   "more": "Fit the top plate, then the battery with its strap. Always charge LiPos in a fire bag and never unattended.",
+   "do": [
+    "Screw the top plate onto the posts.",
+    "Slide the battery strap under the top plate.",
+    "Put the battery on top and pull the strap tight. Plug in only when ready to fly."
+   ]
   },
   {
-   "title": "Props",
+   "title": "Put the propellers on",
    "add": [
     "props"
    ],
@@ -1695,13 +1762,18 @@
    "checks": [
     {
      "icon": "eye",
-     "expect": "prop pitch matches arrow"
+     "expect": "Propeller curve matches the arrow"
     }
    ],
-   "more": "Each prop must match its motor's spin direction. Tighten the nuts. Props go on last, only after the motor test."
+   "more": "Each prop must match its motor's spin direction. Tighten the nuts. Props go on last, only after the motor test.",
+   "do": [
+    "Each propeller has a direction: match its curve to the spin arrow on that motor.",
+    "Push it onto the motor shaft.",
+    "Tighten the nut firmly."
+   ]
   },
   {
-   "title": "Video on phone",
+   "title": "See the camera on your phone",
    "add": [
     "phonekit"
    ],
@@ -1718,10 +1790,15 @@
    "checks": [
     {
      "icon": "phone",
-     "expect": "scan · R1 · 25 mW"
+     "expect": "Picture shows on the phone"
     }
    ],
-   "more": "Plug the OTG receiver into the phone, open its app and scan to the VTX channel. You should see the camera image with the OSD overlay. Mostly Android; iPhone support is limited."
+   "more": "Plug the OTG receiver into the phone, open its app and scan to the VTX channel. You should see the camera image with the OSD overlay. Mostly Android; iPhone support is limited.",
+   "do": [
+    "Plug the small video receiver into your phone.",
+    "Open its app and press scan until the camera picture appears.",
+    "Start on the lowest power setting (25 mW)."
+   ]
   },
   {
    "title": "First hover",
@@ -1733,22 +1810,28 @@
    "checks": [
     {
      "icon": "hover",
-     "expect": "1 m · 30 s · ANGLE"
+     "expect": "1 m high for 30 s"
     },
     {
      "icon": "temp",
-     "expect": "motors cool"
+     "expect": "Motors only warm"
     },
     {
      "icon": "battery",
-     "expect": "land at 3.5 V/cell"
+     "expect": "Land at 3.5 V per cell"
     }
    ],
-   "more": "Open field, nobody nearby, ANGLE mode. Hover 1 m for 30 s, land, touch the motors. Hot motors or a twitchy sound: stop and check before flying again. Store batteries at about 3.8 V per cell."
+   "more": "Open field, nobody nearby, ANGLE mode. Hover 1 m for 30 s, land, touch the motors. Hot motors or a twitchy sound: stop and check before flying again. Store batteries at about 3.8 V per cell.",
+   "do": [
+    "Go to an open field with nobody nearby.",
+    "Take off gently and hold about 1 m high for 30 seconds.",
+    "Land, unplug the battery, and touch the motors: they should be only warm.",
+    "Land when the battery reads 3.5 V per cell."
+   ]
   },
   {
    "physics": true,
-   "title": "Physics · hover equilibrium",
+   "title": "Check: can it hover?",
    "camera": [
     190,
     90,
@@ -1834,15 +1917,15 @@
    "checks": [
     {
      "icon": "calc",
-     "expect": "ΣF = 0 · ΣM = 0"
+     "expect": "Up forces = weight, no tipping"
     },
     {
      "icon": "calc",
-     "expect": "T/W 7.09–13.6"
+     "expect": "Motors are 7–13.6× stronger than its weight"
     },
     {
      "icon": "eye",
-     "expect": "inputs ESTIMATED",
+     "expect": "Based on estimated parts",
      "bad": true
     }
    ],
@@ -1851,7 +1934,7 @@
   },
   {
    "physics": true,
-   "title": "Physics · arm bending",
+   "title": "Check: will the arms bend?",
    "camera": [
     120,
     60,
@@ -1904,11 +1987,11 @@
    "checks": [
     {
      "icon": "calc",
-     "expect": "carbon σ 13.3–20 MPa · SF 20–45"
+     "expect": "Carbon arm: 20–45× stronger than needed"
     },
     {
      "icon": "calc",
-     "expect": "PLA SF 2–4.5 · δ 1.71–4.5 mm",
+     "expect": "PLA arm: only 2–4.5×, bends 1.7–4.5 mm",
      "bad": true
     }
    ],
@@ -1917,7 +2000,7 @@
   },
   {
    "physics": true,
-   "title": "Physics · gyroscopic bearing load",
+   "title": "Check: bearing load when it flips",
    "camera": [
     110,
     70,
@@ -1991,15 +2074,11 @@
    "checks": [
     {
      "icon": "calc",
-     "expect": "L = Iω 0.00314–0.00628 N·m·s"
-    },
-    {
-     "icon": "calc",
-     "expect": "M = LΩ 0.0548–0.11 N·m @ 1000°/s"
+     "expect": "Spinning prop pushes back 0.05–0.11 N·m in a flip"
     },
     {
      "icon": "eye",
-     "expect": "bearing C/C0: need datasheet",
+     "expect": "Need the motor's bearing data to finish",
      "bad": true
     }
    ],

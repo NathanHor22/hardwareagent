@@ -289,7 +289,7 @@ def mark_unchecked(spec, coverage):
     spec = json.loads(json.dumps(spec))
     chips = [{"icon": "calc", "expect": f"unchecked: {c}", "bad": True} for c in coverage["missing"]]
     chips += [{"icon": "calc", "expect": f"FAIL: {f['check']}", "bad": True} for f in coverage["failing"]]
-    chips += [{"icon": "eye", "expect": f"waived: {w['check']}"} for w in coverage.get("waived", [])]
+    # waivers stay in the physics record (render result, coverage), not as chips on every step
     for step in spec["steps"]:
         step["checks"] = list(step.get("checks", [])) + chips
     if not chips:
