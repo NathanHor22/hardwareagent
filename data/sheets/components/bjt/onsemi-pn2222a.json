@@ -1,0 +1,147 @@
+{
+  "schema": "sunday.component-sheet/v1",
+  "id": "onsemi-pn2222a",
+  "category": "transistor_bjt",
+  "identity": {
+    "manufacturer": "onsemi (formerly Fairchild Semiconductor)",
+    "part_number": "PN2222A",
+    "orderable": ["PN2222ABU", "PN2222ATA", "PN2222ATF", "PN2222ATFR"],
+    "top_mark": {"text": "PN2222A", "kind": "stated", "source": "src-1", "page": 1, "section": "Ordering Information"},
+    "type": "NPN bipolar junction transistor, general-purpose amplifier and switch",
+    "package": {"text": "TO-92 3L (through-hole)", "kind": "stated", "source": "src-1", "page": 1},
+    "not_the_same_as": [
+      "2N2222 / 2N2222A in metal TO-18 can (different package and pin layout)",
+      "P2N2222A and other '2222' parts from other makers: check their own datasheet for pin order"
+    ],
+    "body_colour_meaning": "None. Transistors are identified by the printed top mark, not by colour. The black body colour carries no electrical meaning."
+  },
+  "pinout": {
+    "view": "Flat face toward you, leads pointing down",
+    "pins": [
+      {"number": 1, "name": "E", "function": "Emitter", "colour_code": "#2b2b2b"},
+      {"number": 2, "name": "B", "function": "Base", "colour_code": "#1f6feb"},
+      {"number": 3, "name": "C", "function": "Collector", "colour_code": "#d1242f"}
+    ],
+    "kind": "stated",
+    "source": "src-1",
+    "page": 1,
+    "section": "Package drawing (E B C) and page 4 Figure 1, TO-92 pin configuration column '92'"
+  },
+  "absolute_maximum": {
+    "note": "Stress limits only, at TA = 25 °C, based on 150 °C max junction temperature. Do not design to these.",
+    "VCEO": {"max": 40, "unit": "V", "kind": "stated", "source": "src-1", "page": 1, "section": "Absolute Maximum Ratings"},
+    "VCBO": {"max": 75, "unit": "V", "kind": "stated", "source": "src-1", "page": 1, "section": "Absolute Maximum Ratings"},
+    "VEBO": {"max": 6.0, "unit": "V", "kind": "stated", "source": "src-1", "page": 1, "section": "Absolute Maximum Ratings"},
+    "IC": {"max": 1.0, "unit": "A", "kind": "stated", "source": "src-1", "page": 1, "section": "Absolute Maximum Ratings"},
+    "TJ_TSTG": {"min": -55, "max": 150, "unit": "°C", "kind": "stated", "source": "src-1", "page": 1, "section": "Absolute Maximum Ratings"}
+  },
+  "recommended_use": {
+    "IC_design_max": {"max": 500, "unit": "mA", "condition": "Manufacturer's stated use as amplifier and switch", "kind": "stated", "source": "src-1", "page": 1, "section": "Features"}
+  },
+  "thermal": {
+    "PD": {"max": 625, "unit": "mW", "condition": "TA = 25 °C, FR-4 76 × 114 × 1.57 mm PCB, minimum land pattern", "kind": "stated", "source": "src-1", "page": 2, "section": "Thermal Characteristics"},
+    "PD_derating": {"max": 5.0, "unit": "mW/°C", "condition": "Above 25 °C", "kind": "stated", "source": "src-1", "page": 2, "section": "Thermal Characteristics"},
+    "RthJC": {"max": 83.3, "unit": "°C/W", "kind": "stated", "source": "src-1", "page": 2, "section": "Thermal Characteristics"},
+    "RthJA": {"max": 200, "unit": "°C/W", "condition": "Same PCB as PD", "kind": "stated", "source": "src-1", "page": 2, "section": "Thermal Characteristics"}
+  },
+  "electrical": {
+    "note": "TA = 25 °C unless noted. Pulse-tested values: pulse width ≤ 300 µs, duty cycle ≤ 2.0 %.",
+    "BV_CEO": {"min": 40, "unit": "V", "condition": "IC = 10 mA, IB = 0", "kind": "stated", "source": "src-1", "page": 3},
+    "BV_CBO": {"min": 75, "unit": "V", "condition": "IC = 10 µA, IE = 0", "kind": "stated", "source": "src-1", "page": 3},
+    "BV_EBO": {"min": 6.0, "unit": "V", "condition": "IE = 10 µA, IC = 0", "kind": "stated", "source": "src-1", "page": 3},
+    "ICEX": {"max": 10, "unit": "nA", "condition": "VCE = 60 V, VEB(off) = 3.0 V", "kind": "stated", "source": "src-1", "page": 3},
+    "ICBO": [
+      {"max": 0.01, "unit": "µA", "condition": "VCB = 60 V, IE = 0", "kind": "stated", "source": "src-1", "page": 3},
+      {"max": 10, "unit": "µA", "condition": "VCB = 60 V, IE = 0, TA = 125 °C", "kind": "stated", "source": "src-1", "page": 3}
+    ],
+    "IEBO": {"max": 10, "unit": "nA", "condition": "VEB = 3.0 V, IC = 0", "kind": "stated", "source": "src-1", "page": 3},
+    "IBL": {"max": 20, "unit": "nA", "condition": "VCE = 60 V, VEB(off) = 3.0 V", "kind": "stated", "source": "src-1", "page": 3},
+    "hFE": [
+      {"min": 35, "unit": "", "condition": "IC = 0.1 mA, VCE = 10 V", "kind": "stated", "source": "src-1", "page": 3},
+      {"min": 50, "unit": "", "condition": "IC = 1.0 mA, VCE = 10 V", "kind": "stated", "source": "src-1", "page": 3},
+      {"min": 75, "unit": "", "condition": "IC = 10 mA, VCE = 10 V", "kind": "stated", "source": "src-1", "page": 3},
+      {"min": 35, "unit": "", "condition": "IC = 10 mA, VCE = 10 V, TA = -55 °C", "kind": "stated", "source": "src-1", "page": 3},
+      {"min": 100, "max": 300, "unit": "", "condition": "IC = 150 mA, VCE = 10 V (pulsed)", "kind": "stated", "source": "src-1", "page": 3},
+      {"min": 50, "unit": "", "condition": "IC = 150 mA, VCE = 1 V (pulsed)", "kind": "stated", "source": "src-1", "page": 3},
+      {"min": 40, "unit": "", "condition": "IC = 500 mA, VCE = 10 V (pulsed)", "kind": "stated", "source": "src-1", "page": 3}
+    ],
+    "VCE_sat": [
+      {"max": 0.3, "unit": "V", "condition": "IC = 150 mA, IB = 15 mA (pulsed)", "kind": "stated", "source": "src-1", "page": 3},
+      {"max": 1.0, "unit": "V", "condition": "IC = 500 mA, IB = 50 mA (pulsed)", "kind": "stated", "source": "src-1", "page": 3}
+    ],
+    "VBE_sat": [
+      {"min": 0.6, "max": 1.2, "unit": "V", "condition": "IC = 150 mA, IB = 15 mA (pulsed)", "kind": "stated", "source": "src-1", "page": 3},
+      {"max": 2.0, "unit": "V", "condition": "IC = 500 mA, IB = 50 mA (pulsed)", "kind": "stated", "source": "src-1", "page": 3}
+    ],
+    "VBE_on": {"kind": "unknown", "note": "Not specified in this datasheet."},
+    "fT": {"min": 300, "unit": "MHz", "condition": "IC = 20 mA, VCE = 20 V, f = 100 MHz", "kind": "stated", "source": "src-1", "page": 3},
+    "Cobo": {"max": 8.0, "unit": "pF", "condition": "VCB = 10 V, IE = 0, f = 1 MHz", "kind": "stated", "source": "src-1", "page": 3},
+    "Cibo": {"max": 25, "unit": "pF", "condition": "VEB = 0.5 V, IC = 0, f = 1 MHz", "kind": "stated", "source": "src-1", "page": 3},
+    "NF": {"max": 4.0, "unit": "dB", "condition": "IC = 100 µA, VCE = 10 V, RS = 1.0 kΩ, f = 1.0 kHz", "kind": "stated", "source": "src-1", "page": 3}
+  },
+  "switching": {
+    "td": {"max": 10, "unit": "ns", "condition": "VCC = 30 V, VEB(off) = 0.5 V, IC = 150 mA, IB1 = 15 mA", "kind": "stated", "source": "src-1", "page": 3},
+    "tr": {"max": 25, "unit": "ns", "condition": "VCC = 30 V, VEB(off) = 0.5 V, IC = 150 mA, IB1 = 15 mA", "kind": "stated", "source": "src-1", "page": 3},
+    "ts": {"max": 225, "unit": "ns", "condition": "VCC = 30 V, IC = 150 mA, IB1 = IB2 = 15 mA", "kind": "stated", "source": "src-1", "page": 3},
+    "tf": {"max": 60, "unit": "ns", "condition": "VCC = 30 V, IC = 150 mA, IB1 = IB2 = 15 mA", "kind": "stated", "source": "src-1", "page": 3}
+  },
+  "mechanical": {
+    "body_width": {"min": 4.32, "max": 5.20, "unit": "mm", "kind": "stated", "source": "src-1", "page": 4, "section": "Figure 1"},
+    "body_height": {"min": 4.32, "max": 5.33, "unit": "mm", "kind": "stated", "source": "src-1", "page": 4, "section": "Figure 1"},
+    "lead_pitch": {"typ": 1.27, "unit": "mm", "condition": "Bulk, straight leads (Figure 1)", "kind": "stated", "source": "src-1", "page": 4},
+    "lead_pitch_formed": {"min": 2.40, "max": 2.80, "unit": "mm", "condition": "Ammo / tape and reel, formed leads (Figure 2)", "kind": "stated", "source": "src-1", "page": 5}
+  },
+  "hazards": [
+    {
+      "id": "hz-no-base-resistor",
+      "condition": "Base driven straight from a GPIO or supply with no series resistor",
+      "consequence": "The base-emitter junction behaves like a diode: base current is limited only by the driver, which can damage the GPIO or the transistor",
+      "severity": "damages_part",
+      "picture": {"wrong": "GPIO wire straight to B", "right": "GPIO → resistor → B"},
+      "kind": "derived",
+      "basis": "Base-emitter is a PN junction; VBE(sat) 0.6–1.2 V at 15 mA (src-1 p.3)"
+    },
+    {
+      "id": "hz-inductive-load-no-diode",
+      "condition": "Motor, relay or solenoid switched with no flyback diode",
+      "consequence": "Switch-off voltage spike from the coil can exceed VCEO = 40 V and destroy the transistor",
+      "severity": "destroys_part",
+      "picture": {"wrong": "Motor with no diode", "right": "Diode across motor, stripe toward +V"},
+      "kind": "derived",
+      "basis": "L·di/dt spike vs VCEO 40 V absolute maximum (src-1 p.1)"
+    },
+    {
+      "id": "hz-assumed-pinout",
+      "condition": "Assuming E-B-C order from another '2222' or TO-92 part",
+      "consequence": "Transistor wired backwards: circuit fails, part may be damaged",
+      "severity": "malfunction",
+      "picture": {"wrong": "Legs labelled '?'", "right": "Flat face toward you: E B C"},
+      "kind": "stated",
+      "source": "src-1",
+      "page": 1
+    },
+    {
+      "id": "hz-over-current",
+      "condition": "Collector current above 500 mA design limit (1.0 A absolute max)",
+      "consequence": "Saturation voltage rises (VCE(sat) up to 1.0 V at 500 mA), heating past 625 mW dissipation",
+      "severity": "destroys_part",
+      "picture": {"wrong": "Large motor on a PN2222A", "right": "Logic MOSFET or driver for > 500 mA"},
+      "kind": "stated",
+      "source": "src-1",
+      "page": 1
+    }
+  ],
+  "sources": [
+    {
+      "id": "src-1",
+      "title": "PN2222A — NPN General-Purpose Amplifier",
+      "publisher": "Fairchild Semiconductor (onsemi)",
+      "revision": "Rev. 1.1.0, July 2014",
+      "url": "https://www.onsemi.com/pdf/datasheet/pn2222a-d.pdf",
+      "type": "datasheet",
+      "page_numbering": "Printed datasheet page numbers (page 1 = first datasheet page after the onsemi cover)",
+      "retrieved": "2026-12-09"
+    }
+  ],
+  "review": {"status": "extracted", "extracted_by": "Claude", "reviewed_by": null, "date": "2026-12-09"}
+}

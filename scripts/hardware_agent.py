@@ -25,6 +25,7 @@ import unicodedata
 from urllib.parse import urlparse
 import uuid
 from engineering import EngineeringLibrary, calculate_design
+import sheets as part_sheets
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
@@ -215,6 +216,8 @@ class HardwareAgent:
         self.catalog_audit = self._optional('catalog-audit.json', {'checks':[]})
         self.engineering = EngineeringLibrary(self.root)
         self.errors.extend(self.engineering.errors)
+        self.sheets = part_sheets.SheetStore(self.root)
+        self.errors.extend(self.sheets.errors)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
         self._buffered_camera = None
@@ -252,6 +255,10 @@ class HardwareAgent:
             "engineering": {"circuit_blocks": len(self.engineering.blocks), "board_profiles": len(self.engineering.boards),
                             "engineering_checklists": len(self.engineering.checklists),
                             "physical_gpio_profile_entries": sum(len(b["pins"]) for b in self.engineering.boards.values())},
+            "part_sheets": {"sheets": len(self.sheets.sheets), "fingerprint": self.sheets.fingerprint,
+                            "rules": len(part_sheets.RULES),
+                            "values": sum(c["values"] for c in self.sheets.coverage.values()),
+                            "unknown_values": sum(c["unknown"] for c in self.sheets.coverage.values())},
             "validation_errors": self.errors,
             "finished_device_guides":sum(bool(c.get('finished_device')) for c in self.components.values()),
             "evidence":{'provisional_source_access_records':sum(evidence_summary(c,self.catalog_audit)['provisional'] for c in self.components.values()),
@@ -818,6 +825,44 @@ class HardwareAgent:
                     'note':'The session paused, expired, stopped or changed during capture. No image is returned for inspection.'}
         return {'session':current, 'inspection_status':'snapshot_obtained_requires_host_vision', 'capture':capture}
 
+    # ---- sourced part sheets, rules and designers (scripts/sheets.py)
+
+    def list_part_sheets(self, category=""):
+        return {"sheets": self.sheets.list(category), "fingerprint": self.sheets.fingerprint,
+                "labels": list(part_sheets.LABELS)}
+
+    def get_part_sheet(self, sheet_id, section=""):
+        node = self.sheets.node(sheet_id, section) if section else self.sheets.require(sheet_id)
+        return {"sheet": sheet_id, "section": section or "all", "content": node,
+                "sources": self.sheets.require(sheet_id)["sources"]}
+
+    def query_part_value(self, sheet_id, path, condition="", unit=""):
+        value = self.sheets.value(sheet_id, path, condition)
+        result = {"sheet": sheet_id, "path": path, "value": value, "evidence": part_sheets.evidence_ref(value),
+                  "label": part_sheets.KIND_LABEL[value["kind"]]}
+        if unit:
+            result["converted"] = part_sheets.value_to_q(value).show(unit)
+        return result
+
+    def check_operating_point(self, sheet_id, operating_point):
+        return part_sheets.run_rules(self.sheets, sheet_id, part_sheets.parse_operating_point(operating_point))
+
+    def design_bjt_switch(self, sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma,
+                          drive_label="ESTIMATED", load_label="ESTIMATED", forced_beta=None,
+                          ambient_c_max=25, inductive_load=False, flyback_diode=True,
+                          resistor_tolerance=0.05, series="E24"):
+        Q = part_sheets.Q
+        return part_sheets.design_bjt_switch(
+            self.sheets, sheet_id,
+            Q.of(drive_v_min, drive_v_max, "V", drive_label, "driver output high level"),
+            Q.of(load_v, unit="V", label=load_label, why="load supply"),
+            Q.of(load_current_ma, unit="mA", label=load_label, why="worst-case load current (motor: stall)"),
+            forced_beta=forced_beta, ambient=Q.of(ambient_c_max, unit="°C", label="ESTIMATED", why="max ambient"),
+            inductive=inductive_load, flyback=flyback_diode, resistor_tolerance=resistor_tolerance, series=series)
+
+    def plan_power_sequence(self, rails, signals=None, loads=None):
+        return part_sheets.plan_power_sequence(rails, signals, loads)
+
     def call(self, name, arguments):
         methods = {x: getattr(self, x) for x in TOOL_NAMES}
         if name not in methods:
@@ -839,6 +884,8 @@ TOOL_NAMES = (
     "search_finished_devices", "get_device_guide", "get_catalog_audit",
     "start_camera_session", "inspect_camera_session", "buffered_camera_status",
     "stop_camera_session",
+    "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
+    "design_bjt_switch", "plan_power_sequence",
 )
 
 

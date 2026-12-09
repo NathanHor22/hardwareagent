@@ -69,6 +69,22 @@ Unselected buffer frames remain in bounded RAM and are discarded. **Selected ins
 
 The model receives selected still images when tools run. It does not continuously analyze every frame, monitor wiring between turns, or guarantee that a short scan captures distinct angles or readable labels. Camera permission is separate from authorization to flash firmware or operate hardware.
 
+## Part sheets, rule engine and visual teaching
+
+Numbers come from code, not from the model's memory:
+
+- **Part sheets** (`data/sheets/`, schema `sunday.component-sheet/v1`): one sheet per exact part. Every value has min/typ/max, unit, test condition, and datasheet source and page. Unknown values stay `unknown`. `validate` rejects unsourced, unitless or out-of-order values.
+- **Worst-case quantities** (`scripts/sheets.py`): interval arithmetic with dimension checking. Adding volts to milliamps raises an error, and every result is a min–max bound.
+- **Confidence labels** propagate automatically: UNKNOWN < ESTIMATED < CALCULATED < VERIFIED < MEASURED. A result is never stronger than its weakest input.
+- **Rule engine:** registered rules return structured findings (severity, status, evidence): absolute limits, recommended-use limits, saturation, junction temperature, flyback paths, base drive.
+- **Designers:** `design_bjt_switch` (E-series base resistor, worst-case base current, thermal) and `plan_power_sequence` (power-tree order, per-step current limits, backfeed warnings, reverse power-off).
+- **Teaching:** [skills/learn-visual](skills/learn-visual/SKILL.md) is a visual-first teaching skill: figure first, wordless LEGO-style build steps, ✗/✓ hazard pictures and training wheels that fade. See the [first lesson](examples/lessons/L001-npn-transistor/note.md).
+- **Design documents:** [docs/design](docs/design/).
+
+```powershell
+.\.venv\Scripts\python.exe scripts\hardware_agent.py call design_bjt_switch --args '{"sheet_id":"onsemi-pn2222a","drive_v_min":3.3,"drive_v_max":3.3,"load_v":5,"load_current_ma":100,"inductive_load":true}'
+```
+
 ## Try the knowledge tools
 
 ```powershell

@@ -1,0 +1,575 @@
+"""Sourced part sheets, worst-case quantities, confidence labels and electrical rules.
+
+Design principles (these replace prose guidance with executable checks):
+- Every number used in a calculation is a `Q`: a closed interval [lo, hi] with a
+  physical dimension and a confidence label. Arithmetic is interval arithmetic,
+  so results are worst-case bounds, and dimension errors (V + mA) raise.
+- Labels form a lattice UNKNOWN < ESTIMATED < CALCULATED < VERIFIED < MEASURED.
+  A computed result takes the weakest input label, capped at CALCULATED; only a
+  measurement or an independent cross-check can raise it. The model cannot.
+- Part facts come only from validated sheets in data/sheets (schema
+  sunday.component-sheet/v1); every stated value cites a source and page.
+- Rules are registered functions over (sheet, operating point). They return
+  structured findings with severity, status and evidence, not prose.
+Dependency-free; Python 3.9+.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+
+# ---------------------------------------------------------------- labels
+
+LABELS = ("UNKNOWN", "ESTIMATED", "CALCULATED", "VERIFIED", "MEASURED")
+RANK = {name: i for i, name in enumerate(LABELS)}
+KIND_LABEL = {"stated": "CALCULATED", "derived": "CALCULATED", "measured": "MEASURED", "unknown": "UNKNOWN"}
+
+
+def weakest(*labels):
+    return min(labels, key=RANK.__getitem__) if labels else "UNKNOWN"
+
+
+def computed_label(*labels):
+    """A computation is never stronger than CALCULATED or than its weakest input."""
+    return weakest("CALCULATED", *labels)
+
+
+# ---------------------------------------------------------------- units
+# Dimension vector: (volt, ampere, second, kelvin, metre)
+_BASE = {
+    "V": (1, 0, 0, 0, 0), "A": (0, 1, 0, 0, 0), "s": (0, 0, 1, 0, 0), "°C": (0, 0, 0, 1, 0), "K": (0, 0, 0, 1, 0),
+    "m": (0, 0, 0, 0, 1), "Ω": (1, -1, 0, 0, 0), "ohm": (1, -1, 0, 0, 0), "W": (1, 1, 0, 0, 0),
+    "F": (-1, 1, 1, 0, 0), "H": (1, -1, 1, 0, 0), "Hz": (0, 0, -1, 0, 0), "C": (0, 1, 1, 0, 0),
+    "": (0, 0, 0, 0, 0), "dB": (0, 0, 0, 0, 0), "%": (0, 0, 0, 0, 0),
+}
+_PREFIX = {"p": 1e-12, "n": 1e-9, "µ": 1e-6, "μ": 1e-6, "u": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6, "G": 1e9}
+_SCALE_ONLY = {"%": 0.01}
+NONE_DIM = (0, 0, 0, 0, 0)
+
+
+def _parse_simple(token):
+    token = token.strip()
+    if token in _BASE:
+        return _SCALE_ONLY.get(token, 1.0), _BASE[token]
+    if len(token) > 1 and token[0] in _PREFIX and token[1:] in _BASE:
+        return _PREFIX[token[0]], _BASE[token[1:]]
+    raise ValueError(f"Unknown unit: {token!r}")
+
+
+def parse_unit(unit):
+    """Return (scale_to_SI, dimension) for units like 'mA', 'kΩ', 'mW/°C', '°C/W'."""
+    unit = (unit or "").strip()
+    if "/" in unit:
+        num, den = unit.split("/", 1)
+        s1, d1 = _parse_simple(num)
+        s2, d2 = parse_unit(den)
+        return s1 / s2, tuple(a - b for a, b in zip(d1, d2))
+    return _parse_simple(unit)
+
+
+def _dim_name(dim):
+    for name, d in _BASE.items():
+        if d == dim and name not in ("ohm", "K", "dB", "%", ""):
+            return name
+    return "".join(f"[{n}^{p}]" for n, p in zip(("V", "A", "s", "K", "m"), dim) if p) or "1"
+
+
+# ---------------------------------------------------------------- quantities
+
+@dataclass(frozen=True)
+class Q:
+    """Interval quantity in SI units with a dimension and confidence label."""
+    lo: float
+    hi: float
+    dim: tuple = NONE_DIM
+    label: str = "ESTIMATED"
+    why: tuple = ()
+
+    @staticmethod
+    def of(lo, hi=None, unit="", label="ESTIMATED", why=""):
+        scale, dim = parse_unit(unit)
+        hi = lo if hi is None else hi
+        if lo > hi:
+            raise ValueError(f"Interval lower bound {lo} exceeds upper bound {hi}")
+        return Q(lo * scale, hi * scale, dim, label, (why,) if why else ())
+
+    def _check(self, other):
+        if not isinstance(other, Q):
+            other = Q(float(other), float(other), NONE_DIM, "CALCULATED")
+        return other
+
+    def __add__(self, o):
+        o = self._check(o)
+        if self.dim != o.dim:
+            raise ValueError(f"Cannot add {_dim_name(self.dim)} and {_dim_name(o.dim)}")
+        return Q(self.lo + o.lo, self.hi + o.hi, self.dim, computed_label(self.label, o.label), self.why + o.why)
+
+    def __sub__(self, o):
+        o = self._check(o)
+        if self.dim != o.dim:
+            raise ValueError(f"Cannot subtract {_dim_name(o.dim)} from {_dim_name(self.dim)}")
+        return Q(self.lo - o.hi, self.hi - o.lo, self.dim, computed_label(self.label, o.label), self.why + o.why)
+
+    def __mul__(self, o):
+        o = self._check(o)
+        products = [a * b for a in (self.lo, self.hi) for b in (o.lo, o.hi) if not (math.isinf(a) and b == 0 or math.isinf(b) and a == 0)]
+        dim = tuple(a + b for a, b in zip(self.dim, o.dim))
+        return Q(min(products), max(products), dim, computed_label(self.label, o.label), self.why + o.why)
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, o):
+        o = self._check(o)
+        if o.lo <= 0 <= o.hi:
+            raise ValueError("Division by an interval that contains zero")
+        inv = Q(1 / o.hi, 1 / o.lo, tuple(-d for d in o.dim), o.label, o.why)
+        return self * inv
+
+    def to(self, unit):
+        scale, dim = parse_unit(unit)
+        if dim != self.dim:
+            raise ValueError(f"Cannot express {_dim_name(self.dim)} in {unit}")
+        return self.lo / scale, self.hi / scale
+
+    def show(self, unit, digits=3):
+        lo, hi = self.to(unit)
+        fmt = lambda x: ("∞" if x > 0 else "-∞") if math.isinf(x) else f"{x:.{digits}g}"
+        value = fmt(lo) if math.isclose(lo, hi, rel_tol=1e-12) else f"{fmt(lo)}–{fmt(hi)}"
+        return {"value": value, "unit": unit, "min": None if math.isinf(lo) else lo,
+                "max": None if math.isinf(hi) else hi, "label": self.label}
+
+
+# ---------------------------------------------------------------- sheets
+
+KINDS = {"stated", "derived", "measured", "unknown"}
+NUMERIC = ("min", "typ", "max")
+SCHEMA = "sunday.component-sheet/v1"
+
+
+def validate_sheet(sheet, name="sheet"):
+    """Structural validation. Returns (errors, kind_counts)."""
+    errors, counts = [], {}
+    for key in ("schema", "id", "category", "identity", "sources"):
+        if key not in sheet:
+            errors.append(f"{name}: missing top-level {key!r}")
+    if sheet.get("schema") not in (None, SCHEMA):
+        errors.append(f"{name}: unsupported schema {sheet.get('schema')!r}")
+    source_ids = {s.get("id") for s in sheet.get("sources", [])}
+    for s in sheet.get("sources", []):
+        if not str(s.get("url", "")).startswith("https://"):
+            errors.append(f"{name}: source {s.get('id')} needs an https URL")
+
+    def walk(node, path):
+        if isinstance(node, dict):
+            if "kind" in node:
+                check(node, path)
+            for k, v in node.items():
+                walk(v, f"{path}.{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, f"{path}[{i}]")
+
+    def check(v, path):
+        kind = v.get("kind")
+        if kind not in KINDS:
+            errors.append(f"{path}: unknown kind {kind!r}")
+            return
+        counts[kind] = counts.get(kind, 0) + 1
+        if kind in ("stated", "measured") and v.get("source") not in source_ids:
+            errors.append(f"{path}: source {v.get('source')!r} not declared")
+        if kind == "stated" and "page" not in v:
+            errors.append(f"{path}: stated value has no page")
+        nums = {k: v[k] for k in NUMERIC if k in v}
+        if any(not isinstance(x, (int, float)) or isinstance(x, bool) for x in nums.values()):
+            errors.append(f"{path}: non-numeric min/typ/max")
+            return
+        if nums:
+            if "unit" not in v:
+                errors.append(f"{path}: numeric value without unit")
+            else:
+                try:
+                    parse_unit(v["unit"])
+                except ValueError as error:
+                    errors.append(f"{path}: {error}")
+        ordered = [nums[k] for k in NUMERIC if k in nums]
+        if ordered != sorted(ordered):
+            errors.append(f"{path}: min/typ/max out of order")
+
+    walk(sheet, sheet.get("id", name))
+    return errors, counts
+
+
+def value_to_q(v):
+    """Convert a sheet value object into a Q. Missing bounds become ±∞."""
+    if v.get("kind") == "unknown":
+        return Q(-math.inf, math.inf, NONE_DIM, "UNKNOWN", ("not specified",))
+    lo = v.get("min", v.get("typ"))
+    hi = v.get("max", v.get("typ"))
+    scale, dim = parse_unit(v.get("unit", ""))
+    lo = -math.inf if lo is None else lo * scale
+    hi = math.inf if hi is None else hi * scale
+    return Q(lo, hi, dim, KIND_LABEL[v["kind"]], (evidence_ref(v),))
+
+
+def nonneg(q):
+    """Clamp an open lower bound to zero for magnitudes such as saturation voltages."""
+    return Q(max(0.0, q.lo), q.hi, q.dim, q.label, q.why)
+
+
+def evidence_ref(v):
+    return f"{v.get('source', '?')} p.{v.get('page', '?')}" + (f" ({v['condition']})" if v.get("condition") else "")
+
+
+_IC_COND = re.compile(r"IC\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")
+_IB_COND = re.compile(r"IB1?\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")
+
+
+def condition_current(condition, pattern=_IC_COND):
+    m = pattern.search(condition or "")
+    if not m:
+        return None
+    return float(m.group(1)) * parse_unit(m.group(2))[0]
+
+
+class SheetStore:
+    """Loads, validates and compiles all sheets once; lookups are dictionary hits."""
+
+    def __init__(self, root):
+        self.dir = Path(root) / "data" / "sheets"
+        self.sheets, self.errors, self.coverage = {}, [], {}
+        digest = hashlib.sha256()
+        for path in sorted(self.dir.rglob("*.json")) if self.dir.exists() else []:
+            raw = path.read_bytes()
+            digest.update(path.name.encode() + raw)
+            sheet = json.loads(raw.decode("utf-8-sig"))
+            errors, counts = validate_sheet(sheet, path.name)
+            self.errors.extend(errors)
+            if errors:
+                continue
+            if sheet["id"] in self.sheets:
+                self.errors.append(f"duplicate sheet id {sheet['id']}")
+                continue
+            self.sheets[sheet["id"]] = sheet
+            total = sum(counts.values())
+            self.coverage[sheet["id"]] = {"values": total, "unknown": counts.get("unknown", 0), "by_kind": counts}
+        self.fingerprint = digest.hexdigest()[:16]
+
+    def require(self, sheet_id):
+        if sheet_id not in self.sheets:
+            raise ValueError(f"Unknown part sheet: {sheet_id}. Use list_part_sheets.")
+        return self.sheets[sheet_id]
+
+    def list(self, category=""):
+        return [{"id": s["id"], "category": s["category"], "part_number": s["identity"].get("part_number"),
+                 "manufacturer": s["identity"].get("manufacturer"), "coverage": self.coverage[s["id"]],
+                 "review": s.get("review", {}).get("status")}
+                for s in self.sheets.values() if not category or s["category"] == category]
+
+    def node(self, sheet_id, path):
+        node = self.require(sheet_id)
+        for key in [k for k in path.split(".") if k]:
+            if not isinstance(node, dict) or key not in node:
+                raise ValueError(f"{sheet_id} has no field {path}")
+            node = node[key]
+        return node
+
+    def value(self, sheet_id, path, condition=""):
+        node = self.node(sheet_id, path)
+        if isinstance(node, list):
+            matches = [e for e in node if condition and condition.lower() in e.get("condition", "").lower()]
+            if len(matches) != 1:
+                options = [e.get("condition", "") for e in node]
+                raise ValueError(f"{sheet_id}.{path} needs a condition matching one of {options}")
+            node = matches[0]
+        if not isinstance(node, dict) or "kind" not in node:
+            raise ValueError(f"{sheet_id}.{path} is not a value")
+        return node
+
+    def q(self, sheet_id, path, condition=""):
+        return value_to_q(self.value(sheet_id, path, condition))
+
+    def at_current(self, sheet_id, path, current_hi):
+        """Pick the list entry whose IC test condition is the smallest one >= current_hi (conservative)."""
+        entries = [e for e in self.node(sheet_id, path) if condition_current(e.get("condition")) is not None]
+        above = sorted((condition_current(e["condition"]), i, e) for i, e in enumerate(entries)
+                       if condition_current(e["condition"]) >= current_hi * (1 - 1e-9))
+        if not above:
+            return None
+        return above[0][2]
+
+
+# ---------------------------------------------------------------- rules
+
+RULES = []
+
+
+def rule(rule_id, categories, title):
+    def register(fn):
+        RULES.append({"id": rule_id, "categories": set(categories), "title": title, "fn": fn})
+        return fn
+    return register
+
+
+def finding(rule_id, status, severity, message, label, evidence=()):
+    return {"rule": rule_id, "status": status, "severity": severity, "message": message,
+            "label": label, "evidence": list(evidence)}
+
+
+def _get(op, key):
+    v = op.get(key)
+    return v if isinstance(v, Q) else None
+
+
+@rule("bjt.vce_abs_max", {"transistor_bjt"}, "Collector-emitter voltage within VCEO")
+def _r_vce(store, sid, op):
+    vce = _get(op, "VCE_off")
+    if vce is None:
+        return finding("bjt.vce_abs_max", "unknown", "question", "Off-state VCE not supplied", "UNKNOWN")
+    limit = store.q(sid, "absolute_maximum.VCEO")
+    ref = store.value(sid, "absolute_maximum.VCEO")
+    if vce.hi > limit.hi:
+        return finding("bjt.vce_abs_max", "fail", "blocker", "Off-state VCE exceeds VCEO", vce.label, [evidence_ref(ref)])
+    margin = vce.hi / limit.hi
+    status = "warn" if margin > 0.8 else "pass"
+    return finding("bjt.vce_abs_max", status, "minor" if status == "warn" else "info",
+                   f"VCE uses {margin:.0%} of VCEO", computed_label(vce.label), [evidence_ref(ref)])
+
+
+@rule("bjt.ic_limits", {"transistor_bjt"}, "Collector current within design and absolute limits")
+def _r_ic(store, sid, op):
+    ic = _get(op, "IC")
+    if ic is None:
+        return finding("bjt.ic_limits", "unknown", "question", "IC not supplied", "UNKNOWN")
+    absmax = store.value(sid, "absolute_maximum.IC")
+    if ic.hi > value_to_q(absmax).hi:
+        return finding("bjt.ic_limits", "fail", "blocker", "IC exceeds absolute maximum", ic.label, [evidence_ref(absmax)])
+    try:
+        design = store.value(sid, "recommended_use.IC_design_max")
+    except ValueError:
+        design = None
+    if design and ic.hi > value_to_q(design).hi:
+        return finding("bjt.ic_limits", "fail", "major", "IC exceeds the manufacturer's recommended use", ic.label, [evidence_ref(design)])
+    return finding("bjt.ic_limits", "pass", "info", "IC within limits", computed_label(ic.label),
+                   [evidence_ref(absmax)] + ([evidence_ref(design)] if design else []))
+
+
+@rule("bjt.saturation", {"transistor_bjt"}, "Switch base current guarantees saturation")
+def _r_sat(store, sid, op):
+    ic, ib = _get(op, "IC"), _get(op, "IB")
+    if op.get("mode") != "switch":
+        return None
+    if ic is None or ib is None:
+        return finding("bjt.saturation", "unknown", "question", "IC or IB not supplied", "UNKNOWN")
+    entry = store.at_current(sid, "electrical.VCE_sat", ic.hi)
+    if entry is None:
+        return finding("bjt.saturation", "unknown", "major", "IC is beyond every VCE(sat) test condition in the datasheet", "UNKNOWN")
+    ratio = condition_current(entry["condition"]) / condition_current(entry["condition"], _IB_COND)
+    needed = ic.hi / ratio
+    if ib.lo < needed * (1 - 1e-9):
+        return finding("bjt.saturation", "fail", "major",
+                       f"Minimum IB {ib.lo*1e3:.2f} mA is below IC/{ratio:g} = {needed*1e3:.2f} mA: not guaranteed fully on",
+                       computed_label(ib.label, ic.label), [evidence_ref(entry)])
+    return finding("bjt.saturation", "pass", "info", f"IB ≥ IC/{ratio:g} (datasheet saturation condition)",
+                   computed_label(ib.label, ic.label), [evidence_ref(entry)])
+
+
+@rule("bjt.thermal", {"transistor_bjt"}, "Junction temperature and dissipation")
+def _r_thermal(store, sid, op):
+    ic, ib = _get(op, "IC"), _get(op, "IB")
+    ambient = _get(op, "ambient") or Q.of(25, unit="°C", label="ESTIMATED", why="assumed 25 °C ambient")
+    if ic is None or ib is None or op.get("mode") != "switch":
+        return None
+    vce = store.at_current(sid, "electrical.VCE_sat", ic.hi)
+    vbe = store.at_current(sid, "electrical.VBE_sat", ic.hi)
+    if vce is None or vbe is None:
+        return finding("bjt.thermal", "unknown", "major", "No saturation data at this current", "UNKNOWN")
+    p = nonneg(value_to_q(vce)) * ic + nonneg(value_to_q(vbe)) * ib
+    rth = nonneg(store.q(sid, "thermal.RthJA"))
+    tj = ambient + p * rth
+    tj_max = store.value(sid, "absolute_maximum.TJ_TSTG")
+    pd = store.value(sid, "thermal.PD")
+    refs = [evidence_ref(vce), evidence_ref(vbe), evidence_ref(store.value(sid, "thermal.RthJA")), evidence_ref(tj_max)]
+    op["_computed"] = {"P_transistor": p.show("mW"), "T_junction": tj.show("°C")}
+    if tj.hi > value_to_q(tj_max).hi:
+        return finding("bjt.thermal", "fail", "blocker", f"Junction reaches {tj.hi:.0f} °C", tj.label, refs)
+    return finding("bjt.thermal", "pass", "info",
+                   f"P ≤ {p.hi*1e3:.1f} mW (rating {value_to_q(pd).hi*1e3:.0f} mW at 25 °C), Tj ≤ {tj.hi:.1f} °C",
+                   tj.label, refs + [evidence_ref(pd)])
+
+
+@rule("load.flyback", {"transistor_bjt", "transistor_mosfet"}, "Inductive load has a flyback path")
+def _r_flyback(store, sid, op):
+    load = op.get("load", {})
+    if not load.get("inductive"):
+        return None
+    if not load.get("flyback_diode"):
+        return finding("load.flyback", "fail", "blocker",
+                       "Inductive load without a flyback diode: switch-off spike can exceed the voltage rating", "CALCULATED")
+    return finding("load.flyback", "pass", "info", "Flyback diode present", "CALCULATED")
+
+
+@rule("drive.base_resistor", {"transistor_bjt"}, "Base driven through a series resistor")
+def _r_base_r(store, sid, op):
+    drive = op.get("drive", {})
+    if drive.get("type") != "voltage":
+        return None
+    if not drive.get("series_resistor"):
+        return finding("drive.base_resistor", "fail", "blocker",
+                       "Base driven by a voltage source with no series resistor", "CALCULATED")
+    return finding("drive.base_resistor", "pass", "info", "Series base resistor present", "CALCULATED")
+
+
+def run_rules(store, sheet_id, operating_point):
+    sheet = store.require(sheet_id)
+    op = dict(operating_point)
+    findings = []
+    for r in RULES:
+        if sheet["category"] in r["categories"]:
+            result = r["fn"](store, sheet_id, op)
+            if result:
+                findings.append(result)
+    order = {"blocker": 0, "major": 1, "minor": 2, "question": 3, "info": 4}
+    findings.sort(key=lambda f: (order[f["severity"]], f["rule"]))
+    worst = findings[0]["severity"] if findings else "info"
+    labels = [f["label"] for f in findings] or ["UNKNOWN"]
+    return {"sheet": sheet_id, "verdict": "fail" if worst in ("blocker", "major") else "pass_with_notes" if worst in ("minor", "question") else "pass",
+            "label": weakest(*labels), "findings": findings, "computed": op.get("_computed", {})}
+
+
+# ---------------------------------------------------------------- operating-point parsing
+
+def parse_operating_point(raw):
+    """Accept {'IC': {'min':..,'max':..,'unit':'mA','label':'ESTIMATED'}, ...} plus plain keys."""
+    op = {}
+    for key, value in (raw or {}).items():
+        if isinstance(value, dict) and "unit" in value:
+            lo = value.get("min", value.get("value"))
+            hi = value.get("max", value.get("value"))
+            if lo is None or hi is None:
+                raise ValueError(f"{key} needs value or min/max")
+            label = value.get("label", "ESTIMATED")
+            if label not in RANK:
+                raise ValueError(f"{key}: label must be one of {LABELS}")
+            op[key] = Q.of(lo, hi, value["unit"], label, value.get("why", ""))
+        else:
+            op[key] = value
+    return op
+
+
+# ---------------------------------------------------------------- designers
+
+E_SERIES = {"E12": [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2],
+            "E24": [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0,
+                    3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1]}
+
+
+def e_series_at_or_below(value, series="E24"):
+    if value <= 0:
+        raise ValueError("No positive resistor satisfies this bound")
+    decade = 10 ** math.floor(math.log10(value))
+    candidates = [m * decade * k for m in E_SERIES[series] for k in (0.1, 1, 10)]
+    return max(round(c, 10) for c in candidates if c <= value * (1 + 1e-9))
+
+
+def design_bjt_switch(store, sheet_id, drive_v, load_v, load_i, forced_beta=None, ambient=None,
+                      inductive=False, flyback=True, resistor_tolerance=0.05, series="E24"):
+    """Low-side NPN switch: choose the base resistor and check it against the sheet. Inputs are Q values."""
+    sheet = store.require(sheet_id)
+    if sheet["category"] != "transistor_bjt":
+        raise ValueError("design_bjt_switch needs a transistor_bjt sheet")
+    vbe_entry = store.at_current(sheet_id, "electrical.VBE_sat", load_i.hi)
+    vce_entry = store.at_current(sheet_id, "electrical.VCE_sat", load_i.hi)
+    if vbe_entry is None or vce_entry is None:
+        raise ValueError("Load current exceeds the datasheet's saturation test conditions; choose a larger device")
+    ratio = condition_current(vbe_entry["condition"]) / condition_current(vbe_entry["condition"], _IB_COND)
+    beta = forced_beta or ratio
+    vbe = value_to_q(vbe_entry)
+    ib_needed = load_i.hi / beta
+    rb_max = (drive_v.lo - vbe.hi) / ib_needed
+    if rb_max <= 0:
+        raise ValueError("Drive voltage does not exceed VBE(sat) max: no guaranteed base current")
+    rb_nominal = e_series_at_or_below(rb_max / (1 + resistor_tolerance), series)
+    rb = Q.of(rb_nominal * (1 - resistor_tolerance), rb_nominal * (1 + resistor_tolerance), "Ω", "CALCULATED",
+              f"{rb_nominal:g} Ω ±{resistor_tolerance:.0%}")
+    ib = (drive_v - vbe) / rb
+    op = {"mode": "switch", "IC": load_i, "IB": ib, "VCE_off": load_v,
+          "ambient": ambient or Q.of(25, unit="°C", label="ESTIMATED", why="assumed 25 °C ambient"),
+          "load": {"inductive": inductive, "flyback_diode": flyback},
+          "drive": {"type": "voltage", "series_resistor": True}}
+    report = run_rules(store, sheet_id, op)
+    label = weakest(report["label"], drive_v.label, load_v.label, load_i.label)
+    return {
+        "sheet": sheet_id, "label": label,
+        "base_resistor": {"nominal_ohm": rb_nominal, "series": series, "tolerance": resistor_tolerance,
+                          "max_allowed_ohm": round(rb_max, 2)},
+        "base_current": ib.show("mA"),
+        "required_base_current": {"value": round(ib_needed * 1e3, 3), "unit": "mA", "forced_beta": beta},
+        "driver_must_source": {"max_mA": round(ib.hi * 1e3, 3), "label": weakest(drive_v.label, "CALCULATED"),
+                               "check": "Compare with the driver's per-pin current limit from its sheet"},
+        "datasheet_conditions_used": [evidence_ref(vbe_entry), evidence_ref(vce_entry)],
+        "verdict": report["verdict"], "findings": report["findings"], "computed": report["computed"],
+        "assumptions": [f"Saturation values taken at the datasheet test condition ≥ the load current ({vbe_entry['condition']}).",
+                        "Input labels propagate: an ESTIMATED drive or load makes the design ESTIMATED."],
+    }
+
+
+# ---------------------------------------------------------------- power sequencing
+
+def plan_power_sequence(rails, signals=None, loads=None):
+    """Order rail bring-up from the power tree and flag backfeed risks.
+
+    rails:   [{"id", "parent": id|None, "after": [ids], "voltage_v", "expected_current_ma"}]
+    signals: [{"name", "from_rail", "to_rail"}]  driver powered by from_rail, receiver by to_rail
+    loads:   [{"id", "rail"}]  high-energy loads (motors, heaters) enabled last
+    """
+    signals, loads = signals or [], loads or []
+    ids = [r["id"] for r in rails]
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate rail ids")
+    deps = {r["id"]: set(([r["parent"]] if r.get("parent") else []) + list(r.get("after", []))) for r in rails}
+    for rid, ds in deps.items():
+        missing = ds - set(ids)
+        if missing:
+            raise ValueError(f"Rail {rid} depends on unknown rails {sorted(missing)}")
+    order, ready = [], sorted(r for r, ds in deps.items() if not ds)
+    remaining = {r: set(ds) for r, ds in deps.items()}
+    while ready:
+        rid = ready.pop(0)
+        order.append(rid)
+        for other, ds in remaining.items():
+            if rid in ds:
+                ds.discard(rid)
+                if not ds and other not in order and other not in ready:
+                    ready.append(other)
+                    ready.sort()
+    if len(order) != len(rails):
+        raise ValueError("Rail dependencies contain a cycle")
+    position = {rid: i for i, rid in enumerate(order)}
+    by_id = {r["id"]: r for r in rails}
+    steps = [{"step": 1, "action": "short_check", "detail": "Unpowered: measure each rail to ground; no near-zero resistance"}]
+    for rid in order:
+        rail = by_id[rid]
+        limit = rail.get("expected_current_ma")
+        steps.append({"step": len(steps) + 1, "action": "enable_rail", "rail": rid, "voltage_v": rail.get("voltage_v"),
+                      "current_limit_ma": round(limit * 1.5, 1) if limit else None,
+                      "verify": f"Measure {rid} before continuing"})
+    warnings = []
+    for s in signals:
+        for key in ("from_rail", "to_rail"):
+            if s.get(key) not in position:
+                raise ValueError(f"Signal {s.get('name')} references unknown rail {s.get(key)}")
+        if position[s["from_rail"]] < position[s["to_rail"]]:
+            warnings.append({"signal": s["name"], "risk": "backfeed",
+                             "detail": f"Driver on {s['from_rail']} is live before receiver rail {s['to_rail']}; hold the signal low/high-Z until {s['to_rail']} is verified"})
+    steps.append({"step": len(steps) + 1, "action": "enable_signals",
+                  "detail": "Connect or enable signals only after their receiver rails are verified"})
+    for load in loads:
+        steps.append({"step": len(steps) + 1, "action": "enable_load", "load": load["id"], "rail": load.get("rail")})
+    off = [{"action": "disable_load", "load": l["id"]} for l in reversed(loads)]
+    off += [{"action": "disable_signals"}] + [{"action": "disable_rail", "rail": rid} for rid in reversed(order)]
+    return {"power_on": steps, "power_off": off, "rail_order": order, "backfeed_warnings": warnings,
+            "label": "CALCULATED", "note": "Order derives from the supplied power tree; add datasheet sequencing via 'after'."}

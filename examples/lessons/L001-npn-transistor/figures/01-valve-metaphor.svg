@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="760" height="400" rx="16" fill="#ffffff"/>
+  <defs>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f81f7"/></marker>
+    <marker id="aDark" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b2b2b"/></marker>
+  </defs>
+
+  <!-- LEFT: water valve -->
+  <rect x="120" y="24" width="120" height="44" rx="8" fill="#d1242f"/>
+  <text x="180" y="53" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">5 V</text>
+  <rect x="168" y="68" width="24" height="250" fill="#cfe3ff" stroke="#2f81f7" stroke-width="2"/>
+  <line x1="180" y1="90" x2="180" y2="140" stroke="#2f81f7" stroke-width="6" marker-end="url(#aBlue)"/>
+  <line x1="180" y1="230" x2="180" y2="290" stroke="#2f81f7" stroke-width="6" marker-end="url(#aBlue)"/>
+  <circle cx="180" cy="185" r="30" fill="#ffffff" stroke="#57606a" stroke-width="4"/>
+  <rect x="166" y="160" width="28" height="50" rx="4" fill="#cfe3ff" stroke="#2f81f7" stroke-width="2"/>
+  <!-- small control pipe (base) -->
+  <rect x="40" y="181" width="110" height="8" fill="#cfe3ff" stroke="#1f6feb" stroke-width="2"/>
+  <line x1="52" y1="185" x2="118" y2="185" stroke="#1f6feb" stroke-width="3" marker-end="url(#aBlue)"/>
+  <circle cx="40" cy="185" r="14" fill="#1f6feb"/>
+  <text x="40" y="191" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">B</text>
+  <rect x="44" y="200" width="70" height="26" rx="13" fill="#ddf4ff" stroke="#1f6feb"/>
+  <text x="79" y="218" text-anchor="middle" font-size="14" fill="#0a3069">10 mA</text>
+  <rect x="200" y="240" width="84" height="30" rx="15" fill="#fff8c5" stroke="#9a6700"/>
+  <text x="242" y="260" text-anchor="middle" font-size="16" font-weight="700" fill="#4d2d00">100 mA</text>
+  <!-- ground -->
+  <line x1="150" y1="330" x2="210" y2="330" stroke="#2b2b2b" stroke-width="4"/>
+  <line x1="162" y1="340" x2="198" y2="340" stroke="#2b2b2b" stroke-width="4"/>
+  <line x1="172" y1="350" x2="188" y2="350" stroke="#2b2b2b" stroke-width="4"/>
+  <line x1="180" y1="318" x2="180" y2="330" stroke="#2b2b2b" stroke-width="4"/>
+
+  <!-- equals -->
+  <text x="372" y="200" text-anchor="middle" font-size="48" fill="#8c959f">=</text>
+
+  <!-- RIGHT: NPN symbol -->
+  <circle cx="570" cy="190" r="70" fill="none" stroke="#57606a" stroke-width="3"/>
+  <line x1="450" y1="190" x2="548" y2="190" stroke="#1f6feb" stroke-width="6"/>
+  <line x1="548" y1="150" x2="548" y2="230" stroke="#57606a" stroke-width="7"/>
+  <line x1="548" y1="168" x2="600" y2="130" stroke="#d1242f" stroke-width="6"/>
+  <line x1="600" y1="130" x2="600" y2="40" stroke="#d1242f" stroke-width="6"/>
+  <line x1="548" y1="212" x2="598" y2="250" stroke="#2b2b2b" stroke-width="6" marker-end="url(#aDark)"/>
+  <line x1="600" y1="252" x2="600" y2="340" stroke="#2b2b2b" stroke-width="6"/>
+  <circle cx="450" cy="190" r="16" fill="#1f6feb"/><text x="450" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">B</text>
+  <circle cx="600" cy="34" r="16" fill="#d1242f"/><text x="600" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">C</text>
+  <circle cx="600" cy="346" r="16" fill="#2b2b2b"/><text x="600" y="352" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">E</text>
+  <text x="690" y="195" text-anchor="middle" font-size="18" font-weight="700" fill="#57606a">NPN</text>
+</svg>

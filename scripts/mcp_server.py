@@ -235,6 +235,47 @@ def get_engineering_guide(topic: str) -> dict:
     return agent.get_engineering_guide(topic)
 
 
+@server.tool()
+def list_part_sheets(category: str = "") -> dict:
+    """List validated part sheets (exact parts, every value sourced to a datasheet page) with coverage and confidence labels."""
+    return agent.list_part_sheets(category)
+
+
+@server.tool()
+def get_part_sheet(sheet_id: str, section: str = "") -> dict:
+    """Read a part sheet or one section (e.g. absolute_maximum, electrical, pinout, hazards). Use instead of recalling specs."""
+    return agent.get_part_sheet(sheet_id, section)
+
+
+@server.tool()
+def query_part_value(sheet_id: str, path: str, condition: str = "", unit: str = "") -> dict:
+    """Return one sourced value (dot path, e.g. electrical.VCE_sat) at a test condition, with page evidence and label."""
+    return agent.query_part_value(sheet_id, path, condition, unit)
+
+
+@server.tool()
+def check_operating_point(sheet_id: str, operating_point: dict) -> dict:
+    """Run the rule engine for a part at an operating point. Quantities are {min,max,unit,label}; returns findings with severity, evidence and a propagated confidence label."""
+    return agent.check_operating_point(sheet_id, operating_point)
+
+
+@server.tool()
+def design_bjt_switch(sheet_id: str, drive_v_min: float, drive_v_max: float, load_v: float, load_current_ma: float,
+                      drive_label: str = "ESTIMATED", load_label: str = "ESTIMATED", forced_beta: float | None = None,
+                      ambient_c_max: float = 25, inductive_load: bool = False, flyback_diode: bool = True,
+                      resistor_tolerance: float = 0.05, series: str = "E24") -> dict:
+    """Design a low-side NPN switch from the part sheet: base resistor (E-series), worst-case base current, thermal and rule findings. Never compute this by hand."""
+    return agent.design_bjt_switch(sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma, drive_label,
+                                   load_label, forced_beta, ambient_c_max, inductive_load, flyback_diode,
+                                   resistor_tolerance, series)
+
+
+@server.tool()
+def plan_power_sequence(rails: list[dict], signals: list[dict] | None = None, loads: list[dict] | None = None) -> dict:
+    """Order power-on/off from the power tree (rails with parent/after), with current limits per step and backfeed warnings for signals crossing rails."""
+    return agent.plan_power_sequence(rails, signals, loads)
+
+
 def camera_image_result(metadata: dict, context: dict | None = None) -> CallToolResult:
     """Only accept camera adapter metadata, then validate its registered capture."""
     checked = agent.get_bench_capture(metadata['capture_id'])
