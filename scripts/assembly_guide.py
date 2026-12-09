@@ -89,18 +89,37 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "guide"
 
 
-def render_html(spec):
+PAGE_CSS = (
+    ':root{--bg:#f6f7f9;--panel:#ffffff;--ink:#1f2328;--muted:#57606a;--line:#d0d7de}'
+    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--muted:#8d96a0;--line:#30363d}}'
+    ':root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--muted:#8d96a0;--line:#30363d}'
+    '*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}'
+    '#app{position:fixed;inset:0}')
+# Embed: a fixed-height block that inherits the host's theme tokens (chat frames, artifacts).
+EMBED_CSS = (
+    ':root{--bg:transparent;--panel:var(--card,#ffffff);--ink:var(--foreground,#1f2328);--muted:var(--muted-foreground,#57606a);--line:var(--border,#d0d7de)}'
+    '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
+    '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px)}'
+    '#stepno{font-size:44px}#stepname{top:62px}#note{top:84px}#partsbox{min-width:0;max-width:46%;font-size:13px}')
+
+
+def render_html(spec, layout="page", height=560):
     summary = validate_spec(spec)
+    if layout not in ("page", "embed"):
+        raise ValueError("layout must be page or embed")
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     title = html.escape(spec["title"])
-    return TEMPLATE.replace("__TITLE__", title).replace("__SPEC__", data), summary
+    css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height)))
+    page = (TEMPLATE.replace("__BASECSS__", css).replace("__EMBED__", "true" if layout == "embed" else "false")
+            .replace("__TITLE__", title).replace("__SPEC__", data))
+    return page, summary
 
 
-def write_guide(spec, out_dir):
-    page, summary = render_html(spec)
+def write_guide(spec, out_dir, layout="page", height=560):
+    page, summary = render_html(spec, layout, height)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{slug(spec['title'])}.html"
+    path = out_dir / f"{slug(spec['title'])}{'-embed' if layout == 'embed' else ''}.html"
     path.write_text(page, encoding="utf-8")
     return {"path": str(path), "uri": path.resolve().as_uri(), **summary,
             "show_user": "Open this file in a browser (or publish it as an artifact). Lead with it; keep any text to the read-more panel."}
@@ -110,43 +129,43 @@ TEMPLATE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
 <style>
-:root{--bg:#f6f7f9;--panel:#ffffff;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--accent:#db2777;--ok:#1a7f37;--bad:#cf222e}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--panel:#161b22;--ink:#e6edf3;--muted:#8d96a0;--line:#30363d}}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
-#stage{position:fixed;inset:0}#labels{position:fixed;inset:0;pointer-events:none}
+:root{--accent:#db2777;--ok:#1a7f37;--bad:#cf222e}
+__BASECSS__
+#stage{position:absolute;inset:0}#labels{position:absolute;inset:0;pointer-events:none}
 .callout{position:absolute;transform:translate(-50%,-130%);background:var(--panel);border:2px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px #0003}
 .callout.red{border-color:#d1242f}.callout.black{border-color:#2b2b2b}.callout.blue{border-color:#1f6feb}.callout.yellow{border-color:#bf8700}.callout.green{border-color:#1a7f37}
-#stepno{position:fixed;top:14px;left:16px;font-size:64px;font-weight:800;line-height:1;color:var(--accent)}
-#stepname{position:fixed;top:84px;left:18px;font-size:16px;font-weight:700;color:var(--muted)}
-#partsbox{position:fixed;top:14px;right:14px;min-width:190px;max-width:260px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+#stepno{position:absolute;top:14px;left:16px;font-size:64px;font-weight:800;line-height:1;color:var(--accent)}
+#stepname{position:absolute;top:84px;left:18px;font-size:16px;font-weight:700;color:var(--muted)}
+#partsbox{position:absolute;top:14px;right:14px;min-width:190px;max-width:260px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .prow{display:flex;align-items:center;gap:8px;margin:4px 0}.sw{width:16px;height:16px;border-radius:4px;border:1px solid #0004;flex:none}
 .qty{font-weight:800;min-width:28px}.badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0 24px}
 .badge{font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-#checks{position:fixed;right:14px;bottom:86px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#checks{position:absolute;right:14px;bottom:86px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .check{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--ok);border-radius:12px;padding:6px 10px;font-weight:700}
 .check svg{width:28px;height:28px}.warn{border-color:var(--bad)}
-#nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 10px}
+#nav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 10px}
 #nav button{border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;cursor:pointer}
 #nav button:disabled{opacity:.35;cursor:default}#dots{display:flex;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer}.dot.on{background:var(--accent)}.dot.done{background:var(--muted)}
-#more{position:fixed;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+#more{position:absolute;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
 #more summary{cursor:pointer;font-weight:700;color:var(--muted)}#more div{margin-top:6px;white-space:pre-wrap;font-size:14px}
-#note{position:fixed;left:18px;top:110px;font-size:12px;color:var(--muted);max-width:260px}
+#note{position:absolute;left:18px;top:110px;font-size:12px;color:var(--muted);max-width:260px}
 @media (max-width:640px){#stepno{font-size:44px}#partsbox{min-width:0;max-width:52vw;font-size:13px}#more{max-width:calc(100vw - 28px)}#checks{bottom:150px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
-<div id="stage"></div><div id="labels"></div>
+<div id="app"><div id="stage"></div><div id="labels"></div>
 <div id="stepno">1</div><div id="stepname"></div><div id="note"></div>
 <div id="partsbox"></div><div id="checks"></div>
 <details id="more"><summary>Read more</summary><div id="moretext"></div></details>
-<div id="nav"><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button></div>
+<div id="nav"><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button></div></div>
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 const SPEC = __SPEC__;
+const EMBED = __EMBED__;
 const D2R = Math.PI/180;
-const stage = document.getElementById("stage"), labels = document.getElementById("labels");
+const app = document.getElementById("app"), stage = document.getElementById("stage"), labels = document.getElementById("labels");
 const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2)); stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -262,7 +281,7 @@ function go(i) {
   [...dots.children].forEach((d, k) => d.className = "dot" + (k === step ? " on" : k < step ? " done" : ""));
   document.getElementById("prev").disabled = step === 0; document.getElementById("next").disabled = step === SPEC.steps.length-1;
   if (st.camera) { camFrom = camera.position.clone(); tgtFrom = controls.target.clone(); camTo = new THREE.Vector3(...st.camera); tgtTo = new THREE.Vector3(...(st.target || [0,0,0])); camT0 = performance.now(); }
-  location.hash = "step-" + (step + 1);
+  if (!EMBED) location.hash = "step-" + (step + 1);
 }
 let camFrom, camTo, tgtFrom, tgtTo, camT0 = 0;
 document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);
@@ -275,13 +294,13 @@ function placeCallouts() {
   for (const c of st.callouts||[]) {
     if (typeof c.at === "string") { parts[c.at].obj.getWorldPosition(v); v.y += c.lift ?? 10; } else v.set(...c.at);
     v.project(camera); if (v.z > 1) continue;
-    const x = (v.x*.5+.5)*innerWidth, y = (-v.y*.5+.5)*innerHeight;
+    const x = (v.x*.5+.5)*app.clientWidth, y = (-v.y*.5+.5)*app.clientHeight;
     h += `<div class="callout ${c.color||''}" style="left:${x}px;top:${y}px">${c.text}</div>`;
   }
   labels.innerHTML = h;
 }
-function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
-addEventListener("resize", resize); resize();
+function resize() { const w = app.clientWidth, h = app.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(app); resize();
 const ease = t => 1 - Math.pow(1 - t, 3);
 function tick(now) {
   for (const a of anim) { const t = Math.min(1, (now - a.t0)/900); a.obj.position.lerpVectors(a.from, a.to, ease(t)); setOpacity(a.obj, Math.min(1, t*1.4)); }
@@ -289,7 +308,7 @@ function tick(now) {
   for (const e of extras) if (e.userData.spin) e.rotation.y += e.userData.spin * 0.02;
   controls.update(); renderer.render(scene, camera); placeCallouts(); requestAnimationFrame(tick);
 }
-const start = parseInt((location.hash.match(/step-(\d+)/)||[])[1] || "1", 10) - 1;
+const start = EMBED ? (SPEC.start || 0) : parseInt((location.hash.match(/step-(\d+)/)||[])[1] || "1", 10) - 1;
 go(start); requestAnimationFrame(tick);
 window.__guideReady = true;
 </script></body></html>

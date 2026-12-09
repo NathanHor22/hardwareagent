@@ -17,7 +17,12 @@ When the user wants to build, assemble, wire or put something together, **lead w
    - one step per action, adding 1–4 parts
    - wires coloured by function (red +, black GND, yellow video/signal)
    - spin arrows, callouts with pad and pin names, and check icons with expected values
-3. Call `render_assembly_guide`. Open the returned HTML for the user, or publish it as an artifact on claude.ai. Then reply with **one line plus the link.** No step-by-step prose in chat. Prose belongs only in each step's `more` (the viewer's "Read more").
+3. Call `render_assembly_guide`. **Show it inside the chat whenever the host can render HTML.**
+   - claude.ai and Claude Desktop: publish the `layout="embed"` file as an artifact.
+   - Hosts with an HTML preview or render tool: render the embed file inline.
+   - Terminal-only hosts: open the `layout="page"` file in the browser.
+
+   Then reply with **one line plus the link.** No step-by-step prose in chat. Prose belongs only in each step's `more` (the viewer's "Read more").
 4. Every number on a callout or check comes from a part sheet or a tool (`query_part_value`, `design_bjt_switch`, `plan_power_sequence`), or it is marked as an estimate in `more`. Pad layouts differ between boards: say so in the spec's `note` unless you have that board's diagram.
 5. For a concept ("how does a transistor work?"), use the bundled `learn-visual` skill: figure first, metaphor with a mapping table, then a checkpoint.
 

@@ -1,5 +1,5 @@
 {
-  "release": "0.8.0",
+  "release": "0.8.1",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "e46b6b4d964661d072cd749c8e8914c17e6f4a62dbfe38b360a69219ebd542d2",
+      "sha256": "69c1dae11aafe9546ca7a04aaf55bd19be6646ecabc66dbf63edb4331738699c",
       "bytes": 481
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "ccb036f6a0eb35b4cd8f2bb441687206671ad37531fb94002f438abac5d46917",
+      "sha256": "d16a4f6ce607e6f6dadfd7047531b4a6c4ea92f780b86c100b9f8ade57740bf0",
       "bytes": 1176
     },
     {
@@ -153,9 +153,14 @@
       "bytes": 12550
     },
     {
+      "path": "examples/guides/mini-fpv-3-inch-toothpick-embed.html",
+      "sha256": "bb8f719b3847ae69f6771030020ae9c8f63656ecf6e559dccef1beb4085f3cef",
+      "bytes": 31158
+    },
+    {
       "path": "examples/guides/mini-fpv-3-inch-toothpick.html",
-      "sha256": "06c69614f264cf5264e08bc343f2aa39a83e998ca76afadfac2872c6c927bcf5",
-      "bytes": 30803
+      "sha256": "f483f59871d40df8a95f2ed23c6a355e9a7d91b87ec5d946155eed4a1ee1abbb",
+      "bytes": 31155
     },
     {
       "path": "examples/guides/mini-fpv-3in.json",
@@ -209,7 +214,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "1b5b950860d93dedcad289b6a78c47d24e258a06a08f6794b4c3fe9b6d7def90",
+      "sha256": "86b5a4595e703ab75dc12af15cd2659e91d70f8f8c6511d274bd4cd963ce1984",
       "bytes": 908
     },
     {
@@ -304,7 +309,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "a44be7d1f5d43851b7e40470f48dd03f6ecefd112ca6b865acac64ef8393b716",
+      "sha256": "285fda5fe3e83b9fa1472a704f645542618d0c6b2432b526f71b025269883058",
       "bytes": 6777
     },
     {
@@ -319,8 +324,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "d88e5885fc7fb69d7b944c1abb36e8f30e4e7aa972ae4510a5c776b0c5516fb8",
-      "bytes": 21177
+      "sha256": "d5904ba742c45187fcdbd75a6a641b26b8ef5431ab61a6826cff65e783d46680",
+      "bytes": 22653
     },
     {
       "path": "scripts/bench_camera.py",
@@ -349,13 +354,13 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "d0f40329396c1b0b7848fdba00a98252fe68d94a7c80a225c5357233adcf1559",
-      "bytes": 55538
+      "sha256": "7760869788084ca4dad4740766236c44402a3ba72d04c5564d08217f31a59e54",
+      "bytes": 55770
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "4995d25dec23da4132be83ba0f5ead4b0960ba1e0dbf9bf035489764855f730c",
-      "bytes": 25859
+      "sha256": "ed88cf45bc3fb02382965c2d1e95a31fdb57f46ff5289e9fe7eb727e1354be14",
+      "bytes": 26142
     },
     {
       "path": "scripts/rebuild_index.py",
@@ -369,8 +374,8 @@
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "d20fb1da1a73de09fbb8b1909d3264a11fdd52b59bbd7ae8d133073f9cf8b68b",
-      "bytes": 16968
+      "sha256": "db726c8e0e0575cb096916e17117bf7990b9096315d7a3ee679941e42f23561e",
+      "bytes": 17190
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -424,8 +429,8 @@
     },
     {
       "path": "tests/test_assembly_guide.py",
-      "sha256": "19ec0eedebab53dc768ff92f38f73bf8d45de0c92648469738fae33be9977f06",
-      "bytes": 2244
+      "sha256": "e9303fe83298c652e67907f69100ef3b8ae163859787b23e4e3ec99534306bc8",
+      "bytes": 2683
     },
     {
       "path": "tests/test_bench_session.py",
@@ -479,8 +484,8 @@
     },
     {
       "path": "validation.md",
-      "sha256": "6e97cb83998a68731275ebc13a996f3ac23989354ce689ac6afd18c8a544bf50",
-      "bytes": 8379
+      "sha256": "08c06d572f82101a704ad933b68942f3c2d47660d5919125fd68b3a9fb5c154b",
+      "bytes": 8595
     }
   ]
 }

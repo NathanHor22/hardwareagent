@@ -242,7 +242,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.8.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.8.1", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -864,10 +864,13 @@ class HardwareAgent:
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
-    def render_assembly_guide(self, spec, output_dir=""):
-        """Write a wordless step-by-step 3D assembly guide (single HTML file)."""
+    def render_assembly_guide(self, spec, output_dir="", layout="page", height=560):
+        """Write a wordless step-by-step 3D assembly guide (single HTML file).
+
+        layout="page" fills a browser window; layout="embed" is a fixed-height block that
+        inherits the host theme, for inline display in chat (claude.ai artifacts, HTML previews)."""
         target = Path(output_dir) if output_dir else self.state_dir / "guides"
-        return assembly_guide.write_guide(spec, target)
+        return assembly_guide.write_guide(spec, target, layout, height)
 
     def get_assembly_guide_example(self, name="mini-fpv-3in"):
         path = self.root / "examples" / "guides" / f"{name}.json"

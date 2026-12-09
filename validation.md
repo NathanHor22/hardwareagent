@@ -1,5 +1,9 @@
 # Sunday verification
 
+## v0.8.1 (9 December 2026)
+
+- `render_assembly_guide(layout="embed")`: a fixed-height, theme-aware block for showing the guide inline in chat. Checked inline in an HTML preview at 728 px. One new test (142 total).
+
 ## v0.8 (9 December 2026)
 
 - New: `render_assembly_guide` and `get_assembly_guide_example` produce wordless 3D step-by-step assembly guides (three.js, one HTML file). The worked example is a 12-step 3-inch FPV drone.

@@ -21,6 +21,15 @@ class AssemblyGuideTests(unittest.TestCase):
         self.assertIn('"Motor wires"', page)
         self.assertNotIn('__SPEC__', page)
 
+    def test_embed_layout_is_fixed_height_and_theme_aware(self):
+        page, _ = assembly_guide.render_html(EXAMPLE, layout='embed', height=480)
+        self.assertIn('height:480px', page)
+        self.assertIn('var(--card', page)
+        self.assertIn('const EMBED = true', page)
+        self.assertNotIn('height:100%', page)
+        with self.assertRaises(ValueError):
+            assembly_guide.render_html(EXAMPLE, layout='poster')
+
     def test_script_breakout_is_escaped(self):
         spec = {'title': 'x', 'parts': [{'id': 'a', 'shape': 'box', 'label': '</script><b>'}], 'steps': [{'add': ['a']}]}
         page, _ = assembly_guide.render_html(spec)
