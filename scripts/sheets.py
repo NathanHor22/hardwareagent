@@ -244,7 +244,9 @@ class SheetStore:
         digest = hashlib.sha256()
         for path in sorted(self.dir.rglob("*.json")) if self.dir.exists() else []:
             raw = path.read_bytes()
-            digest.update(path.name.encode() + raw)
+            digest.update(path.name.encode() + raw.replace(b"
+", b"
+"))  # same fingerprint on every OS
             sheet = json.loads(raw.decode("utf-8-sig"))
             errors, counts = validate_sheet(sheet, path.name)
             self.errors.extend(errors)

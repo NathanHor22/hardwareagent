@@ -1,4 +1,16 @@
-# Sunday v0.6 verification
+# Sunday verification
+
+## v0.7 (9 December 2026)
+
+Run on Windows with Python 3.12.13 (uv-managed venv) and OpenCV installed:
+
+- 137 unit tests passed, none skipped. This includes 20 new tests for part sheets, interval arithmetic, confidence labels, the rule engine, `design_bjt_switch` (matches the hand derivation 210 Ω → 200 Ω E24) and `plan_power_sequence`.
+- Catalogue validation passed for all 149 records, plus 1 part sheet (onsemi PN2222A, 49 values, 1 unknown).
+- All three MCP smoke programs passed (`mcp_smoke`, `mcp_camera_smoke`, `mcp_buffer_smoke`). The MCP adapter exposes 46 tools.
+- `claude plugin validate .` passed. The plugin was installed from GitHub (`sunday@hardwareagent`) and its MCP server connected through `uv run`.
+- Not run: a physical webcam test of the buffered camera and capture cue. Camera access stayed off.
+
+## v0.6 (21 October 2026)
 
 Reviewed 21 October 2026. This document distinguishes software contracts, documentary checks and actual hardware observations. The final v0.6 run passed 120 unit tests in 36.186 seconds, catalogue validation for all 149 records, and the three MCP smoke programs in both modern and legacy protocol modes.
 
