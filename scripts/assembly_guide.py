@@ -153,7 +153,7 @@ __BASECSS__
 #nav button:disabled{opacity:.35;cursor:default}#dots{display:flex;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer}.dot.on{background:var(--accent)}.dot.done{background:var(--muted)}
 #more{position:absolute;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
-#more summary{cursor:pointer;font-weight:700;color:var(--muted)}#moretext{margin-top:6px;white-space:pre-wrap;font-size:14px;max-height:40vh;overflow:auto}
+#more summary{cursor:pointer;font-weight:700;color:var(--muted)}#moretext{margin-top:6px;white-space:pre-wrap;font-size:14px;max-height:220px;overflow:auto}
 #tabs{display:flex;gap:6px;margin-top:6px}#tabs button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:2px 10px;cursor:pointer}
 #tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .map{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;margin-top:8px;font-size:13px}.map b{font-weight:700}.map i{color:var(--muted);font-style:normal}

@@ -1,5 +1,5 @@
 {
-  "release": "0.14.0",
+  "release": "0.14.1",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "0a82e746134d175e053fbcec2eb93d08b8d61716c01e6a1b54b6f07e17021e76",
+      "sha256": "6da4b854013656eeaafc4d86ee974e3041552e308577f6f3a69ceafb1d2ba08e",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "dcdfdb8bf3f4b4f24a869650585cace5cd176730a01ed1fb77b70383eb6d0aa3",
+      "sha256": "34b575d2247a33947607af7d229d068570150ba5cf72575f03d4eac6f399a5c7",
       "bytes": 1177
     },
     {
@@ -334,7 +334,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "66149d07bc289206b42c40f47cf07547015c54519377349e4cea2c436f68f192",
+      "sha256": "f1ded5b3da6016bace25d9c25705dc4c4c84044b0cec1eb28cb6f95c5c7d21e4",
       "bytes": 909
     },
     {
@@ -429,7 +429,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "b1bb43a6966f9926aa7658c62ec40d01e346944d255e761e12ef064b07a8d64e",
+      "sha256": "198d804535c42bdee19488980b515e8981f51b65ffb74900e24d6f4edd7dd8a5",
       "bytes": 6779
     },
     {
@@ -444,8 +444,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "418a8a873996cf4f6a56ab8e54a8e6e23ecf3d4bdcc8d53b7e163d1b6ad74c55",
-      "bytes": 26396
+      "sha256": "408dca1bd2850027220a2885360cc2ab2875e4413e0e37f895d2b2508ea16b86",
+      "bytes": 26397
     },
     {
       "path": "scripts/bench_camera.py",
@@ -484,12 +484,12 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "e910f1c7ec8edb5d2cf90eae7c208c6b55797dbc89d80606c40c8ccda1b3cb15",
+      "sha256": "4ee53b69ab71109cc98846084e5496a954d5448c063740504a034e0cc803d5e8",
       "bytes": 72816
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "a4c3bd1d549ce82eba55d9a11a53b721991383cfab3086eb868e8e655c432c42",
+      "sha256": "1d51b253b82e88d5b14d22d62adc771d3840057ba682b8e829897711843833d3",
       "bytes": 35813
     },
     {
