@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 40, names
+                assert len(names) == 46, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -48,6 +48,14 @@ async def run():
                 assert device['guide']['steps'] and device['claim_evidence'], device
                 audit = payload(await client.call_tool('get_catalog_audit'))
                 assert audit['baseline_counts']['components'] == 139, audit
+                sheets_list = payload(await client.call_tool('list_part_sheets'))
+                assert any(x['id'] == 'onsemi-pn2222a' for x in sheets_list['sheets']), sheets_list
+                design = payload(await client.call_tool('design_bjt_switch',{'sheet_id':'onsemi-pn2222a',
+                    'drive_v_min':3.3,'drive_v_max':3.3,'load_v':5,'load_current_ma':100,'inductive_load':True}))
+                assert design['base_resistor']['nominal_ohm'] == 200.0 and design['verdict'] == 'pass', design
+                sequence = payload(await client.call_tool('plan_power_sequence',{'rails':[
+                    {'id':'5V','voltage_v':5},{'id':'3V3','parent':'5V','voltage_v':3.3}]}))
+                assert sequence['rail_order'] == ['5V','3V3'], sequence
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))
@@ -89,7 +97,7 @@ async def run():
                 assert paused['capture'] is None
                 assert not paused['session']['camera_required']
                 reports.append({"mode":mode,"tools":len(names),"components":stats["components"],
-                                "checks":["tool discovery","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
+                                "checks":["tool discovery","part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
     print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
 
 
