@@ -28,6 +28,7 @@ from engineering import EngineeringLibrary, calculate_design
 import sheets as part_sheets
 import assembly_guide
 import mechanics
+import physics_ledger
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
@@ -220,6 +221,7 @@ class HardwareAgent:
         self.errors.extend(self.engineering.errors)
         self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
         self.errors.extend(self.sheets.errors)
+        self.physics = physics_ledger.PhysicsLedger(self.state_dir)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
         self._buffered_camera = None
@@ -243,7 +245,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.11.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.12.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -849,8 +851,27 @@ class HardwareAgent:
     def list_physics_checks(self):
         return mechanics.describe_checks()
 
-    def physics_check(self, check, inputs):
-        return mechanics.run_check(check, inputs)
+    def physics_check(self, check, inputs, project="", part=""):
+        result = mechanics.run_check(check, inputs)
+        result["ledger"] = self.physics.record(project or "default", check, inputs, result, part)
+        return result
+
+    def infer_project_features(self, spec=None, bom=None, declared=None):
+        """Deterministic features from the 3D spec and parts list, merged with the model's own list."""
+        return physics_ledger.infer_features(spec, bom, declared)
+
+    def physics_coverage(self, project="", spec=None, bom=None, features=None):
+        """Required checks for the project's features versus the checks actually logged."""
+        inferred = physics_ledger.infer_features(spec, bom, features)
+        cov = self.physics.coverage(project or (spec or {}).get("project") or "default", inferred["required_checks"])
+        return {**cov, "features": inferred["features"], "missed_by_model": inferred["missed_by_model"],
+                "evidence": inferred["evidence"]}
+
+    def waive_physics_check(self, check, reason, project=""):
+        """Record that a required check does not apply, with the engineering reason. Shown on the guide."""
+        if check not in mechanics.CHECKS and check != "multirotor_statics":
+            raise ValueError(f"Unknown check {check}")
+        return self.physics.waive(project or "default", check, reason)
 
     def plan_physics_checks(self, features):
         plan = mechanics.plan_checks(features)
@@ -929,33 +950,66 @@ class HardwareAgent:
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
-    def render_assembly_guide(self, spec, output_dir="", layout="page", height=560):
+    def render_assembly_guide(self, spec, output_dir="", layout="page", height=560, project="", bom=None, allow_unchecked=False,
+                              confirm_features=False):
         """Write a wordless step-by-step 3D assembly guide (single HTML file).
 
+        Physics gate: features are inferred from the spec (and bom), and every required check must be in
+        the project's physics ledger (run or waived with a reason). Otherwise the guide is not rendered,
+        unless allow_unchecked, in which case every step carries red "unchecked" chips.
         layout="page" fills a browser window; layout="embed" is a fixed-height block that
         inherits the host theme, for inline display in chat (claude.ai artifacts, HTML previews)."""
+        assembly_guide.validate_spec(spec)
+        project = project or spec.get("project") or "default"
+        if confirm_features:
+            inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
+            confirm = dict(spec, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
+            target = Path(output_dir) if output_dir else self.state_dir / "guides"
+            result = assembly_guide.write_guide(confirm, target, layout, height)
+            return {**result, "status": "CONFIRM_FEATURES", "features": inferred["features"], "evidence": inferred["evidence"],
+                    "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK],
+                    "instruction": "Show this, let the user tick/reject marks and answer the questions, then set spec.features."}
+        cov = self.physics_coverage(project, spec, bom, spec.get("features"))
+        if cov["missing"] and not allow_unchecked:
+            return {"status": "BLOCKED_PHYSICS_UNCHECKED", "project": cov["project"], "missing": cov["missing"],
+                    "features": cov["features"], "evidence": cov["evidence"], "missed_by_model": cov["missed_by_model"],
+                    "instruction": ("Run each missing check with physics_check(..., project) (analyze_multirotor for "
+                                    "multirotor_statics) using part-sheet values, or waive_physics_check with a real reason "
+                                    "if it truly does not apply. Then render again. Only pass allow_unchecked=True if the "
+                                    "user explicitly wants a draft: it marks every step as unchecked.")}
         target = Path(output_dir) if output_dir else self.state_dir / "guides"
-        return assembly_guide.write_guide(spec, target, layout, height)
+        result = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, layout, height)
+        result["physics"] = {k: cov[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
+        result["status"] = "RENDERED_UNCHECKED" if cov["missing"] else ("RENDERED_WITH_FAILURES" if cov["failing"] else "RENDERED")
+        return result
 
     # ---- mechanics (worst-case statics, beams, gyroscopic and bearing loads)
 
-    def analyze_multirotor(self, mass, motor_positions_mm, max_thrust_per_motor, cg_mm=None):
+    def analyze_multirotor(self, mass, motor_positions_mm, max_thrust_per_motor, cg_mm=None, project=""):
         m = mechanics.from_input(mass, "g")
         t = mechanics.from_input(max_thrust_per_motor, "N")
         pos = [(p[0] / 1000, p[1] / 1000) for p in motor_positions_mm]
         cg = tuple(v / 1000 for v in (cg_mm or [0, 0]))
-        return mechanics.multirotor_statics(m, pos, t, cg)
+        result = mechanics.multirotor_statics(m, pos, t, cg)
+        result["ledger"] = self.physics.record(project or "default", "multirotor_statics",
+                                               {"mass": mass, "motor_positions_mm": motor_positions_mm,
+                                                "max_thrust_per_motor": max_thrust_per_motor, "cg_mm": cg_mm}, result)
+        return result
 
-    def beam_bending(self, force, length, section, youngs_modulus, strength):
+    def beam_bending(self, force, length, section, youngs_modulus, strength, project=""):
         sec = {"type": section.get("type")}
         for key in ("width", "height", "outer", "inner"):
             if key in section:
                 sec[key] = mechanics.from_input(section[key], "mm")
-        return mechanics.cantilever(mechanics.from_input(force, "N"), mechanics.from_input(length, "mm"), sec,
-                                    mechanics.from_input(youngs_modulus, "GPa"), mechanics.from_input(strength, "MPa"))
+        result = mechanics.cantilever(mechanics.from_input(force, "N"), mechanics.from_input(length, "mm"), sec,
+                                      mechanics.from_input(youngs_modulus, "GPa"), mechanics.from_input(strength, "MPa"))
+        result["ledger"] = self.physics.record(project or "default", "cantilever",
+                                               {"force": force, "length": length, "section": section,
+                                                "youngs_modulus": youngs_modulus, "strength": strength}, result)
+        return result
 
     def gyroscopic_bearing_check(self, prop_inertia, prop_speed, body_rate, bearing_spacing, thrust,
-                                 bearing_dynamic_rating=None, bearing_static_rating=None):
+                                 bearing_dynamic_rating=None, bearing_static_rating=None, project=""):
         fi = mechanics.from_input
         speed = fi(prop_speed, "rpm")
         thrust_q = fi(thrust, "N")
@@ -968,6 +1022,12 @@ class HardwareAgent:
                                                        fi(bearing_static_rating, "N"), speed)
         else:
             result["bearing"] = {"label": "UNKNOWN", "note": "Bearing life needs the bearing's C and C0 ratings from its datasheet."}
+        inputs = {"prop_inertia": prop_inertia, "prop_speed": prop_speed, "body_rate": body_rate,
+                  "bearing_spacing": bearing_spacing, "thrust": thrust}
+        result["ledger"] = self.physics.record(project or "default", "gyroscopic_bearing_load", inputs, result)
+        if bearing_dynamic_rating and bearing_static_rating:
+            self.physics.record(project or "default", "bearing_life",
+                                {**inputs, "C": bearing_dynamic_rating, "C0": bearing_static_rating}, result["bearing"])
         return result
 
     def get_assembly_guide_example(self, name="mini-fpv-3in"):
@@ -1006,6 +1066,7 @@ TOOL_NAMES = (
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
     "plan_physics_checks", "list_physics_checks", "physics_check",
+    "infer_project_features", "physics_coverage", "waive_physics_check",
 )
 
 

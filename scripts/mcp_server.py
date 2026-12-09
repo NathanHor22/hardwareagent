@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.11.0",
+    "hardware-agent", version="0.12.0",
     instructions=(
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
         "Use search_finished_devices and get_device_guide for exact-variant identification, first use and programming. "
@@ -259,15 +259,41 @@ def list_physics_checks() -> dict:
 
 
 @server.tool()
-def physics_check(check: str, inputs: dict) -> dict:
+def physics_check(check: str, inputs: dict, project: str = "", part: str = "") -> dict:
     """Run one worst-case physics check: planar_equilibrium, simply_supported_beam, cantilever, euler_buckling, shaft_torsion,
     fastener_joint, drive_requirement, rotational_dynamics, gyroscopic_bearing_load, bearing_life, wire_drop, battery_runtime.
 
     inputs are quantities {min,max|value, unit, label}; sections {type: rect|round|tube|given, ...} in mm.
     Material and part properties must come from require_part_sheet sources or be labelled ESTIMATED. Returns values,
     formulas, verdicts, what it teaches and a propagated confidence label.
+    Every run is logged to the project's physics ledger (project, default "default"); render_assembly_guide checks it.
     """
-    return agent.physics_check(check, inputs)
+    return agent.physics_check(check, inputs, project, part)
+
+
+@server.tool()
+def infer_project_features(spec: dict | None = None, bom: list | None = None, declared: list[str] | None = None) -> dict:
+    """Work out what a build does from its 3D spec and parts list (bom: [{part, category}]), merged with your own list.
+
+    Deterministic: motors, props, batteries, wires, arms/legs/shelves/shafts by name, printed or wooden materials, and part
+    categories. Returns the features, the evidence for each, which ones you missed, the required checks and the
+    questions to always ask the user. Use its features, not your own, for plan_physics_checks.
+    """
+    return agent.infer_project_features(spec, bom, declared)
+
+
+@server.tool()
+def physics_coverage(project: str = "", spec: dict | None = None, bom: list | None = None, features: list[str] | None = None) -> dict:
+    """Required physics checks for the build versus the checks logged in the project's ledger: missing, failing, waived,
+    and results resting on ESTIMATED inputs. Call before rendering a guide."""
+    return agent.physics_coverage(project, spec, bom, features)
+
+
+@server.tool()
+def waive_physics_check(check: str, reason: str, project: str = "") -> dict:
+    """Mark a required check as not applicable, with the engineering reason (e.g. 'no separate shaft: prop is on the motor
+    bell'). Waivers are shown on the guide and are never a pass. Do not waive to get past the gate."""
+    return agent.waive_physics_check(check, reason, project)
 
 
 @server.tool()
@@ -336,7 +362,8 @@ def plan_power_sequence(rails: list[dict], signals: list[dict] | None = None, lo
 
 
 @server.tool()
-def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page", height: int = 560) -> dict:
+def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page", height: int = 560, project: str = "",
+                          bom: list | None = None, allow_unchecked: bool = False, confirm_features: bool = False) -> dict:
     """Build a wordless, LEGO-style 3D step-by-step assembly guide (one HTML file with a three.js viewer).
 
     Use this FIRST whenever the user asks how to build or assemble something: show the guide, not a text walkthrough.
@@ -347,38 +374,45 @@ def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page"
     layout="embed" makes a fixed-height block that uses the host's theme; use it to show the guide inline in chat
     (claude.ai artifact, Claude Desktop, or an HTML-preview tool). layout="page" fills a browser window.
     Returns the HTML path; display it inline or open it, then give at most one line of text.
+
+    PHYSICS GATE: features are inferred from the spec (plus bom and spec.features); every required check must be in the
+    project's ledger (physics_check / analyze_multirotor with the same project, or waive_physics_check). Otherwise returns
+    BLOCKED_PHYSICS_UNCHECKED with what to run. confirm_features=True renders one step with the inferred features marked
+    on the model and the questions to ask, for the user to confirm first. allow_unchecked=True (only if the user wants a
+    draft) renders with red "unchecked" chips on every step.
     """
-    return agent.render_assembly_guide(spec, output_dir, layout, height)
+    return agent.render_assembly_guide(spec, output_dir, layout, height, project, bom, allow_unchecked, confirm_features)
 
 
 @server.tool()
 def analyze_multirotor(mass: dict, motor_positions_mm: list[list[float]], max_thrust_per_motor: dict,
-                       cg_mm: list[float] | None = None) -> dict:
+                       cg_mm: list[float] | None = None, project: str = "") -> dict:
     """Hover equilibrium (ΣF = 0, ΣM = 0 about the CG): weight, thrust each motor must give, thrust-to-weight, hover share.
 
     Quantities are {min,max|value, unit, label}; mass in g/kg, thrust in N. Motor positions [x, z] mm (front = -z).
     Thrust must come from the motor's thrust table, otherwise label it ESTIMATED. Teach with the returned formulas.
     """
-    return agent.analyze_multirotor(mass, motor_positions_mm, max_thrust_per_motor, cg_mm)
+    return agent.analyze_multirotor(mass, motor_positions_mm, max_thrust_per_motor, cg_mm, project)
 
 
 @server.tool()
-def beam_bending(force: dict, length: dict, section: dict, youngs_modulus: dict, strength: dict) -> dict:
+def beam_bending(force: dict, length: dict, section: dict, youngs_modulus: dict, strength: dict, project: str = "") -> dict:
     """Tip-loaded cantilever (arm, bracket, printed mount): M = F·L, I, σ = M·c/I, δ = F·L³/(3EI), safety factor.
 
     section = {type: rect, width, height} or {type: tube, outer, inner} with mm quantities. E in GPa and strength in MPa
     must come from the material's datasheet (filament or plate), otherwise label them ESTIMATED.
     """
-    return agent.beam_bending(force, length, section, youngs_modulus, strength)
+    return agent.beam_bending(force, length, section, youngs_modulus, strength, project)
 
 
 @server.tool()
 def gyroscopic_bearing_check(prop_inertia: dict, prop_speed: dict, body_rate: dict, bearing_spacing: dict, thrust: dict,
-                             bearing_dynamic_rating: dict | None = None, bearing_static_rating: dict | None = None) -> dict:
+                             bearing_dynamic_rating: dict | None = None, bearing_static_rating: dict | None = None,
+                             project: str = "") -> dict:
     """Prop angular momentum L = Iω, gyroscopic moment M = LΩ when the craft rotates, radial bearing load M/s, axial thrust,
     and (with bearing C/C0 ratings) ISO 281-style L10 life and static safety. Units: g·mm², rpm, deg/s, mm, N."""
     return agent.gyroscopic_bearing_check(prop_inertia, prop_speed, body_rate, bearing_spacing, thrust,
-                                          bearing_dynamic_rating, bearing_static_rating)
+                                          bearing_dynamic_rating, bearing_static_rating, project)
 
 
 @server.tool()

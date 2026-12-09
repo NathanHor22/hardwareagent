@@ -22,7 +22,7 @@ Exact ordering codes, board revisions, electrical limits, firmware compatibility
 
 ## Install (one step, as a plugin)
 
-Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (56 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
+Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (59 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
 
 **Claude Code:**
 

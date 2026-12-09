@@ -1,5 +1,14 @@
 # Sunday verification
 
+## v0.12 (9 December 2026)
+
+- Physics gate (`scripts/physics_ledger.py`):
+  - `infer_project_features` finds features from the spec's shapes, names, materials, wires and spins, and from parts-list categories, then reports any the model missed.
+  - Every `physics_check`, `analyze_multirotor`, `beam_bending` and `gyroscopic_bearing_check` result is logged per project, with an id, pass/fail and its weakest label.
+  - `render_assembly_guide` returns `BLOCKED_PHYSICS_UNCHECKED` until every required check is logged or waived with a reason. `allow_unchecked` renders red chips on every step instead. `confirm_features` renders a one-step, wordless confirmation view with feature marks and four questions to always ask.
+- Feature confirmation for the FPV example checked by screenshot in headless Edge: 7 of 8 marks are visible; "hover" is hidden behind the battery mark.
+- 177 unit tests (12 new) and all three MCP smoke programs passed; 59 tools.
+
 ## v0.11 (9 December 2026)
 
 - General physics for any project: 12 checks in a registry (`physics_check`, `list_physics_checks`) plus a feature-to-checks planner (`plan_physics_checks`). The gate covers 27 part types (materials, fasteners, bearings, profiles, gearmotors, steppers, servos, linear motion, springs, supplies, regulators, Li-ion, wire, connectors, sensors, solenoids, gears, wheels, plus a generic fallback); unknown types get the generic brief. Standards (ISO/IEC/DIN/ASTM/IPC) are accepted sources for standardised parts.

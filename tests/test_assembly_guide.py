@@ -47,11 +47,11 @@ class AssemblyGuideTests(unittest.TestCase):
                 assembly_guide.validate_spec(dict(base, **bad))
 
     def test_agent_tools_write_to_requested_folder(self):
-        agent = HardwareAgent(ROOT)
-        example = agent.get_assembly_guide_example()
-        self.assertIn('motor', example['schema_notes']['shapes'])
         with tempfile.TemporaryDirectory() as out:
-            result = agent.render_assembly_guide(example['spec'], out)
+            agent = HardwareAgent(ROOT, out)
+            example = agent.get_assembly_guide_example()
+            self.assertIn('motor', example['schema_notes']['shapes'])
+            result = agent.render_assembly_guide(example['spec'], out, allow_unchecked=True)
             self.assertTrue(Path(result['path']).exists())
             self.assertEqual(32, result['parts'])
 

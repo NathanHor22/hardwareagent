@@ -34,7 +34,7 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 56, names
+                assert len(names) == 59, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session'} <= names
@@ -57,8 +57,12 @@ async def run():
                     {'id':'5V','voltage_v':5},{'id':'3V3','parent':'5V','voltage_v':3.3}]}))
                 assert sequence['rail_order'] == ['5V','3V3'], sequence
                 example = payload(await client.call_tool('get_assembly_guide_example'))
-                guide = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state}))
-                assert guide['steps'] == 15 and guide['path'].endswith('.html'), guide
+                blocked = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state,'project':f'smoke-{mode}'}))
+                assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and 'multirotor_statics' in blocked['missing'], blocked
+                feats = payload(await client.call_tool('infer_project_features',{'spec':example['spec']}))
+                assert 'flies_multirotor' in feats['features'], feats
+                guide = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state,'allow_unchecked':True}))
+                assert guide['status'] == 'RENDERED_UNCHECKED' and guide['steps'] == 15 and guide['path'].endswith('.html'), guide
                 statics = payload(await client.call_tool('analyze_multirotor',{'mass':{'value':200,'unit':'g'},
                     'motor_positions_mm':[[50,50],[50,-50],[-50,50],[-50,-50]],'max_thrust_per_motor':{'value':5,'unit':'N'}}))
                 assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
@@ -69,7 +73,10 @@ async def run():
                 shelf = payload(await client.call_tool('physics_check',{'check':'simply_supported_beam','inputs':{'span':{'value':800},
                     'section':{'type':'rect','width':{'value':200},'height':{'value':18}},'youngs_modulus':{'value':10},
                     'strength':{'value':35},'udl':{'value':367,'unit':'N/m'}}}))
-                assert shelf['verdicts'][0]['pass'], shelf
+                assert shelf['verdicts'][0]['pass'] and shelf['ledger']['id'].startswith('chk-'), shelf
+                waived = payload(await client.call_tool('waive_physics_check',{'check':'fastener_joint','reason':'shelf rests on cleats, no bolts carry load'}))
+                cov = payload(await client.call_tool('physics_coverage',{'features':['holds_load']}))
+                assert 'simply_supported_beam' in cov['done'] and cov['missing'] == ['planar_equilibrium'], cov
                 buffer_status = payload(await client.call_tool('buffered_camera_status'))
                 assert not buffer_status['active'], buffer_status
                 found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))

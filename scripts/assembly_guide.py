@@ -134,7 +134,7 @@ TEMPLATE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
 <style>
-:root{--accent:#db2777;--ok:#1a7f37;--bad:#cf222e}
+:root{--accent:#db2777;--ok:#1a7f37;--bad:#cf222e;--ask:#d97706}
 __BASECSS__
 #stage{position:absolute;inset:0}#labels{position:absolute;inset:0;pointer-events:none}
 .callout{position:absolute;transform:translate(-50%,-130%);background:var(--panel);border:2px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px #0003}
@@ -147,7 +147,7 @@ __BASECSS__
 .badge{font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
 #checks{position:absolute;right:14px;bottom:86px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .check{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--ok);border-radius:12px;padding:6px 10px;font-weight:700}
-.check svg{width:28px;height:28px}.warn{border-color:var(--bad)}
+.check svg{width:28px;height:28px}.warn{border-color:var(--bad)}.ask{border-color:var(--ask)}
 #nav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 10px}
 #nav button{border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;cursor:pointer}
 #nav button:disabled{opacity:.35;cursor:default}#dots{display:flex;gap:6px}
@@ -291,8 +291,8 @@ function go(i) {
   for (const id of fresh) { const p = parts[id].spec, key = p.label || p.id; const c = counts.get(key) || {n:0, p}; c.n += p.qty ?? 1; counts.set(key, c); }
   for (const b of st.bring||[]) counts.set(b.label, {n:b.qty||1, p:{color:b.color||"#8c959f", badges:b.badges}});
   box.innerHTML = counts.size ? [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${p.color||'#8c959f'}"></span><span class="qty">${n}×</span><span>${k}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${b}</span>`).join("")}</div>` : "")).join("") : '<div class="prow"><span class="qty">✓</span></div>';
-  box.style.display = counts.size || step === 0 ? "" : "none";
-  document.getElementById("checks").innerHTML = (st.checks||[]).map(c => `<div class="check ${c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${c.expect||""}</span>${c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
+  box.style.display = st.hideParts ? "none" : counts.size || step === 0 ? "" : "none";
+  document.getElementById("checks").innerHTML = (st.checks||[]).map(c => `<div class="check ${c.ask ? 'ask' : c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${c.expect||""}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
   const more = document.getElementById("more"); document.getElementById("moretext").textContent = st.more || ""; more.style.display = st.more ? "" : "none"; more.open = false;
   [...dots.children].forEach((d, k) => d.className = "dot" + (k === step ? " on" : k < step ? " done" : ""));
   document.getElementById("prev").disabled = step === 0; document.getElementById("next").disabled = step === SPEC.steps.length-1;

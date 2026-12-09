@@ -1,5 +1,5 @@
 {
-  "release": "0.11.0",
+  "release": "0.12.0",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "0d3a0822d8b4dcde8b29a29b2b8ea1a1df08ac2d476ff8c28cc538cf7b748e1b",
+      "sha256": "9dfa3906c0157b8439a29b24110c7e1e05aa1278522e302edba1e40cb1b89bb8",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "e71b3a30e8658ea2d7babfaef902e77c8ad4598750d3bc430b8f4e197283c238",
+      "sha256": "0aad1729596b4108faa9d64a1a81f7148dbd61512b415592871a24248e1c779d",
       "bytes": 1177
     },
     {
@@ -39,13 +39,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "b251cede2ab231bfe78d687f069ef605055301e1d8d6c2a7ba59188684b9aef9",
+      "sha256": "945c998411d5053b37ba8a30e347a7843b8f4cfbe3b1ec1a30ecb95d7b9e4b09",
       "bytes": 12726
     },
     {
       "path": "START-HERE.md",
-      "sha256": "b7b27939fb8670c3486e0f644e762ef65966fa3ed19ef757614eafa06efc3c6e",
-      "bytes": 8055
+      "sha256": "33973d0a391b1e2bbcadd7f7b5d5cfd8d71bca9435d8b4058e8b08d02b217173",
+      "bytes": 8311
     },
     {
       "path": "data/board-profiles.json",
@@ -229,7 +229,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "00ffb92fff6103b9495325fbd7bca0f7a216cb7e82f2d268095ae45fd93c82d4",
+      "sha256": "7933cf5bcef3d3bff11a4db5df9a199d07e808cd3550a3febacce29604bd88a0",
       "bytes": 909
     },
     {
@@ -324,8 +324,8 @@
     },
     {
       "path": "release.json",
-      "sha256": "0496e6661defb510d4bedd284b2aca7b02bafb6b9aa737f17894cec022ac394a",
-      "bytes": 6779
+      "sha256": "e3aa58d6c2b88ca644b8f3f837beba27c6caaa847d142d4edf9cda4cedb98bfa",
+      "bytes": 6778
     },
     {
       "path": "requirements-camera.txt",
@@ -339,8 +339,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "d4fc745dba0e19408087a3410305f0e5190fdd02b1e3f222ec9403d5e5471e55",
-      "bytes": 24113
+      "sha256": "9d34155d44a86b3783c27dd4fe171aee373933a994842fbf52ca159361265f06",
+      "bytes": 24248
     },
     {
       "path": "scripts/bench_camera.py",
@@ -369,18 +369,23 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "da0f1628d4f5f911e15da859f0d6210f82f6c718c02688fa56879d4f7c4fd995",
-      "bytes": 62050
+      "sha256": "ec4298165b11ad5cc07021ca4e6b5d46dcc8e3c8cd2833040485c0676c472188",
+      "bytes": 67113
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "b39cd79734f070444ffa1aeff1fb3d35c9ab12777067e4ac6db92467dd3102b6",
-      "bytes": 30774
+      "sha256": "1f2b7e5f7f2be56b5317b5fd1266ace4472491c4d483e0be56ea17ca0d1f24e2",
+      "bytes": 33242
     },
     {
       "path": "scripts/mechanics.py",
       "sha256": "17fdc7c853f9a0b95a8df3d24cf8e94d4dec0e5b503f58e492ff7fb88b8c0f2a",
       "bytes": 31853
+    },
+    {
+      "path": "scripts/physics_ledger.py",
+      "sha256": "ba959a6018e43cefafdbd07e7bc50d9cda62d8958c29c1acd32d02e3190df180",
+      "bytes": 16240
     },
     {
       "path": "scripts/rebuild_index.py",
@@ -394,8 +399,8 @@
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "979460c0743aa5107c7c1e20e73560b0932b1f1f4b23d4695b60f5c047380fed",
-      "bytes": 20396
+      "sha256": "1614f96f2315ca4040d05b83049e483e33ce3208112c74177bd8af7323e1385d",
+      "bytes": 21506
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -444,8 +449,8 @@
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "7b3604d09c3839aa9607dc3534c63855333ac0e5364fe60be6708b1ffac31627",
-      "bytes": 8327
+      "sha256": "4893ed05da190cc21dac45bd3c02a84b89e7cf41a738ac5546266ebd85fec4e2",
+      "bytes": 9272
     },
     {
       "path": "tests/test_accuracy_gate.py",
@@ -454,8 +459,8 @@
     },
     {
       "path": "tests/test_assembly_guide.py",
-      "sha256": "39ec6e2aec4a836d61c8bfef022ee847f32adb1a7f3f87eac0f62b18d208a78f",
-      "bytes": 2683
+      "sha256": "5427c64d91fe0af2272c25b9170732b760b8382794ae192edb60e73676bee323",
+      "bytes": 2722
     },
     {
       "path": "tests/test_bench_session.py",
@@ -508,6 +513,11 @@
       "bytes": 4786
     },
     {
+      "path": "tests/test_physics_ledger.py",
+      "sha256": "cbec81fec708d6a0e56abbccc2d7a602c669e8665315a4b5c72bdc166390fca1",
+      "bytes": 6273
+    },
+    {
       "path": "tests/test_session_camera.py",
       "sha256": "43d3bee7e1d185a9c0123d09d2c55c104766fb22cc27ec997d5707783f25022f",
       "bytes": 4793
@@ -519,8 +529,8 @@
     },
     {
       "path": "validation.md",
-      "sha256": "015aff2bef279c6c57ff17926fb077a06e2fb5bbc000c2634dc85bb343b17ed7",
-      "bytes": 10918
+      "sha256": "c583c13e681af7b6a0925a722558d183f5fc5d3352d9f4b33908cee4d784f02c",
+      "bytes": 11866
     }
   ]
 }
