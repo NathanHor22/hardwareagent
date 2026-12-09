@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 import re
 
-SHAPES = {"box", "cylinder", "disc", "motor", "prop", "board", "sphere", "camera", "battery", "phone", "screw"}
+SHAPES = {"box", "cylinder", "disc", "motor", "prop", "board", "sphere", "camera", "battery", "phone", "screw", "model"}
 CHECK_ICONS = {"calc", "multimeter", "smoke", "eye", "props-off", "usb", "plug", "phone", "hover", "battery", "fire", "temp", "radio"}
 SPIN = {"cw", "ccw"}
 
@@ -43,6 +43,8 @@ def validate_spec(spec):
         ids.add(part["id"])
         if part.get("shape") not in SHAPES:
             raise ValueError(f"{where}.shape must be one of {sorted(SHAPES)}")
+        if part["shape"] == "model" and not isinstance(part.get("model"), str):
+            raise ValueError(f"{where} shape 'model' needs model: <id> (see list_part_models)")
         _vec(part.get("position", [0, 0, 0]), f"{where}.position")
         _vec(part.get("rotation", [0, 0, 0]), f"{where}.rotation")
         if "size" in part:
@@ -66,6 +68,10 @@ def validate_spec(spec):
             if not isinstance(pts, list) or len(pts) < 2:
                 raise ValueError(f"{where}.wires[{w}] needs at least two points")
             for p in pts:
+                if isinstance(p, str):          # "partId:ANCHOR" lands the wire on a model's named pin
+                    if p.split(":")[0] not in ids:
+                        raise ValueError(f"{where}.wires[{w}] anchor {p!r} names an unknown part")
+                    continue
                 _vec(p, f"{where}.wires[{w}].points")
         for a in step.get("spins", []):
             if a.get("dir") not in SPIN:
@@ -75,7 +81,7 @@ def validate_spec(spec):
             if not isinstance(c.get("text"), str):
                 raise ValueError(f"{where}.callouts need text")
             if isinstance(c.get("at"), str):
-                if c["at"] not in ids:
+                if c["at"].split(":")[0] not in ids:
                     raise ValueError(f"{where}.callout targets unknown part {c['at']!r}")
             else:
                 _vec(c.get("at"), f"{where}.callouts.at")
@@ -175,7 +181,7 @@ __BASECSS__
 #stage{position:absolute;inset:0}#labels{position:absolute;inset:0;pointer-events:none;z-index:3}
 .callout{position:absolute;transform:translate(-50%,-130%);background:var(--panel);border:2px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px #0003}
 .leader{position:absolute;width:2px;background:var(--muted);opacity:.7;transform:translateX(-1px)}
-.callout.red{border-color:#d1242f}.callout.black{border-color:#2b2b2b}.callout.blue{border-color:#1f6feb}.callout.yellow{border-color:#bf8700}.callout.green{border-color:#1a7f37}
+.callout.red{border-color:#d1242f}.callout.green{border-color:#1a7f37}.callout.black{border-color:#2b2b2b}.callout.blue{border-color:#1f6feb}.callout.yellow{border-color:#bf8700}.callout.green{border-color:#1a7f37}
 #head{position:absolute;top:14px;left:16px;width:min(460px,60%);display:flex;flex-direction:column;gap:8px}
 #titlerow{display:flex;align-items:center;gap:14px}
 #stepno{font-size:64px;font-weight:800;line-height:1;color:var(--accent);flex:none}#stepno:empty{display:none}
@@ -216,6 +222,7 @@ body.quiet .check{padding:6px}#dots{display:flex;gap:6px}
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 const SPEC = __SPEC__;
 const EMBED = __EMBED__;
 const D2R = Math.PI/180;
@@ -261,11 +268,33 @@ function build(p) {
       const glass = cyl(s[0]*.22, .5, "#3b82f6"); glass.rotation.x = Math.PI/2; glass.position.z = -s[2]*.96; g.add(body, lens, glass); break; }
     case "battery": { g.add(boxm(s, col||"#3b4a6b")); const t = textSprite(p.text||"", "#ffffff", 40); t.position.y = s[1]/2+.5; t.scale.multiplyScalar(.6); g.add(t); break; }
     case "phone": { g.add(boxm(s, "#1f2328")); const scr = boxm([s[0]*.9, .3, s[2]*.92], "#0b3d91"); scr.position.y = s[1]/2+.2; g.add(scr); break; }
+    case "model": {   // a real part model (manufacturer CAD / board file), embedded as GLB
+      const m = (SPEC.models || {})[p.model];
+      if (!m) { g.add(boxm(s, "#ff00ff")); break; }
+      const bytes = Uint8Array.from(atob(m.glb), ch => ch.charCodeAt(0));
+      pendingModels++;
+      new GLTFLoader().parse(bytes.buffer, "", gl => {
+        gl.scene.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.roughness = .6; } });
+        g.add(gl.scene); g.userData.loaded = true; pendingModels--; if (go.started) go(step);
+      }, () => { g.add(boxm(s, "#ff00ff")); pendingModels--; });
+      g.userData.anchors = m.anchors || {};
+      break; }
   }
   if (p.text && p.shape !== "battery") { const t = textSprite(p.text); t.position.y = (p.size?.[1]||8)/2 + 6; g.add(t); }
   g.position.set(...(p.position||[0,0,0])); g.rotation.set(...(p.rotation||[0,0,0]).map(v=>v*D2R));
   g.userData.home = g.position.clone(); g.visible = false; scene.add(g); return g;
 }
+let pendingModels = 0;
+// "partId:ANCHOR" → world position of that named pin on the part's model
+function anchorWorld(ref) {
+  const [pid, name] = String(ref).split(":"), part = parts[pid];
+  if (!part) return null;
+  const a = part.obj.userData.anchors?.[name] || part.spec.anchors?.[name];
+  part.obj.updateMatrixWorld(true);
+  if (!a) return part.obj.getWorldPosition(new THREE.Vector3());
+  return part.obj.localToWorld(new THREE.Vector3(...a));
+}
+const resolvePt = p => typeof p === "string" ? anchorWorld(p).toArray() : p;
 const parts = {}, groups = {};
 for (const p of SPEC.parts) { parts[p.id] = {spec:p, obj:build(p)}; if (p.group) (groups[p.group] ||= []).push(p.id); }
 const expand = refs => (refs||[]).flatMap(r => groups[r] || [r]);
@@ -376,11 +405,36 @@ function go(i) {
   anim = [];
   for (const [id, {obj}] of Object.entries(parts)) {
     obj.visible = shown.has(id); setGlow(obj, hi.has(id)); obj.position.copy(obj.userData.home); obj.scale.setScalar(1);
+    obj.rotation.set(...(parts[id].spec.rotation||[0,0,0]).map(v=>v*D2R));
     setOpacity(obj, hi.size && !hi.has(id) ? (st.fade ?? .35) : 1);
     if (fresh.has(id)) { const off = new THREE.Vector3(...(st.explode || [0, 40, 0])); obj.position.add(off); setOpacity(obj, 0); anim.push({obj, from: obj.position.clone(), to: obj.userData.home.clone(), t0: performance.now()}); }
   }
   for (const e of extras) scene.remove(e); extras = []; st._forceLabels = [];
-  for (const w of st.wires||[]) { const m = wire(w.points, w.color); scene.add(m); extras.push(m); }
+  for (const [id, {obj}] of Object.entries(parts)) obj.updateMatrixWorld(true);
+  for (const w of st.wires||[]) { const m = wire(w.points.map(resolvePt), w.color); scene.add(m); extras.push(m); }
+  // labelled direction arrows ("USB end", "glass side up") and flips / wrong-way ghosts for orientation
+  for (const a of st.arrows||[]) {
+    const at = resolvePt(a.at), dir = new THREE.Vector3(...(a.dir || [0,1,0])).normalize(), len = a.len || 22, col = a.color || "#2f81f7";
+    const ah = new THREE.ArrowHelper(dir, new THREE.Vector3(...at), len, new THREE.Color(col).getHex(), 7, 5);
+    ah.traverse(o => { if (o.material) { o.material.depthTest = false; o.material.linewidth = 3; } }); ah.renderOrder = 10;
+    scene.add(ah); extras.push(ah);
+    (st._forceLabels ||= []).push({at: [at[0]+dir.x*len, at[1]+dir.y*len, at[2]+dir.z*len], text: a.text, color: "blue"});
+  }
+  for (const f of st.flip||[]) {
+    const obj = parts[f.part]?.obj; if (!obj) continue;
+    const to = obj.quaternion.clone(), from = new THREE.Quaternion().setFromEuler(new THREE.Euler(...f.from.map(v => v*D2R)));
+    obj.quaternion.copy(from); anim.push({obj, qFrom: from, qTo: to, t0: performance.now() + 300, dur: 1400});
+  }
+  for (const wgo of st.wrong||[]) {
+    const src = parts[wgo.part]?.obj; if (!src) continue;
+    const ghost = src.clone(true); ghost.visible = true;
+    ghost.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color?.set("#cf222e"); o.material.opacity = .55; o.material.transparent = true; } });
+    ghost.position.copy(src.userData.home).add(new THREE.Vector3(...(wgo.offset || [0, 0, 40])));
+    ghost.rotation.set(...wgo.rotation.map(v => v*D2R));
+    scene.add(ghost); extras.push(ghost);
+    (st._forceLabels ||= []).push({at: ghost.position.clone().add(new THREE.Vector3(0, 12, 0)).toArray(), text: "✗ " + (wgo.text || "not this way"), color: "red"});
+    (st._forceLabels ||= []).push({at: src.userData.home.clone().add(new THREE.Vector3(0, 12, 0)).toArray(), text: "✓ " + (wgo.right || "this way"), color: "green"});
+  }
   for (const a of st.spins||[]) extras.push(spinArrow(a.at, a.dir));
   for (const f of st.forces||[]) {
     const dir = new THREE.Vector3(...f.dir).normalize(), len = Math.min(70, Math.max(14, f.newtons * (SPEC.forceScale || 10)));
@@ -490,7 +544,8 @@ const v = new THREE.Vector3();
 function placeCallouts() {
   const st = SPEC.steps[step], placed = []; let h = "";
   for (const c of [...(st.callouts||[]), ...(st._forceLabels||[])]) {
-    if (typeof c.at === "string") { parts[c.at].obj.getWorldPosition(v); v.y += c.lift ?? 10; } else v.set(...c.at);
+    if (typeof c.at === "string" && c.at.includes(":")) { v.copy(anchorWorld(c.at)); v.y += c.lift ?? 4; }
+    else if (typeof c.at === "string") { parts[c.at].obj.getWorldPosition(v); v.y += c.lift ?? 10; } else v.set(...c.at);
     v.project(camera); if (v.z > 1) continue;
     const x = (v.x*.5+.5)*app.clientWidth, y0 = (-v.y*.5+.5)*app.clientHeight, w = 22 + 8 * String(c.text).length;
     let y = y0;  // nudge up until this label no longer overlaps one already placed
@@ -511,11 +566,29 @@ function resize() { const w = app.clientWidth, h = app.clientHeight; if (!w || !
   camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(app); resize();
 const ease = t => 1 - Math.pow(1 - t, 3);
+const gScene = new THREE.Scene(), gCam = new THREE.OrthographicCamera(-1.6, 1.6, 1.6, -1.6, .1, 10);
+gScene.add(new THREE.AmbientLight(0xffffff, 2));
+for (const [dir, col, text] of [[[0,1,0], 0x1a7f37, "UP"], [[0,0,-1], 0xdb2777, "FRONT"]]) {
+  const d = new THREE.Vector3(...dir), ah = new THREE.ArrowHelper(d, new THREE.Vector3(), 1, col, .38, .26);
+  ah.line.material.linewidth = 3; gScene.add(ah);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .7, 8), new THREE.MeshBasicMaterial({color: col}));
+  shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); shaft.position.copy(d.clone().multiplyScalar(.35)); gScene.add(shaft);
+  const t = textSprite(text, "#" + col.toString(16).padStart(6, "0"), 64); t.scale.multiplyScalar(.12); t.position.copy(d.clone().multiplyScalar(1.45)); gScene.add(t);
+}
+function drawGizmo() {
+  const w = app.clientWidth, h = app.clientHeight, size = 120, y = 140;
+  gCam.position.copy(camera.position).sub(controls.target).normalize().multiplyScalar(4); gCam.lookAt(0, 0, 0); gCam.up.copy(camera.up);
+  renderer.setScissorTest(true); renderer.setScissor(10, y, size, size); renderer.setViewport(10, y, size, size);
+  renderer.render(gScene, gCam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+}
 function tick(now) {
-  for (const a of anim) { const t = Math.min(1, (now - a.t0)/900); a.obj.position.lerpVectors(a.from, a.to, ease(t)); setOpacity(a.obj, Math.min(1, t*1.4)); }
+  for (const a of anim) {
+    if (a.qFrom) { const t = Math.max(0, Math.min(1, (now - a.t0)/a.dur)); a.obj.quaternion.slerpQuaternions(a.qFrom, a.qTo, ease(t)); continue; }
+    const t = Math.min(1, (now - a.t0)/900); a.obj.position.lerpVectors(a.from, a.to, ease(t)); setOpacity(a.obj, Math.min(1, t*1.4)); }
   if (camT0) { const t = Math.min(1, (now - camT0)/900); camera.position.lerpVectors(camFrom, camTo, ease(t)); controls.target.lerpVectors(tgtFrom, tgtTo, ease(t)); if (t >= 1) camT0 = 0; }
   for (const e of extras) if (e.userData.spin) e.rotation.y += e.userData.spin * 0.02;
-  controls.update(); renderer.render(scene, camera); placeCallouts(); requestAnimationFrame(tick);
+  controls.update(); renderer.render(scene, camera); if (!(SPEC.steps[step] || {}).kit) drawGizmo(); placeCallouts(); requestAnimationFrame(tick);
 }
 const start = EMBED ? (SPEC.start || 0) : parseInt((location.hash.match(/step-(\d+)/)||[])[1] || "1", 10) - 1;
 go(start); requestAnimationFrame(tick);

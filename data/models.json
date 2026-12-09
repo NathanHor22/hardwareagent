@@ -1,0 +1,110 @@
+{
+ "schema": "sunday.models/v1",
+ "note": "Official 3D sources per part. Models are fetched and cached privately; never committed unless the licence allows.",
+ "models": {
+  "xiao-esp32s3": {
+   "label": "Seeed Studio XIAO ESP32-S3",
+   "source": {
+    "type": "step_zip",
+    "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+    "match": "XIAO-ESP32S3",
+    "licence": "Seeed Studio published 3D model (wiki download); not redistributed",
+    "attribution": "Seeed Studio"
+   },
+   "pins": {
+    "footprint_zip": "https://files.seeedstudio.com/wiki/XIAO-KiCad-Library/New_XIAO_Series_Footprints.zip",
+    "footprint": "XIAO-ESP32-S3-DIP.kicad_mod",
+    "symbol_zip": "https://files.seeedstudio.com/wiki/XIAO-KiCad-Library/XIAO_Series_SCH_Symbols.zip",
+    "symbol": "XIAO-ESP32-S3-SMD"
+   },
+   "orientation": {
+    "front": "Component side up (the metal shield and the antenna connector face you)",
+    "ends": "USB-C at the end with pins D0 and 5V (VBUS)"
+   }
+  },
+  "adafruit-326": {
+   "label": "Adafruit Monochrome 0.96\" 128x64 OLED, STEMMA QT (326)",
+   "source": {
+    "type": "eagle_brd",
+    "url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/master/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+    "licence": "CC BY-SA (Adafruit Industries)",
+    "attribution": "Designed by Limor Fried/Ladyada for Adafruit Industries",
+    "approximate": [
+     "glass thickness",
+     "component heights",
+     "header pin length"
+    ]
+   },
+   "build": {
+    "front_side": "bottom",
+    "pcb_color": "#1b1f24",
+    "header": {
+     "element": "JP2",
+     "pins": 8
+    },
+    "front_boxes": [
+     {
+      "eagle_rect": [
+       1.255,
+       7.673,
+       27.955,
+       26.933
+      ],
+      "height": 1.4,
+      "color": "#0f1115",
+      "note": "glass: U1 package tPlace outline"
+     },
+     {
+      "eagle_rect": [
+       3.733,
+       13.969,
+       25.477,
+       24.833
+      ],
+      "height": 0.05,
+      "y0": 1.4,
+      "color": "#1d2a3a",
+      "note": "active area: U1 tDocu outline"
+     }
+    ],
+    "back_boxes": [
+     {
+      "element": "CONN1",
+      "size": [
+       4.25,
+       2.9,
+       6.0
+      ],
+      "color": "#f2f2f2"
+     },
+     {
+      "element": "CONN4",
+      "size": [
+       4.25,
+       2.9,
+       6.0
+      ],
+      "color": "#f2f2f2"
+     },
+     {
+      "element": "U2",
+      "size": [
+       1.6,
+       1.1,
+       2.9
+      ],
+      "color": "#222222"
+     }
+    ]
+   },
+   "check_size_mm": [
+    29.21,
+    31.75
+   ],
+   "orientation": {
+    "front": "Glass side: the pin labels are printed on this side",
+    "edge": "The 8 header pins run along one long edge; the screen's ribbon wraps around the opposite edge"
+   }
+  }
+ }
+}

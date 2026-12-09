@@ -1,5 +1,22 @@
 # Sunday verification
 
+## v0.17 (9 December 2026)
+
+- Detailed part models (`scripts/models.py`, `data/models.json`, tools `list_part_models` and `fetch_part_model`, 66 tools). Models are fetched from official sources, converted to GLB, cached privately and embedded in guides.
+- Adafruit 326 OLED, built from Adafruit's official EagleCAD board file (CC BY-SA):
+  - Exact outline: size check 29.21 × 31.75 mm, matches the board file.
+  - The ribbon notch, four 2.5 mm mounting holes, the 8-pin header, the glass and active area (from the display footprint), and both STEMMA QT connectors.
+  - Pin names come from the board's own printed labels: GND, VIN, 3Vo, CS, Rst, DC/A0, Clk, Data.
+  - Glass thickness, component heights and pin length are flagged approximate. 92 KB.
+- Seeed XIAO ESP32-S3: registry entry for Seeed's official STEP model plus the official KiCad footprint and symbol. Pin positions are fitted to the model's own holes, with the fit error reported. The conversion needs build123d and has not run yet (slow download on the development machine).
+- Viewer:
+  - `model` shape loads embedded GLB.
+  - Wires and callouts can target named pins (`"oled:VIN"`).
+  - `arrows` (labelled directions), `flip` (part turns over), `wrong` (red ✗ ghost next to the ✓ part).
+  - FRONT/UP marker in the corner.
+  - `render_assembly_guide` returns `BLOCKED_NEEDS_MODEL` until every model part is fetched.
+- 202 unit tests and the MCP smoke test passed.
+
 ## v0.16 (9 December 2026)
 
 - New example `smart-glasses-xiao`, built from an exact parts list:

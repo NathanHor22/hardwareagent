@@ -26,7 +26,7 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.16.0",
+    "hardware-agent", version="0.17.0",
     instructions=(
         "BUILD REQUESTS ARE VISUAL, NEVER A TEXT WALKTHROUGH. When the user asks how to build, make, assemble or wire anything "
         "(smart glasses, a drone, a robot, a shelf...), call render_assembly_guide with a full spec: every part as a 3D shape, "
@@ -324,6 +324,20 @@ def submit_part_sheet(sheet: dict, save: bool = True, verify_citations: bool = T
     submitted_unreviewed; reports which required fields are still missing (those stay UNKNOWN).
     """
     return agent.submit_part_sheet(sheet, save, verify_citations, pdfs)
+
+
+@server.tool()
+def list_part_models() -> dict:
+    """List detailed 3D part models Sunday can fetch (manufacturer CAD or board files) and whether each is cached."""
+    return agent.list_part_models()
+
+
+@server.tool()
+def fetch_part_model(model_id: str) -> dict:
+    """Fetch a part's official 3D source (STEP model or EagleCAD board), convert to a web model with named pin anchors
+    (from the manufacturer's footprint/board file) and cache it privately. Reports the pin-fit error and size check.
+    Then use parts [{shape: 'model', model: '<id>'}] in render_assembly_guide; wires can target '<partId>:<PIN>'."""
+    return agent.fetch_part_model(model_id)
 
 
 @server.tool()

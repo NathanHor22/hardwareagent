@@ -31,6 +31,7 @@ import mechanics
 import physics_ledger
 import citations
 import explain
+import models as part_models
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
@@ -248,7 +249,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.16.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.17.0", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -922,6 +923,35 @@ class HardwareAgent:
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 
+    # ---- detailed 3D part models (manufacturer CAD / board files), cached privately
+
+    def list_part_models(self):
+        cache = self.state_dir / "models"
+        return {"models": {k: {"label": v["label"], "source": v["source"]["type"], "licence": v["source"].get("licence"),
+                               "cached": (cache / f"{k}.glb").exists()} for k, v in part_models.registry().items()},
+                "instruction": "Use part shape 'model' with model: <id> in a guide spec; wires/callouts can target '<partId>:<PIN>'."}
+
+    def fetch_part_model(self, model_id):
+        """Fetch the official CAD/board source, convert to GLB with named pin anchors, cache it. Needs the CAD
+        extras (build123d, trimesh); runs them through uv when they are not installed in this environment."""
+        cache = self.state_dir / "models"
+        try:
+            import trimesh  # noqa: F401
+            if part_models.registry().get(model_id, {}).get("source", {}).get("type") == "step_zip":
+                import build123d  # noqa: F401
+            res = part_models.fetch(model_id, cache)
+        except ImportError:
+            import subprocess
+            cmd = ["uv", "run", "--no-project", "--quiet", "--python", "3.12", "--with", "build123d", "--with", "trimesh",
+                   "--with", "shapely", "--with", "mapbox-earcut", "python", str(self.root / "scripts" / "models.py"),
+                   "fetch", model_id, "--cache", str(cache)]
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+            if out.returncode:
+                raise RuntimeError("Model conversion failed: " + out.stderr[-800:])
+            res = json.loads(out.stdout)
+        res.pop("glb", None)
+        return res
+
     # ---- datasheet fetching and citation checks (PDFs live in the private state dir, never the repo)
 
     def _pdf(self, source):
@@ -1043,6 +1073,12 @@ class HardwareAgent:
         inherits the host theme, for inline display in chat (claude.ai artifacts, HTML previews)."""
         assembly_guide.validate_spec(spec)
         spec, why_missing = self.explainer.fill_steps(spec)
+        loaded, missing_models = part_models.load_for_spec(spec, self.state_dir / "models")
+        if missing_models:
+            return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing_models,
+                    "instruction": "Call fetch_part_model for each, then render again. Do not replace real parts with blocks."}
+        if loaded:
+            spec = dict(spec, models=loaded)
         project = project or spec.get("project") or "default"
         if confirm_features:
             inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
@@ -1162,6 +1198,7 @@ TOOL_NAMES = (
     "infer_project_features", "physics_coverage", "waive_physics_check",
     "fetch_datasheet", "render_datasheet_page", "verify_part_citations",
     "explain_why", "list_explanations",
+    "list_part_models", "fetch_part_model",
 )
 
 

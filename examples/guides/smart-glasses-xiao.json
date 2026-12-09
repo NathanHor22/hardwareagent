@@ -12,98 +12,38 @@
   {
    "id": "xiao",
    "label": "Seeed XIAO ESP32-S3",
-   "shape": "board",
-   "size": [
-    21,
-    1.6,
-    18
-   ],
+   "shape": "model",
    "position": [
     0,
-    -10,
-    20
+    -12,
+    25
    ],
    "color": "#1d4e2b",
-   "text": "XIAO",
-   "pads": [
-    {
-     "name": "3V3",
-     "at": [
-      -8,
-      -6
-     ]
-    },
-    {
-     "name": "GND",
-     "at": [
-      -8,
-      -2
-     ]
-    },
-    {
-     "name": "D4",
-     "at": [
-      8,
-      -6
-     ]
-    },
-    {
-     "name": "D5",
-     "at": [
-      8,
-      -2
-     ]
-    }
-   ],
-   "qty": 1
+   "qty": 1,
+   "model": "xiao-esp32s3",
+   "rotation": [
+    0,
+    90,
+    0
+   ]
   },
   {
    "id": "oled",
    "label": "Adafruit 0.96\" OLED (ID 326)",
-   "shape": "board",
-   "size": [
-    29,
-    1.6,
-    27
-   ],
+   "shape": "model",
    "position": [
     0,
-    -10,
+    0,
     -30
    ],
    "color": "#14181f",
-   "text": "HELLO",
-   "pads": [
-    {
-     "name": "VIN",
-     "at": [
-      -9,
-      11
-     ]
-    },
-    {
-     "name": "GND",
-     "at": [
-      -3,
-      11
-     ]
-    },
-    {
-     "name": "DATA",
-     "at": [
-      3,
-      11
-     ]
-    },
-    {
-     "name": "CLK",
-     "at": [
-      9,
-      11
-     ]
-    }
-   ],
-   "qty": 1
+   "qty": 1,
+   "model": "adafruit-326",
+   "rotation": [
+    0,
+    0,
+    0
+   ]
   },
   {
    "id": "headers",
@@ -199,12 +139,7 @@
    "id": "oled-b",
    "label": "Adafruit 0.96\" OLED (ID 326)",
    "qty": 0,
-   "shape": "board",
-   "size": [
-    29,
-    1.6,
-    27
-   ],
+   "shape": "model",
    "position": [
     -40,
     9,
@@ -215,7 +150,8 @@
     0,
     90
    ],
-   "color": "#14181f"
+   "color": "#14181f",
+   "model": "adafruit-326"
   },
   {
    "id": "lens-ring",
@@ -543,12 +479,7 @@
    "id": "m-oled",
    "label": "Adafruit 0.96\" OLED (ID 326)",
    "qty": 0,
-   "shape": "board",
-   "size": [
-    29,
-    1.6,
-    27
-   ],
+   "shape": "model",
    "position": [
     74,
     40,
@@ -559,7 +490,8 @@
     0,
     0
    ],
-   "color": "#14181f"
+   "color": "#14181f",
+   "model": "adafruit-326"
   },
   {
    "id": "m-lens",
@@ -647,9 +579,9 @@
     0
    ],
    "do": [
-    "Push the short pin ends through the XIAO from underneath.",
-    "Solder every pin from the top: one quick touch each, no blobs joining pins.",
-    "Do the same on the screen's pin row."
+    "XIAO: push the short pin ends up through the board from underneath; solder on the shiny shield side.",
+    "Screen: the pins go in from the back (the side with the white connectors) and are soldered on the glass side.",
+    "One quick touch per pin; no blobs joining pins."
    ],
    "checks": [
     {
@@ -659,6 +591,37 @@
     {
      "icon": "eye",
      "expect": "No solder bridges between pins"
+    }
+   ],
+   "arrows": [
+    {
+     "at": "oled:VIN@front",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "text": "Glass side"
+    },
+    {
+     "at": "xiao:D0",
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "len": 18,
+     "text": "USB-C end"
+    }
+   ],
+   "flip": [
+    {
+     "part": "oled",
+     "from": [
+      180,
+      0,
+      0
+     ]
     }
    ]
   },
@@ -703,81 +666,49 @@
    "wires": [
     {
      "points": [
+      "xiao:3V3_OUT",
       [
        -8,
-       -9,
-       14
+       14,
+       0
       ],
-      [
-       -12,
-       5,
-       -2
-      ],
-      [
-       -9,
-       -9,
-       -19
-      ]
+      "oled:VIN"
      ],
      "color": "#d1242f"
     },
     {
      "points": [
-      [
-       -8,
-       -9,
-       18
-      ],
-      [
-       -5,
-       3,
-       -2
-      ],
+      "xiao:GND",
       [
        -3,
-       -9,
-       -19
-      ]
+       12,
+       0
+      ],
+      "oled:GND"
      ],
      "color": "#1f2328"
     },
     {
      "points": [
+      "xiao:D4",
       [
-       8,
-       -9,
-       14
+       4,
+       12,
+       0
       ],
-      [
-       6,
-       3,
-       -2
-      ],
-      [
-       3,
-       -9,
-       -19
-      ]
+      "oled:Data"
      ],
      "color": "#1f6feb"
     },
     {
      "points": [
-      [
-       8,
-       -9,
-       18
-      ],
-      [
-       12,
-       5,
-       -2
-      ],
+      "xiao:D5",
       [
        9,
-       -9,
-       -19
-      ]
+       14,
+       0
+      ],
+      "oled:Clk"
      ],
      "color": "#bf8700"
     }
@@ -786,6 +717,48 @@
     {
      "icon": "eye",
      "expect": "VIN goes to 3V3, not 5V"
+    }
+   ],
+   "callouts": [
+    {
+     "at": "xiao:3V3_OUT",
+     "text": "3V3",
+     "color": "red"
+    },
+    {
+     "at": "xiao:GND",
+     "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": "xiao:D4",
+     "text": "D4",
+     "color": "blue"
+    },
+    {
+     "at": "xiao:D5",
+     "text": "D5",
+     "color": "yellow"
+    },
+    {
+     "at": "oled:VIN@front",
+     "text": "VIN",
+     "color": "red"
+    },
+    {
+     "at": "oled:GND@front",
+     "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": "oled:Data@front",
+     "text": "Data",
+     "color": "blue"
+    },
+    {
+     "at": "oled:Clk@front",
+     "text": "Clk",
+     "color": "yellow"
     }
    ]
   },
@@ -940,6 +913,23 @@
       ]
      ],
      "color": "#f5d90a"
+    }
+   ],
+   "wrong": [
+    {
+     "part": "oled-b",
+     "rotation": [
+      0,
+      0,
+      -90
+     ],
+     "offset": [
+      0,
+      0,
+      45
+     ],
+     "text": "glass facing away",
+     "right": "glass faces the lens"
     }
    ]
   },

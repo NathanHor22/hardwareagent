@@ -1,5 +1,5 @@
 {
-  "release": "0.16.0",
+  "release": "0.17.0",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "d2ee37dfff617c84fbfab12376bbcbbf84ea71f51c81bbfc52a17cb39cfd786e",
+      "sha256": "6ebccf26a339465c841b6f61c2ff18ef960161a0bbef464c1a7b4ef80ec7fd8b",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "5ebe671385a4489cabe6e21a010e8c835e55e66b51050c5f366dc48395d0f213",
+      "sha256": "804d43c5ea677864d778289669c63ab1bb67443d600200fb826a6198998d3f6d",
       "bytes": 1177
     },
     {
@@ -91,6 +91,11 @@
       "path": "data/finished-devices.json",
       "sha256": "3cc54e6722a69d8562da56c6dcafac77480393dbdc69bea94fd171412575e493",
       "bytes": 81241
+    },
+    {
+      "path": "data/models.json",
+      "sha256": "259785064ae4e9bd4315cd46e9d27a2a0f49f5e7443408b80a5b85875f7aabdc",
+      "bytes": 2790
     },
     {
       "path": "data/power-interfaces.json",
@@ -294,8 +299,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao.json",
-      "sha256": "7da9ebbaa5330888f510e53304781d1190ea9f81c207a81780b3d71208b575e9",
-      "bytes": 16905
+      "sha256": "ce2108d912434c486b13cb8a9ed7782cb0150de1f68a47e862ef43b188ae24cb",
+      "bytes": 17388
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -344,7 +349,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "4cf353004ad3ee111f99239a448fb253babcfd867ed6a155bb5b2bb2918a03e0",
+      "sha256": "e576605326ac396ed7a53c9e76d34646a788044bf62aedf36234627fb77f54c2",
       "bytes": 909
     },
     {
@@ -439,7 +444,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "6ddf9c912a1080bc1a1d2b21061e56854da6da93a56872b97bb9aee726b8830e",
+      "sha256": "d88d15aa6f376ac358f9d5b8af6f71266a9ede1bad4aaf534673c78ef06777d3",
       "bytes": 6779
     },
     {
@@ -454,8 +459,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "4eb6cd3e0af7599b5fa94916cc6b1f08963e92d714c34cbbbdb96e8b4f0b831c",
-      "bytes": 38709
+      "sha256": "1f4f792efaf02ff07d1614e1d091be561d0d32111ab49b065747b05c98e93d04",
+      "bytes": 44158
     },
     {
       "path": "scripts/bench_camera.py",
@@ -494,18 +499,23 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "cd959aab254a47c6a9620141a79c6620b077fce4a89661b69e8241a2c957cb4c",
-      "bytes": 73266
+      "sha256": "a6a7b4697f1097111920ed44f56191698968926f1fe15e04168877c369b58841",
+      "bytes": 75483
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "8974a2ea388f8c3fbc9a720c46920737b0931edbd64e08872090a55cc66c53b5",
-      "bytes": 37118
+      "sha256": "2a7965472643752bb4007b19b03bef5c3f71af2e3c624176499426b8047b10ff",
+      "bytes": 37780
     },
     {
       "path": "scripts/mechanics.py",
       "sha256": "17fdc7c853f9a0b95a8df3d24cf8e94d4dec0e5b503f58e492ff7fb88b8c0f2a",
       "bytes": 31853
+    },
+    {
+      "path": "scripts/models.py",
+      "sha256": "9c6b0d8ff264f6c253c99d608418194cab4eaf2aecc5254d6c38ecddbc503ec0",
+      "bytes": 15423
     },
     {
       "path": "scripts/physics_ledger.py",
@@ -524,8 +534,8 @@
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "17d89b34954a3d41e91efa4935d41140d0d865e4737c071951f8fd06b3e37eb6",
-      "bytes": 25278
+      "sha256": "be02931144f36a01e053b16bc33e11b05b4ca4b97a4f53d675255a067787115a",
+      "bytes": 26059
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -574,7 +584,7 @@
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "99492d609c8d7fb11b41d7ceb598879d996ade0ffa5ef8d12970b65760039cd9",
+      "sha256": "0c3ad805e9545e356475576d50d9a16319577645188b5ffffbaebed9999051ad",
       "bytes": 9550
     },
     {
@@ -648,6 +658,11 @@
       "bytes": 4786
     },
     {
+      "path": "tests/test_models.py",
+      "sha256": "8fa233b38bc8dac0b414da15df323b2870d6d026287c60daa4f1f9f8006ddfe2",
+      "bytes": 2724
+    },
+    {
       "path": "tests/test_physics_ledger.py",
       "sha256": "44f0bd589ddd84d80c00b187274245103e02aac09d8fd94f775e0fb8d93be350",
       "bytes": 6328
@@ -669,8 +684,8 @@
     },
     {
       "path": "validation.md",
-      "sha256": "cb9cc07bbca57612145bef2186d8a996105ab9b883c4ec05d0e7d99d47d1cb8e",
-      "bytes": 17801
+      "sha256": "41d77079db743d16b687542521fc1420f21e0e674f5ae70e0b3d1b5a6322f7db",
+      "bytes": 19236
     }
   ]
 }
