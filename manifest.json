@@ -1,5 +1,5 @@
 {
-  "release": "0.15.0",
+  "release": "0.15.1",
   "hashing": "repository (git index) content, LF line endings",
   "files": [
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "7bb9fa81943d3ce16f14365439ce35d6d348ab2a3aa6948d7602bde5c167a173",
+      "sha256": "26dbf0703069fdb8ec2b45285fa13484f4db63bf27bfe090562aec503766f03e",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "7586ef6b70d37cd7ee8da73b33d9bc6e913fd89bb9efde717c4b555aea899d69",
+      "sha256": "4ed0308d84c86edc157ef291fc78b00fb3251a2e0c76273376555085931558f1",
       "bytes": 1177
     },
     {
@@ -339,7 +339,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "226828e1094fe41e33f569112b5419cc218f5d165f13235bac0f109d2e7304b2",
+      "sha256": "043efbf9ab4b642c61fba2e487fbae0957bd31bc8c5c0ca710f85e439484e9c6",
       "bytes": 909
     },
     {
@@ -434,7 +434,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "d8a5836eb2f10a8a0928d75bdfa4d8799492c21e34aa4ed36b493dc944c68c19",
+      "sha256": "49037e1517a3e1c419c1d35c0242f8b936da6b037526fbcdb21a418b9316d449",
       "bytes": 6779
     },
     {
@@ -449,8 +449,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "275f46dd1072cfb2c757ee4dc5fc6ed3ed56e627de5222282871e34280d19595",
-      "bytes": 38129
+      "sha256": "acbd8068c152575c05177a23f9d0fdebfbd7efd0d2b116fda94eff9ae119dc70",
+      "bytes": 38340
     },
     {
       "path": "scripts/bench_camera.py",
@@ -489,13 +489,13 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "c327b53f7aad410909674ee25515011c12904c5180cbd6c43dea74890a010b31",
+      "sha256": "f91bf625b7aa099103617a71794ddddce88e3e926dfd256e1b8bd73cb93f21fc",
       "bytes": 73266
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "fb8b54d1aafbf701e17475117d67f57aa53999ff8e982dd3013388c32fb13f9b",
-      "bytes": 37024
+      "sha256": "fe8b1b7f4b9565ad856cb804d99442dac37a695d5506171e8a21cb72a19428a8",
+      "bytes": 37118
     },
     {
       "path": "scripts/mechanics.py",
@@ -519,8 +519,8 @@
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "369f10397ba39e97d77f25e72f580fe48d6819e9d55fb7fee5041f0583abdeab",
-      "bytes": 25146
+      "sha256": "17d89b34954a3d41e91efa4935d41140d0d865e4737c071951f8fd06b3e37eb6",
+      "bytes": 25278
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",

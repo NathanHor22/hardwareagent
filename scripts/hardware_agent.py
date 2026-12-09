@@ -248,7 +248,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.15.0", "display_name":"Sunday", "components": len(self.components),
+            "version": "0.15.1", "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),

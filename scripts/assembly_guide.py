@@ -137,7 +137,7 @@ EMBED_CSS = (
     ':root{--bg:transparent;--panel:var(--card,#ffffff);--ink:var(--foreground,#1f2328);--muted:var(--muted-foreground,#57606a);--line:var(--border,#d0d7de)}'
     '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
     '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px)}'
-    '#stepno{font-size:44px}#head{top:62px}#stepname{font-size:16px}#do{font-size:12.5px}#partsbox{min-width:0;max-width:46%;font-size:13px}')
+    '#stepno{font-size:46px}#stepname{font-size:22px}#head{width:min(420px,58%)}#do{font-size:13px}#partsbox{min-width:0;max-width:46%;font-size:13px}')
 
 
 def render_html(spec, layout="page", height=560):
@@ -176,9 +176,10 @@ __BASECSS__
 .callout{position:absolute;transform:translate(-50%,-130%);background:var(--panel);border:2px solid var(--accent);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px #0003}
 .leader{position:absolute;width:2px;background:var(--muted);opacity:.7;transform:translateX(-1px)}
 .callout.red{border-color:#d1242f}.callout.black{border-color:#2b2b2b}.callout.blue{border-color:#1f6feb}.callout.yellow{border-color:#bf8700}.callout.green{border-color:#1a7f37}
-#stepno{position:absolute;top:14px;left:16px;font-size:64px;font-weight:800;line-height:1;color:var(--accent)}
-#head{position:absolute;top:84px;left:18px;width:min(300px,44%);display:flex;flex-direction:column;gap:6px}
-#stepname{font-size:19px;font-weight:800;line-height:1.2;color:var(--ink);text-shadow:0 1px 3px var(--bg)}
+#head{position:absolute;top:14px;left:16px;width:min(460px,60%);display:flex;flex-direction:column;gap:8px}
+#titlerow{display:flex;align-items:center;gap:14px}
+#stepno{font-size:64px;font-weight:800;line-height:1;color:var(--accent);flex:none}#stepno:empty{display:none}
+#stepname{margin:0;font-size:28px;font-weight:800;line-height:1.15;color:var(--ink);text-shadow:0 1px 4px var(--bg)}
 #do{margin:0;padding:7px 9px 7px 28px;background:var(--panel);border:2px solid var(--line);border-radius:12px;font-size:13px;line-height:1.35;opacity:.96}
 #do:empty{display:none}#do li{margin:3px 0}#do li::marker{font-weight:800;color:var(--accent)}
 #do .wire{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #0006;vertical-align:-1px;margin-right:4px}
@@ -194,7 +195,7 @@ __BASECSS__
 #nav button{border:0;background:var(--accent);color:#fff;font-size:20px;font-weight:800;width:44px;height:44px;border-radius:50%;cursor:pointer}
 #nav button:disabled{opacity:.35;cursor:default}
 #nav button.tool{background:transparent;color:var(--ink);border:2px solid var(--line);font-size:16px;width:40px;height:40px}#nav button.tool.on{background:var(--accent);border-color:var(--accent);color:#fff}
-body.quiet #stepname,body.quiet #do,body.quiet #more,body.quiet .check span:not(:last-child){display:none}
+body.quiet #do,body.quiet #more,body.quiet .check span:not(:last-child){display:none}
 body.quiet .check{padding:6px}#dots{display:flex;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line);cursor:pointer}.dot.on{background:var(--accent)}.dot.done{background:var(--muted)}
 #more{position:absolute;left:14px;bottom:86px;max-width:min(420px,60vw);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
@@ -203,12 +204,12 @@ body.quiet .check{padding:6px}#dots{display:flex;gap:6px}
 #tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .map{display:grid;grid-template-columns:auto auto 1fr;gap:2px 8px;margin-top:8px;font-size:13px}.map b{font-weight:700}.map i{color:var(--muted);font-style:normal}
 .verdict-ok{color:var(--ok);font-weight:700}.verdict-bad{color:var(--bad);font-weight:700}
-@media (max-width:640px){#stepno{font-size:44px}#partsbox{min-width:0;max-width:52vw;font-size:13px}#more{max-width:calc(100vw - 28px)}#checks{bottom:150px}}
+@media (max-width:640px){#stepno{font-size:44px}#stepname{font-size:20px}#head{width:calc(100% - 32px)}#partsbox{min-width:0;max-width:52vw;font-size:13px}#more{max-width:calc(100vw - 28px)}#checks{bottom:150px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="app"><div id="stage"></div><div id="labels"></div>
-<div id="stepno">1</div><div id="head"><div id="stepname"></div><ol id="do"></ol></div>
+<div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><ol id="do"></ol></div>
 <div id="partsbox"></div><div id="checks"></div>
 <details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>
 <div id="nav"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots"></div><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button></div></div>
@@ -458,7 +459,7 @@ let camFrom, camTo, tgtFrom, tgtTo, camT0 = 0;
 document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);
 const textBtn = document.getElementById("textbtn"), voiceBtn = document.getElementById("voice"), micBtn = document.getElementById("mic");
 function setText(on) { document.body.classList.toggle("quiet", !on); textBtn.classList.toggle("on", on); resize(); }
-setText(SPEC.text === true);
+setText(SPEC.text !== false);   // the step heading always shows; Aa hides the how-to lines for hands-free use
 textBtn.onclick = () => setText(document.body.classList.contains("quiet"));
 if (!("speechSynthesis" in window)) voiceBtn.style.display = "none";
 voiceBtn.onclick = () => { voiceOn = !voiceOn; voiceBtn.classList.toggle("on", voiceOn); if (voiceOn) speak(); else speechSynthesis.cancel(); };

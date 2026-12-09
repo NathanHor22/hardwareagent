@@ -44,7 +44,7 @@ When the user wants to build, assemble, wire or put something together, **lead w
    - parts as simple 3D shapes at their real positions (mm, front = -z)
    - one step per action, adding 1–4 parts
    - the guide opens with a **parts page** (every part laid out with its count, LEGO style) automatically; give every real part a `qty` and markers (an eye, a hand) `qty: 0`
-   - it is **voice-first**: 🔊 reads each step (title + `do` lines + warnings), 🎙 listens for "next / back / repeat", and text stays hidden until the user taps **Aa**. Write `do` lines so they sound right read aloud; use `say` on a step to override the spoken text
+   - every step shows its number with the instruction as a big heading beside it, then the `do` lines. Voice is an extra for people working hands-on: 🔊 reads each step (title + `do` lines + warnings), 🎙 listens for "next / back / repeat", and **Aa** hides the `do` lines (the heading always stays). Write `do` lines so they sound right read aloud; use `say` on a step to override the spoken text
    - **no text walkthrough in chat**: one line plus the guide. Code (Arduino sketches etc.) goes in the step's `more` or comes only when asked
    - Codex and terminals: `render_assembly_guide(..., open_in_browser=True)`
    - **titles are instructions**: "Attach the camera", "Screw on the 4 motors", never a noun like "Camera + video"

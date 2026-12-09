@@ -26,12 +26,12 @@ except ImportError as error:
 agent = HardwareAgent()
 atexit.register(agent.close)
 server = MCPServer(
-    "hardware-agent", version="0.15.0",
+    "hardware-agent", version="0.15.1",
     instructions=(
         "BUILD REQUESTS ARE VISUAL, NEVER A TEXT WALKTHROUGH. When the user asks how to build, make, assemble or wire anything "
         "(smart glasses, a drone, a robot, a shelf...), call render_assembly_guide with a full spec: every part as a 3D shape, "
-        "one action per step with plain 'do' lines and wires coloured by function. The guide opens with a parts page and reads "
-        "each step aloud; text is hidden unless the user taps Aa. Show it inline when the host can render HTML; otherwise pass "
+        "one action per step with plain 'do' lines and wires coloured by function. The guide opens with a parts page; each step "
+        "shows its number and instruction as a big heading plus the 'do' lines, and can be read aloud (voice commands next/back/repeat). Show it inline when the host can render HTML; otherwise pass "
         "open_in_browser=True (Codex, terminals). Reply with ONE line. Code, sketches and long explanations go in the step's "
         "'more' or come only when asked. Gate every part with require_part_sheet and run the physics checks first. "
         "Sunday helps the user research parts, use finished devices and build hardware, including Chinese manufacturers and modules. "
@@ -433,7 +433,7 @@ def render_assembly_guide(spec: dict, output_dir: str = "", layout: str = "page"
     on the model and the questions to ask, for the user to confirm first. allow_unchecked=True (only if the user wants a
     draft) renders with red "unchecked" chips on every step. open_in_browser=True opens the page for the user (use it in
     Codex and terminal hosts that cannot show HTML inline). The guide starts with a LEGO-style parts page, speaks each step
-    (🔊), listens for "next / back / repeat" (🎙), and hides text unless Aa is tapped.
+    (🔊), listens for "next / back / repeat" (🎙); Aa hides the how-to lines, the step heading always shows.
     """
     return agent.render_assembly_guide(spec, output_dir, layout, height, project, bom, allow_unchecked, confirm_features, open_in_browser)
 
