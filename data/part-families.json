@@ -1,0 +1,689 @@
+{
+  "schema": "sunday.part-families/v1",
+  "conventions": "Dimensions are in mm unless a different unit is given. When both value and typ are present, they identify the same nominal dimension. Bounds include any stated general tolerance. Limit-only entries have no implied nominal. Numeric PDF page fields are one-based file pages. Text page fields locate an element, section or drawing in an unpaginated source.",
+  "families": {
+    "usb_c_receptacle": {
+      "label": "GCT USB4105-GF-A, 16-contact USB 2.0 Type-C, horizontal SMT top mount",
+      "dims": {
+        "shell_width": {"value": 8.94, "min": 8.79, "typ": 8.94, "max": 9.09, "unit": "mm", "source": "gct-usb4105", "page": 1, "note": "Sheet 1; title-block X.XX tolerance applies unless overridden. Height is measured above the seating plane."},
+        "shell_height": {"value": 3.31, "min": 3.16, "typ": 3.31, "max": 3.46, "unit": "mm", "source": "gct-usb4105", "page": 1, "note": "Sheet 1; title-block X.XX tolerance applies unless overridden. Height is measured above the seating plane."},
+        "shell_depth": {"value": 7.35, "min": 7.2, "typ": 7.35, "max": 7.5, "unit": "mm", "source": "gct-usb4105", "page": 1, "note": "Sheet 1; title-block X.XX tolerance applies unless overridden. Height is measured above the seating plane."},
+        "opening_height": {"value": 2.56, "min": 2.52, "typ": 2.56, "max": 2.6, "unit": "mm", "source": "gct-usb4105", "page": 1, "note": "Sheet 1; title-block X.XX tolerance applies unless overridden. Height is measured above the seating plane."},
+        "opening_width": {"value": 8.34, "min": 8.32, "typ": 8.34, "max": 8.4, "unit": "mm", "source": "gct-usb4105", "page": 1},
+        "tongue_width": {"value": 6.69, "min": 6.635, "typ": 6.69, "max": 6.735, "unit": "mm", "source": "usb-if-type-c", "page": 42, "note": "Standard mating interface, section A-A. The USB4105 drawing does not independently tolerance the tongue."},
+        "tongue_depth": {"value": 4.45, "min": 4.35, "typ": 4.45, "max": 4.55, "unit": "mm", "source": "usb-if-type-c", "page": 42, "note": "Standard mating interface: datum A (the internal mating stop) to the nose, parallel to insertion."},
+        "tongue_thickness": {"value": 0.6, "unit": "mm", "source": "usb-if-type-c", "page": 44, "note": "Nominal reference for plastic only, Detail D, away from the thicker root."},
+        "tongue_thickness_across_contacts": {"value": 0.7, "min": 0.65, "typ": 0.7, "max": 0.75, "unit": "mm", "source": "usb-if-type-c", "page": 44, "note": "Section C-C, Detail D: over opposing signal contact surfaces."}
+      },
+      "sources": [
+        {
+          "id": "gct-usb4105",
+          "title": "USB4105 engineering drawing, rev B4",
+          "url": "https://gct.co/files/drawings/usb4105.pdf",
+          "publisher": "Global Connector Technology (GCT)"
+        },
+        {
+          "id": "usb-if-type-c",
+          "title": "USB Type-C Cable and Connector Specification, release 2.0, Figure 3-1",
+          "url": "https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf",
+          "publisher": "USB 3.0 Promoter Group / USB-IF"
+        }
+      ],
+      "unknown": [
+        "overhang_past_board_edge"
+      ],
+      "note": "The PCB pattern depicts a flush front edge without an explicit offset dimension. The 1.85 minimum in the mating section refers to the plug."
+    },
+    "jst_sh_4pin": {
+      "label": "JST SH side-entry SM04B-SRSS-TB header and SHR-04V-S-B flanged housing",
+      "dims": {
+        "body_width": {"value": 6, "unit": "mm", "source": "jst-sh", "page": 2},
+        "body_depth": {"value": 4.25, "unit": "mm", "source": "jst-sh", "page": 2},
+        "body_height": {"value": 2.9, "unit": "mm", "source": "jst-sh", "page": 2},
+        "pin_pitch": {"value": 1, "unit": "mm", "source": "jst-sh", "page": 2},
+        "housing_width": {"value": 7, "unit": "mm", "source": "jst-sh", "page": 2},
+        "housing_depth": {"value": 5, "unit": "mm", "source": "jst-sh", "page": 2},
+        "housing_height": {"value": 2.8, "unit": "mm", "source": "jst-sh", "page": 2}
+      },
+      "sources": [
+        {
+          "id": "jst-sh",
+          "title": "SH connector, housing and header outline drawings",
+          "url": "https://www.jst.co.uk/downloads/series/eSH_%2821-03-24%29.pdf",
+          "publisher": "J.S.T. Mfg. Co., Ltd."
+        }
+      ],
+      "unknown": [],
+      "note": "Header B spans the end fittings; depth excludes projecting solder tails. Housing width includes both flanges. Housing depth follows the insertion direction."
+    },
+    "pin_header_2p54": {
+      "label": "Samtec TSW-103-07-G-S and SSW-103-01-G-S, straight single row",
+      "dims": {
+        "pitch": {"value": 2.54, "unit": "mm", "source": "samtec-tsw", "page": 1},
+        "insulator_width": {"value": 2.54, "unit": "mm", "source": "samtec-tsw", "page": 1},
+        "pin_length_above": {"value": 5.84, "unit": "mm", "source": "samtec-tsw", "page": 1},
+        "pin_length_below": {"value": 2.54, "unit": "mm", "source": "samtec-tsw", "page": 1},
+        "pin_square": {"value": 0.635, "unit": "mm", "source": "samtec-tsw", "page": 1, "note": "Header title: .025 inch square post, converted to mm."},
+        "insulator_height": {"value": 2.54, "unit": "mm", "source": "samtec-tsw", "page": 1, "note": "Straight lead style -07: overall A minus mating post C minus tail B."},
+        "socket_body_height": {"value": 8.51, "unit": "mm", "source": "samtec-ssw", "page": 1}
+      },
+      "sources": [
+        {
+          "id": "samtec-tsw",
+          "title": "TSW/HTSW Through-hole .025 inch square post header, F-224",
+          "url": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+          "publisher": "Samtec"
+        },
+        {
+          "id": "samtec-ssw",
+          "title": "SSW/SSQ Tiger Buy socket strip, through-hole",
+          "url": "https://suddendocs.samtec.com/catalog_english/ssw_th.pdf",
+          "publisher": "Samtec"
+        }
+      ],
+      "unknown": []
+    },
+    "dupont_jumper": {
+      "label": "Single-position female jumper reference, Harwin M20-1060100 SIL crimp housing",
+      "dims": {
+        "housing_width": {"value": 2.74, "min": 2.44, "typ": 2.74, "max": 3.04, "unit": "mm", "source": "harwin-m20", "page": 1},
+        "housing_thickness": {"value": 2.5, "min": 2.3, "typ": 2.5, "max": 2.7, "unit": "mm", "source": "harwin-m20", "page": 1},
+        "housing_length": {"value": 14, "min": 13.8, "typ": 14, "max": 14.2, "unit": "mm", "source": "harwin-m20", "page": 1}
+      },
+      "sources": [
+        {
+          "id": "harwin-m20",
+          "title": "M20-106XX00 customer information sheet, issue 8",
+          "url": "https://content.harwin.com/asset/b9496f9a-d89f-420f-aea9-abb4534be02f/DRG-00376-Technical-Drawing-Datasheet-M20-106-pdf.pdf",
+          "publisher": "Harwin"
+        }
+      ],
+      "unknown": [],
+      "note": "Printed drawing sheet 2. The single-position width uses the housing width formula. Length follows the wire; title-block X.XX tolerance applies to housing length and thickness. Dimensions describe this Harwin part."
+    },
+    "iso_metric": {
+      "label": "Metric coarse thread hardware; unknurled socket-head cap screws",
+      "dims": {
+        "m2_coarse_pitch": {"value": 0.4, "unit": "mm", "source": "iso-261", "page": 5, "note": "Table 2, coarse column. Same pitch in the cited ISO 4762 maker table."},
+        "m2_socket_head_diameter": {"min": 3.62, "max": 3.8, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m2_socket_head_height": {"min": 1.86, "max": 2, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m2_hex_key_size": {"value": 1.5, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m2_5_coarse_pitch": {"value": 0.45, "unit": "mm", "source": "iso-261", "page": 5, "note": "Table 2, coarse column. Same pitch in the cited ISO 4762 maker table."},
+        "m2_5_socket_head_diameter": {"min": 4.32, "max": 4.5, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m2_5_socket_head_height": {"min": 2.36, "max": 2.5, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m2_5_hex_key_size": {"value": 2, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m3_coarse_pitch": {"value": 0.5, "unit": "mm", "source": "iso-261", "page": 5, "note": "Table 2, coarse column. Same pitch in the cited ISO 4762 maker table."},
+        "m3_socket_head_diameter": {"min": 5.32, "max": 5.5, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m3_socket_head_height": {"min": 2.86, "max": 3, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m3_hex_key_size": {"value": 2.5, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m4_coarse_pitch": {"value": 0.7, "unit": "mm", "source": "iso-261", "page": 5, "note": "Table 2, coarse column. Same pitch in the cited ISO 4762 maker table."},
+        "m4_socket_head_diameter": {"min": 6.78, "max": 7, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m4_socket_head_height": {"min": 3.82, "max": 4, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m4_hex_key_size": {"value": 3, "unit": "mm", "source": "longze-4762", "page": "Table 1, ISO 4762:2004, P, dk, k and nominal s"},
+        "m2_nut_thickness": {"value": 1.6, "min": 1.35, "typ": 1.6, "max": 1.6, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m2_nut_across_flats": {"value": 4, "min": 3.82, "typ": 4, "max": 4, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m2_5_nut_thickness": {"value": 2, "min": 1.75, "typ": 2, "max": 2, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m2_5_nut_across_flats": {"value": 5, "min": 4.82, "typ": 5, "max": 5, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m3_nut_thickness": {"value": 2.4, "min": 2.15, "typ": 2.4, "max": 2.4, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m3_nut_across_flats": {"value": 5.5, "min": 5.32, "typ": 5.5, "max": 5.5, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m4_nut_thickness": {"value": 3.2, "min": 2.9, "typ": 3.2, "max": 3.2, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m4_nut_across_flats": {"value": 7, "min": 6.78, "typ": 7, "max": 7, "unit": "mm", "source": "spinelli-4032", "page": 1, "note": "Table labels the maximum as nominal."},
+        "m2_pan_head_diameter": {"value": 4, "min": 3.7, "typ": 4, "max": 4, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m2_pan_head_height": {"value": 1.6, "min": 1.46, "typ": 1.6, "max": 1.6, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m2_5_pan_head_diameter": {"value": 5, "min": 4.7, "typ": 5, "max": 5, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m2_5_pan_head_height": {"value": 2.1, "min": 1.96, "typ": 2.1, "max": 2.1, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m3_pan_head_diameter": {"value": 5.6, "min": 5.3, "typ": 5.6, "max": 5.6, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m3_pan_head_height": {"value": 2.4, "min": 2.26, "typ": 2.4, "max": 2.4, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m4_pan_head_diameter": {"value": 8, "min": 7.64, "typ": 8, "max": 8, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m4_pan_head_height": {"value": 3.1, "min": 2.92, "typ": 3.1, "max": 3.1, "unit": "mm", "source": "iso-7045", "page": 7, "note": "Table 1, nominal = maximum.", "nominal_reference": {"source": "cvt-7045", "page": 1}},
+        "m2_washer_inner_diameter": {"value": 2.2, "min": 2.2, "typ": 2.2, "max": 2.34, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m2_washer_outer_diameter": {"value": 5, "min": 4.7, "typ": 5, "max": 5, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m2_washer_thickness": {"value": 0.3, "min": 0.25, "typ": 0.3, "max": 0.35, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m2_5_washer_inner_diameter": {"value": 2.7, "min": 2.7, "typ": 2.7, "max": 2.84, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m2_5_washer_outer_diameter": {"value": 6, "min": 5.7, "typ": 6, "max": 6, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m2_5_washer_thickness": {"value": 0.5, "min": 0.45, "typ": 0.5, "max": 0.55, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m3_washer_inner_diameter": {"value": 3.2, "min": 3.2, "typ": 3.2, "max": 3.38, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m3_washer_outer_diameter": {"value": 7, "min": 6.64, "typ": 7, "max": 7, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m3_washer_thickness": {"value": 0.5, "min": 0.45, "typ": 0.5, "max": 0.55, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m4_washer_inner_diameter": {"value": 4.3, "min": 4.3, "typ": 4.3, "max": 4.48, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m4_washer_outer_diameter": {"value": 9, "min": 8.64, "typ": 9, "max": 9, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}},
+        "m4_washer_thickness": {"value": 0.8, "min": 0.7, "typ": 0.8, "max": 0.9, "unit": "mm", "source": "iso-7089", "page": 7, "nominal_reference": {"source": "spinelli-washer", "page": 1}}
+      },
+      "sources": [
+        {
+          "id": "longze-4762",
+          "title": "ISO 4762 socket head cap screw dimensions",
+          "url": "https://lz-engineering.com/engineering-center/iso-4762/",
+          "publisher": "Longze Engineering"
+        },
+        {
+          "id": "spinelli-4032",
+          "title": "ISO 4032 hexagon regular nut (style 1)",
+          "url": "https://www.spinelli-inox.it/media/wysiwyg/schede_tecniche/spinelli/4032.pdf",
+          "publisher": "Spinelli Inox"
+        },
+        {
+          "id": "iso-7045",
+          "title": "ISO 7045:2011, Pan head screws with type H or type Z cross recess, Table 1",
+          "url": "https://cdn.standards.iteh.ai/samples/57372/fafe91d8504049fc8953281401736c79/ISO-7045-2011.pdf",
+          "publisher": "International Organization for Standardization (ISO)"
+        },
+        {
+          "id": "iso-7089",
+          "title": "ISO 7089:2000, Plain washers, normal series, product grade A, Table 1",
+          "url": "https://cdn.standards.iteh.ai/samples/13666/bd926567c06846afbe5fef5c514ba406/ISO-7089-2000.pdf",
+          "publisher": "International Organization for Standardization (ISO)"
+        },
+        {
+          "id": "iso-261",
+          "title": "ISO 261:1998, ISO general purpose metric screw threads, Table 2",
+          "url": "https://cdn.standards.iteh.ai/samples/4165/ec50482690954e82931c52fdce3bc8bb/ISO-261-1998.pdf",
+          "publisher": "International Organization for Standardization (ISO)"
+        },
+        {
+          "id": "cvt-7045",
+          "title": "DIN EN ISO 7045 cross recessed pan head screws",
+          "url": "https://www.cvtcivata.com/Assets/Documents/DIN-EN-ISO-7045.pdf",
+          "publisher": "CVT Cıvata"
+        },
+        {
+          "id": "spinelli-washer",
+          "title": "Plain washers, DIN 125 A / EN ISO 7089 dimensional table",
+          "url": "https://www.spinelli-inox.it/media/wysiwyg/schede_tecniche/spinelli/125.pdf",
+          "publisher": "Spinelli Inox"
+        },
+        {
+          "id": "iso-4032-scope",
+          "title": "ISO 4032:2023, Fasteners — Hexagon regular nuts (style 1), scope note",
+          "url": "https://committee.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/07/50/75016.html",
+          "publisher": "International Organization for Standardization (ISO)"
+        }
+      ],
+      "unknown": [],
+      "note": "Size keys are m2, m2_5, m3 and m4. For ISO 4032 small sizes use the cited Spinelli table. ISO 4032:2023 places sizes below M5 in Annex A."
+    },
+    "passives": {
+      "label": "Vishay CRCW...C e3 rectangular thick-film chip resistors, inch case codes",
+      "dims": {
+        "0402_length": {"value": 1, "min": 0.9, "typ": 1, "max": 1.1, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0402_width": {"value": 0.5, "min": 0.45, "typ": 0.5, "max": 0.55, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0402_height": {"value": 0.3, "min": 0.25, "typ": 0.3, "max": 0.35, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0603_length": {"value": 1.6, "min": 1.5, "typ": 1.6, "max": 1.7, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0603_width": {"value": 0.8, "min": 0.7, "typ": 0.8, "max": 0.9, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0603_height": {"value": 0.45, "min": 0.35, "typ": 0.45, "max": 0.55, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0805_length": {"value": 2, "min": 1.9, "typ": 2, "max": 2.1, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0805_width": {"value": 1.25, "min": 1.1, "typ": 1.25, "max": 1.4, "unit": "mm", "source": "vishay-crcw", "page": 2},
+        "0805_height": {"value": 0.5, "min": 0.4, "typ": 0.5, "max": 0.6, "unit": "mm", "source": "vishay-crcw", "page": 2}
+      },
+      "sources": [
+        {
+          "id": "vishay-crcw",
+          "title": "CRCW...C e3, document 28773, rev 02-Nov-17",
+          "url": "https://www.vishay.com/docs/28773/crcwce3.pdf",
+          "publisher": "Vishay"
+        }
+      ],
+      "unknown": []
+    },
+    "esp32_s3_qfn56": {
+      "label": "Espressif ESP32-S3R8 QFN56, Seeed XIAO U1",
+      "dims": {
+        "body_length": {"value": 7, "min": 6.95, "typ": 7, "max": 7.05, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "body_width": {"value": 7, "min": 6.95, "typ": 7, "max": 7.05, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "body_height": {"value": 0.85, "min": 0.8, "typ": 0.85, "max": 0.9, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "exposed_pad_length": {"value": 4, "min": 3.95, "typ": 4, "max": 4.05, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "exposed_pad_width": {"value": 4, "min": 3.95, "typ": 4, "max": 4.05, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "terminal_width": {"value": 0.2, "min": 0.15, "typ": 0.2, "max": 0.25, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "terminal_length": {"value": 0.4, "min": 0.35, "typ": 0.4, "max": 0.45, "unit": "mm", "source": "espressif-s3", "page": 77},
+        "terminal_pitch": {"value": 0.4, "unit": "mm", "source": "espressif-s3", "page": 77, "note": "Basic dimension e."},
+        "terminal_count": {"value": 56, "unit": "count", "source": "espressif-s3", "page": 77}
+      },
+      "sources": [
+        {
+          "id": "espressif-s3",
+          "title": "ESP32-S3 Series Datasheet v2.2, Figure 7-1: QFN56 package",
+          "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+          "publisher": "Espressif Systems"
+        }
+      ],
+      "unknown": []
+    },
+    "wlcsp_sgm6029": {
+      "label": "SGMICRO SGM6029CYG/TR, XIAO v1.1 U3",
+      "dims": {
+        "body_length": {"value": 1.095, "min": 1.065, "typ": 1.095, "max": 1.125, "unit": "mm", "source": "sgm6", "page": 22},
+        "body_width": {"value": 0.745, "min": 0.715, "typ": 0.745, "max": 0.775, "unit": "mm", "source": "sgm6", "page": 22},
+        "body_height": {"value": 0.4, "min": 0.362, "typ": 0.4, "max": 0.438, "unit": "mm", "source": "sgm6", "page": 22, "note": "Overall package height measured from seating plane, including solder balls where applicable."},
+        "terminal_pitch": {"value": 0.35, "unit": "mm", "source": "sgm6", "page": 22}
+      },
+      "sources": [
+        {
+          "id": "sgm6",
+          "title": "SGM6029 WLCSP-0.74×1.09-6B outline TX00255.002",
+          "url": "https://www.sg-micro.com/rect/assets/3323f5dc-718f-4b81-b820-398ddb702989/SGM6029.pdf",
+          "publisher": "SG Micro Corp"
+        }
+      ],
+      "unknown": []
+    },
+    "wlcsp_sgm40567": {
+      "label": "SGMICRO SGM40567-4.2XG/TR, XIAO v1.1 U4",
+      "dims": {
+        "body_length": {"value": 1.155, "min": 1.13, "typ": 1.155, "max": 1.18, "unit": "mm", "source": "sgm4", "page": 14},
+        "body_width": {"value": 0.922, "min": 0.897, "typ": 0.922, "max": 0.947, "unit": "mm", "source": "sgm4", "page": 14},
+        "body_height": {"value": 0.55, "min": 0.512, "typ": 0.55, "max": 0.588, "unit": "mm", "source": "sgm4", "page": 14, "note": "Overall package height measured from seating plane, including solder balls where applicable."},
+        "terminal_pitch": {"value": 0.4, "unit": "mm", "source": "sgm4", "page": 14}
+      },
+      "sources": [
+        {
+          "id": "sgm4",
+          "title": "SGM40567 WLCSP-0.92×1.16-6B outline TX00152.000",
+          "url": "https://www.sg-micro.com/rect/assets/e95e555a-a8a2-4761-b86a-6554dff2d8ed/SGM40567.pdf",
+          "publisher": "SG Micro Corp"
+        }
+      ],
+      "unknown": []
+    },
+    "uson8_gd25q64e": {
+      "label": "GigaDevice GD25Q64ENIGR, XIAO v1.1 U5",
+      "dims": {
+        "body_length": {"value": 4, "min": 3.9, "typ": 4, "max": 4.1, "unit": "mm", "source": "gd", "page": 56},
+        "body_width": {"value": 3, "min": 2.9, "typ": 3, "max": 3.1, "unit": "mm", "source": "gd", "page": 56},
+        "body_height": {"value": 0.55, "min": 0.5, "typ": 0.55, "max": 0.6, "unit": "mm", "source": "gd", "page": 56, "note": "Overall package height measured from seating plane, including solder balls where applicable."},
+        "terminal_pitch": {"value": 0.8, "unit": "mm", "source": "gd", "page": 56}
+      },
+      "sources": [
+        {
+          "id": "gd",
+          "title": "GD25Q64E rev. 1.6, section 10.2 USON8 (3×4 mm)",
+          "url": "https://download.gigadevice.com/Datasheet/DS-00484-GD25Q64E-Rev1.6.pdf",
+          "publisher": "GigaDevice"
+        }
+      ],
+      "unknown": []
+    },
+    "sot25_ap2112k": {
+      "label": "Diodes AP2112K in SOT25, Adafruit U2",
+      "dims": {
+        "body_length": {"value": 3.0, "min": 2.9, "typ": 3.0, "max": 3.1, "unit": "mm", "source": "ap2112", "page": 14},
+        "body_width": {"value": 1.6, "min": 1.5, "typ": 1.6, "max": 1.7, "unit": "mm", "source": "ap2112", "page": 14},
+        "body_height": {"value": 1.1, "min": 1.0, "typ": 1.1, "max": 1.3, "unit": "mm", "source": "ap2112", "page": 14, "note": "Molded body dimension K (Diodes SOT25/SOT23) or A2 (SOT363), excluding seating standoff."},
+        "terminal_pitch": {"value": 0.95, "unit": "mm", "source": "ap2112", "page": 14}
+      },
+      "sources": [
+        {
+          "id": "ap2112",
+          "title": "AP2112, DS39724 rev. 2-2, SOT25 drawing",
+          "url": "https://www.diodes.com/datasheet/download/AP2112.pdf",
+          "publisher": "Diodes Incorporated"
+        }
+      ],
+      "unknown": []
+    },
+    "sot23_apx803": {
+      "label": "Diodes APX803 in SOT23, Adafruit IC5",
+      "dims": {
+        "body_length": {"value": 2.9, "min": 2.8, "typ": 2.9, "max": 3, "unit": "mm", "source": "apx", "page": 10},
+        "body_width": {"value": 1.3, "min": 1.2, "typ": 1.3, "max": 1.4, "unit": "mm", "source": "apx", "page": 10},
+        "body_height": {"value": 0.975, "min": 0.89, "typ": 0.975, "max": 1.0, "unit": "mm", "source": "apx", "page": 10, "note": "Molded body dimension K (Diodes SOT25/SOT23) or A2 (SOT363), excluding seating standoff."},
+        "terminal_pitch": {"value": 0.915, "min": 0.89, "typ": 0.915, "max": 1.03, "unit": "mm", "source": "apx", "page": 10},
+        "height_above_seat": {"value": 1.025, "min": 0.903, "typ": 1.025, "max": 1.1, "unit": "mm", "source": "apx", "page": 10, "note": "Overall height K1."}
+      },
+      "sources": [
+        {
+          "id": "apx",
+          "title": "APX803/D, DS32131 rev. 3-3, SOT23 drawing",
+          "url": "https://www.diodes.com/datasheet/download/APX803.pdf",
+          "publisher": "Diodes Incorporated"
+        }
+      ],
+      "unknown": []
+    },
+    "sot363": {
+      "label": "SOT363 standard package; Adafruit Q2 footprint, BSS138 dual FET",
+      "dims": {
+        "body_length": {"value": 2, "min": 1.8, "typ": 2, "max": 2.2, "unit": "mm", "source": "bss", "page": 5},
+        "body_width": {"value": 1.25, "min": 1.15, "typ": 1.25, "max": 1.35, "unit": "mm", "source": "bss", "page": 5},
+        "body_height": {"value": 0.9, "min": 0.8, "typ": 0.9, "max": 1, "unit": "mm", "source": "bss", "page": 5, "note": "Molded body dimension K (Diodes SOT25/SOT23) or A2 (SOT363), excluding seating standoff."},
+        "terminal_pitch": {"value": 0.65, "unit": "mm", "source": "bss", "page": 5}
+      },
+      "sources": [
+        {
+          "id": "bss",
+          "title": "BSS138DW, DS30203 rev. 16-2, SOT363 drawing",
+          "url": "https://www.diodes.com/datasheet/download/BSS138DW.pdf",
+          "publisher": "Diodes Incorporated"
+        }
+      ],
+      "unknown": [],
+      "note": "Board file specifies BSS138 in SOT363. Diodes BSS138DW supplies a named-package reference; board assembly manufacturer is unspecified."
+    },
+    "u_fl_receptacle": {
+      "label": "Hirose U.FL-R-SMT-1, silver-plated SMT receptacle",
+      "dims": {
+        "body_width": {"value": 2.6, "unit": "mm", "source": "hirose-ufl", "page": 12},
+        "body_depth": {"value": 2.6, "unit": "mm", "source": "hirose-ufl", "page": 12},
+        "body_height": {"value": 1.25, "unit": "mm", "source": "hirose-ufl", "page": 12},
+        "mating_ring_diameter": {"value": 2.0, "unit": "mm", "source": "hirose-ufl", "page": 12},
+        "overall_short_span": {"value": 3.0, "unit": "mm", "source": "hirose-ufl", "page": 12},
+        "overall_long_span": {"value": 3.1, "unit": "mm", "source": "hirose-ufl", "page": 12, "note": "Parenthesized reference span, including terminals."}
+      },
+      "sources": [
+        {
+          "id": "hirose-ufl",
+          "title": "U.FL Series catalog, Receptacle, Shell: Silver Plated",
+          "url": "https://www.hirose.com/en/product/document?clcode=CL0331-2401-0-00&documentid=ed_U.FL_CAT&documenttype=Catalog&lang=en&productname=U.FL%28A%29-LP-IN.OUT&series=U.FL",
+          "publisher": "Hirose Electric"
+        }
+      ],
+      "unknown": []
+    },
+    "tactile_button": {
+      "label": "Alps Alpine SKTAAAE010 (Seeed Eagle v1.1 K1/K2)",
+      "dims": {
+        "body_width": {"value": 2.6, "unit": "mm", "source": "alps-skta", "page": "Basic information / Dimensions (W × D × H)"},
+        "body_depth": {"value": 1.6, "unit": "mm", "source": "alps-skta", "page": "Basic information / Dimensions (W × D × H)"},
+        "body_height": {"value": 0.53, "unit": "mm", "source": "alps-skta", "page": "Basic information / Dimensions (W × D × H)"}
+      },
+      "sources": [
+        {
+          "id": "alps-skta",
+          "title": "SKTAAAE010 product information",
+          "url": "https://tech.alpsalpine.com/e/products/detail/SKTAAAE010/",
+          "publisher": "Alps Alpine"
+        }
+      ],
+      "unknown": []
+    },
+    "seeed_xiao_esp32s3": {
+      "label": "Seeed Studio XIAO ESP32-S3 (standard)",
+      "dims": {
+        "opl_kicad_design_thickness": {"value": 1.6, "unit": "mm", "source": "seeed-opl-pcb", "page": "general / thickness", "note": "Value in KiCad general/thickness. STEP v2 has a different board thickness. Neither value establishes a production laminate specification."},
+        "board_width": {"value": 17.8, "min": 17.7, "typ": 17.8, "max": 17.9, "unit": "mm", "source": "seeed-datasheet", "page": 74},
+        "board_length": {"value": 21, "min": 20.9, "typ": 21, "max": 21.1, "unit": "mm", "source": "seeed-datasheet", "page": 74},
+        "assembled_height": {"value": 5, "min": 4.8, "typ": 5, "max": 5.2, "unit": "mm", "source": "seeed-datasheet", "page": 74},
+        "pin_pitch": {"value": 2.54, "min": 2.49, "typ": 2.54, "max": 2.59, "unit": "mm", "source": "seeed-datasheet", "page": 75},
+        "usb_overhang": {"value": 1.8, "min": 1.7, "typ": 1.8, "max": 1.9, "unit": "mm", "source": "seeed-datasheet", "page": 78},
+        "usb_body_width": {"value": 8.98, "min": 8.88, "typ": 8.98, "max": 9.08, "unit": "mm", "source": "seeed-datasheet", "page": 78},
+        "usb_body_depth": {"value": 7.3, "min": 7.2, "typ": 7.3, "max": 7.4, "unit": "mm", "source": "seeed-datasheet", "page": 78},
+        "reset_center_x": {"value": 3.048, "min": 2.948, "typ": 3.048, "max": 3.148, "unit": "mm", "source": "seeed-datasheet", "page": 79},
+        "reset_center_y": {"value": 1.651, "min": 1.551, "typ": 1.651, "max": 1.751, "unit": "mm", "source": "seeed-datasheet", "page": 79},
+        "boot_center_x": {"value": 14.732, "min": 14.632, "typ": 14.732, "max": 14.832, "unit": "mm", "source": "seeed-datasheet", "page": 79},
+        "boot_center_y": {"value": 1.651, "min": 1.551, "typ": 1.651, "max": 1.751, "unit": "mm", "source": "seeed-datasheet", "page": 79},
+        "antenna_origin_x": {"value": 4.039, "min": 3.939, "typ": 4.039, "max": 4.139, "unit": "mm", "source": "seeed-datasheet", "page": 80},
+        "antenna_origin_y": {"value": 19.406, "min": 19.306, "typ": 19.406, "max": 19.506, "unit": "mm", "source": "seeed-datasheet", "page": 80},
+        "bat_positive_bottom_x": {"value": 13.335, "min": 13.235, "typ": 13.335, "max": 13.435, "unit": "mm", "source": "seeed-datasheet", "page": 81},
+        "bat_positive_bottom_y": {"value": 10.16, "min": 10.06, "typ": 10.16, "max": 10.26, "unit": "mm", "source": "seeed-datasheet", "page": 81},
+        "bat_negative_bottom_x": {"value": 13.335, "min": 13.235, "typ": 13.335, "max": 13.435, "unit": "mm", "source": "seeed-datasheet", "page": 81},
+        "bat_negative_bottom_y": {"value": 8.255, "min": 8.155, "typ": 8.255, "max": 8.355, "unit": "mm", "source": "seeed-datasheet", "page": 81},
+        "battery_pad_length": {"value": 2.032, "min": 1.932, "typ": 2.032, "max": 2.132, "unit": "mm", "source": "seeed-datasheet", "page": 81},
+        "battery_pad_width": {"value": 1.016, "min": 0.916, "typ": 1.016, "max": 1.116, "unit": "mm", "source": "seeed-datasheet", "page": 81},
+        "v1_1_outline_width": {"value": 17.78, "unit": "mm", "source": "seeed-eagle", "page": "board/plain/wire (Dimension layer, extent between centerlines)"},
+        "v1_1_outline_length": {"value": 21.135, "unit": "mm", "source": "seeed-eagle", "page": "board/plain/wire (Dimension layer, extent between centerlines)"},
+        "usb_origin_x": {"value": 8.89, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/USB @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "usb_origin_y": {"value": 5.842, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/USB @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "charge_led_origin_x": {"value": 3.048, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/CHG @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "charge_led_origin_y": {"value": 3.8608, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/CHG @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "user_led_origin_x": {"value": 14.7828, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/D3 @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "user_led_origin_y": {"value": 3.8608, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/D3 @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "esp32s3_origin_x": {"value": 10.414, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/U1 @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "esp32s3_origin_y": {"value": 12.192, "unit": "mm", "source": "seeed-eagle", "page": "board/elements/U1 @x,@y; board/plain/wire layer 20", "note": "Eagle v1.1 footprint origin, translated into the top-view coordinate system."},
+        "shield_width": {"value": 12.6, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_length": {"value": 10.6, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_height": {"value": 2.0, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_height_including_tabs": {"value": 2.7, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_min_x": {"value": 2.59, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_max_x": {"value": 15.19, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_min_y": {"value": 6.71, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "shield_max_y": {"value": 17.31, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / Shield and board SOLID"},
+        "step_pcb_thickness": {"value": 1.25, "unit": "mm", "source": "seeed-step", "page": "XIAO-ESP32S3 v2.step / board SOLID", "note": "Distance between the two broad PCB faces in the mechanical model."},
+        "opl_top_left_datum_x": {"value": 139.6111, "unit": "mm", "source": "seeed-opl-pcb", "page": "Edge.Cuts gr_line/gr_arc extrema", "note": "Subtract this native KiCad coordinate from footprint (at) coordinates to obtain top-view board-local XY."},
+        "opl_top_left_datum_y": {"value": 94.4361, "unit": "mm", "source": "seeed-opl-pcb", "page": "Edge.Cuts gr_line/gr_arc extrema", "note": "Subtract this native KiCad coordinate from footprint (at) coordinates to obtain top-view board-local XY."},
+        "outline_corner_radius": {"value": 1.905, "unit": "mm", "source": "seeed-opl-pcb", "page": "Edge.Cuts / gr_arc", "note": "Quarter-circle radius from the orthogonal distances of arc endpoints."},
+        "usb_eagle_rotation": {"value": 270, "unit": "deg", "source": "seeed-eagle", "page": "board/elements/USB @rot (omission = R0)"},
+        "reset_eagle_rotation": {"value": 90, "unit": "deg", "source": "seeed-eagle", "page": "board/elements/K1 @rot (omission = R0)"},
+        "boot_eagle_rotation": {"value": 90, "unit": "deg", "source": "seeed-eagle", "page": "board/elements/K2 @rot (omission = R0)"},
+        "user_led_eagle_rotation": {"value": 0, "unit": "deg", "source": "seeed-eagle", "page": "board/elements/D3 @rot (omission = R0)"},
+        "charge_led_eagle_rotation": {"value": 0, "unit": "deg", "source": "seeed-eagle", "page": "board/elements/CHG @rot (omission = R0)"},
+        "antenna_eagle_rotation": {"value": 180, "unit": "deg", "source": "seeed-eagle", "page": "board/elements/ANT1 @rot (omission = R0)"}
+      },
+      "sources": [
+        {
+          "id": "seeed-opl-pcb",
+          "title": "ESP32S3.kicad_pcb, OPL KiCad Library",
+          "url": "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd/Seeed%20Studio%20XIAO%20ESP32S3/ESP32S3.kicad_pcb",
+          "publisher": "Seeed Studio"
+        },
+        {
+          "id": "seeed-datasheet",
+          "title": "XIAO ESP32-S3 Series Datasheet, 26.11.3",
+          "url": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+          "publisher": "Seeed Studio"
+        },
+        {
+          "id": "seeed-eagle",
+          "title": "XIAO ESP32S3_v1.1.brd, Eagle 9.6.2, 2023-03-27",
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_v1.1_SCH%26PCB_230327.zip",
+          "publisher": "Seeed Studio"
+        },
+        {
+          "id": "seeed-step",
+          "title": "XIAO-ESP32S3 v2.step, component-side assembly",
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+          "publisher": "Seeed Studio",
+          "measurement": "Shield bounds and PCB thickness evaluated from the named STEP B-reps. Shield bounds are rounded to 0.01 mm, and placement extents use the v2 STEP board outline."
+        },
+        {
+          "id": "seeed-index",
+          "title": "Getting Started with Seeed Studio XIAO ESP32-S3 Series, Resources",
+          "url": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/",
+          "publisher": "Seeed Studio"
+        }
+      ],
+      "unknown": [
+        "production_pcb_thickness"
+      ],
+      "coordinates": "Positions are in mm, top view with USB at the upper edge, X right and Y down from the upper-left corner of the PCB bounding box. Fields containing bottom_x or bottom_y use the mirrored bottom view with USB still at the upper edge (datasheet table 7-9). All PDF page locators are one-based file pages.",
+      "files": [
+        {
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_v1.1_SCH%26PCB_230327.zip",
+          "format": "ZIP / Eagle XML .brd and .sch, schematic PDF",
+          "licence": "UNKNOWN (no explicit licence in this Seeed download)",
+          "contains": "XIAO ESP32S3_v1.1.brd has the physical board outline, copper, holes, side and rotation of each placed element. The schematic gives signal names.",
+          "requires_cad_kernel": false,
+          "sha256": "0110d0baa6e27b9d895d79a1e966312c35343f56b4a22f186e95c33c195bf694",
+          "member": "XIAO ESP32S3_v1.1.brd"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd/Seeed%20Studio%20XIAO%20ESP32S3/ESP32S3.kicad_pcb",
+          "format": "KiCad .kicad_pcb (text S-expressions)",
+          "licence": "CC BY-SA 4.0",
+          "contains": "Individual board, including F.Cu USB0, K1/K2, CHG0/D3, ANT1 and B.Cu BAT0/GND0. Coordinates in footprint (at ...) include rotation.",
+          "requires_cad_kernel": false,
+          "licence_url": "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/master/LICENSE",
+          "sha256": "9db3fe4b213f048cfe973cc2a2f3c95231b2997586f9081c5b75a1dad73aa604"
+        },
+        {
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/new-res/202003751_XIAO%20ESP32S3_v1.4_SCH%26PCB_260226.zip",
+          "format": "ZIP / KiCad .kicad_pcb and .kicad_sch",
+          "licence": "Schematic title blocks specify CC BY-SA 4.0. A separate licence for the enclosed PCB was not stated.",
+          "contains": "Standard-board link on the wiki. The URL says standard v1.4, but the enclosed project is labeled XIAO ESP32S3 Sense v1.5. The series datasheet refers to the common Standard/Sense v1.5 layout.",
+          "requires_cad_kernel": false,
+          "sha256": "a82247725c8a8bcd8cac81a7acbd126396217e5b680f6dfe28958851e02d5cdb",
+          "member": "202003753_XIAO ESP32S3 Sense_v1.5_SCH&PCB_260226/XIAO ESP32S3_V1.5.kicad_pcb"
+        },
+        {
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_v1.1_Dimensioning.dxf",
+          "format": "ASCII DXF (AC1009)",
+          "licence": "UNKNOWN (no explicit licence in this Seeed download)",
+          "contains": "Eagle v1.1 bottom copper, pads, board edge and bottom legends (layers 16, 17, 20 and 26). Includes BAT/GND pad inserts; top-side components are in the board files.",
+          "requires_cad_kernel": false,
+          "sha256": "5fd32e3ba7a4bd85b8cc0f5d9413e26dd947e84e27b2d0f03350a7d367903f23"
+        },
+        {
+          "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+          "format": "ZIP / STEP",
+          "licence": "UNKNOWN (no explicit licence in this Seeed download)",
+          "contains": "XIAO-ESP32S3 v2.step includes the assembled PCB, USB port, shield, switches and antenna connector. The accompanying PNG/JPG files are views.",
+          "requires_cad_kernel": true,
+          "sha256": "0d552ed2cc7359ea132601f4f7fe2c9d816e2dfe4f58f6463e83f84a901d3650",
+          "member": "XIAO-ESP32S3 v2.step"
+        },
+        {
+          "url": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+          "format": "PDF",
+          "licence": "Seeed use and disclosure terms, PDF page 3 (printed page 2).",
+          "contains": "Series mechanical specifications, button and antenna datums, battery pads, clearances, and dimensioned figures. Pages are one-based PDF page indices.",
+          "requires_cad_kernel": false
+        }
+      ],
+      "board_file_notes": "Use a single revision for board outline and placement. v1.1 Eagle origins and v2 STEP shield extents are explicitly identified. The production laminate thickness is unresolved across published assets. Eagle rotations are counterclockwise in its native top view. The v2 STEP shield XY extents use the same upper-left/USB-edge convention, with X = STEP Z minus board Zmin and Y = board Xmax minus STEP X. Shield height is measured above the board top; overall height includes the retaining tabs.",
+      "ic_packages": {
+        "U1": "esp32_s3_qfn56",
+        "U3": "wlcsp_sgm6029",
+        "U4": "wlcsp_sgm40567",
+        "U5": "uson8_gd25q64e"
+      },
+      "dimensions_notes": "The series datasheet specifies a nominal outline. The separate v1.1 Eagle routing outline and OPL KiCad Edge.Cuts give matching extents. Board width runs across the USB connector.",
+      "components": {
+        "USB": "USB0 in OPL, UBF31-0171 in Eagle v1.1",
+        "K1": "RESET / EN",
+        "K2": "BOOT / GPIO0",
+        "D3": "user LED",
+        "CHG": "charge LED, CHG0 in OPL",
+        "ANT1": "U.FL receptacle",
+        "BAT": "back-side VBAT pad, BAT0 in OPL",
+        "GND": "back-side battery return, GND0 in OPL"
+      }
+    },
+    "adafruit_326_oled": {
+      "label": "Adafruit product 326, 0.96-inch OLED STEMMA QT Eagle revision",
+      "dims": {
+        "glass_width": {"value": 26.7, "min": 26.5, "typ": 26.7, "max": 26.9, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Panel outline excluding the flexible cable."},
+        "glass_height": {"value": 19.26, "min": 19.06, "typ": 19.26, "max": 19.46, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Panel outline excluding the flexible cable."},
+        "panel_thickness": {"value": 1.45, "min": 1.35, "typ": 1.45, "max": 1.55, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Excludes the removable protection film and tape, per drawing note 6."},
+        "active_area_width": {"value": 21.744, "min": 21.444, "typ": 21.744, "max": 22.044, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Active area A/A; drawing note 5 gives the general tolerance."},
+        "active_area_height": {"value": 10.864, "min": 10.564, "typ": 10.864, "max": 11.164, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Active area A/A; drawing note 5 gives the general tolerance."},
+        "board_width": {"value": 29.21, "unit": "mm", "source": "adafruit-eagle", "page": "board/plain/wire[@layer=20]", "note": "Overall Dimension-layer bounds, including the mounting ears."},
+        "board_length": {"value": 31.75, "unit": "mm", "source": "adafruit-eagle", "page": "board/plain/wire[@layer=20]", "note": "Overall Dimension-layer bounds, including the mounting ears."},
+        "hole_upper_left_x": {"value": 2.54, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$1 @x"},
+        "hole_upper_left_y": {"value": 29.21, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$1 @y"},
+        "hole_upper_right_x": {"value": 26.67, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$17 @x"},
+        "hole_upper_right_y": {"value": 29.21, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$17 @y"},
+        "stemma_conn4_x": {"value": 2.54, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/CONN4 @x"},
+        "stemma_conn4_y": {"value": 16.51, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/CONN4 @y"},
+        "stemma_conn4_rotation": {"value": 270, "unit": "deg", "source": "adafruit-eagle", "page": "board/elements/CONN4 @rot"},
+        "hole_lower_left_x": {"value": 2.54, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$19 @x"},
+        "hole_lower_left_y": {"value": 2.54, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$19 @y"},
+        "hole_lower_right_x": {"value": 26.67, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$21 @x"},
+        "hole_lower_right_y": {"value": 2.54, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U$21 @y"},
+        "display_x": {"value": 14.605, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U1 @x"},
+        "display_y": {"value": 12.573, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/U1 @y"},
+        "header_x": {"value": 14.605, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/JP2 @x"},
+        "header_y": {"value": 29.21, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/JP2 @y"},
+        "stemma_conn1_x": {"value": 26.67, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/CONN1 @x"},
+        "stemma_conn1_y": {"value": 16.51, "unit": "mm", "source": "adafruit-eagle", "page": "board/elements/CONN1 @y"},
+        "stemma_conn1_rotation": {"value": 90, "unit": "deg", "source": "adafruit-eagle", "page": "board/elements/CONN1 @rot"},
+        "mounting_hole_drill": {"value": 2.5, "unit": "mm", "source": "adafruit-eagle", "page": "libraries/MOUNTINGHOLE_2.5_PLATED/pad P$1"},
+        "mounting_hole_pad_diameter": {"value": 3.2, "unit": "mm", "source": "adafruit-eagle", "page": "libraries/MOUNTINGHOLE_2.5_PLATED/pad P$1"},
+        "mounting_hole_count": {"value": 4, "unit": "count", "source": "adafruit-eagle", "page": "board/elements, package MOUNTINGHOLE_2.5_PLATED"},
+        "corner_radius": {"value": 2.54, "unit": "mm", "source": "adafruit-eagle", "page": "board/plain/wire[@layer=20], quarter-circle arcs", "note": "Quarter-circle centerline radius from the arc endpoints and sweep; includes the mounting ears."},
+        "cutout_width": {"value": 19.05, "unit": "mm", "source": "adafruit-eagle", "page": "board/plain/wire[@layer=20] between (5.08,5.08) and (24.13,5.08)"},
+        "cutout_depth": {"value": 5.08, "unit": "mm", "source": "adafruit-eagle", "page": "board/plain/wire[@layer=20], ear tips to cutout edge"},
+        "catalog_assembly_thickness": {"value": 6.2, "unit": "mm", "source": "adafruit-product", "page": "Technical Details / Dimensions", "note": "Product-level thickness. Adafruit does not identify a bare laminate thickness here."},
+        "eagle_dielectric_setting": {"value": 1.5, "unit": "mm", "source": "adafruit-eagle", "page": "designrules/param mtIsolate, first entry; layerSetup (1*16)", "note": "Two-layer Eagle design-rule setting. Production PCB thickness is unspecified."},
+        "eagle_outer_copper_setting": {"value": 0.035, "unit": "mm", "source": "adafruit-eagle", "page": "designrules/param mtCopper, layers 1 and 16", "note": "Per copper layer in the Eagle design rules."}
+      },
+      "sources": [
+        {
+          "id": "univision-panel",
+          "title": "UG-2864HSWEG01, document SAS1-9046-B, section 1.4 Mechanical Drawing",
+          "url": "https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf",
+          "publisher": "Univision Technology Inc."
+        },
+        {
+          "id": "adafruit-eagle",
+          "title": "Adafruit 0.96in 128x64 OLED STEMMA QT.brd, board revision 040",
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+          "publisher": "Adafruit Industries"
+        },
+        {
+          "id": "adafruit-product",
+          "title": "Monochrome 0.96-inch 128x64 OLED Graphic Display, product 326",
+          "url": "https://www.adafruit.com/product/326",
+          "publisher": "Adafruit Industries"
+        },
+        {
+          "id": "adafruit-guide",
+          "title": "Monochrome OLED Breakouts, Downloads — 0.96-inch STEMMA QT schematic, fabrication print and panel datasheet",
+          "url": "https://learn.adafruit.com/monochrome-oled-breakouts/downloads",
+          "publisher": "Adafruit Industries"
+        }
+      ],
+      "unknown": [
+        "production_pcb_thickness"
+      ],
+      "coordinates": "Eagle-native top view (component/connector side), X right, Y up from the lower-left of the outline bounds. U1 is mirrored onto the bottom/display side. Connector rotations are Eagle counterclockwise degrees, and XY positions are footprint origins.",
+      "files": [
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+          "format": "Eagle XML .brd",
+          "licence": "CC BY-SA 3.0 Unported; README requires attribution to Limor Fried/Ladyada for Adafruit Industries and retaining the notice on redistribution.",
+          "contains": "Dimension-layer outline with the lower-edge cutout and mounting ears; plated mounting holes, both JST_SH4 connector origins/rotations, U1 glass outline, active-area artwork, and remaining components.",
+          "requires_cad_kernel": false,
+          "licence_url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/master/license.txt",
+          "sha256": "0f3edce362179e1520a71fe477d631187fbc6f914fc569b8ba39931fe741d617"
+        },
+        {
+          "url": "https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf",
+          "format": "PDF",
+          "licence": "Univision proprietary drawing, see PDF page 7.",
+          "contains": "Maker specifications for the UG-2864HSWEG01 identified as U1 in this board revision.",
+          "requires_cad_kernel": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+          "format": "Eagle XML .sch",
+          "licence": "CC BY-SA 3.0 Unported; README requires attribution to Limor Fried/Ladyada for Adafruit Industries and retaining the notice on redistribution.",
+          "contains": "Schematic for the matching STEMMA QT board, identifying U1, U2, Q2 and IC5.",
+          "requires_cad_kernel": false,
+          "licence_url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/master/license.txt",
+          "sha256": "f27c77995ae4338737e77fe3121b43d9aed458106a229f34b706af2a23af8bcc"
+        },
+        {
+          "url": "https://cdn-learn.adafruit.com/downloads/pdf/monochrome-oled-breakouts.pdf",
+          "format": "PDF",
+          "licence": "© Adafruit Industries. A separate redistribution licence is not specified in the guide.",
+          "contains": "Monochrome OLED Breakouts: page 79 is the schematic and fabrication print for the STEMMA QT revision of the 0.96-inch board.",
+          "requires_cad_kernel": false
+        }
+      ],
+      "note": "The product page lists a shorter PCB length than the Eagle board extent. The catalog length matches the rounded depth of the main rectangle. The Eagle extent includes both ears.",
+      "ic_packages": {
+        "U2": "sot25_ap2112k",
+        "IC5": "sot23_apx803",
+        "Q2": "sot363",
+        "U1": "oled_panel_096"
+      }
+    },
+    "oled_panel_096": {
+      "label": "Univision UG-2864HSWEG01 (SSD1306, folding type)",
+      "dims": {
+        "glass_width": {"value": 26.7, "min": 26.5, "typ": 26.7, "max": 26.9, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Panel outline excluding the flexible cable."},
+        "glass_height": {"value": 19.26, "min": 19.06, "typ": 19.26, "max": 19.46, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Panel outline excluding the flexible cable."},
+        "panel_thickness": {"value": 1.45, "min": 1.35, "typ": 1.45, "max": 1.55, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Excludes the removable protection film and tape, per drawing note 6."},
+        "active_area_width": {"value": 21.744, "min": 21.444, "typ": 21.744, "max": 22.044, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Active area A/A; drawing note 5 gives the general tolerance."},
+        "active_area_height": {"value": 10.864, "min": 10.564, "typ": 10.864, "max": 11.164, "unit": "mm", "source": "univision-panel", "page": 7, "note": "Active area A/A; drawing note 5 gives the general tolerance."}
+      },
+      "sources": [
+        {
+          "id": "univision-panel",
+          "title": "UG-2864HSWEG01, document SAS1-9046-B, section 1.4 Mechanical Drawing",
+          "url": "https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf",
+          "publisher": "Univision Technology Inc."
+        }
+      ],
+      "unknown": []
+    }
+  }
+}

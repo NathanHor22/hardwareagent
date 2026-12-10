@@ -1,4 +1,4 @@
-# Run Sunday v0.6
+# Run Sunday
 
 Sunday combines a reusable skill, a sourced seed library, deterministic tools, project memory and an optional local webcam adapter. The host provides its model, browsing, vision and voice. This native MCP path requires no separate model API key.
 
@@ -13,7 +13,7 @@ python scripts/hardware_agent.py search "Cardputer"
 python scripts/hardware_agent.py component m5stack-cardputer-k132
 ```
 
-For structured calls, save a JSON object in a file and use `call <tool> --args-file <file>`. This avoids platform-specific shell quoting. The CLI returns JSON, including image metadata; its host must open actual image pixels before claiming visual inspection.
+Without MCP, run the same tools from the plugin root (two levels above `skills/hardware-agent/SKILL.md`). Use `python scripts/hardware_agent.py call <tool> --args-file <file>` with a JSON argument object. For example, pass `{"query":"millimeter wave radar"}` to `search_components`, then pass `{"component_id":"<result-id>"}` to `get_component`. For build renders pass a large spec by its own `spec_file` path inside that argument object. The CLI returns JSON. For a bench inspection the host must open the actual returned pixels.
 
 ## Local MCP setup on Windows
 
@@ -22,11 +22,11 @@ Create an isolated environment. Python 3.11 is the tested development version:
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-mcp.txt
-# Optional camera/image operations:
-.\.venv\Scripts\python.exe -m pip install -r requirements-camera.txt
 ```
 
-Use the environment's Python as the stdio server command, with the absolute path to `scripts/mcp_server.py` as its argument. Running it directly waits for an MCP host; standard output belongs to the protocol. It does not launch an interactive chat or HTTP endpoint.
+The default direct requirements are the MCP SDK (`mcp`), PDF text extraction (`pypdf`) and PDF page rendering (`pypdfium2`). Python writes the page PNGs with the standard library. Three.js builds part meshes in the browser, so the guide needs no CAD stack.
+
+Use the environment's Python as the stdio server command with the absolute path to `scripts/mcp_server.py` as its argument. Running the server directly waits for an MCP host and reserves standard output for the protocol.
 
 Portable example configurations use placeholders. Replace them with paths on your own machine, and merge the entry into existing host settings:
 
@@ -53,7 +53,7 @@ Claude Code and Codex install everything as the `sunday` plugin (`.claude-plugin
 
 ## Camera and voice
 
-Install `requirements-camera.txt` into the same environment as the server. Set `HARDWARE_AGENT_CAMERA_ENABLED=1` only when camera availability is wanted. This flag does not authorize a session. New sessions and restarts begin disarmed; only the real user's deliberate Camera on command grants consent. Imports and tool discovery open no device.
+When you need webcam or image operations, call `setup_camera_support()` on the connected server. It uses uv to install `requirements-camera.txt` into `extras/` under the private state directory. Have uv available on the server’s PATH. Reuse the same state directory across server restarts. In a manual setup set `HARDWARE_AGENT_CAMERA_ENABLED=1` when you want the adapter available. Installation and configuration grant no camera consent. Only the real user’s deliberate “camera on” arms a session. Imports, setup and discovery open no device.
 
 The preferred buffered workflow is `start_camera_session(command="camera on",...)`, followed by `inspect_camera_session(session_id,...)` for relevant looks, then `stop_camera_session(command="camera off")`. Retain the generated session ID. The start call opens a bounded local RAM buffer; the inspect call selects still frames, persists requested evidence and returns actual JPEG content to the host. It is not a continuous model stream.
 
@@ -69,17 +69,19 @@ See [buffered-camera.md](buffered-camera.md), [voice-workbench.md](voice-workben
 
 ## Tool groups
 
-The v0.6 server exposes 40 tools; `hardware_library_stats` reports current coverage. The library contains 149 records, 10 finished-device guides and nine weak-access provisional records.
+Use `hardware_library_stats` for current coverage and `get_engineering_guide("list")` to list reference topics and checklists.
 
 | Group | Tools |
 |---|---|
+| Build orchestration and models | `render_assembly_guide`, `review_build`, `list_part_models`, `describe_part`, `fetch_part_model`, `get_assembly_guide_example` |
+| Part gates and physics | `require_part_sheet`, `fetch_datasheet`, `render_datasheet_page`, `verify_part_citations`, `submit_part_sheet`, `infer_project_features`, `plan_physics_checks`, `physics_check`, `physics_coverage` |
 | Parts and research | `search_components`, `get_component`, `compare_components`, `find_sources`, `research_component`, `hardware_library_stats` |
 | Completed devices and evidence | `search_finished_devices`, `get_device_guide`, `get_catalog_audit` |
 | Circuits | `find_connection_patterns`, `find_build_recipes`, `find_circuit_blocks`, `get_circuit_block`, `instantiate_circuit_block`, `calculate_design`, `check_logic_connection`, `check_i2c_pullups` |
 | GPIO and methods | `list_board_profiles`, `get_board_profile`, `plan_gpio`, `get_engineering_guide` |
 | Inventory and projects | `record_observation`, `confirm_inventory`, `list_inventory`, `save_project`, `get_project` |
 | Bench phases | `begin_bench_session`, `get_bench_session`, `set_bench_mode`, `inspect_bench_session` |
-| Camera snapshots | `camera_control`, `camera_status`, `list_cameras`, `capture_bench`, `crop_bench`, `get_bench_capture` |
+| Camera setup and snapshots | `setup_camera_support`, `camera_control`, `camera_status`, `list_cameras`, `capture_bench`, `crop_bench`, `get_bench_capture` |
 | Buffered camera | `start_camera_session`, `inspect_camera_session`, `buffered_camera_status`, `stop_camera_session` |
 
 `research_component` prepares queries and source candidates; the host must actually browse for fresh research. Calculation helpers test supplied inputs and assumptions, not a complete circuit. Search ranking is lexical relevance, not engineering suitability or visual identity.

@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 import mechanics
+import parts3d
 
 # Words in a part's id, label, group or role that imply a structural role.
 ROLE_WORDS = {
@@ -77,16 +78,23 @@ def _add(found, feature, reason):
 def infer_from_spec(spec):
     found = {}
     parts = spec.get("parts", []) if isinstance(spec, dict) else []
+    entries = parts3d.registry() if any(p.get("model") for p in parts) else {}
     motors = props = 0
     for p in parts:
+        if p.get("qty", 1) == 0:
+            continue
         pid = p.get("id", "?")
         shape = p.get("shape")
+        metadata = parts3d.part_metadata(p, entries)
+        category = metadata["category"]
+        for feature in (*metadata["features"], *CATEGORY_FEATURES.get(category, ())):
+            _add(found, feature, f"part {pid} is {metadata['label']}")
         words = _words(pid, p.get("label"), p.get("group"), p.get("role"), p.get("material"))
-        if shape == "motor":
+        if shape == "motor" or category == "bldc_motor":
             motors += 1
             _add(found, "motor_driven", f"part {pid} is a motor")
             _add(found, "rotating_shaft", f"part {pid} has a shaft")
-        if shape == "prop":
+        if shape == "prop" or category == "propeller":
             props += 1
             _add(found, "spinning_rotor_turned", f"part {pid} is a propeller")
         if shape == "battery":
@@ -103,7 +111,7 @@ def infer_from_spec(spec):
     if motors >= 3 and props >= 3:
         _add(found, "flies_multirotor", f"{motors} motors with {props} propellers")
     for i, step in enumerate(spec.get("steps", []) if isinstance(spec, dict) else []):
-        if step.get("wires"):
+        if step.get("wires") or step.get("connect"):
             _add(found, "carries_current", f"step {i + 1} has wires")
         if step.get("spins"):
             _add(found, "rotating_shaft", f"step {i + 1} shows rotation")

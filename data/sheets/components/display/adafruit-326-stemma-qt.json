@@ -1,0 +1,203 @@
+{
+ "id": "adafruit-326-stemma-qt",
+ "category": "display",
+ "identity": {
+  "manufacturer": "Adafruit Industries",
+  "part_number": "326",
+  "type": "0.96-inch white monochrome OLED breakout with two STEMMA QT sockets",
+  "revision": "STEMMA QT design introduced August 3, 2020. The April 2024 silkscreen update has the same electrical design.",
+  "product_url": "https://www.adafruit.com/product/326",
+  "not_the_same_as": [
+   "Original 3.3 V-only PCB with exposed panel supply pins",
+   "Bare OLED panel",
+   "Bare SSD1306 controller"
+  ]
+ },
+ "technology": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 5,
+  "section": "Overview",
+  "note": "Self-emissive monochrome white OLED."
+ },
+ "resolution": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 79,
+  "section": "0.96-inch STEMMA QT schematic, OLED1",
+  "note": "128 × 64 pixels."
+ },
+ "controller": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 79,
+  "section": "STEMMA QT schematic, OLED1",
+  "note": "Solomon Systech SSD1306."
+ },
+ "interface": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 79,
+  "section": "0.96-inch STEMMA QT fabrication print, bus selection legend",
+  "note": "Factory I²C. SPI selected by opening J1 and J2."
+ },
+ "backlight": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 5,
+  "section": "Overview",
+  "note": "None. Each illuminated pixel emits its own light."
+ },
+ "power_inputs": {
+  "VIN": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "section": "Power Requirements / 5V-ready OLEDs",
+   "condition": "Regulated breakout VIN relative to GND on the 5 V-ready design with level conversion.",
+   "min": 3,
+   "max": 5,
+   "unit": "V"
+  }
+ },
+ "logic": {
+  "host_3v3": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "section": "Power Requirements",
+   "condition": "Host logic domain supported at the header. Match VIN to the host I²C pull-up supply.",
+   "typ": 3.3,
+   "unit": "V"
+  },
+  "host_5v": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "section": "Power Requirements / 5V-ready OLEDs",
+   "condition": "Host logic domain on the level-shifted breakout with 5 V VIN. See schematic on PDF p. 79.",
+   "typ": 5,
+   "unit": "V"
+  }
+ },
+ "consumption": {
+  "vin_current": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 7,
+   "section": "Power Requirements / OLED Power Requirements",
+   "condition": "Adafruit’s approximate average from a 3.3 V supply. Draw depends on lit pixels. Image, contrast and temperature unspecified. PID 326 Technical Details repeats this usage estimate.",
+   "typ": 20,
+   "unit": "mA"
+  },
+  "vin_current_max": {
+   "kind": "unknown",
+   "note": "Adafruit gives no worst-case breakout VIN current. Measure at VIN at the intended supply, maximum configured contrast, all pixels lit and during startup."
+  }
+ },
+ "panel_reference": {
+  "identity": "Univision UG-2864HSWEG01, a panel linked by Adafruit on PDF p. 78. The guide does not guarantee panel sourcing for every production lot. These currents apply to the named panel rails only.",
+  "logic_supply": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 13,
+   "section": "§3.2, VDD",
+   "condition": "Panel logic rail",
+   "min": 1.65,
+   "typ": 2.8,
+   "max": 3.3,
+   "unit": "V"
+  },
+  "ibat_half_lit": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 13,
+   "section": "§3.2, IBAT, note 7",
+   "condition": "Internal DC/DC generating VCC = 7.25 V, VDD = 2.8 V, 50% of display area on.",
+   "typ": 17.3,
+   "max": 21.6,
+   "unit": "mA"
+  },
+  "ibat_all_lit": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 13,
+   "section": "§3.2, IBAT, note 8",
+   "condition": "Internal DC/DC generating VCC = 7.25 V, VDD = 2.8 V, 100% of display area on.",
+   "typ": 23.1,
+   "max": 28.9,
+   "unit": "mA"
+  }
+ },
+ "controller_limits": {
+  "logic_supply": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 48,
+   "section": "Table 12-1, VDD",
+   "condition": "SSD1306 die, relative to VSS, TA = 25 °C.",
+   "min": 1.65,
+   "max": 3.3,
+   "unit": "V"
+  }
+ },
+ "refresh": {
+  "kind": "stated",
+  "source": "src-3",
+  "page": 49,
+  "section": "Table 13-1, FFRM, notes 1–2",
+  "condition": "SSD1306 internal oscillator, 64 MUX, display on.",
+  "note": "Panel scan frequency is FOSC / (D × K × 64). D is the clock divider and K is display clocks per row. Host image-transfer rate depends on bus and firmware."
+ },
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "Monochrome OLED Breakouts",
+   "publisher": "Adafruit Industries",
+   "revision": "2026-09-07",
+   "url": "https://cdn-learn.adafruit.com/downloads/pdf/monochrome-oled-breakouts.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "UG-2864HSWEG01 OEL Display Module",
+   "publisher": "Univision Technology Inc.",
+   "revision": "SAS1-9046-B",
+   "url": "https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-3",
+   "title": "SSD1306 128 × 64 Dot Matrix OLED/PLED Segment/Common Driver with Controller",
+   "publisher": "Solomon Systech",
+   "revision": "Rev 1.1, April 2008",
+   "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Codex",
+  "date": "2026-12-10",
+  "citations": {
+   "checked": "2026-12-10",
+   "values_checked": 8,
+   "counts": {
+    "verified": 8
+   },
+   "pdf_sha256": {
+    "src-1": "fd3bf6312ddd70b05b3fd4ead01ff6bd30ea2990da08f14f29a4ad73ea8c21f8",
+    "src-2": "63252db18d858e6c038c291866987211b8f3edee13fa69890116d9bdf6a8bc2f",
+    "src-3": "d55f875357de96d8c0e92153a389acc57e8bab4db7a0687f2e0bd3362f0036f6"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

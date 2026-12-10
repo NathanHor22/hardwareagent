@@ -13,8 +13,6 @@
         "3.12",
         "--with-requirements",
         "./requirements-mcp.txt",
-        "--with-requirements",
-        "./requirements-camera.txt",
         "python",
         "./scripts/mcp_server.py"
       ],

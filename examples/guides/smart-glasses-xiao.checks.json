@@ -1,0 +1,497 @@
+{
+  "schema": "sunday.physics-replay/v1",
+  "project": "smart-glasses-xiao",
+  "basis": {
+    "load_case": "Intact mount with tightened joints, slack leads and slack safety cord. XIAO and USB cable are bench-supported. The free body starts at the clamp boss, so the clip itself is on the supported side. Weigh the built parts and repeat the load calculation if geometry, stock or use changes.",
+    "standard_gravity": {
+      "value": 9.80665,
+      "unit": "m/s²",
+      "label": "VERIFIED",
+      "source": "CGPM 1901 (exact by definition)"
+    },
+    "acceleration_factor": {
+      "min": 1,
+      "max": 3,
+      "unit": "",
+      "label": "ESTIMATED",
+      "why": "Quasi-static effective acceleration divided by standard gravity. The upper end is a trial handling load, not an impact rating."
+    },
+    "density": {
+      "sheet": "polymaker-polylite-pla-pro",
+      "path": "mechanical.density"
+    },
+    "solid_prints": {
+      "rail": {
+        "model": "mount-rail",
+        "volume_mm3": 4026.560096867,
+        "mass": {
+          "min": 4.952668919,
+          "max": 4.952668919,
+          "unit": "g",
+          "label": "ESTIMATED",
+          "why": "Solid CAD volume × the nominal PLA density. Assumes solid prints with the modelled dimensions."
+        }
+      },
+      "screen-holder": {
+        "model": "mount-oled-holder",
+        "volume_mm3": 2910.023586042,
+        "mass": {
+          "min": 3.579329011,
+          "max": 3.579329011,
+          "unit": "g",
+          "label": "ESTIMATED",
+          "why": "Solid CAD volume × the nominal PLA density. Assumes solid prints with the modelled dimensions."
+        }
+      },
+      "lens-ring": {
+        "model": "mount-lens-ring",
+        "volume_mm3": 2528.389485217,
+        "mass": {
+          "min": 3.109919067,
+          "max": 3.109919067,
+          "unit": "g",
+          "label": "ESTIMATED",
+          "why": "Solid CAD volume × the nominal PLA density. Assumes solid prints with the modelled dimensions."
+        }
+      },
+      "plate-holder": {
+        "model": "mount-splitter-holder",
+        "volume_mm3": 5425.787730477,
+        "mass": {
+          "min": 6.673718908,
+          "max": 6.673718908,
+          "unit": "g",
+          "label": "ESTIMATED",
+          "why": "Solid CAD volume × the nominal PLA density. Assumes solid prints with the modelled dimensions."
+        }
+      },
+      "arm": {
+        "model": "mount-arm",
+        "volume_mm3": 2584.566156894,
+        "mass": {
+          "min": 3.179016373,
+          "max": 3.179016373,
+          "unit": "g",
+          "label": "ESTIMATED",
+          "why": "Solid CAD volume × the nominal PLA density. Assumes solid prints with the modelled dimensions."
+        }
+      }
+    },
+    "volume_method": "Sum each closed recipe face area (subtract its holes) times its signed normal offset from the origin, then divide by three. Cross-checked against signed tetrahedral volumes of the exported STLs. Mass in g = volume in mm³ × density in g/cm³ / 1000.",
+    "display_mass": {
+      "min": 4.5,
+      "max": 4.5,
+      "unit": "g",
+      "label": "ESTIMATED",
+      "why": "Nominal 4.5 g from Adafruit PID 326 Technical Details, https://www.adafruit.com/product/326 . Allow for the fitted header and lead share separately. The fitted display has not been weighed."
+    },
+    "optics_and_tape": {
+      "min": 3,
+      "max": 12,
+      "unit": "g",
+      "label": "ESTIMATED",
+      "why": "Trial mass allowance for the unweighed lens, plate and retaining tape. Exact maker parts and edge treatments are unspecified."
+    },
+    "hardware_and_leads": {
+      "min": 7,
+      "max": 18,
+      "unit": "g",
+      "label": "ESTIMATED",
+      "why": "Trial allowance for all installed screws, washers, nuts, spacers, soldered header and the portion of the slack leads and tether carried by the mount. Weigh the assembled kit."
+    },
+    "rail_assembly_mass": {
+      "min": 32.81563590528296,
+      "max": 52.81563590528296,
+      "unit": "g",
+      "label": "ESTIMATED",
+      "why": "Solid rail and three holders + display + both unweighed allowances. All installed hardware is assigned to the rail side as a conservative lump."
+    },
+    "mass_above_clamp": {
+      "min": 35.99465227826305,
+      "max": 55.99465227826305,
+      "unit": "g",
+      "label": "ESTIMATED",
+      "why": "Rail assembly plus solid printed link. Excludes the clip on the frame."
+    },
+    "geometry_method": "Resolve the guide through the rail-to-link mate. Transform corners of the installed load-bearing parts and payload model bounding boxes to the assembled frame. For gravity use the greatest horizontal radius from the boss, for a side load the greatest vertical offset. For bending use the greatest absolute axial projection from each root. Loose leads, tape and retention hardware are lumped with the payload inside this envelope. Derived loads, port offsets and reactions are snapshots because v1 resolves sheet and dimension references but has no result-to-input expressions. Recompute these values before replaying a changed design.",
+    "clamp_horizontal_radius": {
+      "min": 96.6184636021534,
+      "max": 96.6184636021534,
+      "unit": "mm",
+      "label": "ESTIMATED",
+      "why": "Outermost horizontal bounding-box radius from clamp:rail_boss. Extreme application point, not the measured centre of mass."
+    },
+    "clamp_vertical_offset": {
+      "min": 33.749999999999986,
+      "max": 33.749999999999986,
+      "unit": "mm",
+      "label": "ESTIMATED",
+      "why": "Largest vertical offset from the boss of the fitted parts."
+    },
+    "rail_axial_reach": {
+      "min": 73.28,
+      "max": 73.28,
+      "unit": "mm",
+      "label": "ESTIMATED",
+      "why": "Largest absolute axial reach from rail:slot_1, including installed hardware."
+    },
+    "link_axial_reach": {
+      "min": 82.68914095438593,
+      "max": 82.68914095438593,
+      "unit": "mm",
+      "label": "ESTIMATED",
+      "why": "Largest absolute axial reach from arm:clamp_end, including installed hardware."
+    },
+    "bolt_reach": {
+      "min": 82.83312697828086,
+      "max": 82.83312697828086,
+      "unit": "mm",
+      "label": "ESTIMATED",
+      "why": "Greatest 3D distance to the carried parts at the two 12 mm positions. The rail/link joint governs the envelope over the screen foot."
+    },
+    "compression_lever": {
+      "min": 2,
+      "max": 2,
+      "unit": "mm",
+      "label": "ESTIMATED",
+      "why": "Assumed minimum distance from screw axis to resultant compression on the opposite contact land, outside the 3.5 mm hole. Assumes seated stiff faces. Verify the effective contact lever and joint opening under load."
+    }
+  },
+  "runs": [
+    {
+      "tool": "physics_check",
+      "note": "Hanging mount in the vertical plane containing the worst horizontal radius. Lump the whole supported mass at that radius and assume the clamp holds.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "clamp / weight",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                96.6184636021534,
+                0
+              ],
+              "dir": [
+                0,
+                -1
+              ],
+              "magnitude": {
+                "min": 0.3529869567646283,
+                "max": 1.6473598702938848,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Mass above clamp × standard gravity × effective acceleration factor. See basis."
+              },
+              "name": "weight at outer radius"
+            }
+          ],
+          "supports": [
+            {
+              "type": "fixed",
+              "name": "clamp boss",
+              "at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Rail and holders suspended from the link. Concentrate their load at the furthest axial projection on the screen side for the rail reaction and displayed load arrow.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "rail / weight",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                73.28,
+                0
+              ],
+              "dir": [
+                0,
+                -1
+              ],
+              "name": "rail payload at outer reach",
+              "magnitude": {
+                "min": 0.3218114558505431,
+                "max": 1.5538333675516294,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Rail assembly mass × standard gravity × effective acceleration factor. See basis."
+              }
+            }
+          ],
+          "supports": [
+            {
+              "type": "fixed",
+              "name": "rail-to-link joint",
+              "at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Separate lateral loading attitude. Horizontal pull at the largest vertical offset bounds overturning in this plane. The joint also needs a physical slip and twist test.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "clamp / side load",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                0,
+                -33.749999999999986
+              ],
+              "dir": [
+                1,
+                0
+              ],
+              "magnitude": {
+                "min": 0.3529869567646283,
+                "max": 1.6473598702938848,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Mass above clamp × standard gravity × effective acceleration factor. See basis."
+              },
+              "name": "effective sideways load"
+            }
+          ],
+          "supports": [
+            {
+              "type": "fixed",
+              "name": "clamp boss",
+              "at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Envelope for the two 12 mm joints. Apply the rail load away from the mating face at the largest 3D reach. The pin is the screw and the compression-only contact is on the far side. This bounds direct pull plus the opening couple, given the assumed contact lever.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "12 mm screw / opening",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                82.83312697828086,
+                0
+              ],
+              "dir": [
+                0,
+                -1
+              ],
+              "magnitude": {
+                "min": 0.3218114558505431,
+                "max": 1.5538333675516294,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Rail assembly mass × standard gravity × effective acceleration factor. See basis."
+              },
+              "name": "opening force"
+            }
+          ],
+          "supports": [
+            {
+              "type": "pin",
+              "name": "steel screw",
+              "at": [
+                0,
+                0
+              ]
+            },
+            {
+              "type": "roller",
+              "name": "compressed land",
+              "at": [
+                -2,
+                0
+              ],
+              "normal": [
+                0,
+                -1
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Vertical bending to the modelled end. Across-layer (Z) modulus and layer-adhesion tensile strength from the solid PLA coupon. The equivalent tip force includes the opening moment from weight beyond this end.",
+      "args": {
+        "check": "cantilever",
+        "part": "rail",
+        "inputs": {
+          "force": {
+            "min": 0.34953460724199686,
+            "max": 1.6876917399078089,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Effective tip load = supported load + 1.5 × rail load × max(0, axial reach − span)/span. Matches end deflection for the overhanging load couple and bounds root bending stress. See basis."
+          },
+          "length": {
+            "part": "mount-rail",
+            "dim": "free_span"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "part": "mount-rail",
+              "dim": "net_width"
+            },
+            "height": {
+              "part": "mount-rail",
+              "dim": "net_height"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "across layers"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "layer adhesion"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Vertical bending to the modelled end. Across-layer (Z) modulus and layer-adhesion tensile strength from the solid PLA coupon. The equivalent tip force includes the opening moment from weight beyond this end.",
+      "args": {
+        "check": "cantilever",
+        "part": "arm",
+        "inputs": {
+          "force": {
+            "min": 0.4668243874013463,
+            "max": 2.1970121433373464,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Effective tip load = supported load + 1.5 × rail load × max(0, axial reach − span)/span. Matches end deflection for the overhanging load couple and bounds root bending stress. See basis."
+          },
+          "length": {
+            "part": "mount-arm",
+            "dim": "span"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "part": "mount-arm",
+              "dim": "net_width"
+            },
+            "height": {
+              "part": "mount-arm",
+              "dim": "net_height"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "across layers"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "layer adhesion"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Steel only at the two M3 × 12 positions, checked individually. Each joint has one screw and one shear plane. Take opening tension from the screw/contact solution and bound lateral shear by the full clamp reaction. The tool checks tension and shear separately. Unbrako US Product Guide pp. 17 and 19 lists 12 mm 120870 and 14 mm 400509 in class 12.9. The M3 group does not identify an 18 mm part. No capacity claim for the longer positions. Source: https://www.unbrako.com/images/downloads/Unbrako_US_Product_Guide.pdf#page=19 . Plastic bearing, pull-out, grip, twist and preload remain open.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "12 mm screen-foot and rail-to-link screws",
+        "inputs": {
+          "count": 1,
+          "shear_planes": 1,
+          "tension": {
+            "min": 13.650136048617272,
+            "max": 65.90827168629856,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Ry on steel screw from the 12 mm opening equilibrium run, one screw per interface."
+          },
+          "shear": {
+            "min": 0.3529869567646283,
+            "max": 1.6473598702938848,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Magnitude of Rx from the lateral clamp equilibrium run. The complete suspended assembly conservatively bounds either downstream 12 mm joint."
+          },
+          "stress_area": {
+            "sheet": "unbrako-120870",
+            "path": "mechanical.tensile_stress_area"
+          },
+          "proof_strength": {
+            "sheet": "unbrako-120870",
+            "path": "mechanical.proof_strength"
+          },
+          "shear_strength": {
+            "sheet": "unbrako-120870",
+            "path": "mechanical.shear_strength"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Screen VIN and ground jumpers at 20 °C. The OLED sheet gives only an approximate typical current. This is a conductor-only drop at that current, excluding pins and crimps.",
+      "args": {
+        "check": "wire_drop",
+        "part": "jumpers",
+        "inputs": {
+          "current": {
+            "sheet": "adafruit-326-stemma-qt",
+            "path": "consumption.vin_current"
+          },
+          "length_one_way": {
+            "sheet": "schmartboard-920-0112-50",
+            "path": "mechanical.length_one_way"
+          },
+          "cross_section": {
+            "sheet": "schmartboard-920-0112-50",
+            "path": "electrical.cross_section"
+          },
+          "resistivity": {
+            "min": 0.0192156,
+            "max": 0.0192156,
+            "unit": "Ω·mm²/m",
+            "label": "CALCULATED",
+            "why": "Effective value at the published upper conductor resistance: Schmartboard 920-0112-50 electrical.resistance_per_length (239 Ω/km at 20 °C) × electrical.cross_section (0.0804 mm²) / 1000. Use with that same nominal area."
+          },
+          "supply_voltage": {
+            "sheet": "seeed-xiao-esp32s3",
+            "path": "power_outputs.rail_3v3"
+          }
+        }
+      }
+    },
+    {
+      "tool": "waive_physics_check",
+      "note": "Support conditions in the worn, intact assembly.",
+      "args": {
+        "check": "simply_supported_beam",
+        "reason": "The glasses arm clip is the only frame support. The link carries the rail at its free end. The screen window, lens ring and angled plate holder each hang from one rail screw. The OLED is a plate secured on four corner spacers, the lens bears on a ring, and the reflecting plate sits in a jaw. None is a beam spanning two independent supports. The slack retention cord only catches a detached mount."
+      }
+    }
+  ]
+}

@@ -4,6 +4,21 @@ Sunday is a local hardware engineering toolkit for a chat agent. It combines a s
 
 The chat host supplies the language model, web research, image understanding and voice conversation. This native MCP setup requires no separate model API key. Sunday is not a standalone chat app, trained recognition model, or EasyEDA integration.
 
+## How Sunday works
+
+Ask “How do I build smart glasses?” and Sunday shows a WebGL concept first. You can see where the screen, optics and board go while the design is still a draft. The orchestrator handles the conversation and checks the work.
+
+```text
+Idea → 3D concept → three roles in parallel → review_build → final 3D guide
+                         parts-scout       gates the counted BOM against manufacturer sheets
+                         physics-checker   runs and logs the required load and power checks
+                         model-builder     fits detailed parts and wires their named ports
+```
+
+Review findings go back to the named role. The final guide opens with a parts page, then shows each action, the exact connection and which way the part fits. Hosts without subagents run the same three briefs in order.
+
+The default Python requirements are `mcp`, `pypdf` and `pypdfium2`. Three.js draws the models in the browser without a CAD stack. If you need a webcam, call `setup_camera_support` to install support on demand.
+
 ## What it can help with
 
 - Compare components, including Chinese manufacturers and modules, using recorded sources and current research by the host.
@@ -22,7 +37,7 @@ Exact ordering codes, board revisions, electrical limits, firmware compatibility
 
 ## Install (one step, as a plugin)
 
-Everything ships as one plugin named **sunday**: the `hardware-agent` and `learn-visual` skills plus the `hardware-agent` MCP server (64 tools). The only prerequisite is [uv](https://docs.astral.sh/uv/). It fetches Python 3.12 and the server's dependencies on first start, into its own cache.
+The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
 
 **Claude Code:**
 
@@ -34,7 +49,7 @@ or from a shell: `claude plugin marketplace add NathanHor22/hardwareagent` then 
 
 **Codex:** `codex plugin marketplace add NathanHor22/hardwareagent`, then install **sunday** from the Plugins directory.
 
-Private state (projects, inventory, saved camera evidence) lives in the plugin data directory, or `~/.sunday/state` when the host provides none. It is never written into the plugin folder. The camera adapter is available, but every session starts camera-off; only an explicit "Camera on" enables it.
+Private state (projects, inventory, saved camera evidence and optional camera packages) lives in the plugin data directory, or `~/.sunday/state` when the host provides none. Every session starts camera-off. Only an explicit “camera on” authorizes access.
 
 ## Install manually on Windows
 
@@ -48,27 +63,25 @@ cd hardwareagent
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-mcp.txt
-# Optional: only needed for webcam capture and local image operations.
-.\.venv\Scripts\python.exe -m pip install -r requirements-camera.txt
 .\.venv\Scripts\python.exe scripts\hardware_agent.py validate
 .\.venv\Scripts\python.exe scripts\hardware_agent.py stats
 ```
 
-The core catalogue/calculation CLI has no external dependencies. The MCP adapter uses the official Python MCP SDK; camera operations additionally use OpenCV. On other platforms, use the corresponding virtual-environment Python path and validate device access locally.
+The core catalogue and calculation CLI runs with the standard library. The two PDF packages extract datasheet text and render diagrams. On other platforms, use the corresponding virtual-environment Python path.
 
 ## Connect a local MCP host
 
 Copy and adapt either [mcp.example.json](mcp.example.json) for a host using `mcpServers`, or [mcp.codex.example.toml](mcp.codex.example.toml) for a host using Codex configuration. Merge the server entry into existing settings; do not replace unrelated configuration.
 
-Replace every placeholder with an **absolute path**. Point `command` to this repository's virtual-environment Python and `args` to `scripts/mcp_server.py`. Set `HARDWARE_AGENT_STATE` to a private directory outside the repository. It contains project state, inventory and saved image evidence.
+Replace the templates’ placeholder paths with **absolute paths**. The examples use uv to launch the server. If you installed the manual virtual environment above, you can instead set `command` to its Python executable and replace the entire `args` list with the absolute path to `scripts/mcp_server.py` as its sole element. Set `HARDWARE_AGENT_STATE` to a private directory outside the repository.
 
-The templates leave camera device access disabled. Set `HARDWARE_AGENT_CAMERA_ENABLED` to `1` only when you want the camera adapter available. This setting alone never grants camera consent.
+For a manual camera setup, make uv available and call `setup_camera_support()` through the connected server. It installs the optional camera packages into `extras/` under the private state directory. Set `HARDWARE_AGENT_CAMERA_ENABLED=1` in the server configuration when you want device access available. Each session still requires the user’s explicit “camera on”.
 
 The server uses **stdio**, not an HTTP endpoint. Starting it directly waits for an MCP client; it does not open a chat window. Reconnect the host after changing configuration. Host tool approval policies remain separate from Sunday's camera rules; the package cannot bypass those dialogs or accept them on the host's behalf.
 
 For a Codex host that supports per-tool policies, the optional [camera approval example](mcp.camera-approvals.example.toml) preapproves just the camera/session tools. Merge it deliberately and reload the connection. This saved host setting persists until removed; Sunday's Camera on/off rule still applies to every bench session. Other hosts may offer different approval controls. See the [official MCP configuration documentation](https://learn.chatgpt.com/docs/extend/mcp).
 
-For hosts supporting skills, install the complete package in the host's skill directory and invoke `$hardware-agent`. The agent's display name is **Sunday**; `hardware-agent` remains its technical name for compatibility. Other hosts can load [skills/hardware-agent/SKILL.md](skills/hardware-agent/SKILL.md) as instructions and expose the MCP tools.
+The skill’s display name is **Sunday**. Invoke it as `$hardware-agent` where installed. Other hosts can load the orchestrator instructions from the plugin root and expose its MCP tools. [Hardware-agent skill](skills/hardware-agent/SKILL.md)
 
 ## Workbench voice and camera
 
@@ -95,8 +108,8 @@ Numbers come from code, not from the model's memory:
 - **Confidence labels** propagate automatically: UNKNOWN < ESTIMATED < CALCULATED < VERIFIED < MEASURED. A result is never stronger than its weakest input.
 - **Rule engine:** registered rules return structured findings (severity, status, evidence): absolute limits, recommended-use limits, saturation, junction temperature, flyback paths, base drive.
 - **Designers:** `design_bjt_switch` (E-series base resistor, worst-case base current, thermal) and `plan_power_sequence` (power-tree order, per-step current limits, backfeed warnings, reverse power-off).
-- **Teaching:** [skills/learn-visual](skills/learn-visual/SKILL.md) is a visual-first teaching skill: figure first, wordless LEGO-style build steps, ✗/✓ hazard pictures and training wheels that fade. See the [first lesson](examples/lessons/L001-npn-transistor/note.md).
-- **3D assembly guides:** `render_assembly_guide` turns a build into one self-contained HTML page with a three.js viewer. Parts animate into place step by step, each step has a parts box and check icons, and prose is collapsed. Example: [mini FPV drone](examples/guides/mini-fpv-3-inch-toothpick.html) (spec: [mini-fpv-3in.json](examples/guides/mini-fpv-3in.json)).
+- **Concept lessons** begin with a figure and use ✓/✗ pictures, mapped comparisons and visual checkpoints. [Learn-visual skill](skills/learn-visual/SKILL.md) · [First lesson](examples/lessons/L001-npn-transistor/note.md)
+- **3D assembly guides** use detailed models or parametric families. Mates place parts by their named ports and wires follow the chosen endpoints. Read the [guide spec](references/build-guide-spec.md). The families, ports and mates design draws on Masoudjafaripour’s MIT-licensed [Vibe_CADing](https://github.com/Masoudjafaripour/Vibe_CADing).
 - **Any physical project:** `plan_physics_checks(features)` maps what a project does (holds a load, overhangs, struts, shafts, motors, accelerating mass, spinning rotors, flight, battery, current, printed or wooden parts) to the checks that must run and the part types to gate. `physics_check` runs 12 worst-case checks with formulas and verdicts: planar equilibrium, simply supported beam, cantilever, Euler buckling, shaft torsion, bolted joint, drive/motor sizing, rotational dynamics, gyroscopic bearing load, bearing L10, wire drop and battery runtime.
 - **Mechanics:** `analyze_multirotor` (ΣF = 0, ΣM = 0, thrust-to-weight), `beam_bending` (σ, δ, safety factor) and `gyroscopic_bearing_check` (L = Iω, M = LΩ, bearing loads, L10). All are worst-case and labelled, and they appear in guides as force arrows. See [accurate parts](docs/design/accurate-parts.md).
 - **Design documents:** [docs/design](docs/design/).

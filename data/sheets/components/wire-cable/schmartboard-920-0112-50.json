@@ -1,0 +1,184 @@
+{
+ "id": "schmartboard-920-0112-50",
+ "category": "wire_cable",
+ "identity": {
+  "manufacturer": "Schmartboard",
+  "part_number": "920-0112-50",
+  "type": "7-inch individual female-to-female jumper wires, assorted-color pack with headers.",
+  "scope": "Single finished jumper; includes the red, black, blue and yellow leads used in the example."
+ },
+ "mechanical": {
+  "length_one_way": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product specifications",
+   "condition": "Nominal length of one jumper, before adding the return lead.",
+   "typ": 177.8,
+   "unit": "mm",
+   "citation_note": "The SKU brochure specifies 7 inches. 7 × 25.4 mm/in = 177.8 mm."
+  },
+  "strand_count": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 11,
+   "section": "UL1007 Construction, 28 AWG row",
+   "condition": "Individual conductor strands.",
+   "typ": 7,
+   "unit": "",
+   "citation_note": "Rendered UL1007 table gives conductor construction as 7/0.127 (number of strands / diameter in mm)."
+  },
+  "strand_diameter": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 11,
+   "section": "UL1007 Construction, 28 AWG row",
+   "condition": "Nominal diameter per strand.",
+   "typ": 0.127,
+   "unit": "mm",
+   "citation_note": "Read 7/0.127 from the rendered UL1007 table, No./mm column."
+  },
+  "outer_diameter": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 11,
+   "section": "UL1007 Construction, 28 AWG row",
+   "condition": "Insulated wire OD. Specified tolerance ±0.08 mm.",
+   "typ": 1.18,
+   "unit": "mm",
+   "citation_note": "Read 1.18±0.08 in the Overall Diameter column of the rendered UL1007 table."
+  }
+ },
+ "electrical": {
+  "conductor_gauge_awg": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product specifications",
+   "condition": "Nominal American Wire Gauge. AWG is a gauge designation.",
+   "typ": 28,
+   "unit": ""
+  },
+  "conductor_material": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 11,
+   "section": "UL1007 Description, Conductor",
+   "note": "Tinned stranded annealed copper."
+  },
+  "cross_section": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 30,
+   "section": "Table 11, row 28, Cross section at 20 °C",
+   "condition": "Nominal AWG-equivalent conductor area for a 28 AWG lead. Use with the same nominal area if converting its resistance per length to an effective resistivity.",
+   "typ": 0.0804,
+   "unit": "mm²"
+  },
+  "resistance_per_length": {
+   "kind": "stated",
+   "source": "src-4",
+   "page": 1,
+   "section": "UL Style 1007, 28 AWG, 7/0.127 row",
+   "condition": "Maximum wire resistance at 20 °C. The supplied wire specification also lists 239.0 at 20 °C on src-2 p. 11. Excludes crimps and pins. For wire_drop at 20 °C, pair the nominal area in electrical.cross_section (0.0804 mm²) with this maximum linear resistance (239 Ω/km). Their product after converting km to m gives an effective resistivity of 0.0192156 Ω·mm²/m for that bound.",
+   "max": 239,
+   "unit": "Ω/km"
+  },
+  "ampacity": {
+   "kind": "stated",
+   "source": "src-4",
+   "page": 1,
+   "section": "UL Style 1007, 28 AWG, 7/0.127 row, note 2",
+   "condition": "Wire only, in air at 40 °C. Separate qualification is required for the crimped assembly and for bundling.",
+   "max": 3,
+   "unit": "A"
+  },
+  "terminated_ampacity": {
+   "kind": "unknown",
+   "note": "Schmartboard specifies the wire construction and female-crimp test conditions, without a continuous current rating for the assembled jumper. Obtain its terminated rating under the intended bundling and ambient conditions."
+  },
+  "insulation_voltage": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product specifications",
+   "condition": "UL1007 wire insulation rating.",
+   "max": 300,
+   "unit": "V"
+  }
+ },
+ "thermal": {
+  "max_temperature": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product specifications",
+   "condition": "UL1007 wire temperature rating.",
+   "max": 80,
+   "unit": "°C"
+  }
+ },
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "Schmartboard Wire Jumper Family, 920-0112-50",
+   "publisher": "Schmartboard",
+   "revision": "Undated SKU brochure, retrieved 2026-12-10",
+   "url": "https://schmartboard.com/content/Brochures/920-0112-50.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "Wire Jumpers: insulated wire specifications, UL1007 PVC Insulated Wire LF",
+   "publisher": "Schmartboard / Ningbo Pacific Wire & Cable (PEWNC)",
+   "revision": "Wire specification dated 2013-04-12 on PDF p. 10",
+   "url": "https://schmartboard.com/content/Mechanical/Jumpers.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-3",
+   "title": "Copper Wire Tables, NBS Handbook 100",
+   "publisher": "US National Bureau of Standards",
+   "revision": "Handbook 100, 1966",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/HB/nbshandbook100.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-4",
+   "title": "Lead Free PVC Hook-Up Wire, UL Style 1007 / CSA TR-64",
+   "publisher": "Pacific Electric Wire & Cable",
+   "revision": "Undated catalogue, printed p. 8",
+   "url": "https://www.pewc.com.tw/upload/file/%E7%94%A2%E5%93%81/45/01_Electronic_Appliance_Wire_%26_Cable_%28UL1007%29.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Codex",
+  "date": "2026-12-10",
+  "citations": {
+   "checked": "2026-12-10",
+   "values_checked": 10,
+   "counts": {
+    "explained": 4,
+    "verified": 6
+   },
+   "pdf_sha256": {
+    "src-1": "983432d141380abf93c05129aefd38f5c1081a76456f16c07cd82ab857d4fa86",
+    "src-2": "3da4b95e4149cf31766ec953f18ced61887ec4ffc67646c5af1a2b12253e0c9f",
+    "src-3": "3128aaa9fac5688c4e2c4ea9e1b0bb9e20aead7c71039772790859c7fa571af0",
+    "src-4": "e28e56f63c48f42935b8fb6be7644cf3c1e2c8ad4cae74b75b7d236c8d5cb243"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

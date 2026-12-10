@@ -23,14 +23,12 @@ from buffer_camera import BufferedBenchCamera, FrameRing
 from bench_camera import CameraError
 from bench_session import BenchSession
 
-IMAGE_DEPENDENCIES = (importlib.util.find_spec("cv2") is not None
-                      and importlib.util.find_spec("numpy") is not None)
+IMAGE_DEPENDENCIES = importlib.util.find_spec("cv2") is not None
 
 
 def synthetic_packet(sequence=0, sharpness=100):
     import cv2
-    import numpy as np
-    frame = np.zeros((120, 160, 3), dtype=np.uint8)
+    frame = cv2.UMat(120, 160, cv2.CV_8UC3).get()
     frame[:, :] = (sequence % 251, 80, 120)
     frame[20:60, 20:60] = (20, 240, 70)
     ok, encoded = cv2.imencode(".jpg", frame)
@@ -249,10 +247,14 @@ class BufferedProcessTests(BufferContractTests):
         self.assertTrue(wait_until(lambda: not process_alive(native_pid)))
 
     def test_status_polling_does_not_refresh_idle_expiry_or_activity(self):
-        view = self.arm(timeout=3)
+        view = self.arm()
         camera = self.camera()
         started = camera.start(view, cue=False)
-        original = self.sessions._load(view["session_id"])["updated_at"]
+        # Start the short idle window once both Windows spawn processes are ready.
+        original = datetime.now(timezone.utc).isoformat()
+        with self.sessions.lock_factory():
+            session = self.sessions._load(view["session_id"])
+            self.sessions._save(dict(session, idle_timeout_seconds=3, updated_at=original))
         self.assertTrue(wait_until(lambda: not camera.status()["active"], timeout=5))
         self.assertEqual(original, self.sessions._load(view["session_id"])["updated_at"])
         self.assertTrue(wait_until(lambda: not process_alive(started["native_worker_pid"])))

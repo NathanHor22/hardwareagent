@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from copy import deepcopy
 from datetime import date, datetime, timezone
 import hashlib
 import json
@@ -17,6 +18,7 @@ import math
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import threading
@@ -31,12 +33,12 @@ import mechanics
 import physics_ledger
 import citations
 import explain
-import models as part_models
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = "0.19.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -59,6 +61,55 @@ def write_json(path: Path, value):
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
+
+
+def _guide_spec(spec, spec_file):
+    if spec_file:
+        if spec is not None:
+            raise ValueError("Pass either spec or spec_file.")
+        return read_json(Path(spec_file))
+    return deepcopy(spec)
+
+
+def _build_project(project, spec):
+    embedded = spec.get("project") if isinstance(spec, dict) else None
+    return str(project or embedded or "default")
+
+
+def _part_to_gate(item):
+    if isinstance(item, str):
+        return {"part": item, "category": "generic", "purpose": ""}
+    name = next((item[key] for key in ("part", "part_number", "name", "label", "model", "id") if item.get(key)), "")
+    return {"part": name, "category": item.get("category") or "generic",
+            "purpose": item.get("purpose") or item.get("role") or ""}
+
+
+def _concept_parts_to_gate(bom, parts):
+    import parts3d
+
+    items = bom or parts
+    entries = parts3d.registry() if any(isinstance(item, dict) and item.get("model") for item in items) else {}
+    result = []
+    for part in items:
+        if isinstance(part, str):
+            result.append(_part_to_gate(part))
+            continue
+        if part.get("qty", 1) == 0:
+            continue
+        metadata = parts3d.part_metadata(part, entries)
+        exact = entries.get(part.get("model"), {}).get("label")
+        result.append(_part_to_gate({
+            **part, "label": exact or metadata["label"], "category": metadata["category"],
+            "purpose": part.get("purpose") or part.get("role") or metadata["label"] or part.get("part") or part.get("name"),
+        }))
+    return result
+
+
+def _main_models_below_lod(spec, models, lod):
+    import mates
+
+    return {part["id"]: lod[part["id"]] for part in spec["parts"] if lod[part["id"]] < 2
+            and mates.requires_detailed_model(part, models.get(mates.model_key(part), {}))}
 
 
 def normalize(value):
@@ -249,7 +300,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.18.0", "display_name":"Sunday", "components": len(self.components),
+            "version": VERSION, "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -641,6 +692,25 @@ class HardwareAgent:
         return status | {'camera_authorization_required':True, 'authorization_command':'camera on',
                          'revoke_command':'camera off', 'note':'Adapter availability does not authorize camera access. Each runtime/session starts without consent.'}
 
+    def setup_camera_support(self):
+        """Install optional camera support in private state without opening or authorizing a device."""
+        target = self.state_dir / "extras"
+        command = ["uv", "pip", "install", "--target", str(target), "--python", sys.executable,
+                   "-r", str(self.root / "requirements-camera.txt")]
+        try:
+            with self._directory_lock(".camera-extras.lock"):
+                result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
+                                        errors="replace", timeout=300)
+        except FileNotFoundError:
+            return {"status": "INSTALL_FAILED", "detail": "Install uv and call setup_camera_support again."}
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {"status": "INSTALL_FAILED", "detail": str(exc)}
+        if result.returncode:
+            return {"status": "INSTALL_FAILED", "detail": (result.stderr or result.stdout).strip()[-2000:]}
+        self.camera.add_extras_path()
+        return {"status": "INSTALLED", "path": str(target), "adapter_enabled": self.camera.camera_status()["enabled"],
+                "detail": "Camera support installed. Camera access still requires explicit Camera on for each session."}
+
     def list_cameras(self, session_id, max_index=2):
         session = self.bench_sessions.authorize_camera_access(session_id)
         def still_authorized():
@@ -885,6 +955,61 @@ class HardwareAgent:
             raise ValueError(f"Unknown check {check}")
         return self.physics.waive(project or "default", check, reason)
 
+    def _replay_input(self, value):
+        if isinstance(value, list):
+            return [self._replay_input(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if {"sheet", "path"} <= value.keys():
+            if (value.keys() - {"sheet", "path", "condition"} or
+                    not all(isinstance(value.get(key, ""), str) for key in ("sheet", "path", "condition"))):
+                raise ValueError("A sheet reference accepts only sheet, path and condition")
+            result = self.query_part_value(value["sheet"], value["path"], value.get("condition", ""))
+            datum = result["value"]
+            lo = datum.get("min", datum.get("typ"))
+            hi = datum.get("max", datum.get("typ"))
+            if lo is None or hi is None or result["label"] == "UNKNOWN":
+                raise ValueError(f'{value["sheet"]}.{value["path"]} needs finite bounds for the physics check')
+            return {"min": lo, "max": hi, "unit": datum["unit"], "label": result["label"], "why": result["evidence"]}
+        if {"part", "dim"} <= value.keys():
+            if value.keys() != {"part", "dim"} or not all(isinstance(item, str) for item in value.values()):
+                raise ValueError("A dimension reference needs a model ID in part and a dimension name in dim")
+            dimensions = self.describe_part(value["part"]).get("dims", {})
+            if value["dim"] not in dimensions:
+                raise ValueError(f'{value["part"]} has no recipe dimension {value["dim"]!r}')
+            return dimensions[value["dim"]]
+        return {key: self._replay_input(item) for key, item in value.items()}
+
+    def replay_physics(self, checks_file, project=""):
+        """Recompute a physics replay file and log each run through its normal tool."""
+        spec = read_json(Path(checks_file))
+        if (not isinstance(spec, dict) or spec.get("schema") != "sunday.physics-replay/v1"
+                or not isinstance(spec.get("runs"), list) or not isinstance(spec.get("project", ""), str)
+                or not isinstance(project, str)):
+            raise ValueError("Provide a sunday.physics-replay/v1 object with a runs list and an optional project name")
+        project = project or spec.get("project") or "default"
+        checks = {"beam_bending": "cantilever", "analyze_multirotor": "multirotor_statics",
+                  "gyroscopic_bearing_check": "gyroscopic_bearing_load",
+                  "physics_check": None, "waive_physics_check": None}
+        rows = []
+        for run in spec["runs"]:
+            tool = run.get("tool") if isinstance(run, dict) else None
+            args = run.get("args") if isinstance(run, dict) else None
+            row = {"check": tool if isinstance(tool, str) else None, "verdicts": [], "label": None, "error": None}
+            rows.append(row)
+            try:
+                if not isinstance(tool, str) or tool not in checks or not isinstance(args, dict):
+                    raise ValueError("Each run needs a supported tool and an args object")
+                row["check"] = checks[tool] or args.get("check", tool)
+                if "project" in args:
+                    raise ValueError("Set the replay project at the file or tool level")
+                result = self.call(tool, {**self._replay_input(args), "project": project})
+                row["label"] = "WAIVED" if tool == "waive_physics_check" else result["ledger"]["label"]
+                row["verdicts"] = physics_ledger._verdicts(result)
+            except (ValueError, TypeError, KeyError, ArithmeticError, OSError) as exc:
+                row["error"] = str(exc)
+        return {"project": project, "rows": rows}
+
     def plan_physics_checks(self, features):
         plan = mechanics.plan_checks(features)
         plan["part_categories"] = sorted(self.sheets.requirements.get("categories", {}))
@@ -923,35 +1048,29 @@ class HardwareAgent:
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 
-    # ---- detailed 3D part models (manufacturer CAD / board files), cached privately
+    # ---- detailed 3D part recipes, cached privately
 
     def list_part_models(self):
+        import parts3d
+
         cache = self.state_dir / "models"
-        return {"models": {k: {"label": v["label"], "source": v["source"]["type"], "licence": v["source"].get("licence"),
-                               "cached": (cache / f"{k}.glb").exists()} for k, v in part_models.registry().items()},
-                "instruction": "Use part shape 'model' with model: <id> in a guide spec; wires/callouts can target '<partId>:<PIN>'."}
+        models = {}
+        for ident, entry in parts3d.registry().items():
+            source = entry.get("source") or {}
+            models[ident] = {"label": entry["label"], "source": source.get("type"), "licence": source.get("licence"),
+                             "cached": (cache / f"{ident}.json").is_file()}
+        return {"models": models, "families": parts3d.families(),
+                "instruction": "Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'."}
 
     def fetch_part_model(self, model_id):
-        """Fetch the official CAD/board source, convert to GLB with named pin anchors, cache it. Needs the CAD
-        extras (build123d, trimesh); runs them through uv when they are not installed in this environment."""
-        cache = self.state_dir / "models"
-        try:
-            import trimesh  # noqa: F401
-            if part_models.registry().get(model_id, {}).get("source", {}).get("type") == "step_zip":
-                import build123d  # noqa: F401
-            res = part_models.fetch(model_id, cache)
-        except ImportError:
-            import subprocess
-            needs_cad = part_models.registry().get(model_id, {}).get("source", {}).get("type") == "step_zip"
-            cmd = ["uv", "run", "--no-project", "--quiet", "--python", "3.12", *(["--with", "build123d"] if needs_cad else []),
-                   "--with", "trimesh", "--with", "shapely", "--with", "mapbox-earcut", "--with", "numpy",
-                   "python", str(self.root / "scripts" / "models.py"), "fetch", model_id, "--cache", str(cache)]
-            out = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
-            if out.returncode:
-                raise RuntimeError("Model conversion failed: " + out.stderr[-800:])
-            res = json.loads(out.stdout)
-        res.pop("glb", None)
-        return res
+        """Fetch and describe a registered part recipe."""
+        return self.describe_part(model_id)
+
+    def describe_part(self, ref):
+        """Describe the dimensions, named ports and provenance of a model ID or family with params."""
+        import parts3d
+
+        return parts3d.describe(ref, self.state_dir / "models")
 
     # ---- datasheet fetching and citation checks (PDFs live in the private state dir, never the repo)
 
@@ -970,13 +1089,17 @@ class HardwareAgent:
         """Render one PDF page to PNG, for reading drawings, graphs and tables the text layer misses."""
         import pypdfium2 as pdfium
         path, sha = self._pdf(source)
-        doc = pdfium.PdfDocument(str(path))
-        if not 1 <= int(page) <= len(doc):
-            raise ValueError(f"page must be 1..{len(doc)}")
-        out = self.state_dir / "datasheets" / f"{sha[:16]}-p{int(page)}.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        doc[int(page) - 1].render(scale=float(min(max(scale, 0.5), 3))).to_pil().save(out)
-        return {"source": source, "page": int(page), "page_count": len(doc), "image_path": str(out), "sha256": sha}
+        page = int(page)
+        scale = float(min(max(scale, 0.5), 3))
+        out = self.state_dir / "datasheets" / f"{sha[:16]}-p{page}-{scale}.png"
+        with closing(pdfium.PdfDocument(str(path))) as doc:
+            page_count = len(doc)
+            if not 1 <= page <= page_count:
+                raise ValueError(f"page must be 1..{page_count}")
+            with closing(doc[page - 1]) as pdf_page:
+                with closing(pdf_page.render(scale=scale, rev_byteorder=True)) as bitmap:
+                    citations.write_png(out, bitmap.width, bitmap.height, bitmap.buffer, bitmap.stride, bitmap.n_channels)
+        return {"source": source, "page": page, "page_count": page_count, "image_path": str(out), "sha256": sha}
 
     def verify_part_citations(self, sheet_id="", sheet=None, pdfs=None):
         """Check every stated number in a sheet appears on its cited page of the official PDF."""
@@ -1063,51 +1186,239 @@ class HardwareAgent:
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
-    def render_assembly_guide(self, spec, output_dir="", layout="page", height=560, project="", bom=None, allow_unchecked=False,
-                              confirm_features=False, open_in_browser=False):
-        """Write a wordless step-by-step 3D assembly guide (single HTML file).
+    def _build_path(self, project):
+        key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
+        return self.state_dir / "builds" / f"{assembly_guide.slug(project)[:60]}-{key}.json"
 
-        Physics gate: features are inferred from the spec (and bom), and every required check must be in
-        the project's physics ledger (run or waived with a reason). Otherwise the guide is not rendered,
-        unless allow_unchecked, in which case every step carries red "unchecked" chips.
-        layout="page" fills a browser window; layout="embed" is a fixed-height block that
-        inherits the host theme, for inline display in chat (claude.ai artifacts, HTML previews)."""
-        assembly_guide.validate_spec(spec)
+    def _review_diagram_first(self, project):
+        path = self._build_path(project)
+        rendered = path.is_file() and read_json(path).get("concept_rendered_at")
+        if rendered:
+            return "PASS", f"The concept diagram was rendered at {rendered}."
+        return "TODO", 'Render the concept first with stage="concept" for this project.'
+
+    @staticmethod
+    def _review_spec_valid(spec):
+        try:
+            assembly_guide.validate_spec(spec)
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            return "FAIL", str(exc)
+        return "PASS", "The guide spec is valid."
+
+    @staticmethod
+    def _review_plain_language(spec):
+        warnings = assembly_guide.plain_language(spec)
+        if warnings:
+            return "FAIL", " ".join(
+                f"Step {item['step']}: {item['fix']}" if item.get("missing") else
+                f"Step {item['step']}: explain or replace '{item['word']}' with '{item['say_instead_or_explain']}'."
+                for item in warnings)
+        return "PASS", "The steps use plain language."
+
+    @staticmethod
+    def _review_assembly(spec, models):
+        import mates
+
+        report = mates.check(spec, models)
+        assembly = [problem for problem in report["problems"] if problem["code"] != "print_clearance"]
+        clearance = [problem["message"] for problem in report["problems"] if problem["code"] == "print_clearance"]
+        status = "FAIL" if any(problem["level"] == "error" for problem in assembly) else "PASS"
+        detail = " ".join(problem["message"] for problem in assembly)
+        return (status, detail or "Assembly checks passed."), (
+            ("FAIL", " ".join(clearance)) if clearance else ("PASS", "Printed mating features meet their named clearances."))
+
+    @staticmethod
+    def _review_models_lod(spec, models, lod, missing):
+        import mates
+
+        missing_main = [part["id"] for part in spec["parts"] if mates.model_key(part) in missing
+                        and mates.requires_detailed_model(part, {})]
+        if missing_main:
+            return "FAIL", "Missing recipes for main parts: " + ", ".join(missing_main) + "."
+        low = _main_models_below_lod(spec, models, lod)
+        if low:
+            return "TODO", "Build LOD 2 or better models for " + ", ".join(low) + "."
+        return "PASS", "All main parts have LOD 2 or better models."
+
+    def _review_parts_gated(self, bom):
+        if not bom:
+            return "TODO", "Supply the bill of materials and gate each item with require_part_sheet."
+        unresolved = []
+        for item in bom:
+            part = _part_to_gate(item)
+            result = self.require_part_sheet(part["part"], part["category"], part["purpose"])
+            if result["status"] != "OK":
+                unresolved.append(f"{part['part']} ({result['status']})")
+        if unresolved:
+            return "FAIL", "Resolve these part sheets: " + ", ".join(unresolved) + "."
+        return "PASS", "All BOM items passed require_part_sheet."
+
+    @staticmethod
+    def _review_physics(coverage):
+        missing = coverage["missing"]
+        failing = sorted({entry["check"] for entry in coverage["failing"]})
+        detail = []
+        if missing:
+            detail.append("Required checks still missing: " + ", ".join(missing) + ".")
+        if failing:
+            detail.append("Checks with failing results: " + ", ".join(failing) + ".")
+        if coverage["waived"]:
+            detail.append("Waived: " + ", ".join(entry["check"] for entry in coverage["waived"]) + ".")
+        if coverage["estimated_inputs"]:
+            detail.append("Check input labels: " + ", ".join(
+                f"{entry['check']} ({entry['label']})" for entry in coverage["estimated_inputs"]) + ".")
+        return ("FAIL" if failing else "TODO" if missing else "PASS"), (
+            " ".join(detail) or "All required checks have been logged.")
+
+    def _build_review(self, spec, bom, project, validity, models=None, lod=None, missing=(), physics=None):
+        pending_spec = ("TODO", "Provide a valid guide spec first.")
+        valid = validity[0] == "PASS"
+        assembly, print_clearance = self._review_assembly(spec, models) if valid else (pending_spec, pending_spec)
+        results = [
+            ("diagram_first", "orchestrator", self._review_diagram_first(project)),
+            ("spec_valid", "model-builder", validity),
+            ("plain_language", "model-builder", self._review_plain_language(spec) if valid else pending_spec),
+            ("assembly", "model-builder", assembly),
+            ("models_lod", "model-builder", self._review_models_lod(spec, models, lod, missing) if valid else pending_spec),
+            ("print_clearance", "model-builder", print_clearance),
+            ("parts_gated", "parts-scout", self._review_parts_gated(bom)),
+            ("physics", "physics-checker", physics if valid else pending_spec),
+        ]
+        checks = [{"id": ident, "status": status, "detail": detail, "send_to": owner}
+                  for ident, owner, (status, detail) in results]
+        pending = [check["id"] for check in checks if check["status"] != "PASS"]
+        summary = "Build is ready." if not pending else "Resolve " + ", ".join(pending) + " before finalizing the build."
+        return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary}
+
+    def _load_build_models(self, spec, offline_ok=False):
+        import mates
+        import parts3d
+
+        models, missing = parts3d.load_for_spec(spec, self.state_dir / "models", offline_ok=offline_ok)
+        lod = {}
+        for part in spec["parts"]:
+            recipe = models.get(mates.model_key(part), {})
+            lod[part["id"]] = mates.part_lod(part, recipe)
+            if offline_ok and part.get("shape") == "model" and not recipe:
+                part["shape"] = "box"
+        return models, missing, lod
+
+    @staticmethod
+    def _guide_models(spec, models):
+        import mates
+
+        # The HTML spec uses instance IDs for inline recipes, including copies from each mates.
+        return {part.get("model") or part["id"]: models[key] for part in spec["parts"]
+                if part.get("shape") == "model" and (key := mates.model_key(part)) in models}
+
+    def review_build(self, spec=None, spec_file="", bom=None, project=""):
+        """Check build readiness and route each outstanding check to its subagent."""
+        spec = _guide_spec(spec, spec_file)
+        project = _build_project(project, spec)
+        validity = self._review_spec_valid(spec)
+        if validity[0] != "PASS":
+            return self._build_review(spec, bom, project, validity)
+        models, missing, lod = self._load_build_models(spec)
+        try:
+            coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
+        except ValueError as exc:
+            physics = "FAIL", str(exc)
+        else:
+            physics = self._review_physics(coverage)
+        return self._build_review(spec, bom, project, validity, models, lod, missing, physics)
+
+    def render_assembly_guide(self, spec=None, output_dir="", layout="page", height=560, project="", bom=None,
+                              allow_unchecked=False, confirm_features=False, open_in_browser=False,
+                              stage="final", spec_file=""):
+        """Diagram first. Call with stage="concept" before anything else for any build request."""
+        import mates
+
+        if stage not in ("concept", "final"):
+            raise ValueError('stage must be "concept" or "final"')
+        spec = _guide_spec(spec, spec_file)
+        project = _build_project(project, spec)
+        target = Path(output_dir) if output_dir else self.state_dir / "guides"
+
+        if stage == "concept":
+            if isinstance(spec, dict) and isinstance(spec.get("parts"), list):
+                for part in spec["parts"]:
+                    if isinstance(part, dict):
+                        part.setdefault("shape", "model" if part.get("model") or part.get("family") else "box")
+                if not spec.get("steps"):
+                    spec["steps"] = [{"title": "How it fits together", "add": [p["id"] for p in spec["parts"]]}]
+            assembly_guide.validate_spec(spec)
+            spec["project"] = project
+            inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
+            concept_file = self._build_path(project).with_suffix(".concept.json")
+            write_json(concept_file, spec)
+            brief_context = {"project": project, "spec_file": str(concept_file)}
+            parts_to_gate = _concept_parts_to_gate(bom, spec["parts"])
+            spec, why_missing = self.explainer.fill_steps(spec)
+            models, missing, lod = self._load_build_models(spec, offline_ok=True)
+            resolved, report = mates.resolve(spec, models)
+            resolved.update(models=self._guide_models(resolved, models), draft={"text": "Draft: parts and physics not checked yet"})
+            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
+            write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
+            return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
+                    "missing_models": missing, "next": {
+                        "parts-scout": {**brief_context, "brief": "Gate each exact part with require_part_sheet.",
+                                        "parts": parts_to_gate},
+                        "physics-checker": {**brief_context, "brief": "Run and log the required checks using sourced inputs.",
+                                            "required_checks": inferred["required_checks"], "features": inferred["features"]},
+                        "model-builder": {**brief_context, "brief": "Build detailed recipes, resolve mates and write plain steps.",
+                                          "models_below_lod_2": _main_models_below_lod(spec, models, lod),
+                                          "problems": report["problems"]},
+                    }}
+
+        validity = self._review_spec_valid(spec)
+        if validity[0] != "PASS":
+            raise ValueError(validity[1])
+        models, missing, lod = self._load_build_models(spec)
+        coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
+        review = self._build_review(spec, bom, project, validity, models, lod, missing, self._review_physics(coverage))
         spec, why_missing = self.explainer.fill_steps(spec)
-        loaded, missing_models = part_models.load_for_spec(spec, self.state_dir / "models")
-        if missing_models:
-            return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing_models,
-                    "instruction": "Call fetch_part_model for each, then render again. Do not replace real parts with blocks."}
-        if loaded:
-            spec = dict(spec, models=loaded)
-        project = project or spec.get("project") or "default"
+        resolved, report = mates.resolve(spec, models)
+        errors = [problem["message"] for problem in report["problems"] if problem["level"] == "error"]
+        if errors:
+            return {"status": "BLOCKED_ASSEMBLY", "problems": errors, "review": review}
+        if missing:
+            return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing, "review": review,
+                    "instruction": "Use fetch_part_model or describe_part to prepare each missing model, then render again."}
+        resolved["models"] = self._guide_models(resolved, models)
+        resolved.pop("draft", None)
         if confirm_features:
             inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
-            confirm = dict(spec, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
-            target = Path(output_dir) if output_dir else self.state_dir / "guides"
+            confirm = dict(resolved, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
             result = assembly_guide.write_guide(confirm, target, layout, height)
             return {**result, "status": "CONFIRM_FEATURES", "features": inferred["features"], "evidence": inferred["evidence"],
-                    "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK],
+                    "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK], "review": review,
                     "instruction": "Show this, let the user tick/reject marks and answer the questions, then set spec.features."}
-        cov = self.physics_coverage(project, spec, bom, spec.get("features"))
-        if cov["missing"] and not allow_unchecked:
-            return {"status": "BLOCKED_PHYSICS_UNCHECKED", "project": cov["project"], "missing": cov["missing"],
-                    "features": cov["features"], "evidence": cov["evidence"], "missed_by_model": cov["missed_by_model"],
+        if coverage["missing"] and not allow_unchecked:
+            return {"status": "BLOCKED_PHYSICS_UNCHECKED", "project": coverage["project"], "missing": coverage["missing"],
+                    "features": coverage["features"], "evidence": coverage["evidence"],
+                    "missed_by_model": coverage["missed_by_model"], "review": review,
                     "instruction": ("Run each missing check with physics_check(..., project) (analyze_multirotor for "
                                     "multirotor_statics) using part-sheet values, or waive_physics_check with a real reason "
                                     "if it truly does not apply. Then render again. Only pass allow_unchecked=True if the "
                                     "user explicitly wants a draft: it marks every step as unchecked.")}
-        target = Path(output_dir) if output_dir else self.state_dir / "guides"
-        result = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, layout, height)
+        checked = physics_ledger.mark_unchecked(resolved, coverage)
+        result = self._write_build_guide(checked, target, layout, height, open_in_browser, why_missing)
+        result["physics"] = {k: coverage[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
+        result["status"] = ("RENDERED_UNCHECKED" if coverage["missing"] else
+                            "RENDERED_WITH_FAILURES" if coverage["failing"] else "RENDERED")
+        return {**result, "review": review}
+
+    @staticmethod
+    def _write_build_guide(spec, target, layout, height, open_in_browser, why_missing):
+        result = assembly_guide.write_guide(spec, target, layout, height)
         if why_missing:
             result["why_topics_not_found"] = why_missing
-        result["physics"] = {k: cov[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
-        result["status"] = "RENDERED_UNCHECKED" if cov["missing"] else ("RENDERED_WITH_FAILURES" if cov["failing"] else "RENDERED")
         if open_in_browser:
             import webbrowser
+
             page = result["path"]
-            if layout == "embed":  # a full-window copy reads better in a browser tab
-                page = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, "page", height)["path"]
+            if layout == "embed":
+                page = assembly_guide.write_guide(spec, target, "page", height)["path"]
             result["opened"] = bool(webbrowser.open(Path(page).resolve().as_uri()))
             result["opened_path"] = page
         return result
@@ -1167,6 +1478,7 @@ class HardwareAgent:
         return {"name": name, "spec": read_json(path),
                 "schema_notes": {"shapes": sorted(assembly_guide.SHAPES), "check_icons": sorted(assembly_guide.CHECK_ICONS),
                                  "units": "mm, y up, front = -z", "step_keys": ["title", "add", "remove", "highlight", "explode", "wires", "spins",
+                                 "mates", "poses", "connect", "do",
                                  "callouts", "checks", "bring", "camera", "target", "fade", "more"]}}
 
     def call(self, name, arguments):
@@ -1184,7 +1496,7 @@ TOOL_NAMES = (
     "record_observation", "confirm_inventory", "list_inventory", "save_project", "get_project",
     "list_board_profiles", "get_board_profile", "plan_gpio", "find_circuit_blocks", "get_circuit_block",
     "instantiate_circuit_block", "calculate_design", "get_engineering_guide",
-    "camera_status", "list_cameras", "capture_bench", "crop_bench", "get_bench_capture",
+    "camera_status", "setup_camera_support", "list_cameras", "capture_bench", "crop_bench", "get_bench_capture",
     "begin_bench_session", "get_bench_session", "set_bench_mode", "inspect_bench_session",
     "camera_control",
     "search_finished_devices", "get_device_guide", "get_catalog_audit",
@@ -1192,14 +1504,14 @@ TOOL_NAMES = (
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence",
-    "render_assembly_guide", "get_assembly_guide_example",
+    "render_assembly_guide", "review_build", "get_assembly_guide_example",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
     "plan_physics_checks", "list_physics_checks", "physics_check",
-    "infer_project_features", "physics_coverage", "waive_physics_check",
+    "infer_project_features", "physics_coverage", "waive_physics_check", "replay_physics",
     "fetch_datasheet", "render_datasheet_page", "verify_part_citations",
     "explain_why", "list_explanations",
-    "list_part_models", "fetch_part_model",
+    "list_part_models", "fetch_part_model", "describe_part",
 )
 
 
@@ -1226,6 +1538,7 @@ def main():
     args = parser.parse_args()
     try:
         agent = HardwareAgent(args.root, args.state_dir)
+        agent.camera.add_extras_path()
         if args.command == "stats":
             result = agent.stats()
         elif args.command == "validate":

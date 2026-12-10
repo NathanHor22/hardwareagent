@@ -1,0 +1,9 @@
+{
+  "title": "A screen for the right eye",
+  "parts": [
+    {"id": "glasses", "model": "glasses-generic", "position": [0,20,130]},
+    {"id": "screen", "model": "adafruit-326", "position": [86.5,21.98,118], "rotation": [0,0,90]},
+    {"id": "lens", "model": "lens-biconvex-25-f36", "position": [49,22.1,118], "rotation": [0,0,90]},
+    {"id": "splitter", "model": "beamsplitter-25x15x3", "position": [35,22,118], "rotation": [0,45,0]}
+  ]
+}

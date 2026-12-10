@@ -19,8 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bench_camera
 from bench_camera import BenchCamera, CameraError, CAMERA_ENABLED_ENV
 
-IMAGE_DEPENDENCIES = (importlib.util.find_spec("cv2") is not None
-                      and importlib.util.find_spec("numpy") is not None)
+IMAGE_DEPENDENCIES = importlib.util.find_spec("cv2") is not None
 
 
 class FakeCapture:
@@ -124,7 +123,7 @@ class CameraContractTests(CameraTestBase):
             return real_import(name, *args, **kwargs)
         factory = Mock(side_effect=AssertionError("Unexpected device access"))
         with patch("builtins.__import__", side_effect=without_opencv):
-            with self.assertRaisesRegex(CameraError, "requirements-camera.txt"):
+            with self.assertRaisesRegex(CameraError, "setup_camera_support"):
                 BenchCamera(self.state, capture_factory=factory).capture_bench(0)
         factory.assert_not_called()
 
@@ -156,15 +155,13 @@ class CameraContractTests(CameraTestBase):
             camera.get_capture("0" * 32)
 
 
-@unittest.skipUnless(IMAGE_DEPENDENCIES, "Optional numpy/OpenCV absent; no camera image processing tested")
+@unittest.skipUnless(IMAGE_DEPENDENCIES, "Optional OpenCV absent; no camera image processing tested")
 class SyntheticImageTests(CameraTestBase):
     def setUp(self):
         super().setUp()
         import cv2
-        import numpy as np
         self.cv = cv2
-        self.np = np
-        self.frame = np.zeros((240, 400, 3), dtype=np.uint8)
+        self.frame = cv2.UMat(240, 400, cv2.CV_8UC3).get()
         self.frame[:120, :200] = (20, 50, 220)
         self.frame[:120, 200:] = (20, 220, 30)
         self.frame[120:, :200] = (220, 20, 30)
@@ -192,7 +189,7 @@ class SyntheticImageTests(CameraTestBase):
         raw = image_path.read_bytes()
         self.assertEqual(record["image_bytes"], len(raw))
         self.assertEqual(record["image_sha256"], hashlib.sha256(raw).hexdigest())
-        self.assertEqual((240, 400), self.cv.imdecode(self.np.frombuffer(raw, dtype=self.np.uint8), self.cv.IMREAD_COLOR).shape[:2])
+        self.assertEqual((240, 400), self.cv.imread(str(image_path)).shape[:2])
         self.assertEqual(record["capture_id"], record["provenance"]["root_capture_id"])
         self.assertFalse(record["is_live"])
         self.assertIn("heuristics", record["quality"]["notice"])

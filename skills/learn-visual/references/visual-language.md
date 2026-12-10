@@ -1,6 +1,6 @@
 # Visual language: wordless, LEGO-style instructions
 
-The instructions teach through pictures alone, the way LEGO manuals do. No sentences and no paragraphs. Someone who doesn't read the language must still be able to build it correctly.
+Use this vocabulary for teaching figures. A learner should be able to recognize the part, its orientation and the action from the picture. In a physical build, the hardware-agent guide pairs that picture with a short instruction and 2–5 spoken or written actions.
 
 ## What is allowed on a page
 
@@ -72,7 +72,7 @@ Moving up a level needs clean checkpoints. A mistake drops that part type or ski
 
 ## 3D assembly guides
 
-For physical builds (drones, robots, enclosures, boards on a frame), use the `render_assembly_guide` tool. It produces the same page types as an interactive 3D viewer:
+For any physical build, including flat boards, follow the hardware-agent skill. Show `render_assembly_guide(stage="concept")` before any other tool or prose. The WebGL guide uses the same visual cues:
 - each step animates its new parts into place, with earlier parts faded
 - a parts box shows quantities and badges
 - callouts name pads and pins
@@ -80,7 +80,7 @@ For physical builds (drones, robots, enclosures, boards on a frame), use the `re
 - spin arrows show direction
 - "Read more" is collapsed by default
 
-The 2D SVG pages below are for flat breadboard and PCB work.
+Use the 2D SVG rules below for supplementary breadboard or PCB teaching figures.
 
 ## Rendering rules
 

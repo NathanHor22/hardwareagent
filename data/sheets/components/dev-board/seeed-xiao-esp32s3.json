@@ -1,0 +1,313 @@
+{
+ "id": "seeed-xiao-esp32s3",
+ "category": "dev_board",
+ "identity": {
+  "manufacturer": "Seeed Studio",
+  "part_number": "XIAO ESP32S3",
+  "sku": "113991114",
+  "type": "Standard XIAO ESP32-S3 development board",
+  "not_the_same_as": [
+   "XIAO ESP32-S3 Sense with expansion board",
+   "XIAO ESP32-S3 Plus",
+   "Espressif ESP32-S3-WROOM module"
+  ]
+ },
+ "power_inputs": {
+  "USB": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 43,
+   "section": "Table 4-2, USB Input Voltage",
+   "condition": "Nominal regulated USB Type-C VBUS, default 5 V without PD negotiation (PDF p. 45).",
+   "typ": 5,
+   "unit": "V"
+  },
+  "USB_operating_range": {
+   "kind": "unknown",
+   "note": "Table 4-2 gives only nominal USB VBUS. Table 6-2 does not supply USB min/max despite the cross-reference on PDF p. 84. Obtain a revision-specific operating range from Seeed."
+  },
+  "BAT": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 43,
+   "section": "Table 4-2, Battery input voltage",
+   "condition": "Single Li-ion/Li-Po cell on BAT pads.",
+   "min": 3.3,
+   "typ": 3.7,
+   "max": 4.2,
+   "unit": "V"
+  }
+ },
+ "absolute_maximum": {
+  "USB": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 67,
+   "section": "Table 6-1, USB input voltage",
+   "condition": "Stress ratings at USB Type-C connector. These are damage limits.",
+   "min": -0.3,
+   "max": 6,
+   "unit": "V"
+  }
+ },
+ "recommended_operating": {
+  "ambient": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 68,
+   "section": "Table 6-2, operating temperature",
+   "condition": "Board operating ambient.",
+   "min": -20,
+   "typ": 25,
+   "max": 65,
+   "unit": "°C"
+  }
+ },
+ "power_outputs": {
+  "rail_3v3": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 43,
+   "section": "Table 4-1, System Rail",
+   "condition": "Nominal buck-converter output shared by the SoC, memory and external peripherals.",
+   "typ": 3.3,
+   "unit": "V"
+  },
+  "total_load_usb_test": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 43,
+   "section": "Table 4-2, 3.3V total load capability",
+   "condition": "USB-powered board, source test result including board current. Single reported value; see PDF p. 44.",
+   "typ": 1000,
+   "unit": "mA"
+  },
+  "total_load_battery_test": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 44,
+   "section": "Table 4-2 continued, 3.3V total load capability",
+   "condition": "Battery-powered board, source test result including board current. Single reported value.",
+   "typ": 650,
+   "unit": "mA"
+  },
+  "external_current_claim": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 2,
+   "section": "Power Pins, 3V3",
+   "condition": "Seeed’s SKU-specific pin guide states this draw at 3V3 without a supply, board activity, hardware revision or thermal condition. Conflicts with the newer supply-specific guidance.",
+   "typ": 700,
+   "unit": "mA"
+  },
+  "v1_3_total_rail_annotation": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 4,
+   "section": "03_ESP32S3, VCC_3V3 node at U3/L4",
+   "condition": "V1.3 schematic annotation on the shared rail. The schematic gives no supply or load-test condition.",
+   "max": 600,
+   "unit": "mA",
+   "citation_note": "The arrow on the rendered schematic terminates at VCC_3V3 after L4 and is marked Imax=600mA."
+  },
+  "external_current_available": {
+   "kind": "unknown",
+   "note": "Seeed §4.3.3 directs subtraction of the main-board and other peripheral currents from the supply-specific total. The unqualified pin-guide claim and V1.3 schematic differ. Confirm the revision, supply and worst-case on-rail board current or measure usable external load while monitoring rail droop and temperature."
+  }
+ },
+ "regulator": {
+  "identity": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 4,
+   "section": "03_ESP32S3, U3",
+   "note": "SG Micro SGM6029CYG/TR buck converter."
+  },
+  "input_voltage": {
+   "kind": "stated",
+   "source": "src-4",
+   "page": 3,
+   "section": "Recommended operating conditions",
+   "condition": "At regulator VIN after board power-path components.",
+   "min": 1.95,
+   "max": 5.5,
+   "unit": "V"
+  },
+  "output_current": {
+   "kind": "stated",
+   "source": "src-4",
+   "page": 3,
+   "section": "Recommended operating conditions, IOUT (MAX)",
+   "condition": "SGM6029C component rating at regulator VIN ≥ 2.3 V, subject to thermal and operating limits.",
+   "max": 1,
+   "unit": "A"
+  }
+ },
+ "logic": {
+  "io_voltage": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 68,
+   "section": "Table 6-3",
+   "condition": "GPIO domain at reference test VIO, TA = 25 °C.",
+   "typ": 3.3,
+   "unit": "V"
+  }
+ },
+ "pinout": {
+  "kind": "stated",
+  "source": "src-1",
+  "page": 33,
+  "section": "Table 3-2 (continued), Standard Edition",
+  "note": "Default I²C SDA on D4 / GPIO5 and SCL on D5 / GPIO6."
+ },
+ "mechanical": {
+  "dimensions": {
+   "length": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 74,
+    "section": "Table 7-2, Standard column",
+    "condition": "Populated main board length; published tolerance ±0.10 mm. Height excludes headers, external cables and heatsinks.",
+    "typ": 21,
+    "unit": "mm"
+   },
+   "width": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 74,
+    "section": "Table 7-2, Standard column",
+    "condition": "Populated main board width; published tolerance ±0.10 mm. Height excludes headers, external cables and heatsinks.",
+    "typ": 17.8,
+    "unit": "mm"
+   },
+   "assembled_height": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 74,
+    "section": "Table 7-2, Standard column",
+    "condition": "Populated main board height; published tolerance ±0.20 mm. Height excludes headers, external cables and heatsinks.",
+    "typ": 5,
+    "unit": "mm"
+   }
+  },
+  "bare_pcb_thickness": {
+   "kind": "unknown",
+   "note": "Seeed’s mechanical Table 7-2 specifies the populated envelope. The OPL KiCad general/thickness (1.60 mm) and XIAO STEP v2 board solid (1.25 mm) disagree. The v1.1 DXF is a plan view. Obtain the revision’s finished PCB fabrication drawing or measure the bare board edge on the specimen.",
+   "cad_references": [
+    "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd/Seeed%20Studio%20XIAO%20ESP32S3/ESP32S3.kicad_pcb",
+    "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+    "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_v1.1_Dimensioning.dxf"
+   ]
+  }
+ },
+ "consumption": {
+  "usb_active": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 43,
+   "section": "Table 4-2, USB Input Current",
+   "condition": "Standard board, system active, charging disabled, USB supply 5.0 V. Single manufacturer measurement, input side.",
+   "typ": 51.82,
+   "unit": "mA"
+  },
+  "battery_cpu_active": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 48,
+   "section": "Table 4-6, Standard column",
+   "condition": "CPU at 240 MHz, Wi-Fi and Bluetooth disabled; 3.7 V Li-Po at 25 °C, no external load. Single manufacturer measurement.",
+   "typ": 61.52,
+   "unit": "mA"
+  },
+  "battery_wifi_tx": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 48,
+   "section": "Table 4-6, Standard column",
+   "condition": "Wi-Fi TX, 802.11b at maximum configured RF transmit power; 3.7 V Li-Po at 25 °C, no external load. Single manufacturer measurement.",
+   "typ": 167.72,
+   "unit": "mA"
+  },
+  "battery_light_sleep": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 48,
+   "section": "Table 4-6, Standard column",
+   "condition": "Light sleep, CPU paused; 3.7 V Li-Po at 25 °C, no external load. Single manufacturer measurement.",
+   "typ": 2.1,
+   "unit": "mA"
+  },
+  "battery_deep_sleep": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 48,
+   "section": "Table 4-6, Standard column",
+   "condition": "Deep sleep, RTC low-power operation; 3.7 V Li-Po at 25 °C, no external load. Single manufacturer measurement.",
+   "typ": 18.39,
+   "unit": "µA"
+  }
+ },
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "XIAO ESP32-S3 Series Datasheet",
+   "publisher": "Seeed Studio",
+   "revision": "Version 1.0, 2026-11-03",
+   "url": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "XIAO Series Package and PCB Design, SKU 113991114",
+   "publisher": "Seeed Studio",
+   "revision": "Undated SKU-specific pin guide, retrieved 2026-12-10",
+   "url": "https://statics3.seeedstudio.com/fusion/opl/datasheet/113991114.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-3",
+   "title": "XIAO ESP32-S3 schematic",
+   "publisher": "Seeed Studio",
+   "revision": "V1.3, 2026-01-15",
+   "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_V1.3_SCH_260115.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-4",
+   "title": "SGM6029 Ultra-Low Quiescent Current, Synchronous Buck Converter",
+   "publisher": "SG Micro",
+   "revision": "Rev. A.1, November 2022",
+   "url": "https://www.sg-micro.com/rect/assets/3323f5dc-718f-4b81-b820-398ddb702989/SGM6029.pdf",
+   "type": "datasheet",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Codex",
+  "date": "2026-12-10",
+  "citations": {
+   "checked": "2026-12-10",
+   "values_checked": 20,
+   "counts": {
+    "verified": 20
+   },
+   "pdf_sha256": {
+    "src-1": "6953aacbceab787d0a135b19246d2610b50a26b9fd0b922d46e84c618ac68026",
+    "src-2": "263252054534d63275dc71baf1ce0bc0d9b8b5d876c08560ce4ee7ad3e51ef77",
+    "src-3": "c4bd3e2cc815daf1378c8a77a8e02a7f3d3dce2996b7c5df08a923486df9f590",
+    "src-4": "79d7e25abc3acfd18ab9c394e082663e07dc169151b4bfe0314c13510ced63e0"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}
