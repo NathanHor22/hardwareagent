@@ -46,7 +46,41 @@
    "condition": "Insulated wire OD. Specified tolerance ±0.08 mm.",
    "typ": 1.18,
    "unit": "mm",
-   "citation_note": "Read 1.18±0.08 in the Overall Diameter column of the rendered UL1007 table."
+   "citation_note": "Rendered UL1007 table, 28 AWG row, overall diameter 1.18 ±0.08 mm. Endpoints are the nominal value minus/plus 0.08 mm.",
+   "min": 1.1,
+   "max": 1.26
+  },
+  "housing_width": {
+   "kind": "unknown",
+   "note": "Maximum finished single-position socket width across adjacent leads. The wire and contact drawings do not specify this dimension for the terminated assembly.",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product brochure",
+   "condition": "Finished female crimp housing on the ordered 7-inch assembly."
+  },
+  "housing_height": {
+   "kind": "unknown",
+   "note": "Maximum finished height of the crimp housing when seated. The wire and contact drawings do not specify this dimension for the terminated assembly.",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product brochure",
+   "condition": "Finished female crimp housing on the ordered 7-inch assembly."
+  },
+  "housing_length": {
+   "kind": "unknown",
+   "note": "Overall plastic housing length including the rear wire exit. The wire and contact drawings do not specify this dimension for the terminated assembly.",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product brochure",
+   "condition": "Finished female crimp housing on the ordered 7-inch assembly."
+  },
+  "insertion_depth": {
+   "kind": "unknown",
+   "note": "Usable post insertion and fully seated offset relative to the contact face. The wire and contact drawings do not specify this dimension for the terminated assembly.",
+   "source": "src-1",
+   "page": 1,
+   "section": "920-0112-50 product brochure",
+   "condition": "Finished female crimp housing on the ordered 7-inch assembly."
   }
  },
  "electrical": {
@@ -164,9 +198,10 @@
  "review": {
   "status": "extracted",
   "extracted_by": "Codex",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
   "citations": {
-   "checked": "2026-12-10",
+   "checked": "2026-12-11",
    "values_checked": 10,
    "counts": {
     "explained": 4,

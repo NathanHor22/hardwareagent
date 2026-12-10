@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 
 from scripts import mates
+from tests.test_geometry import bore, box
 
 
 def port(at, direction, kind="seat"):
@@ -212,6 +213,73 @@ class MateTests(unittest.TestCase):
         spec["parts"][1]["position"] = [1.86, -11, 0]  # 7% volume, 0.14 mm penetration
         self.assertFalse(problems(mates.check(spec, self.models), "collision"))
 
+    def test_exact_fit_checks_even_the_mated_pair(self):
+        self.models["base_model"] = model(
+            {"mount": port([0, 3, 0], [0, 1, 0])}, pieces=[bore(1.6)])
+        self.models["block"]["pieces"] = [{"t": "cyl", "r": 1.5, "h": 4}]
+        spec = self.guide(mates=[mate(target="base:mount", offset=-3.5, fit="inside")])
+        _, report = mates.resolve(spec, self.models)
+        self.assertFalse(problems(report, "collision"))
+        self.assertFalse(problems(report, "insertion_blocked"))
+        self.assertFalse(problems(report, "clearance_low"))
+        self.models["block"]["pieces"][0]["r"] = 1.7
+        _, report = mates.resolve(spec, self.models)
+        hit = problems(report, "collision")[0]
+        self.assertEqual((hit["step"], hit["part"], hit["other"]), (1, "base", "child"))
+        self.assertGreater(hit["penetration_mm"], .01)
+        self.assertEqual(len(hit["point"]), 3)
+        self.assertFalse(problems(mates.resolve(spec, self.models, exact=False)[1], "collision"))
+
+    def test_clearance_reports_world_points_and_configured_minimum(self):
+        self.models["base_model"]["pieces"] = [box()]
+        self.models["block"]["pieces"] = [box()]
+        spec = self.guide()
+        spec["parts"][1]["position"] = [2.125, -11, 0]
+        spec["steps"].append({"title": "Inspect the same fit"})
+        hits = problems(mates.check(spec, self.models), "clearance_low")
+        self.assertEqual(len(hits), 1)
+        self.assertAlmostEqual(hits[0]["clearance_mm"], .125)
+        a, b = hits[0]["closest_points"]
+        self.assertAlmostEqual(math.dist(a, b), .125)
+        spec["clearance_min"] = .1
+        self.assertFalse(problems(mates.check(spec, self.models), "clearance_low"))
+
+    def test_insertion_is_blocked_with_a_clear_seat(self):
+        self.models["base_model"]["pieces"] = [box((.01, 2, 2), at=(3.123, 0, 0)),
+                                              box((4, 1, 2), at=(3, 1.5, 0))]
+        self.models["block"]["pieces"] = [box((.5, .5, .5))]
+        spec = self.guide(add=["base"])
+        spec["parts"][1]["position"] = [0, -11, 0]
+        spec["steps"].append({"add": ["child"], "insert_dir": {"child": [-1, 0, 0]}})
+        report = mates.check(spec, self.models)
+        self.assertFalse(problems(report, "collision"))
+        hit = problems(report, "insertion_blocked")[0]
+        self.assertEqual((hit["step"], hit["part"], hit["other"]), (2, "child", "base"))
+        self.assertAlmostEqual(hit["offset_mm"], 2.868, delta=1e-6)
+        spec["steps"][1]["insert_travel"] = {"child": 2}
+        self.assertFalse(problems(mates.check(spec, self.models), "insertion_blocked"))
+
+    def test_access_and_sight_use_step_and_final_visible_geometry(self):
+        self.models["base_model"]["pieces"] = [box(mat="glass")]
+        self.models["block"]["pieces"] = [box()]
+        spec = self.guide(add=["base"])
+        spec["parts"][1]["position"] = [0, -11, 3]
+        spec["steps"].append({"add": ["child"]})
+        spec["access"] = [{"name": "outboard driver", "start": [-5, -11, 1.5],
+                           "end": [5, -11, 1.5], "radius": .3, "steps": [1]}]
+        spec["sight"] = [{"name": "display to eye", "rays": [[[-5, -11, -2], [0, -11, 0], [0, -11, 5]]],
+                          "steps": [1, 2]}]
+        report = mates.check(spec, self.models)
+        self.assertFalse(problems(report, "access_blocked"))
+        hits = problems(report, "sight_blocked")
+        self.assertEqual([(hit["step"], hit["part"], hit["zone"]) for hit in hits],
+                         [(2, "child", "display to eye"), (None, "child", "display to eye")])
+        self.assertAlmostEqual(hits[0]["distance_mm"], math.sqrt(29) + 2)
+        spec["access"][0].update(start=[-5, -11, 0], end=[5, -11, 0])
+        report = mates.check(spec, self.models)
+        self.assertEqual([(hit["step"], hit["part"]) for hit in problems(report, "access_blocked")],
+                         [(1, "base"), (None, "base")])
+
     def test_floating_ignores_floor_supported_mated_and_marker_parts(self):
         spec = self.guide()
         spec["parts"][1]["position"] = [0, -9, 0]
@@ -333,7 +401,7 @@ class MateTests(unittest.TestCase):
                 spec = json.loads((directory / name).read_text(encoding="utf-8"))
                 if any(step.get("mates") or step.get("connect") for step in spec["steps"]):
                     self.skipTest(f"{name} has been migrated to the build engine")
-                solved, report = mates.resolve(spec, {})
+                solved, report = mates.resolve(spec, {}, exact=False)
                 self.assertEqual(solved, spec)
                 self.assertEqual(report, {"ok": True, "problems": []})
                 for issue in mates.check(spec, {})["problems"]:

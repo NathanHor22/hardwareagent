@@ -169,8 +169,11 @@
     "page": 74,
     "section": "Table 7-2, Standard column",
     "condition": "Populated main board length; published tolerance ±0.10 mm. Height excludes headers, external cables and heatsinks.",
+    "unit": "mm",
+    "min": 20.9,
     "typ": 21,
-    "unit": "mm"
+    "max": 21.1,
+    "citation_note": "Limits expanded from 21 ±0.1 mm."
    },
    "width": {
     "kind": "stated",
@@ -178,8 +181,11 @@
     "page": 74,
     "section": "Table 7-2, Standard column",
     "condition": "Populated main board width; published tolerance ±0.10 mm. Height excludes headers, external cables and heatsinks.",
+    "unit": "mm",
+    "min": 17.7,
     "typ": 17.8,
-    "unit": "mm"
+    "max": 17.9,
+    "citation_note": "Limits expanded from 17.8 ±0.1 mm."
    },
    "assembled_height": {
     "kind": "stated",
@@ -187,8 +193,11 @@
     "page": 74,
     "section": "Table 7-2, Standard column",
     "condition": "Populated main board height; published tolerance ±0.20 mm. Height excludes headers, external cables and heatsinks.",
+    "unit": "mm",
+    "min": 4.8,
     "typ": 5,
-    "unit": "mm"
+    "max": 5.2,
+    "citation_note": "Limits expanded from 5 ±0.2 mm."
    }
   },
   "bare_pcb_thickness": {
@@ -198,7 +207,316 @@
     "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd/Seeed%20Studio%20XIAO%20ESP32S3/ESP32S3.kicad_pcb",
     "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
     "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/XIAO_ESP32S3_v1.1_Dimensioning.dxf"
-   ]
+   ],
+   "source": "src-1",
+   "page": 74,
+   "section": "Table 7-2, mechanical specifications",
+   "condition": "Finished unpopulated laminate thickness of the standard board."
+  },
+  "pcb_design_references": {
+   "kicad_thickness": {
+    "kind": "stated",
+    "source": "xkicad",
+    "page": "CAD",
+    "section": "general / thickness",
+    "condition": "Nominal KiCad design setting; no production tolerance.",
+    "unit": "mm",
+    "typ": 1.6
+   },
+   "step_thickness": {
+    "kind": "derived",
+    "source": "xstep",
+    "page": "CAD",
+    "section": "XIAO-ESP32S3 v2.step, #19 PCB (1)",
+    "condition": "Nominal solid thickness. Local Y extents of the PCB solid; production thickness unresolved.",
+    "unit": "mm",
+    "typ": 1.25,
+    "citation_note": "Local Y maximum 1.000000015 minus minimum −0.249999985 mm on PCB (1)."
+   }
+  },
+  "header": {
+   "pitch": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 75,
+    "section": "Table 7-3, standard ESP32-S3",
+    "condition": "Adjacent standard positions along the board.",
+    "unit": "mm",
+    "min": 2.49,
+    "typ": 2.54,
+    "max": 2.59,
+    "citation_note": "Limits expanded from 2.54 ±0.05 mm."
+   },
+   "inner_row_spacing": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 76,
+    "section": "Table 7-3, standard ESP32-S3",
+    "condition": "Across the PCB, between the complete holes of the inner five pairs.",
+    "unit": "mm",
+    "min": 15.14,
+    "typ": 15.24,
+    "max": 15.34,
+    "citation_note": "Limits expanded from 15.24 ±0.1 mm."
+   },
+   "end_row_spacing": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 76,
+    "section": "Table 7-3, standard ESP32-S3",
+    "condition": "Across the PCB, between the complete holes of the two end pairs.",
+    "unit": "mm",
+    "min": 15.34,
+    "typ": 15.44,
+    "max": 15.54,
+    "citation_note": "Limits expanded from 15.44 ±0.1 mm."
+   },
+   "castellated_diameter": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 76,
+    "section": "Table 7-3, standard ESP32-S3",
+    "condition": "Edge half-hole only. Header through-holes are separate.",
+    "unit": "mm",
+    "min": 0.65,
+    "typ": 0.7,
+    "max": 0.75,
+    "citation_note": "Limits expanded from 0.7 ±0.05 mm."
+   },
+   "through_hole_diameter": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 76,
+    "section": "Table 7-3, header through-hole",
+    "condition": "Complete hole for the pin header. Tolerance column is a dash.",
+    "unit": "mm",
+    "typ": 0.95
+   },
+   "finished_hole_limits": {
+    "kind": "unknown",
+    "note": "Gauge the plated holes or trial-insert both actual seven-pin strips before soldering.",
+    "source": "src-1",
+    "page": 76,
+    "section": "Table 7-3, complete header through-hole",
+    "condition": "As-plated finished diameter."
+   }
+  },
+  "usb": {
+   "overhang": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5",
+    "condition": "PCB edge to outermost front shell edge.",
+    "unit": "mm",
+    "min": 1.7,
+    "typ": 1.8,
+    "max": 1.9,
+    "citation_note": "Limits expanded from 1.8 ±0.1 mm."
+   },
+   "body_width": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5",
+    "condition": "Across the PCB, transverse to insertion.",
+    "unit": "mm",
+    "min": 8.88,
+    "typ": 8.98,
+    "max": 9.08,
+    "citation_note": "Limits expanded from 8.98 ±0.1 mm."
+   },
+   "body_length": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5",
+    "condition": "Along insertion axis.",
+    "unit": "mm",
+    "min": 7.2,
+    "typ": 7.3,
+    "max": 7.4,
+    "citation_note": "Limits expanded from 7.3 ±0.1 mm."
+   },
+   "shell_height_cad": {
+    "kind": "derived",
+    "source": "xstep",
+    "page": "CAD",
+    "section": "XIAO-ESP32S3 v2.step; USB TYPE C PORT / CHAMFER9, #1001, front face at local Y = 7.3",
+    "condition": "Modelled front shell exterior, excluding mounting stakes. No production or installed-height tolerance.",
+    "unit": "mm",
+    "typ": 3.21,
+    "citation_note": "Front face vertex heights in shell coordinates −1.605 and +1.605 mm."
+   },
+   "installed_height": {
+    "kind": "unknown",
+    "note": "Table 7-5 has no toleranced height or mouth centre elevation relative to a board seating datum. Measure both on the assembled board.",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5, connector mechanical parameters",
+    "condition": "Delivered board on its actual seating datum."
+   },
+   "recommended_opening_width": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5",
+    "condition": "Recommended enclosure opening width; clearance guidance, no tolerance.",
+    "unit": "mm",
+    "typ": 11
+   },
+   "recommended_opening_height": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5",
+    "condition": "Recommended enclosure opening height; clearance guidance, no tolerance.",
+    "unit": "mm",
+    "typ": 8
+   },
+   "recommended_insertion_clearance": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 78,
+    "section": "Table 7-5",
+    "condition": "Recommended enclosure unobstructed axial insertion distance; clearance guidance, no tolerance.",
+    "unit": "mm",
+    "typ": 15
+   }
+  },
+  "buttons": {
+   "boot_x": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 79,
+    "section": "Table 7-6",
+    "condition": "Top view, USB at top; origin upper-left of board outline, +X right and +Y down. Positions refer to button centres.",
+    "unit": "mm",
+    "min": 14.632,
+    "typ": 14.732,
+    "max": 14.832,
+    "citation_note": "Limits expanded from 14.732 ±0.1 mm."
+   },
+   "boot_y": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 79,
+    "section": "Table 7-6",
+    "condition": "Top view, USB at top; origin upper-left of board outline, +X right and +Y down. Positions refer to button centres.",
+    "unit": "mm",
+    "min": 1.551,
+    "typ": 1.651,
+    "max": 1.751,
+    "citation_note": "Limits expanded from 1.651 ±0.1 mm."
+   },
+   "reset_x": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 79,
+    "section": "Table 7-6",
+    "condition": "Top view, USB at top; origin upper-left of board outline, +X right and +Y down. Positions refer to button centres.",
+    "unit": "mm",
+    "min": 2.948,
+    "typ": 3.048,
+    "max": 3.148,
+    "citation_note": "Limits expanded from 3.048 ±0.1 mm."
+   },
+   "reset_y": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 79,
+    "section": "Table 7-6",
+    "condition": "Top view, USB at top; origin upper-left of board outline, +X right and +Y down. Positions refer to button centres.",
+    "unit": "mm",
+    "min": 1.551,
+    "typ": 1.651,
+    "max": 1.751,
+    "citation_note": "Limits expanded from 1.651 ±0.1 mm."
+   },
+   "body_length": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 79,
+    "section": "Table 7-6",
+    "condition": "Top view, USB at top; origin upper-left of board outline, +X right and +Y down. Positions refer to button centres.",
+    "unit": "mm",
+    "min": 1.5,
+    "typ": 1.6,
+    "max": 1.7,
+    "citation_note": "Limits expanded from 1.6 ±0.1 mm."
+   },
+   "body_width": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 79,
+    "section": "Table 7-6",
+    "condition": "Top view, USB at top; origin upper-left of board outline, +X right and +Y down. Positions refer to button centres.",
+    "unit": "mm",
+    "min": 2.5,
+    "typ": 2.6,
+    "max": 2.7,
+    "citation_note": "Limits expanded from 2.6 ±0.1 mm."
+   }
+  },
+  "antenna": {
+   "origin_x": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 80,
+    "section": "Table 7-7",
+    "condition": "ANT1 footprint origin in the button-coordinate system.",
+    "unit": "mm",
+    "min": 3.939,
+    "typ": 4.039,
+    "max": 4.139,
+    "citation_note": "Limits expanded from 4.039 ±0.1 mm."
+   },
+   "origin_y": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 80,
+    "section": "Table 7-7",
+    "condition": "ANT1 footprint origin in the button-coordinate system.",
+    "unit": "mm",
+    "min": 19.306,
+    "typ": 19.406,
+    "max": 19.506,
+    "citation_note": "Limits expanded from 19.406 ±0.1 mm."
+   }
+  },
+  "bottom_keepout": {
+   "length": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 80,
+    "section": "Table 7-8, standard board",
+    "condition": "Rectangle enclosing exposed bottom-side pads.",
+    "unit": "mm",
+    "min": 13.11,
+    "typ": 13.21,
+    "max": 13.31,
+    "citation_note": "Limits expanded from 13.21 ±0.1 mm."
+   },
+   "width": {
+    "kind": "stated",
+    "source": "src-1",
+    "page": 80,
+    "section": "Table 7-8, standard board",
+    "condition": "Rectangle enclosing exposed bottom-side pads.",
+    "unit": "mm",
+    "min": 8.14,
+    "typ": 8.24,
+    "max": 8.34,
+    "citation_note": "Limits expanded from 8.24 ±0.1 mm."
+   }
+  },
+  "solder_protrusion": {
+   "kind": "unknown",
+   "note": "The footprint and keep-out cannot bound hand-soldered tails and joints. Measure lowest projections from the actual board datum.",
+   "source": "src-1",
+   "page": 80,
+   "section": "§7.5.4, bottom-side pad clearance",
+   "condition": "After the user-installed header is soldered."
   }
  },
  "consumption": {
@@ -288,18 +606,41 @@
    "type": "datasheet",
    "retrieved": "2026-12-10",
    "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "xkicad",
+   "publisher": "Seeed Studio",
+   "title": "OPL KiCad PCB, Seeed Studio XIAO ESP32S3",
+   "revision": "b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd",
+   "type": "reference_manual",
+   "url": "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd/Seeed%20Studio%20XIAO%20ESP32S3/ESP32S3.kicad_pcb",
+   "retrieved": "2026-12-11",
+   "page_numbering": "Unpaginated KiCad PCB file"
+  },
+  {
+   "id": "xstep",
+   "publisher": "Seeed Studio",
+   "title": "XIAO-ESP32S3 v2.step, manufacturer mechanical archive",
+   "revision": "STEP file dated 2023-05-27",
+   "type": "reference_manual",
+   "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+   "retrieved": "2026-12-11",
+   "page_numbering": "Unpaginated STEP; named solids / entities identify each datum"
   }
  ],
  "schema": "sunday.component-sheet/v1",
  "review": {
   "status": "extracted",
   "extracted_by": "Codex",
-  "date": "2026-12-10",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
   "citations": {
-   "checked": "2026-12-10",
-   "values_checked": 20,
+   "checked": "2026-12-11",
+   "values_checked": 41,
    "counts": {
-    "verified": 20
+    "verified": 21,
+    "explained": 20,
+    "no_pdf": 1
    },
    "pdf_sha256": {
     "src-1": "6953aacbceab787d0a135b19246d2610b50a26b9fd0b922d46e84c618ac68026",

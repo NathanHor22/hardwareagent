@@ -1,0 +1,86 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "accu-hpw-m3-a2-bl",
+ "category": "washer",
+ "identity": {
+  "manufacturer": "Accu",
+  "part_number": "HPW-M3-A2-BL",
+  "type": "M3 Form A flat washer, black A2 stainless steel"
+ },
+ "mechanical": {
+  "nominal_thread_size": {
+   "kind": "stated",
+   "source": "washer",
+   "page": 1,
+   "section": "Technical Data Sheet, HPW-M3-A2-BL",
+   "condition": "For use with M3.",
+   "unit": "mm",
+   "typ": 3
+  },
+  "outer_diameter": {
+   "kind": "stated",
+   "source": "washer",
+   "page": 1,
+   "section": "Technical Data Sheet, HPW-M3-A2-BL",
+   "condition": "Finished black washer, Form A to DIN 125.",
+   "unit": "mm",
+   "min": 6.64,
+   "typ": 7,
+   "max": 7.0,
+   "citation_note": "Limits expanded from 7 +0/−0.36 mm."
+  },
+  "inner_diameter": {
+   "kind": "stated",
+   "source": "washer",
+   "page": 1,
+   "section": "Technical Data Sheet, HPW-M3-A2-BL",
+   "condition": "Finished black washer, Form A to DIN 125.",
+   "unit": "mm",
+   "min": 3.2,
+   "typ": 3.2,
+   "max": 3.38,
+   "citation_note": "Limits expanded from 3.2 +0.18/−0 mm."
+  },
+  "thickness": {
+   "kind": "stated",
+   "source": "washer",
+   "page": 1,
+   "section": "Technical Data Sheet, HPW-M3-A2-BL",
+   "condition": "Finished black washer, Form A to DIN 125.",
+   "unit": "mm",
+   "min": 0.45,
+   "typ": 0.55,
+   "max": 0.55,
+   "citation_note": "Limits expanded from 0.55 +0/−0.1 mm."
+  }
+ },
+ "sources": [
+  {
+   "id": "washer",
+   "publisher": "Accu Limited",
+   "title": "Technical Data Sheet, HPW-M3-A2-BL",
+   "revision": "Undated exact-SKU PDF, retrieved 2026-12-11",
+   "type": "datasheet",
+   "url": "https://www.accu.co.uk/api/product-datasheet?id=179349",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 4,
+   "counts": {
+    "verified": 1,
+    "explained": 3
+   },
+   "pdf_sha256": {
+    "washer": "898b3931a7359e568b38c00064d0a4584bb195b10776a9a5c2ae1515eb7255c1"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

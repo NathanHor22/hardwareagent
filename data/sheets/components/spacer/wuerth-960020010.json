@@ -1,0 +1,115 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "wuerth-960020010",
+ "category": "spacer",
+ "identity": {
+  "manufacturer": "Würth Elektronik",
+  "part_number": "960020010",
+  "type": "WA-SPARO, black polyamide round insulating sleeve"
+ },
+ "mechanical": {
+  "length": {
+   "kind": "stated",
+   "source": "spacer",
+   "page": 1,
+   "section": "Section A–A and end view",
+   "condition": "Explicit axial sleeve length.",
+   "unit": "mm",
+   "min": 1.9,
+   "typ": 2,
+   "max": 2.1,
+   "citation_note": "Limits expanded from 2 ±0.1 mm."
+  },
+  "inner_diameter": {
+   "kind": "derived",
+   "source": "spacer",
+   "page": 1,
+   "section": "Section A–A and end view",
+   "condition": "Unqualified diameter, DIN ISO 20457 TG5 in title block. General tolerances take the NW row.",
+   "unit": "mm",
+   "min": 2.12,
+   "typ": 2.2,
+   "max": 2.28,
+   "citation_note": "Nominal 2.2 mm; 2018 Table 2 assigns ±0.08 mm in the 1 to 3 mm range.",
+   "evidence": [
+    {
+     "source": "plasticfull",
+     "page": 16,
+     "section": "Table 2, note 5, TG5 NW, 1 to 3 mm"
+    }
+   ]
+  },
+  "outer_diameter": {
+   "kind": "derived",
+   "source": "spacer",
+   "page": 1,
+   "section": "Section A–A and end view",
+   "condition": "Unqualified diameter, DIN ISO 20457 TG5 in title block. General tolerances take the NW row.",
+   "unit": "mm",
+   "min": 3.89,
+   "typ": 4,
+   "max": 4.11,
+   "citation_note": "Nominal 4 mm; 2018 Table 2 assigns ±0.11 mm in the over 3 through 6 mm range.",
+   "evidence": [
+    {
+     "source": "plasticfull",
+     "page": 16,
+     "section": "Table 2, note 5, TG5 NW, over 3 through 6 mm"
+    }
+   ]
+  }
+ },
+ "sources": [
+  {
+   "id": "spacer",
+   "publisher": "Würth Elektronik eiSos",
+   "title": "WA-SPARO Round Plastic Spacers, 960020010",
+   "revision": "001.003, 2024-11-23",
+   "type": "datasheet",
+   "url": "https://www.we-online.com/components/products/datasheet/960020010.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "plasticfull",
+   "publisher": "International Organization for Standardization",
+   "title": "ISO 20457, Plastics moulded parts — Tolerances and acceptance conditions",
+   "revision": "2018 edition, contemporaneous with the 2024 drawing",
+   "type": "standard",
+   "url": "https://www.iso.org/standard/68097.html",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers",
+   "pdf_url": "https://files.infocentre.io/files/docs_clients/126_2008084226_2958674_ISO%2020457_2018%28E%29.pdf"
+  }
+ ],
+ "thermal": {
+  "operating_temperature": {
+   "kind": "stated",
+   "source": "spacer",
+   "page": 1,
+   "section": "General Information",
+   "condition": "Operating temperature for the specified sleeve.",
+   "unit": "°C",
+   "min": -30,
+   "max": 110
+  }
+ },
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 2,
+   "counts": {
+    "explained": 1,
+    "verified": 1
+   },
+   "pdf_sha256": {
+    "spacer": "7c1c876ce0b488256f079cff5f83d2e745c6a575a24f96c3eb0d0c3a72dfdcb8",
+    "plasticfull": "6064b878ccdce7de44e071033a1b6786622c1432253a8259fff8f3c1dc906463"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

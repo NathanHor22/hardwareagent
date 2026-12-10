@@ -1,0 +1,235 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "wuerth-00833-18",
+ "category": "fastener",
+ "identity": {
+  "manufacturer": "Würth",
+  "part_number": "00833 18",
+  "type": "M3 × 18 mm plain steel socket head cap screw, class 12.9",
+  "standard": {
+   "kind": "stated",
+   "source": "wuerthweb",
+   "page": "HTML",
+   "section": "Article 00833 18, technical information",
+   "condition": "Plain steel article, product grade A.",
+   "note": "ISO 4762."
+  },
+  "orderable": [
+   "4045727260371"
+  ]
+ },
+ "mechanical": {
+  "thread": {
+   "kind": "stated",
+   "source": "wuerthweb",
+   "page": "HTML",
+   "section": "Article 00833 18, technical information",
+   "condition": "Nominal major diameter of ISO metric coarse M3.",
+   "unit": "mm",
+   "typ": 3
+  },
+  "thread_pitch": {
+   "kind": "stated",
+   "source": "screwstd",
+   "page": 8,
+   "section": "Table 1, P, M3",
+   "condition": "ISO 4762 coarse M3 pitch.",
+   "unit": "mm",
+   "typ": 0.5,
+   "citation_note": "ISO table prints 0,5 in the M3 column."
+  },
+  "property_class": {
+   "kind": "stated",
+   "source": "wuerthweb",
+   "page": "HTML",
+   "section": "Article 00833 18, technical information",
+   "condition": "Steel, plain finish.",
+   "note": "12.9."
+  },
+  "tensile_stress_area": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 3,
+   "section": "Proof loads – ISO metric coarse pitch thread, M3",
+   "condition": "Nominal threaded tensile stress area As,nom.",
+   "typ": 5.03,
+   "unit": "mm²",
+   "citation_note": "The second column of the rendered M3 row reads 5,03 mm² (decimal comma)."
+  },
+  "proof_strength": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 1,
+   "section": "Mechanical and physical properties, row 5, class 12.9",
+   "condition": "ISO 898-1 nominal stress under proof load Sp, at room temperature.",
+   "typ": 970,
+   "unit": "MPa"
+  },
+  "length": {
+   "kind": "derived",
+   "source": "lengthstd",
+   "page": 48,
+   "section": "Table A.2, js15, over 10 through 18 mm",
+   "condition": "Under-head length of product grade A. Exact order is nominal 18 mm.",
+   "unit": "mm",
+   "min": 17.65,
+   "typ": 18,
+   "max": 18.35,
+   "citation_note": "18 mm from article × grade-A js15 selection: nominal ±0.35 mm at the inclusive 18 mm boundary.",
+   "evidence": [
+    {
+     "source": "wuerthweb",
+     "page": "HTML",
+     "section": "Article 00833 18, technical information"
+    },
+    {
+     "source": "lengthstd",
+     "page": 14,
+     "section": "§3.1.4.4, grade A length js15"
+    }
+   ]
+  },
+  "thread_length": {
+   "kind": "stated",
+   "source": "wuerthweb",
+   "page": "HTML",
+   "section": "Article 00833 18, technical information",
+   "condition": "English article lists full thread and l2 = 18 mm. German listing describes partial thread; confirm delivered runout when engagement is critical.",
+   "unit": "mm",
+   "typ": 18,
+   "evidence": [
+    {
+     "source": "wuerth-de",
+     "page": "HTML",
+     "section": "Produktinformationen, Gewindeausführung"
+    }
+   ]
+  },
+  "full_form_thread_length": {
+   "kind": "unknown",
+   "note": "Full-form engagement length and lot-specific runout unspecified. Check the delivered thread with its mating nut.",
+   "source": "wuerthweb",
+   "page": "HTML",
+   "section": "Technical information",
+   "condition": "Delivered 00833 18 with thread runout excluded."
+  },
+  "head_dimensions": {
+   "diameter": {
+    "kind": "stated",
+    "source": "screwstd",
+    "page": 8,
+    "section": "Table 1, M3, dk",
+    "condition": "Envelope including permission for a knurled head. Unknurled maximum 5.50 mm. Würth lists dk 5.5 without a knurl statement.",
+    "unit": "mm",
+    "min": 5.32,
+    "max": 5.68,
+    "citation_note": "Rendered table uses decimal commas: 5,32 minimum and 5,68 maximum for a knurled head."
+   },
+   "diameter_unknurled": {
+    "kind": "stated",
+    "source": "screwstd",
+    "page": 8,
+    "section": "Table 1, M3, dk",
+    "condition": "For a confirmed unknurled head.",
+    "unit": "mm",
+    "min": 5.32,
+    "max": 5.5,
+    "citation_note": "Rendered dk column, unknurled maximum 5,50; minimum 5,32."
+   },
+   "height": {
+    "kind": "stated",
+    "source": "screwstd",
+    "page": 8,
+    "section": "Table 1, M3, k",
+    "condition": "Head, from bearing face to top.",
+    "unit": "mm",
+    "min": 2.86,
+    "max": 3,
+    "citation_note": "Rendered k row prints 2,86 minimum, 3,00 maximum."
+   },
+   "hex_socket": {
+    "kind": "stated",
+    "source": "wuerthweb",
+    "page": "HTML",
+    "section": "Article 00833 18, technical information",
+    "condition": "Nominal tool across flats.",
+    "unit": "mm",
+    "typ": 2.5
+   }
+  }
+ },
+ "sources": [
+  {
+   "id": "wuerthweb",
+   "publisher": "Adolf Würth GmbH & Co. KG",
+   "title": "Product information for 00833 18, EAN 4045727260371",
+   "revision": "Undated English article table, consulted 2026-12-11",
+   "type": "manufacturer_page",
+   "url": "https://eshop.wuerth.de/Hexagon-Socket-Head-Cap-Screw-ISO-4762-DIN-912-steel-129-plain-SCR-CYL-ISO4762-129-HS25-M3X18/00833%20%2018.sku/en/US/EUR/?CampaignName=CS008",
+   "retrieved": "2026-12-11",
+   "page_numbering": "Unpaginated HTML"
+  },
+  {
+   "id": "screwstd",
+   "publisher": "International Organization for Standardization",
+   "title": "ISO 4762, Hexagon socket head cap screws",
+   "revision": "Fourth edition, 2004",
+   "type": "standard",
+   "url": "https://www.iso.org/standard/34460.html",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers",
+   "pdf_url": "https://cdn.standards.iteh.ai/samples/34460/06335046afaf46fb8e84d91a3eda001d/ISO-4762-2004.pdf"
+  },
+  {
+   "id": "lengthstd",
+   "publisher": "International Organization for Standardization",
+   "title": "ISO 4759-1, Tolerances for fasteners, Part 1",
+   "revision": "2000 edition",
+   "type": "standard",
+   "url": "https://www.iso.org/standard/10745.html",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers",
+   "pdf_url": "https://www.wanhong-fastener.com/wp-content/uploads/2024/12/ISO-4759-1-2000-Wanhong-Fastener.pdf"
+  },
+  {
+   "id": "src-3",
+   "title": "Materials screws & nuts: Screws property class 4.6 to 12.9",
+   "publisher": "Bossard",
+   "revision": "01-2025",
+   "url": "https://assets.eu.ctfassets.net/0vp0u5uh75zd/1VPwGxSRcAQdDRArMtTqeY/8fe01cf6ef692e134b45f895fb69fe97/012_016_Screws_property_class46_Fastening_EN_01_2025.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "wuerth-de",
+   "publisher": "Adolf Würth GmbH & Co. KG",
+   "title": "00833 18, German article table",
+   "revision": "Undated German article table, consulted 2026-12-11",
+   "type": "manufacturer_page",
+   "url": "https://eshop.wuerth.de/-/00833%20%2018.sku/de/DE/EUR/?CampaignName=SR005",
+   "retrieved": "2026-12-11",
+   "page_numbering": "Unpaginated HTML"
+  }
+ ],
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 6,
+   "counts": {
+    "no_pdf": 3,
+    "explained": 5,
+    "verified": 1
+   },
+   "pdf_sha256": {
+    "screwstd": "cc921367ff395e0cf58c6ac3894d14dd7004981f69ee0c80960a40c540d36ae4",
+    "lengthstd": "25844a6491700c829a9d9f61d4a4b12e6dbfd2d813ce1f4b723a3c496c91d903",
+    "src-3": "419b0e5203a58ccab3118e720fc113bbfa3f751ab71790224e28ebf2857b1e05"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -421,6 +421,7 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
     outgoing = queue.Queue(maxsize=3)
     sender_failed = threading.Event()
     reason = "stopped"
+    failure = None
 
     def sender():
         while True:
@@ -435,6 +436,8 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
             except (EOFError, OSError, CameraError):
                 sender_failed.set()
                 return
+
+    sender_thread = threading.Thread(target=sender, daemon=True)
 
     def reply(result=None, error=None, frames=None):
         response = {"ok": error is None, "result": result} if error is None else {"ok": False, "error": error}
@@ -457,7 +460,7 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
         _parent_death_signal()
         if not activation.wait(3):
             return
-        threading.Thread(target=sender, daemon=True).start()
+        sender_thread.start()
         current, remaining = _read_authority(state_dir, expected)
         deadline = time.monotonic() + remaining
         with _device_lock(state_dir, expected["camera_index"]):
@@ -557,12 +560,7 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
     except (EOFError, BrokenPipeError):
         reason = "parent_disconnected"
     except BaseException as exc:
-        reason = str(exc)[:900] or type(exc).__name__
-        try:
-            reply(error=reason)
-            time.sleep(0.05)  # Allow a small error response; camera cleanup is still bounded.
-        except BaseException:
-            pass
+        failure = str(exc)[:900] or type(exc).__name__
     finally:
         ring.clear()
         if "scan_ring" in locals() and scan_ring is not None:
@@ -572,6 +570,15 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
             native_connection.close()
         if parent_watch_write is not None:
             parent_watch_write.close()
+        if failure is not None and sender_thread.is_alive():
+            try:
+                reply(error=failure)
+                outgoing.put_nowait(None)
+            except (CameraError, queue.Full):
+                pass
+            else:
+                # Wait for the terminal reply before closing the pipe, even after native cleanup.
+                sender_thread.join(1)
         connection.close()
 
 

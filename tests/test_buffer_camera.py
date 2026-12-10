@@ -218,6 +218,43 @@ class FrameSelectionTests(unittest.TestCase):
         self.assertEqual((0, 0), (len(ring.frames), ring.memory_bytes))
 
 
+class BufferedSupervisorTests(unittest.TestCase):
+    def test_startup_error_reaches_host_when_sender_has_not_run(self):
+        ctx = multiprocessing.get_context("spawn")
+        parent, child = ctx.Pipe()
+        activation = ctx.Event()
+        activation.set()
+        allow_send = threading.Event()
+        make_thread = threading.Thread
+
+        def delayed_sender(*, target, daemon):
+            def send():
+                allow_send.wait()
+                target()
+
+            sender = make_thread(target=send, daemon=daemon)
+            join = sender.join
+
+            def release_and_join(timeout):
+                allow_send.set()
+                join(timeout)
+
+            sender.join = release_and_join
+            return sender
+
+        reason = "Camera authorization changed during startup"
+        try:
+            with parent, child, patch.object(buffer_camera, "_parent_death_signal"), \
+                    patch.object(buffer_camera, "_read_authority", side_effect=CameraError(reason)), \
+                    patch.object(buffer_camera.threading, "Thread", side_effect=delayed_sender):
+                buffer_camera._supervisor(child, ctx.Event(), activation, ROOT, {},
+                                          {"buffer_seconds": 7}, None)
+                self.assertEqual(("control", {"ok": False, "error": reason, "frame_count": 0}),
+                                 buffer_camera._receive(parent))
+        finally:
+            allow_send.set()
+
+
 @unittest.skipUnless(IMAGE_DEPENDENCIES, "Optional synthetic JPEG dependencies unavailable")
 class BufferedProcessTests(BufferContractTests):
     def test_real_supervisor_returns_selected_synthetic_frames_without_files_or_cue(self):

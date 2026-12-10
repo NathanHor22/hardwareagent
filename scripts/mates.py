@@ -10,9 +10,11 @@ import math
 import re
 
 if __package__:
-    from .parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, PRINTABLE, _bbox, model_key, registry
+    from . import geometry
+    from .parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, PRINTABLE, model_key, registry
 else:
-    from parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, PRINTABLE, _bbox, model_key, registry
+    import geometry
+    from parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, PRINTABLE, model_key, registry
 
 
 ORIGIN = (0.0, 0.0, 0.0)
@@ -24,6 +26,8 @@ NUMBERED = re.compile(r"([^0-9]*)([0-9]+)(.*)")
 EPSILON = 1e-9
 CONTACT = 0.15
 MIN_FRACTION = 0.05
+CLEARANCE_MIN = 0.2
+INSERT_TRAVEL = 10
 BOARD_KINDS = {"board", "dev_board", "pcb", "oled_panel", "display"}
 MAIN_KINDS = BOARD_KINDS | PRINTABLE | {
     "optic", "lens", "biconvex_lens", "plate_beamsplitter", "glasses",
@@ -218,9 +222,23 @@ def _move(part, desired, poses, parents, updates):
     updates[part] = _pose_json(desired)
 
 
-def _same_pose(a, b):
-    return (math.dist(a[0], b[0]) <= 1e-6
-            and min(math.dist(a[1], b[1]), math.dist(a[1], _scale(b[1], -1))) <= 1e-6)
+def _same_pose(a, b, tolerance=1e-6):
+    return (math.dist(a[0], b[0]) <= tolerance
+            and min(math.dist(a[1], b[1]), math.dist(a[1], _scale(b[1], -1))) <= tolerance)
+
+
+def _relative_pose(base, other):
+    at, q = base
+    inverse = (*_scale(q[:3], -1), q[3])
+    return _rotate(inverse, _sub(other[0], at)), _multiply(inverse, other[1])
+
+
+def _move_point(point, source, target):
+    if source == target:
+        return point
+    at, q = source
+    inverse = (*_scale(q[:3], -1), q[3])
+    return _add(target[0], _rotate(target[1], _rotate(inverse, _sub(point, at))))
 
 
 def _in_cycle(part, parents):
@@ -330,6 +348,35 @@ def _collision(part, other, a, b):
         return f'move part "{part}" or "{other}" because their oriented bounding boxes overlap.'
 
 
+def _location(point):
+    return "(" + ", ".join(f"{x:.4g}" for x in point) + ")"
+
+
+def _mesh_collision(part, other, hit):
+    return (f'move or reshape "{part}" or "{other}" because their meshes interfere with an estimated '
+            f'{hit.mm:.4g} mm local depth at {_location(hit.point)} mm.')
+
+
+def _clearance_low(part, other, hit, minimum):
+    return (f'increase the gap between "{part}" and "{other}" to {minimum:g} mm because it measures '
+            f'{hit.mm:.4g} mm from {_location(hit.a)} to {_location(hit.b)} mm.')
+
+
+def _insertion_blocked(part, other, hit, travel):
+    return (f'change the approach, step order or geometry of "{part}" because "{other}" blocks it '
+            f'{hit.mm:.4g} mm from its seat at {_location(hit.point)} mm on the {travel:g} mm path.')
+
+
+def _access_blocked(part, name, hit):
+    return (f'move "{part}" or change the assembly order because it occupies "{name}" '
+            f'{hit.mm:.4g} mm from the approach start at {_location(hit.point)} mm.')
+
+
+def _sight_blocked(part, name, hit):
+    return (f'move "{part}" or change the optical layout because it blocks "{name}" '
+            f'{hit.mm:.4g} mm along the sight path at {_location(hit.point)} mm.')
+
+
 def _floating(part, box, boxes, attached, floor):
     if (part not in attached and abs(box[0][1] - _radius(box, AXES[1]) - floor) > CONTACT
             and not any(_resting_on(box, other) for key, other in boxes.items() if key != part)):
@@ -386,6 +433,10 @@ RULES = {
     "unknown_port": ("error", _unknown_port),
     "mate_conflict": ("error", _mate_conflict),
     "collision": ("error", _collision),
+    "clearance_low": ("warn", _clearance_low),
+    "insertion_blocked": ("error", _insertion_blocked),
+    "access_blocked": ("error", _access_blocked),
+    "sight_blocked": ("error", _sight_blocked),
     "floating": ("error", _floating),
     "unused_part": ("warn", _unused_part),
     "port_reused": ("error", _port_reused),
@@ -396,8 +447,10 @@ RULES = {
 }
 
 
-def _record(problems, code, step, part, *args, level=None):
+def _record(problems, code, step, part, *args, level=None, **measurements):
     default, rule = RULES[code]
+    if code == "collision" and "penetration_mm" in measurements:
+        rule = _mesh_collision
     message = rule(part, *args)
     if message:
         if step is not None:
@@ -405,7 +458,7 @@ def _record(problems, code, step, part, *args, level=None):
         else:
             message = message[0].upper() + message[1:]
         problems.append({"level": level or default, "code": code, "step": step,
-                         "part": part, "message": message})
+                         "part": part, "message": message, **measurements})
     return bool(message)
 
 
@@ -459,6 +512,7 @@ class _Assembly:
         self.problems = []
         self.parts = {}
         self.recipes = {}
+        self.model_refs = {}
         self.ports = {}
         self.aliases = {}
         self.bounds = {}
@@ -474,11 +528,15 @@ class _Assembly:
         self.added = set()
         self.visible = set()
         self.colliding = set()
-        self.fit_contacts = {}
-        self.detail_bounds = {}
+        self.secondary_mates = {}
+        self.local_meshes = {}
+        self.world_meshes = {}
+        self.pair_results = {}
+        self.close_pairs = set()
+        self.zones = []
 
-    def issue(self, code, step, part, *args, level=None):
-        return _record(self.problems, code, step, part, *args, level=level)
+    def issue(self, code, step, part, *args, **fields):
+        return _record(self.problems, code, step, part, *args, **fields)
 
     def add_part(self, part):
         key = part.get("id") if isinstance(part, dict) else None
@@ -504,16 +562,10 @@ class _Assembly:
             self.issue("invalid_spec", None, key, f'provide a recipe object for part "{key}" using model "{ref}".')
             recipe = {}
         self.recipes[key] = recipe
+        self.model_refs[key] = ref
         self.bounds[key], self.ports[key] = _geometry(part, recipe)
         if recipe.get("printable"):
             self.check_print_fits(key, recipe)
-        # Open frames and curved cords enclose large empty regions in the whole-part box.
-        pieces = recipe.get("pieces", [])
-        if recipe.get("family") in {"cord", "retention_cord"}:
-            pieces = [dict(piece, path=piece["path"][i:i + 2]) for piece in pieces if piece.get("t") == "tube"
-                      for i in range(len(piece["path"]) - 1)]
-        if pieces and recipe.get("family") in {"glasses", "cord", "retention_cord"}:
-            self.detail_bounds[key] = [tuple(map(tuple, _bbox([piece]).values())) for piece in pieces]
         aliases = recipe.get("aliases", {})
         self.aliases[key] = {alias: name for alias, name in aliases.items()
                              if isinstance(alias, str) and isinstance(name, str)
@@ -716,9 +768,8 @@ class _Assembly:
             else:
                 pair = frozenset((part, mate["to"].split(":", 1)[0]))
                 extra_pairs.add(pair)
-                if inside:
-                    self.fit_contacts[pair] = mate
-        return extra_pairs
+                self.secondary_mates[pair] = mate
+        return primary, extra_pairs
 
     def mate_pose(self, mate):
         part, port = mate["part"], mate["port"]
@@ -763,27 +814,201 @@ class _Assembly:
     def pins(self, part):
         return [name for name, port in self.ports[part].items() if port[2] == "pin"]
 
-    def check_collisions(self, boxes, number, level, extra_pairs):
+    def mesh(self, part):
+        cached = self.world_meshes.get(part)
+        pose = self.poses[part]
+        if cached is not None and cached[0] == pose:
+            return cached[1]
+        recipe = self.recipes[part]
+        if recipe.get("family") == "sight_marker" or self.parts[part].get("category") in ("marker", "sight_marker"):
+            return geometry.Mesh(())
+        if "pieces" in recipe:
+            key = ("model", self.model_refs[part])
+        elif not recipe and self.bounds[part] is not None:
+            # Legacy objects have no model key. Pads and other authored
+            # details can vary even between two primitives of the same size.
+            key = ("legacy", part)
+            recipe = geometry.legacy_recipe(self.parts[part])
+        else:
+            return None
+        if key not in self.local_meshes:
+            self.local_meshes[key] = geometry.tessellate(recipe)
+        mesh = geometry.posed(self.local_meshes[key], *pose)
+        self.world_meshes[part] = pose, mesh
+        return mesh
+
+    def check_collisions(self, meshes, boxes, number, level, extra_pairs, clearance):
         mated = extra_pairs | {frozenset(pair) for pair in self.parents.items()}
-        # A bolt can pass through several parts while only one of them carries its pose.
-        mated.update(pair for pair, mate in self.fit_contacts.items() if self.inside_contact(mate))
-        colliding = set()
-        detailed = {part: [_box(bounds, self.poses[part]) for bounds in self.detail_bounds[part]]
-                    for part in self.detail_bounds.keys() & boxes.keys()}
-        for a, b in combinations(boxes, 2):
+        for pair, mate in self.secondary_mates.items():
+            part = mate["part"]
+            matches = (self.inside_contact(mate) if mate.get("fit") == "inside"
+                       else _same_pose(self.poses[part], self.mate_pose(mate)))
+            if matches:
+                mated.add(pair)
+        colliding, close = set(), set()
+        for a, b in combinations(dict.fromkeys((*meshes, *boxes)), 2):
             pair = frozenset((a, b))
-            if pair in mated or not _penetrates(boxes[a], boxes[b], CONTACT):
-                continue
-            if (a in detailed or b in detailed) and not any(
-                    _collision(a, b, first, second)
-                    for first in detailed.get(a, [boxes[a]]) for second in detailed.get(b, [boxes[b]])):
-                continue
-            if pair in self.colliding:
-                if _collision(a, b, boxes[a], boxes[b]):
+            first, second = meshes.get(a), meshes.get(b)
+            if first is None or second is None:
+                # describe() is a supported solver input. Preserve its old
+                # bounding-box diagnostic when the solid recipe is unavailable.
+                if (a in boxes and b in boxes and pair not in mated
+                        and _collision(a, b, boxes[a], boxes[b])):
                     colliding.add(pair)
-            elif self.issue("collision", number, a, b, boxes[a], boxes[b], level=level):
+                    if pair not in self.colliding:
+                        self.issue("collision", number, a, b, boxes[a], boxes[b], level=level)
+                continue
+            gap = geometry.bounds_gap(first.bounds, second.bounds)
+            minimum = 0 if pair in mated else clearance
+            if gap > 0 and gap >= minimum:
+                continue
+            fingerprint = self.poses[a], self.poses[b], minimum
+            previous, hit, low = self.pair_results.get(pair, (None, None, None))
+            same = previous == fingerprint or (
+                previous is not None and previous[2] == minimum
+                and _same_pose(_relative_pose(*previous[:2]), _relative_pose(*fingerprint[:2]), geometry.EPS / 10)
+            )
+            if not same:
+                hit = geometry.overlap(first, second) if gap == 0 else None
+                low = geometry.mesh_distance(first, second, limit=minimum) if minimum and hit is None else None
+                self.pair_results[pair] = fingerprint, hit, low
+                previous = fingerprint
+            if hit is not None:
                 colliding.add(pair)
-        self.colliding = colliding
+                if pair not in self.colliding:
+                    hit = geometry.Penetration(hit.mm, _move_point(hit.point, previous[0], fingerprint[0]))
+                    self.issue("collision", number, a, b, hit, level=level, other=b,
+                               penetration_mm=hit.mm, point=list(hit.point))
+            elif low is not None:
+                close.add(pair)
+                if pair not in self.close_pairs:
+                    low = geometry.Distance(low.mm, _move_point(low.a, previous[0], fingerprint[0]),
+                                            _move_point(low.b, previous[0], fingerprint[0]))
+                    self.issue("clearance_low", number, a, b, low, minimum, other=b,
+                               clearance_mm=low.mm, closest_points=[list(low.a), list(low.b)])
+        self.colliding, self.close_pairs = colliding, close
+
+    def check_insertion(self, step, number, added, installed, primary, meshes, default_travel):
+        directions = step.get("insert_dir", {})
+        travels = step.get("insert_travel", {})
+        if not isinstance(directions, dict) or not isinstance(travels, dict):
+            self.issue("invalid_spec", number, None, 'key step insertion directions and travel distances by part ID.')
+            return
+        for key in directions.keys() | travels.keys():
+            self.issue("unknown_part", number, key, self.parts)
+        for part in dict.fromkeys((*added, *directions)):
+            if part not in meshes:
+                continue
+            target = primary.get(part, {}).get("to")
+            direction = directions.get(part, self.parts[part].get("insert_dir"))
+            fixed = installed.copy()
+            if target:
+                target_id, port = target.split(":", 1)
+                port = self.aliases[target_id].get(port, port)
+                fixed.add(target_id)
+                if direction is None:
+                    _, outward = _world_port(self.poses[target_id], self.ports[target_id][port])
+                    direction = _scale(outward, -1)
+            if direction is not None:
+                travel = travels.get(part, self.parts[part].get("insert_travel", default_travel))
+                if not _vector(direction) or not any(direction) or not _number(travel) or travel <= 0:
+                    self.issue("invalid_spec", number, part, f'give "{part}" a nonzero insertion vector and positive travel in mm.')
+                    continue
+                backward = _scale(_unit(direction), -1)
+                best, blocker = None, None
+                for other in meshes:
+                    # A collision at the seat is already a collision finding.
+                    if other == part or other not in fixed or frozenset((part, other)) in self.colliding:
+                        continue
+                    hit = geometry.sweep(meshes[part], meshes[other], backward,
+                                         best.mm if best else travel, seated=False)
+                    if hit is not None and (best is None or hit.mm < best.mm):
+                        best, blocker = hit, other
+                if best is not None:
+                    self.issue("insertion_blocked", number, part, blocker, best, travel,
+                               other=blocker, travel_mm=travel, offset_mm=best.mm, point=list(best.point))
+            installed.add(part)
+
+    def read_zones(self, step_count):
+        def endpoint(value):
+            return _vector(value) or isinstance(value, str) and ":" in value
+
+        for code, field in (("access_blocked", "access"), ("sight_blocked", "sight")):
+            for zone in _items(self.spec, field, self.problems):
+                if not isinstance(zone, dict) or not isinstance(zone.get("name"), str) or not zone["name"]:
+                    self.issue("invalid_spec", None, None, f'give each {field} zone a name and an approach or sight path.')
+                    continue
+                name = zone["name"]
+                steps, ignore = zone.get("steps", []), zone.get("ignore", [])
+                rays = zone.get("rays")
+                radius, end_radius, size = zone.get("radius"), zone.get("end_radius"), zone.get("size")
+                dimensions = (
+                    (radius is None or _number(radius) and radius >= 0)
+                    and (end_radius is None or _number(end_radius) and end_radius >= 0 and radius is not None)
+                    and (size is None or field == "access" and radius is None and _vector(size, 2) and min(size) > 0)
+                    and _number(zone.get("roll", 0))
+                )
+                path = (endpoint(zone.get("start")) and endpoint(zone.get("end")) if rays is None else
+                        field == "sight" and radius is None and size is None and isinstance(rays, list) and bool(rays)
+                        and all(isinstance(ray, list) and len(ray) >= 2 and all(_vector(p) for p in ray) for ray in rays))
+                volume = size is not None or (dimensions and (radius or end_radius))
+                if (not isinstance(steps, list) or any(type(i) is not int or not 1 <= i <= step_count for i in steps)
+                        or not isinstance(ignore, list) or any(not isinstance(p, str) or p not in self.parts for p in ignore)
+                        or not dimensions or not path or (field == "access" and not volume)):
+                    self.issue("invalid_spec", None, None, f'give "{name}" valid {field} coordinates, dimensions, step numbers and ignored parts.')
+                    continue
+                self.zones.append((code, zone))
+
+    def check_zones(self, meshes, number):
+        for code, zone in self.zones:
+            if number is not None and number not in zone.get("steps", ()):
+                continue
+            name = zone["name"]
+            if "rays" in zone:
+                rays = zone["rays"]
+            else:
+                path = []
+                for value in (zone["start"], zone["end"]):
+                    if isinstance(value, str):
+                        ref = self.endpoint(value, number)
+                        if ref is None:
+                            break
+                        part, port = ref
+                        value, _ = _world_port(self.poses[part], self.ports[part][port])
+                    path.append(value)
+                if len(path) != 2:
+                    continue
+                rays = [path]
+            best = None
+            for ray in rays:
+                offset = 0.
+                for start, end in zip(ray, ray[1:]):
+                    length = math.dist(start, end)
+                    if length <= EPSILON:
+                        continue
+                    volume = None
+                    if zone.get("size") or zone.get("radius") or zone.get("end_radius"):
+                        volume = geometry.envelope(start, end, radius=zone.get("radius"),
+                                                   end_radius=zone.get("end_radius"), size=zone.get("size"),
+                                                   roll=zone.get("roll", 0))
+                    for part, mesh in meshes.items():
+                        if part in zone.get("ignore", ()):
+                            continue
+                        if code == "sight_blocked":
+                            mesh = mesh.opaque()
+                        if volume is None:
+                            hit = geometry.first_hit(mesh, start, end)
+                        else:
+                            hit = geometry.overlap(volume, mesh)
+                            if hit is not None:
+                                axial = _dot(_sub(hit.point, start), _scale(_sub(end, start), 1 / length))
+                                hit = geometry.SegmentHit(max(0., min(length, axial)), hit.point)
+                        if hit is not None and (best is None or offset + hit.mm < best[1].mm):
+                            best = part, geometry.SegmentHit(offset + hit.mm, hit.point)
+                    offset += length
+            if best is not None:
+                part, hit = best
+                self.issue(code, number, part, name, hit, zone=name, distance_mm=hit.mm, point=list(hit.point))
 
     def boxes(self, visible):
         return {part: _box(bounds, self.poses[part]) for part, bounds in self.bounds.items()
@@ -804,7 +1029,7 @@ class _Assembly:
             if part in boxes:
                 self.issue("floating", None, part, boxes[part], boxes, attached, floor, level=level)
 
-    def run(self, audit):
+    def run(self, audit, exact):
         for part in _items(self.spec, "parts", self.problems):
             self.add_part(part)
         steps = _items(self.spec, "steps", self.problems)
@@ -812,57 +1037,87 @@ class _Assembly:
         if not _number(floor):
             self.issue("invalid_spec", None, None, 'give the floor a finite Y coordinate.')
             floor = -12
-        positioned_only = not any(part.get("family") for part in self.parts.values()) and not any(
+        positioned_only = not any(part.get("family") or self.recipes[key].get("pieces")
+                                  for key, part in self.parts.items()) and not any(
             isinstance(step, dict) and any(step.get(key) for key in ("mates", "poses", "connect")) for step in steps)
         level = "warn" if positioned_only else "error"
         staged = not any(isinstance(step, dict) and "add" in step for step in steps)
+        clearance = self.spec.get("clearance_min", CLEARANCE_MIN)
+        travel = self.spec.get("insert_travel", INSERT_TRAVEL)
+        if exact:
+            if not _number(clearance) or clearance < 0:
+                self.issue("invalid_spec", None, None, 'give "clearance_min" a nonnegative distance in mm.')
+                clearance = CLEARANCE_MIN
+            if not _number(travel) or travel <= 0:
+                self.issue("invalid_spec", None, None, 'give "insert_travel" a positive distance in mm.')
+                travel = INSERT_TRAVEL
+            self.read_zones(len(steps))
         boxes = {}
         checked_step = False
+        last_extra_pairs = set()
         for number, step in enumerate(steps, 1):
             if not isinstance(step, dict):
                 self.issue("invalid_spec", number, None, 'give the step an object with its assembly actions.')
                 continue
             updates = self.set_poses(step, number)
-            extra_pairs = self.solve_step(step, number, updates)
+            primary, extra_pairs = self.solve_step(step, number, updates)
+            last_extra_pairs = extra_pairs
             if updates:
                 step["poses"] = updates
             self.connect(step, number, audit)
             added = _step_refs(step, "add", self.parts, self.problems, number)
             removed = _step_refs(step, "remove", self.parts, self.problems, number)
+            installed = self.visible - removed.keys()
+            new = dict.fromkeys(part for part in added if part not in self.visible)
+            if staged:
+                new = dict.fromkeys(primary)
+                installed = self.real - new.keys()
             self.added.update(added)
             self.visible.update(added)
             self.visible.difference_update(removed)
             if audit:
                 self.issue("step_empty", number, None, step, added)
                 self.issue("step_too_big", number, None, step, added)
-                if not step.get("kit"):
-                    boxes = self.boxes(None if staged else self.visible)
-                    self.check_collisions(boxes, number, level, extra_pairs)
-                    checked_step = True
+            if not step.get("kit") and (audit or exact):
+                visible = self.parts if staged else self.visible
+                boxes = self.boxes(visible)
+                if exact:
+                    meshes = {part: mesh for part in self.parts if part in visible and part in self.real
+                              and (mesh := self.mesh(part)) is not None}
+                    self.check_collisions(meshes, boxes if audit else {}, number, level, extra_pairs, clearance)
+                    self.check_insertion(step, number, new, installed, primary, meshes, travel)
+                    self.check_zones(meshes, number)
+                checked_step = True
+        if exact:
+            visible = self.parts if staged else self.visible
+            meshes = {part: mesh for part in self.parts if part in visible and part in self.real
+                      and (mesh := self.mesh(part)) is not None}
+            if not checked_step:
+                self.check_collisions(meshes, self.boxes(visible) if audit else {}, None, level, last_extra_pairs, clearance)
+            self.check_zones(meshes, None)
         if audit:
             if not checked_step:
                 boxes = self.boxes(None if staged else self.visible)
-                self.check_collisions(boxes, None, level, set())
             self.final_checks(boxes, floor, level)
 
 
-def _resolve(spec, models, audit):
+def _resolve(spec, models, audit, exact):
     if not isinstance(spec, dict) or not spec.get("parts"):
         raise ValueError("Provide a guide object with at least one part.")
     assembly = _Assembly(deepcopy(spec), models)
-    assembly.run(audit)
+    assembly.run(audit, exact)
     return assembly.spec, _report(assembly.problems)
 
 
-def resolve(spec, models):
-    """Deep-copy and resolve a guide, reporting invalid pose, mate and endpoint data."""
-    return _resolve(spec, models, audit=False)
+def resolve(spec, models, *, exact=True):
+    """Deep-copy and resolve a guide, including geometry unless exact=False."""
+    return _resolve(spec, models, audit=False, exact=exact)
 
 
-def check(spec, models):
+def check(spec, models, *, exact=True):
     """Resolve a guide and run all assembly checks without changing the input."""
     try:
-        return _resolve(spec, models, audit=True)[1]
+        return _resolve(spec, models, audit=True, exact=exact)[1]
     except (ValueError, TypeError, OverflowError, RecursionError):
         problems = []
         _record(problems, "invalid_spec", None, None, "provide a guide object with a readable list of parts.")
