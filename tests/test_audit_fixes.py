@@ -165,6 +165,15 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(2.4 + 177 / lever, force["max"])
         self.assertGreater(force["max"], 13.1)
 
+    def test_tusk_joint_sections_pass_with_the_default_printer_profile(self):
+        replay = guide(SCREWLESS, ".checks.json")
+        for part in ("tenon cheek shear", "tenon net ligament", "tusk key shear"):
+            run = next(r for r in replay["runs"] if r["args"].get("part") == part)
+            args = self.agent._replay_basis(run["args"], replay["basis"])
+            result = mechanics.run_check("fastener_joint", self.agent._replay_input(args["inputs"], SCREWLESS))
+            self.assertTrue(result["verdicts"][0]["pass"], part)
+            self.assertGreaterEqual(result["shear_safety_factor"]["min"], 2.4, part)
+
     def test_low_friction_fails_even_when_the_fixture_balances_the_load(self):
         replay = guide(SCREWLESS, ".checks.json")
         for part in ("tusk wedge", "focus wedge"):

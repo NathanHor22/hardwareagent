@@ -1639,7 +1639,7 @@
       "part": "coupon",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "coupon",
@@ -1746,7 +1746,7 @@
       "part": "lens-housing",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "lens-housing",
@@ -1820,7 +1820,7 @@
       "part": "splitter-housing",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "plate-gate",
@@ -1838,7 +1838,7 @@
       "part": "lens-key",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "lens-key",
@@ -1850,7 +1850,7 @@
       "part": "splitter-key",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "splitter-key",
@@ -1862,7 +1862,7 @@
       "part": "arm-key",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "arm-key",
@@ -2000,7 +2000,7 @@
       "part": "saddle",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+      "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "temple-gate",

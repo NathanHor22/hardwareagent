@@ -5036,7 +5036,7 @@
   {
    "part": "coupon",
    "feature": "keyway width",
-   "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+   "play_limit_basis": "A 3.1 mm key leaves 3.9 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
   },
   {
    "part": "coupon",
