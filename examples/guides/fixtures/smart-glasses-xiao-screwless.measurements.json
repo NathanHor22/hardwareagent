@@ -611,6 +611,43 @@
       ],
       "date": "2026-12-11",
       "fixture": true
+    },
+    {
+      "key": "xiao:locked_length_play",
+      "value_mm": 0.085,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        0.085
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:locked_width_play",
+      "value_mm": 0.085,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        0.085
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "bezel:locked_radial_play",
+      "value_mm": 0.023,
+      "repeats": [
+        0.022,
+        0.024
+      ],
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "tool": "dial comparator",
+      "date": "2026-12-11",
+      "fixture": true
     }
   ]
 }

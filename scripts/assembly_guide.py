@@ -269,7 +269,8 @@ def render_html(spec, layout="page", height=560):
             from .geometry import viewer_piece
         else:
             from geometry import viewer_piece
-        spec = {**spec, "models": {key: {**recipe, "pieces": [viewer_piece(piece) for piece in recipe["pieces"]]}
+        spec = {**spec, "models": {key: {**{k: value for k, value in recipe.items() if k != "snap_insertion"},
+                                        "pieces": [viewer_piece(piece) for piece in recipe["pieces"]]}
                                    if "pieces" in recipe else recipe
                                    for key, recipe in spec["models"].items()}}
     # Escape script terminators in user-supplied copy and board labels.

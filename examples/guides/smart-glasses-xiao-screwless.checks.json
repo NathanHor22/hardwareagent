@@ -650,42 +650,6 @@
     },
     {
       "tool": "physics_check",
-      "note": "One tab under cable tug. Keep the pocket on the bench and support the cable. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
-      "args": {
-        "check": "fastener_joint",
-        "part": "XIAO edge clip",
-        "inputs": {
-          "count": 1,
-          "shear": {
-            "value": 1.5,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
-          },
-          "shear_planes": 1,
-          "stress_area": {
-            "value": 1.6,
-            "unit": "mm²",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
-          },
-          "proof_strength": {
-            "value": 6,
-            "unit": "MPa",
-            "label": "ESTIMATED",
-            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
-          },
-          "shear_strength": {
-            "value": 6,
-            "unit": "MPa",
-            "label": "ESTIMATED",
-            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
-          }
-        }
-      }
-    },
-    {
-      "tool": "physics_check",
       "note": "The frictional self-lock screen is tan(alpha) < assumed mu = 0.25. Positive difference is provisional, not holding-force evidence.",
       "args": {
         "check": "planar_equilibrium",
@@ -836,53 +800,6 @@
     },
     {
       "tool": "physics_check",
-      "note": "Nominal outer-fibre strain 1.5*h*y/L^2 = 0.00449 at 0.46 mm.",
-      "args": {
-        "check": "cantilever",
-        "part": "temple gate latch",
-        "inputs": {
-          "force": {
-            "value": 0.3064295810195722,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Linear Euler-Bernoulli force at the provisional excursion."
-          },
-          "length": {
-            "value": 13,
-            "unit": "mm",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
-          },
-          "section": {
-            "type": "rect",
-            "width": {
-              "value": 1.5,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
-            },
-            "height": {
-              "value": 1.1,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
-            }
-          },
-          "youngs_modulus": {
-            "sheet": "polymaker-polylite-pla-pro",
-            "path": "mechanical.youngs_modulus",
-            "condition": "in layer plane"
-          },
-          "strength": {
-            "sheet": "polymaker-polylite-pla-pro",
-            "path": "mechanical.strength",
-            "condition": "tensile, X-Y"
-          }
-        }
-      }
-    },
-    {
-      "tool": "physics_check",
       "note": "Nominal outer-fibre strain 1.5*h*y/L^2 = 0.00474 at 0.45 mm.",
       "args": {
         "check": "cantilever",
@@ -913,51 +830,6 @@
               "unit": "mm",
               "label": "ESTIMATED",
               "why": "Provisional screwless geometry or handling load."
-            }
-          },
-          "youngs_modulus": {
-            "sheet": "polymaker-polylite-pla-pro",
-            "path": "mechanical.youngs_modulus",
-            "condition": "in layer plane"
-          },
-          "strength": {
-            "sheet": "polymaker-polylite-pla-pro",
-            "path": "mechanical.strength",
-            "condition": "tensile, X-Y"
-          }
-        }
-      }
-    },
-    {
-      "tool": "physics_check",
-      "note": "Lengthened split roots reduce strain under the trial release motion. Use the default printer upper root thickness for the displacement-controlled case and test the actual clip with the coupon.",
-      "args": {
-        "check": "cantilever",
-        "part": "OLED ear clips",
-        "inputs": {
-          "force": {
-            "value": 0.4404253290253777,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Equivalent Euler?Bernoulli force at 0.43 mm imposed release travel and the upper printed root thickness."
-          },
-          "length": {
-            "part": "screwless-oled-left",
-            "dim": "beam_length"
-          },
-          "section": {
-            "type": "rect",
-            "width": {
-              "value": 1.3,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
-            },
-            "height": {
-              "value": 1.4647999999999999,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Upper width of the 0.96 mm split root in the default outer profile, before coupon proof."
             }
           },
           "youngs_modulus": {
@@ -1327,6 +1199,230 @@
           },
           "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit.",
           "focus_mode": "adjustable"
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Tusk key spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-cross-key",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-cross-key",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-cross-key",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Splitter end gate spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Bezel catch spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-bezel-catch",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-bezel-catch",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-bezel-catch",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Focus keeper spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-focus-keeper",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-focus-keeper",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-focus-keeper",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Temple gate spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-temple-gate",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-temple-gate",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-temple-gate",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "OLED ear clip spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-oled-left",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-oled-left",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-oled-left",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "XIAO cradle spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-xiao-left",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-xiao-left",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-xiao-left",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
         }
       }
     }

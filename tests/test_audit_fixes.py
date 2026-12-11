@@ -116,6 +116,17 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(mesh["span_play_mm"],
                                next(row["result"]["clearance_max"] for row in recipe["fits"] if row["feature"] == "splitter edge span"))
 
+    def test_retention_finds_an_off_centre_stop_on_a_large_glass_triangle(self):
+        plate = box((12, 16, 2))
+        # Side-face centroids are at y = ± 8/3. The stop only meets the
+        # top corner and must still contain a swept interior witness.
+        lip = box((2., 2.6, 2.), (7.8, 5.6, 0))
+        row, = geometry.escape_directions(plate, [lip], [(1, 0, 0)], .3, held_guard=0)
+        self.assertTrue(row["blocked"])
+        self.assertGreater(row["witness"]["margin_mm"], 0)
+        row, = geometry.escape_directions(plate, [lip], [(1, 0, 0)], 1.1, held_guard=0)
+        self.assertFalse(row["blocked"])
+
     def test_optical_sweep_clips_with_a_shifted_lens_or_tilted_splitter(self):
         config = self.agent._dimension_inputs(guide(SCREW)["display_path"]["config"], "test", strict=False)
         for sweep in ({"lens_xy_mm": [.70, 0]}, {"splitter_tilt_deg": [0, 1, 0]}):

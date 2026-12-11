@@ -451,15 +451,15 @@ def _display_rays(v, center, *, pupil_only=False, guesses=None):
         pixel = [x + dx, y + dy, -v["spacing_mm"]]
         for index, eye in enumerate(_eye_positions(v, v.get("nominal_coating", center))):
             for sampling, name in product(("pupil_target",) if pupil_only else ("lens_stop", "pupil_target"), samples):
-                dz, dy = samples[name]
+                pupil_z, pupil_y = samples[name]
                 desc = dict(field_mm=[x, y], eye_center_mm=eye, sampling=sampling, sample=name)
                 try:
                     if sampling == "lens_stop":
-                        u, v_axis = radius*(dz/rp), radius*(dy/rp)
+                        u, v_axis = radius*(pupil_z/rp), radius*(pupil_y/rp)
                         desc["lens_sample_xy_mm"] = [u, v_axis]
                         front, back, outgoing = _through_lens(pixel, u, v_axis, v)
                     else:
-                        pupil = [eye[0], eye[1]+dy, eye[2]+dz]
+                        pupil = [eye[0], eye[1]+pupil_y, eye[2]+pupil_z]
                         desc["pupil_target_mm"] = pupil
                         key = x, y, index, name
                         guess = guesses.get(key, (0., 0.)) if guesses is not None else (0., 0.)

@@ -250,13 +250,13 @@
     },
     {
       "key": "lens-ring:seat_depth",
-      "value_mm": 2.7,
+      "value_mm": 3.75,
       "tool": "depth gauge and stepped coupon",
       "resolution_mm": 0.01,
       "accuracy_mm": 0.01,
       "repeats": [
-        2.695,
-        2.705
+        3.745,
+        3.755
       ],
       "date": "2026-12-11",
       "fixture": true
@@ -654,7 +654,7 @@
     {
       "key": "xiao:bare_pcb_thickness",
       "value_mm": 1.6,
-      "tool": "micrometer",
+      "tool": "calipers",
       "resolution_mm": 0.01,
       "accuracy_mm": 0.01,
       "repeats": [
@@ -1246,6 +1246,134 @@
         0.009000000000000001,
         0.011
       ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap-screw-1:thread_start",
+      "value_mm": 0.48,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.475,
+        0.485
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap-screw-1:thread_end",
+      "value_mm": 11.5,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        11.495,
+        11.505
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap-screw-1:tip_free_space",
+      "value_mm": 4.4,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        4.3950000000000005,
+        4.405
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap-screw-2:thread_start",
+      "value_mm": 0.48,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.475,
+        0.485
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap-screw-2:thread_end",
+      "value_mm": 11.5,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        11.495,
+        11.505
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap-screw-2:tip_free_space",
+      "value_mm": 4.4,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        4.3950000000000005,
+        4.405
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap:bearing_stack",
+      "value_mm": 7.15,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        7.1450000000000005,
+        7.155
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:locked_length_play",
+      "value_mm": 0.085,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        0.085
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:locked_width_play",
+      "value_mm": 0.085,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        0.085
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens-cap:head_relief",
+      "value_mm": 4.0,
+      "repeats": [
+        3.995,
+        4.005
+      ],
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "tool": "calipers",
       "date": "2026-12-11",
       "fixture": true
     }

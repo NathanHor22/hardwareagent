@@ -53,7 +53,7 @@ class JoineryTests(unittest.TestCase):
                                             1.0 if fit["fit"] == "loose" else .1)
                     self.assertTrue(fit["result"]["tight_ok"])
 
-    def test_key_stops_tenon_withdrawal_and_can_be_removed_across_it(self):
+    def test_key_stops_tenon_withdrawal_and_releases_with_the_spring_lifted(self):
         rail = mesh(build("rail"))
         tongue = mesh(build("lens"))
         key = mesh(build("cross_key"))
@@ -61,7 +61,10 @@ class JoineryTests(unittest.TestCase):
         self.assertIsNone(geometry.sweep(tongue, rail, (0, -1, 0), 20))
         self.assertIsNotNone(geometry.sweep(tongue, key, (0, -1, 0), 20))
         self.assertIsNotNone(geometry.sweep(key, tongue, (0, 1, 0), 20))
-        self.assertIsNone(geometry.sweep(key, tongue, (0, 0, 1), 27))
+        self.assertIsNotNone(geometry.sweep(key, tongue, (0, 0, 1), 27))
+        self.assertIsNotNone(geometry.sweep(key, tongue, (0, 0, -1), 27))
+        lifted = mesh({"pieces": build("cross_key")["snap_insertion"][0]})
+        self.assertIsNone(geometry.sweep(lifted, tongue, (0, 0, 1), 27))
         self.assertGreater(build("lens")["dims"]["relish"]["value"], 0)
 
     def test_dovetail_captures_shoe_and_releases_at_rail_end(self):

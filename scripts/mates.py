@@ -958,12 +958,21 @@ class _Assembly:
                 for member in meshes:
                     if member not in moving:
                         continue
+                    flex = self.recipes[member].get("snap_insertion", []) if member == part else []
+                    approach = [geometry.posed(geometry.tessellate({"pieces": pieces}), *self.poses[member])
+                                for pieces in flex]
                     for other in meshes:
                         # A carried part moves with its parent.
                         if other in moving or other not in fixed or frozenset((member, other)) in self.colliding:
                             continue
-                        hit = geometry.sweep(meshes[member], meshes[other], backward,
+                        hit = geometry.sweep(approach[0] if approach else meshes[member], meshes[other], backward,
                                              best.mm if best else travel, seated=False)
+                        if approach and hit is None:
+                            for recovering in approach:
+                                if contact := geometry.overlap(recovering, meshes[other], contact_allowance=.02):
+                                    self.issue("insertion_blocked", number, part, other, contact, travel,
+                                               other=other, travel_mm=travel, offset_mm=0., point=list(contact.point))
+                                    break
                         if hit is not None and (best is None or hit.mm < best.mm):
                             best, blocker = hit, other
                 if best is not None:
@@ -1029,6 +1038,8 @@ class _Assembly:
                     continue
                 rays = [path]
             best = None
+            targets = [(part, mesh.opaque() if code == "sight_blocked" else mesh)
+                       for part, mesh in meshes.items() if part not in zone.get("ignore", ())]
             for ray in rays:
                 offset = 0.
                 for start, end in zip(ray, ray[1:]):
@@ -1040,11 +1051,7 @@ class _Assembly:
                         volume = geometry.envelope(start, end, radius=zone.get("radius"),
                                                    end_radius=zone.get("end_radius"), size=zone.get("size"),
                                                    roll=zone.get("roll", 0))
-                    for part, mesh in meshes.items():
-                        if part in zone.get("ignore", ()):
-                            continue
-                        if code == "sight_blocked":
-                            mesh = mesh.opaque()
+                    for part, mesh in targets:
                         if volume is None:
                             hit = geometry.first_hit(mesh, start, end)
                         else:

@@ -319,7 +319,7 @@ class ManufacturerBoardTests(unittest.TestCase):
 
         guides = parts3d.ROOT / "examples/guides"
         with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            for name, screw_count in (("smart-glasses-xiao", 10), ("smart-glasses-xiao-screwless", 0)):
+            for name, screw_count in (("smart-glasses-xiao", 12), ("smart-glasses-xiao-screwless", 0)):
                 with self.subTest(guide=name), tempfile.TemporaryDirectory() as state:
                     shutil.copytree(self.cache, Path(state) / "models")
                     with patch.dict(os.environ, {"HARDWARE_AGENT_STATE": state}):
@@ -331,6 +331,7 @@ class ManufacturerBoardTests(unittest.TestCase):
                     review = agent.review_build(spec=spec)
                     self.assertFalse(review["ready"])
                     self.assertEqual("TODO", next(row["status"] for row in review["checks"] if row["id"] == "parts_gated"))
+                    self.assertFalse([row for row in review["checks"] if row["status"] == "FAIL"], review["checks"])
                     checks = review["guide_checks"]
                     self.assertTrue(any("calibration coupon" in warning for warning in checks["warnings"]))
                     self.assertEqual(screw_count, len(checks["screw_engagement"]))

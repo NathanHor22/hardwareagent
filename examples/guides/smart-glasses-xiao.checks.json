@@ -120,13 +120,6 @@
       "label": "ESTIMATED",
       "why": "Nominal 4.5 g from Adafruit PID 326 Technical Details, https://www.adafruit.com/product/326 . Allow for the fitted header and lead share separately. The fitted display has not been weighed."
     },
-    "optics_and_tape": {
-      "min": 3,
-      "max": 12,
-      "unit": "g",
-      "label": "ESTIMATED",
-      "why": "Trial allowance for the specified OptoSigma and Knight parts with tape and measured shims. Weigh the kit."
-    },
     "hardware_and_leads": {
       "min": 7,
       "max": 18,
@@ -144,7 +137,7 @@
           "basis": "display_mass"
         },
         {
-          "basis": "optics_and_tape"
+          "basis": "optics_stock"
         },
         {
           "basis": "hardware_and_leads"
@@ -251,6 +244,30 @@
           "operands": [
             {
               "volume_of": "mount-splitter-holder"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-lens-cap"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "screwless-plate-gate"
             },
             {
               "basis": "density"
@@ -395,6 +412,13 @@
           ]
         }
       ]
+    },
+    "optics_stock": {
+      "min": 3,
+      "max": 12,
+      "unit": "g",
+      "label": "ESTIMATED",
+      "why": "Estimated delivered lens and splitter together. Weigh both optics before hanging the rail."
     }
   },
   "runs": [
@@ -1437,6 +1461,187 @@
           },
           "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit.",
           "focus_mode": "adjustable"
+        }
+      }
+    },
+    {
+      "tool": "check_screw_engagement",
+      "args": {
+        "part": "lens-cap-screw-1",
+        "screw_length": {
+          "sheet": "unbrako-120870",
+          "path": "mechanical.length"
+        },
+        "stack": [
+          {
+            "measurement": "lens-cap:bearing_stack"
+          }
+        ],
+        "nut_thickness": {
+          "sheet": "accu-hpn-m3-a2",
+          "path": "mechanical.thickness"
+        },
+        "thread_start": {
+          "measurement": "lens-cap-screw-1:thread_start",
+          "what": "start of the complete threads from the under-head face of lens-cap-screw-1",
+          "tool": "depth gauge and mating nut"
+        },
+        "thread_end": {
+          "measurement": "lens-cap-screw-1:thread_end",
+          "what": "end of the complete threads from the under-head face of lens-cap-screw-1",
+          "tool": "depth gauge and mating nut"
+        },
+        "max_tip_mm": {
+          "measurement": "lens-cap-screw-1:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at lens-cap-screw-1 through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
+      }
+    },
+    {
+      "tool": "check_screw_engagement",
+      "args": {
+        "part": "lens-cap-screw-2",
+        "screw_length": {
+          "sheet": "unbrako-120870",
+          "path": "mechanical.length"
+        },
+        "stack": [
+          {
+            "measurement": "lens-cap:bearing_stack"
+          }
+        ],
+        "nut_thickness": {
+          "sheet": "accu-hpn-m3-a2",
+          "path": "mechanical.thickness"
+        },
+        "thread_start": {
+          "measurement": "lens-cap-screw-2:thread_start",
+          "what": "start of the complete threads from the under-head face of lens-cap-screw-2",
+          "tool": "depth gauge and mating nut"
+        },
+        "thread_end": {
+          "measurement": "lens-cap-screw-2:thread_end",
+          "what": "end of the complete threads from the under-head face of lens-cap-screw-2",
+          "tool": "depth gauge and mating nut"
+        },
+        "max_tip_mm": {
+          "measurement": "lens-cap-screw-2:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at lens-cap-screw-2 through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Estimated stand-in for a rim load midway between the two ears. Proof-test both ears with the dummy optic.",
+      "args": {
+        "check": "cantilever",
+        "part": "lens rim cap",
+        "inputs": {
+          "force": {
+            "value": 0.6,
+            "unit": "N",
+            "why": "Trial rim load",
+            "label": "ESTIMATED"
+          },
+          "length": {
+            "value": 23,
+            "unit": "mm",
+            "why": "From an ear to the far bearing arc",
+            "label": "ESTIMATED"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "value": 2.8,
+              "unit": "mm",
+              "why": "Printed lower radial section",
+              "label": "ESTIMATED"
+            },
+            "height": {
+              "value": 1.7,
+              "unit": "mm",
+              "why": "Printed lower axial section",
+              "label": "ESTIMATED"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Splitter end gate spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "XIAO cradle spring",
+        "inputs": {
+          "length": {
+            "part": "mount-xiao-left",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "mount-xiao-left",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "mount-xiao-left",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
         }
       }
     }

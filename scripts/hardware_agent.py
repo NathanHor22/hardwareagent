@@ -1756,6 +1756,7 @@ class HardwareAgent:
             recipes.update({(ident, feature): entries.get(feature, {})
                             for feature in dict.fromkeys([*recipe.get("fit_features", []), *entries])})
         recorded = {row["key"]: fits.measurement_contributor(row) for row in observations["measurements"]}
+        profile = fits.load_printer_profile(self._printer_dir(project))
         pending, evidence, reports, warnings, needs = [], [], [], [], {}
         for ident, feature in dict.fromkeys([*recipes, *declared]):
             label = f"{ident}/{feature}"
@@ -1789,6 +1790,10 @@ class HardwareAgent:
                     result = self._solve_fit(mating, row["kind"], play_limit, row.get("floor"), project)
                 elif result and play_limit != result.get("play_limit"):
                     result = self._limit_saved_fit(result, play_limit)
+                printer = fits._profile_feature(profile, result.get("printer_feature", ""))
+                if (row.get("calibrate_before_release") and printer and printer.get("unbiased_prototype")
+                        and result.get("tight_ok") is True and result.get("loose_ok") is False):
+                    calibration = "Measure the process coupon for this controlled opening and regenerate the print."
                 if not result:
                     pending.append(f"{label} needs solve_fit inputs.")
                 if not calibration and drawn is not None and result.get("feature_nominal") is not None:
@@ -2221,6 +2226,9 @@ class HardwareAgent:
                         if all(math.dist(axis, other) > 1e-7 for other in axes):
                             axes.append(axis)
                 results = geometry.escape_directions(held, stops, axes, guard, held_guard=held_guard)
+                for direction in results:
+                    if witness := direction["witness"]:
+                        witness["stop"] = against[witness.pop("stop_index")]
                 rows[ident] = {"verdict": "PASS" if all(x["blocked"] for x in results) else "FAIL",
                                "directions": results, "guard_mm": guard, "against": against, "label": "ESTIMATED"}
             except (KeyError, ArithmeticError, TypeError, ValueError) as exc:

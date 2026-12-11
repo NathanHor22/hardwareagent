@@ -17,13 +17,8 @@
    "model": "xiao-esp32s3",
    "position": [
     144,
-    5,
+    14,
     -70
-   ],
-   "rotation": [
-    180,
-    0,
-    0
    ]
   },
   {
@@ -171,18 +166,6 @@
     125,
     0,
     100
-   ]
-  },
-  {
-   "id": "tape",
-   "label": "Roll of removable optics edge tape",
-   "qty": 1,
-   "shape": "model",
-   "model": "optics-edge-tape",
-   "position": [
-    -45,
-    -1,
-    -85
    ]
   },
   {
@@ -469,6 +452,76 @@
     -60
    ],
    "model": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "lens-cap",
+   "label": "Two-screw lens rim cap",
+   "shape": "model",
+   "model": "mount-lens-cap"
+  },
+  {
+   "id": "plate-gate",
+   "label": "Splitter end gate",
+   "shape": "model",
+   "model": "screwless-plate-gate"
+  },
+  {
+   "id": "xiao-pocket",
+   "label": "Vented XIAO cradle",
+   "shape": "model",
+   "model": "mount-xiao-pocket",
+   "position": [
+    144,
+    14,
+    -70
+   ]
+  },
+  {
+   "id": "xiao-left",
+   "label": "XIAO left edge tab",
+   "shape": "model",
+   "model": "mount-xiao-left"
+  },
+  {
+   "id": "xiao-right",
+   "label": "XIAO right edge tab",
+   "shape": "model",
+   "model": "mount-xiao-right"
+  },
+  {
+   "id": "lens-cap-screw-1",
+   "label": "M3 × 12 lens cap screw",
+   "shape": "model",
+   "model": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-1",
+   "label": "M3 lens cap nut",
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "lens-cap-screw-2",
+   "label": "M3 × 12 lens cap screw",
+   "shape": "model",
+   "model": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-2",
+   "label": "M3 lens cap nut",
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "coupon",
+   "model": "screwless-coupon",
+   "shape": "model",
+   "label": "Locking joint proof coupon",
+   "position": [
+    0,
+    2,
+    0
+   ]
   }
  ],
  "steps": [
@@ -476,7 +529,11 @@
    "title": "Print and measure the calibration piece",
    "do": [
     "Print the Sunday calibration coupon in the same material and settings as the mount.",
-    "Measure the marked holes, slots and bars after cooling. Enter the repeated readings in the project printer profile."
+    "Measure the marked holes, slots and bars after cooling. Enter the repeated readings in the project printer profile.",
+    "Print the locking joint coupon and try the splitter and cradle tabs. Check each hook returns after release."
+   ],
+   "add": [
+    "coupon"
    ]
   },
   {
@@ -487,6 +544,9 @@
     "Measure lens:rim_thickness and lens:rim_bearing_height at the lip before printing.",
     "Lay out the rail feet at full size. Mark the focus travel and measure across the outer edges of the end screws at their farthest positions.",
     "Open Checks for the complete list of measurements, instruments and record keys."
+   ],
+   "remove": [
+    "coupon"
    ]
   },
   {
@@ -761,6 +821,107 @@
      "at": "xiao:GND",
      "text": "GND",
      "color": "black"
+    }
+   ]
+  },
+  {
+   "title": "Set the wired XIAO in its cradle",
+   "add": [
+    "xiao-pocket"
+   ],
+   "mates": [
+    {
+     "part": "xiao",
+     "port": "bottom",
+     "to": "xiao-pocket:board",
+     "offset": 0
+    }
+   ],
+   "do": [
+    "Lower the board so the two header rows enter the open wells.",
+    "The four corner pads support the board. Keep the wire ends above the cradle floor."
+   ],
+   "insert_dir": {
+    "xiao": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "insert_travel": {
+    "xiao": 13
+   },
+   "wrong": [
+    {
+     "part": "xiao",
+     "rotation": [
+      0,
+      180,
+      0
+     ],
+     "offset": [
+      0,
+      13,
+      0
+     ],
+     "text": "The USB port faces the open end."
+    }
+   ]
+  },
+  {
+   "title": "Lock the XIAO corner tabs",
+   "add": [
+    "xiao-left",
+    "xiao-right"
+   ],
+   "mates": [
+    {
+     "part": "xiao-left",
+     "port": "slide",
+     "to": "xiao-pocket:tab_left",
+     "fit": "inside"
+    },
+    {
+     "part": "xiao-right",
+     "port": "slide",
+     "to": "xiao-pocket:tab_right",
+     "fit": "inside"
+    }
+   ],
+   "insert_dir": {
+    "xiao-left": [
+     1,
+     0,
+     0
+    ],
+    "xiao-right": [
+     1,
+     0,
+     0
+    ]
+   },
+   "insert_travel": {
+    "xiao-left": 5,
+    "xiao-right": 5
+   },
+   "do": [
+    "Flex the two outer hooks away from the cradle. Insert the tabs over the bare board edges and let both hooks return.",
+    "Fit edge pads and check less than 0.12 mm of board travel. Flex the hooks outward to undo the tabs."
+   ],
+   "wrong": [
+    {
+     "part": "xiao-left",
+     "rotation": [
+      0,
+      180,
+      0
+     ],
+     "offset": [
+      -10,
+      5,
+      0
+     ],
+     "text": "The hooks point toward the board edge."
     }
    ]
   },
@@ -1460,8 +1621,7 @@
   {
    "title": "Seat the curved lens",
    "add": [
-    "lens",
-    "tape"
+    "lens"
    ],
    "highlight": [
     "lens-ring"
@@ -1485,9 +1645,8 @@
     }
    ],
    "do": [
-    "Slide the lens in and centre it with equal soft shims at the rim. Keep the clear opening dry and clean.",
-    "Bridge the outside rim and ring with short strips of removable optics edge tape. Keep them out of the opening.",
-    "Fit a soft backing at the rim so the tape holds the lens against its fixed lip. Check that the lens stays still when you turn the mount."
+    "Slide the lens in by the rim and centre it with equal soft pads.",
+    "Keep the clear aperture clean. Check that the lens sits evenly against the fixed lip."
    ],
    "arrows": [
     {
@@ -1505,8 +1664,108 @@
      "icon": "eye",
      "expect": "The rim stays against the lip when the rail tilts"
     }
+   ]
+  },
+  {
+   "title": "Fasten the lens rim cap",
+   "add": [
+    "lens-cap"
    ],
-   "more": "The lip stops travel in one direction. Check that the tape is suitable for the actual optic and does not lift or leave adhesive on its coated or clear area. Handle the assembly over a padded bench."
+   "mates": [
+    {
+     "part": "lens-cap",
+     "port": "lock",
+     "to": "lens-ring:lock"
+    }
+   ],
+   "do": [
+    "Fit the soft rim backing and seat the cap flat on both ears."
+   ],
+   "wrong": [
+    {
+     "part": "lens-cap",
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "offset": [
+      -10,
+      2,
+      0
+     ],
+     "text": "The cap goes flat against both ears."
+    }
+   ],
+   "insert_dir": {
+    "lens-cap": [
+     1,
+     0,
+     0
+    ]
+   },
+   "insert_travel": {
+    "lens-cap": 12
+   }
+  },
+  {
+   "title": "Lock the lens cap with both screws",
+   "add": [
+    "lens-cap-screw-1",
+    "lens-cap-nut-1",
+    "lens-cap-screw-2",
+    "lens-cap-nut-2"
+   ],
+   "mates": [
+    {
+     "part": "lens-cap-screw-1",
+     "port": "under_head",
+     "to": "lens-cap:cap_screw_1",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-1",
+     "port": "bore_top",
+     "to": "lens-ring:cap_nut_1",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-1",
+     "port": "bore_bottom",
+     "to": "lens-cap-screw-1:tip_inward",
+     "fit": "inside",
+     "offset_range": [
+      0,
+      6
+     ]
+    },
+    {
+     "part": "lens-cap-screw-2",
+     "port": "under_head",
+     "to": "lens-cap:cap_screw_2",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-2",
+     "port": "bore_top",
+     "to": "lens-ring:cap_nut_2",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-2",
+     "port": "bore_bottom",
+     "to": "lens-cap-screw-2:tip_inward",
+     "fit": "inside",
+     "offset_range": [
+      0,
+      6
+     ]
+    }
+   ],
+   "do": [
+    "Gauge the chamfers. Start both screws and nuts by hand. Snug the cap on the ears.",
+    "Loosen both screws to release the cap."
+   ]
   },
   {
    "title": "Fasten the angled plate holder",
@@ -1606,7 +1865,7 @@
    }
   },
   {
-   "title": "Slide the reflecting plate into its jaws",
+   "title": "Slide the splitter into its edge channels",
    "add": [
     "splitter"
    ],
@@ -1633,9 +1892,8 @@
     }
    ],
    "do": [
-    "Identify the coated face and put it toward the lens.",
-    "Slide the plate down into the shallow jaws. Cut soft edge shims to take up the measured gap on both faces.",
-    "Bridge the edges to the holder with removable tape. Keep the clear face dry and uncovered."
+    "Point the S1 coating toward the lens. Slide the plate by its edges into both channels.",
+    "Fit soft pads outside the marked clear area. Leave the coating dry and uncovered."
    ],
    "arrows": [
     {
@@ -1660,6 +1918,51 @@
      0,
      -1,
      0
+    ]
+   }
+  },
+  {
+   "title": "Close the splitter end gate",
+   "add": [
+    "plate-gate"
+   ],
+   "mates": [
+    {
+     "part": "plate-gate",
+     "port": "slide",
+     "to": "plate-holder:gate",
+     "fit": "inside",
+     "twist": 180
+    }
+   ],
+   "insert_travel": {
+    "plate-gate": 40
+   },
+   "do": [
+    "Flex the long outer spring away from the channel. Slide the bar across the open ends and release the hook.",
+    "Fit soft edge pads. Flex the spring again and slide the gate out to undo."
+   ],
+   "wrong": [
+    {
+     "part": "plate-gate",
+     "rotation": [
+      0,
+      180,
+      0
+     ],
+     "offset": [
+      10,
+      -8,
+      -10
+     ],
+     "text": "Keep the thumb grip outside the channels."
+    }
+   ],
+   "insert_dir": {
+    "plate-gate": [
+     0.70710678,
+     0,
+     0.70710678
     ]
    }
   },
@@ -1885,9 +2188,6 @@
     "splitter",
     "lens",
     "glasses"
-   ],
-   "remove": [
-    "tape"
    ],
    "camera": [
     170,
@@ -2182,161 +2482,6 @@
     ],
     "url": null,
     "sha256": "9839e4379e57599a65fb399f3216abbc7dec3dedcddb55e231d9317cbd802c0c"
-   },
-   "textures": {},
-   "orientation": {}
-  },
-  "optics-edge-tape": {
-   "schema": "sunday.part-recipe/v1",
-   "id": "optics-edge-tape",
-   "label": "Optics edge tape",
-   "family": "tape",
-   "lod": 1,
-   "pieces": [
-    {
-     "t": "extrude",
-     "mat": "plastic_white",
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "rot": [
-      -90,
-      0,
-      0
-     ],
-     "outline": [
-      [
-       -5,
-       -2
-      ],
-      [
-       5,
-       -2
-      ],
-      [
-       5,
-       2
-      ],
-      [
-       -5,
-       2
-      ]
-     ],
-     "holes": [],
-     "circles": [],
-     "depth": 1
-    }
-   ],
-   "ports": {
-    "top": {
-     "at": [
-      0,
-      1,
-      0
-     ],
-     "dir": [
-      0,
-      1,
-      0
-     ],
-     "kind": "face",
-     "label": "top"
-    },
-    "bottom": {
-     "at": [
-      0,
-      0,
-      0
-     ],
-     "dir": [
-      0,
-      -1,
-      0
-     ],
-     "kind": "face",
-     "label": "bottom"
-    },
-    "left": {
-     "at": [
-      -5,
-      0.5,
-      0
-     ],
-     "dir": [
-      -1,
-      0,
-      0
-     ],
-     "kind": "face",
-     "label": "left"
-    },
-    "right": {
-     "at": [
-      5,
-      0.5,
-      0
-     ],
-     "dir": [
-      1,
-      0,
-      0
-     ],
-     "kind": "face",
-     "label": "right"
-    },
-    "front": {
-     "at": [
-      0,
-      0.5,
-      -2
-     ],
-     "dir": [
-      0,
-      0,
-      -1
-     ],
-     "kind": "face",
-     "label": "front"
-    },
-    "back": {
-     "at": [
-      0,
-      0.5,
-      2
-     ],
-     "dir": [
-      0,
-      0,
-      1
-     ],
-     "kind": "face",
-     "label": "back"
-    }
-   },
-   "bbox": {
-    "min": [
-     -5,
-     0,
-     -2
-    ],
-    "max": [
-     5,
-     1,
-     2
-    ]
-   },
-   "printable": false,
-   "provenance": {
-    "type": "generated",
-    "licence": "MIT",
-    "attribution": "Sunday",
-    "approximate": [
-     "Illustrative strip from the roll. Use tape compatible with the rim and the optic coating."
-    ],
-    "url": null,
-    "sha256": "ceb91f7ccac844199aea023b7c642f4c12bab76a44a6db117b34144a0b57176c"
    },
    "textures": {},
    "orientation": {}
@@ -3605,21 +3750,51 @@
   },
   {
    "name": "Tensility USB-C plug and overmould",
-   "start": [
-    188.40099999999998,
-    3.42,
-    -70.0
-   ],
+   "start": {
+    "port": "xiao:usb_c",
+    "offset_mm": 34
+   },
    "end": "xiao:usb_c",
    "size": [
     12.5,
     7.5
    ],
    "steps": [
-    8
+    10
    ],
    "ignore": [
     "usb"
+   ]
+  },
+  {
+   "name": "Hex key for lens cap screw 1",
+   "start": {
+    "port": "lens-cap-screw-1:head",
+    "offset_mm": 12
+   },
+   "end": "lens-cap-screw-1:head",
+   "radius": 1.5634
+  },
+  {
+   "name": "Hex key for lens cap screw 2",
+   "start": {
+    "port": "lens-cap-screw-2:head",
+    "offset_mm": 12
+   },
+   "end": "lens-cap-screw-2:head",
+   "radius": 1.5634
+  },
+  {
+   "name": "Splitter gate fingers",
+   "start": {
+    "port": "plate-gate:thumb",
+    "offset_mm": 18
+   },
+   "end": "plate-gate:thumb",
+   "radius": 2.3,
+   "end_radius": 1.35,
+   "ignore": [
+    "plate-gate"
    ]
   }
  ],
@@ -3753,13 +3928,6 @@
    "qty": 1,
    "gate": "none",
    "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
-  },
-  {
-   "id": "tape",
-   "part": "Roll of removable optics edge tape",
-   "qty": 1,
-   "gate": "none",
-   "gate_reason": "A removable edge bridge selected by trial on the delivered parts. It supplies no fit dimension or load rating."
   },
   {
    "id": "screen-screws",
@@ -3954,6 +4122,73 @@
    "part": "Removable backing and edge shim stock",
    "gate": "none",
    "gate_reason": "Cut to the delivered joint gaps and check the grip on dummy optics and the unloaded frame. No stock shim dimension is assumed."
+  },
+  {
+   "id": "lens-cap",
+   "part": "Two-screw lens rim cap",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "plate-gate",
+   "part": "Splitter end gate",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "xiao-pocket",
+   "part": "Vented XIAO cradle",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "xiao-left",
+   "part": "XIAO left edge tab",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "xiao-right",
+   "part": "XIAO right edge tab",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "lens-cap-screw-1",
+   "part": "M3 × 12 lens cap screw",
+   "qty": 1,
+   "sheet": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-1",
+   "part": "M3 lens cap nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "lens-cap-screw-2",
+   "part": "M3 × 12 lens cap screw",
+   "qty": 1,
+   "sheet": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-2",
+   "part": "M3 lens cap nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "coupon",
+   "part": "Locking joint proof coupon",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "edge-pads",
+   "part": "Soft rim, glass-edge and board pads",
+   "qty": 1,
+   "gate": "none",
+   "gate_reason": "Trim pads to take up the measured free play. The printed shoulders carry the retention loads."
   }
  ],
  "screw_engagement": [
@@ -4402,6 +4637,70 @@
     "tool": "depth gauge",
     "reserve_mm": 0.2
    }
+  },
+  {
+   "part": "lens-cap-screw-1",
+   "screw_length": {
+    "sheet": "unbrako-120870",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "lens-cap:bearing_stack"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "lens-cap-screw-1:thread_start",
+    "what": "start of the complete threads from the under-head face of lens-cap-screw-1",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "lens-cap-screw-1:thread_end",
+    "what": "end of the complete threads from the under-head face of lens-cap-screw-1",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "lens-cap-screw-1:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at lens-cap-screw-1 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "lens-cap-screw-2",
+   "screw_length": {
+    "sheet": "unbrako-120870",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "lens-cap:bearing_stack"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "lens-cap-screw-2:thread_start",
+    "what": "start of the complete threads from the under-head face of lens-cap-screw-2",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "lens-cap-screw-2:thread_end",
+    "what": "end of the complete threads from the under-head face of lens-cap-screw-2",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "lens-cap-screw-2:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at lens-cap-screw-2 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
   }
  ],
  "measurement_needs": [
@@ -4429,6 +4728,31 @@
    "key": "oled:flex_width",
    "what": "greatest folded flex width at the intended exit",
    "tool": "calipers"
+  },
+  {
+   "key": "lens-cap:bearing_stack",
+   "what": "Measure screw bearing face to nut bearing land across both ears. The complete M2 thread and tip reserve set the allowed stack.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "xiao:bare_pcb_thickness",
+   "what": "Measure the bare XIAO edge used by the cradle tabs.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "xiao:locked_length_play",
+   "what": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "xiao:locked_width_play",
+   "what": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "lens-cap:head_relief",
+   "what": "smallest and largest finished chamfer mouth on the cap ears",
+   "tool": "3.60 mm transition gauge and calipers"
   }
  ],
  "fits": [
@@ -4487,7 +4811,8 @@
    "play_limit_basis": "ESTIMATED. The nut minimum across flats is 3.82 mm. A 1.886 mm shank and 1.3 mm total gap allow a 3.186 mm bore. Centre the hardware within 0.15 mm to leave about 0.167 mm minimum bearing on the narrow side of each flat. The heads bear on the PCB. Start all screws loosely, centre them and align the lit window before fastening.",
    "finished_measurements": {
     "size": "screen-holder:mounting_bore"
-   }
+   },
+   "calibrate_before_release": true
   },
   {
    "part": "screen-holder",
@@ -4498,7 +4823,7 @@
   {
    "part": "lens-ring",
    "feature": "lens seat diameter",
-   "play_limit": 1.5,
+   "play_limit": 1.65,
    "play_limit_basis": "Raw entry clearance is taken up by opposed rim pads. Use the alignment gauges after locking. The optics gate retraces the fitted decentre at the bounded registration limits.",
    "finished_measurements": {
     "size": "lens-ring:seat_bore"
@@ -4506,9 +4831,9 @@
   },
   {
    "part": "lens-ring",
-   "feature": "lens seat depth",
-   "play_limit": 1.6,
-   "play_limit_basis": "ESTIMATED. The 0.25 to 0.75 D focus band leaves about 0.32 mm one-sided axial setting error at the 2 m target. Preload the glass against the fixed lip using a fitted 0 to 1.6 mm soft backing at the rim, then focus. Verify residual motion below 0.08 mm with a depth gauge.",
+   "feature": "locked lens stop spacing",
+   "play_limit": 1.8,
+   "play_limit_basis": "Solve for twice the bounded face height at the retaining radius, then take up the free gap with soft edge pads. Locked motion must meet the optical inspection limits.",
    "finished_measurements": {
     "size": "lens-ring:seat_depth"
    }
@@ -4526,7 +4851,8 @@
    "play_limit_basis": "Seat the coating at the datum with opposed fitted pads. The optics gate checks the measured shift and tilt through the 10 mm comparator baseline.",
    "finished_measurements": {
     "size": "plate-holder:jaw_gap"
-   }
+   },
+   "calibrate_before_release": true
   },
   {
    "part": "plate-holder",
@@ -4535,7 +4861,8 @@
    "play_limit_basis": "ESTIMATED. A 1.5 mm diametral entry gap lets the M3 head shift at most 0.75 mm before tightening. At the 12 mm driver offset, even the swept 6.9 mm head envelope leaves over 7 mm to the coating centre. The head bears on the fixed shoulder.",
    "finished_measurements": {
     "size": "plate-holder:pocket"
-   }
+   },
+   "calibrate_before_release": true
   },
   {
    "part": "plate-holder",
@@ -4547,7 +4874,8 @@
    "part": "plate-holder",
    "feature": "through hole",
    "play_limit": 1.4,
-   "play_limit_basis": "ESTIMATED. The ISO 273 medium basis controls the CAD entry. For a 2.874 mm shank, a 1.4 mm full gap uses a 4.274 mm bore. With the head centred within 0.25 mm, the 5.32 mm minimum head retains at least 0.27 mm radial bearing on the narrow side. Check the head seats squarely before tightening."
+   "play_limit_basis": "ESTIMATED. The ISO 273 medium basis controls the CAD entry. For a 2.874 mm shank, a 1.4 mm full gap uses a 4.274 mm bore. With the head centred within 0.25 mm, the 5.32 mm minimum head retains at least 0.27 mm radial bearing on the narrow side. Check the head seats squarely before tightening.",
+   "calibrate_before_release": true
   },
   {
    "part": "clamp",
@@ -4571,7 +4899,8 @@
    "play_limit_basis": "ESTIMATED. Allow a removable fitted anti-turn shim up to 0.75 mm per flat. Hold the nut against opposing flats with that shim or a driver while starting the screw. The hex pocket alone can allow rotation at the default loose bound.",
    "finished_measurements": {
     "size": "clamp:nut_pocket"
-   }
+   },
+   "calibrate_before_release": true
   },
   {
    "part": "clamp",
@@ -4600,7 +4929,178 @@
   {
    "part": "plate-holder",
    "feature": "under-head transition relief",
-   "play_limit_basis": "Use the 3.60 mm ISO 4762 da maximum as a gauge. Leave a 0.30 mm flat bearing ring per side under the 5.32 mm minimum M3 head."
+   "play_limit_basis": "Use the 3.60 mm ISO 4762 da maximum as a gauge. Leave a 0.30 mm flat bearing ring per side under the 5.32 mm minimum M3 head.",
+   "calibrate_before_release": true
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon splitter thickness",
+   "calibrate_before_release": true,
+   "play_limit_basis": "Same as the production splitter throat. Fit at most 0.9 mm of soft material on each non-optical side of the trial plate."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "lens seat depth",
+   "play_limit_basis": "Use the bore depth as the fixed-lip datum. The separately checked hard stop spacing controls free play between the cap and the lip."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "retainer screw bore",
+   "play_limit_basis": "With a 5.32 mm minimum M3 head and 4.374 mm maximum entry bore, centring within 0.20 mm leaves more than 0.27 mm of radial bearing."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "clear aperture opening",
+   "play_limit_basis": "Allow 1.60 mm full clearance on the 90% clear diameter. The resulting maximum opening keeps material over the minimum glass rim. Confirm the pad centres the lens and check the swept overlap."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter edge span",
+   "play_limit_basis": "The 2.85 mm rear lips and the three front lands overlap the plate edges. Deduct the full side play and print allowance from the mesh section. Fit edge pads and gauge the locked optical alignment."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter end capture",
+   "play_limit_basis": "ESTIMATED. Seat the plate at the hard end and use up to 2.0 mm of fitted backing at the gate. A 2.0 mm free gap would defeat the optical alignment. Confirm the fitted plate stays on the hard end when inverted."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter gate rail width",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter gate rail height",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "lens-cap",
+   "feature": "retainer screw bore",
+   "play_limit_basis": "With a 5.32 mm minimum M3 head and 4.374 mm maximum entry bore, centring within 0.20 mm leaves more than 0.27 mm of radial bearing."
+  },
+  {
+   "part": "lens-cap",
+   "feature": "clear aperture opening",
+   "play_limit_basis": "Allow 1.60 mm full clearance on the 90% clear diameter. The resulting maximum opening keeps material over the minimum glass rim. Confirm the pad centres the lens and check the swept overlap."
+  },
+  {
+   "part": "plate-gate",
+   "feature": "splitter gate counterpart rail width",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "plate-gate",
+   "feature": "splitter gate counterpart rail height",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO side pocket",
+   "play_limit_basis": "ESTIMATED. Use the removable clips with thin fitted edge pads to centre the board. Limit free entry gap to 1.6 mm so a centred board shifts at most 0.8 mm per side before compression. Verify USB alignment and no strain at the mounted plug."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO end pocket",
+   "play_limit_basis": "ESTIMATED. Hold the board at its hard rear stop with the edge clips. Allow 1.7 mm along the open entry face and route slack so the cable is not the end stop. Try the published 15 mm straight USB approach."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO tab clearance",
+   "play_limit_basis": "ESTIMATED. Use fitted pads up to 1.6 mm at the bare edges so the removable tabs seat the board on all four supports. Verify the board stays put when the plug is pulled."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO edge clip counterpart opening",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO tab track height",
+   "play_limit_basis": "The 2.45 mm tab needs entry clearance and headroom for pad adjustment. At the loose end the track roof and the recess retain the tab. Gauge locked board motion separately."
+  },
+  {
+   "part": "xiao-left",
+   "feature": "edge clip counterpart opening",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "xiao-right",
+   "feature": "edge clip counterpart opening",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "coupon",
+   "feature": "tapered keyway height",
+   "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
+  },
+  {
+   "part": "coupon",
+   "feature": "keyway width",
+   "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+  },
+  {
+   "part": "coupon",
+   "feature": "mortise width",
+   "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges."
+  },
+  {
+   "part": "coupon",
+   "feature": "dovetail flank-normal gap",
+   "play_limit_basis": "ESTIMATED. On a 0.8 rise/run flank, 2.4 mm full normal float projects to 1.54 mm sideways to one edge. Verify that the independent bearing-overlap check still leaves lip capture. A loaded gib takes up lateral shift at the locked setting."
+  },
+  {
+   "part": "coupon",
+   "feature": "dovetail cavity height",
+   "play_limit_basis": "ESTIMATED. A fitted backing up to 2.2 mm under the pressure point plus approximately 0.2 mm of keeper-limited ramp adjustment brings the carriage against the fixed dovetail flanks. With the wedge seated, the 2 m optical band leaves about 0.32 mm one-sided axial error. Limit measured lock drift to 0.08 mm."
+  },
+  {
+   "part": "coupon",
+   "feature": "bayonet skirt bore",
+   "play_limit_basis": "ESTIMATED. Positive capture uses the separate lug shelf and stop. Half a 2.9 mm clearance allows 1.45 mm radial float. Use three equal removable side shims and prove shelf overlap at every lug after seating the catch."
+  },
+  {
+   "part": "coupon",
+   "feature": "bayonet lug race bore",
+   "play_limit_basis": "The race permits turning. After turning, three fitted shims restrain the bezel skirt. Gauge radial travel and prove the shelf overlaps both lugs with the dummy optic inverted."
+  },
+  {
+   "part": "coupon",
+   "feature": "bayonet track axial gap",
+   "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon tab lane",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "coupon",
+   "feature": "splitter gate witness rail width",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "coupon",
+   "feature": "splitter gate witness rail height",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon keeper socket",
+   "play_limit_basis": "Use the 2.60 mm keeper blade in the trial socket. Check it clears during insertion and the hooked spring still takes hold of the cheek."
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon XIAO tab track",
+   "play_limit_basis": "Trial the 2.45 mm tab through the available gap. Its return hook must drop behind the rigid shoulder after insertion."
+  },
+  {
+   "part": "lens-cap",
+   "feature": "cap head transition relief",
+   "calibrate_before_release": true,
+   "finished_measurements": {
+    "size": "lens-cap:head_relief"
+   },
+   "play_limit_basis": "Clear the ISO 4762 3.60 mm maximum transition. Keep 0.30 mm of flat bearing on each side beneath the minimum M3 screw head."
   }
  ],
  "alternative_guide": {
@@ -4724,9 +5224,9 @@
    "max_mm": 2.5
   },
   "xiao:bare_pcb_thickness": {
-   "basis": "The support lands and two tab hooks are sized for a 1.6 mm bare edge with a 0.2 mm pad allowance.",
-   "min_mm": 1.4,
-   "max_mm": 1.8
+   "min_mm": 1.5,
+   "max_mm": 1.7,
+   "basis": "Measure the bare XIAO edge used by the cradle tabs."
   },
   "xiao:finished_hole_diameter": {
    "basis": "The solder connection must fit the plated through hole and leave copper around the header footprint.",
@@ -4877,13 +5377,29 @@
    "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
    "min_mm": 0,
    "max_mm": 0.016
+  },
+  "lens-cap:bearing_stack": {
+   "min_mm": 6.6,
+   "max_mm": 7.9,
+   "basis": "Measure screw bearing face to nut bearing land across both ears. The complete M2 thread and tip reserve set the allowed stack."
+  },
+  "xiao:locked_length_play": {
+   "min_mm": 0.005,
+   "max_mm": 0.12,
+   "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
+  },
+  "xiao:locked_width_play": {
+   "min_mm": 0.005,
+   "max_mm": 0.12,
+   "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
   }
  },
  "retention": [
   {
    "part": "lens",
    "against": [
-    "lens-ring"
+    "lens-ring",
+    "lens-cap"
    ],
    "stock_min_scale": [
     0.996,
@@ -4900,14 +5416,15 @@
   {
    "part": "splitter",
    "against": [
-    "plate-holder"
+    "plate-holder",
+    "plate-gate"
    ],
    "stock_min_scale": [
     0.976,
     0.98,
     0.917
    ],
-   "frame": "plate-holder",
+   "frame": "splitter",
    "installed_play_mm": [
     0.025,
     0.025,
@@ -4941,11 +5458,49 @@
   },
   {
    "part": "xiao",
-   "against": [],
+   "against": [
+    "xiao-pocket",
+    "xiao-left",
+    "xiao-right"
+   ],
    "stock_min_scale": [
     0.995,
     0.96,
     0.994
+   ],
+   "installed_play_mm": [
+    0.12,
+    0,
+    0.12
+   ]
+  },
+  {
+   "part": "lens-cap",
+   "against": [
+    "lens-ring",
+    "lens-cap-screw-1",
+    "lens-cap-screw-2"
+   ]
+  },
+  {
+   "part": "plate-gate",
+   "against": [
+    "plate-holder"
+   ],
+   "frame": "splitter"
+  },
+  {
+   "part": "xiao-left",
+   "against": [
+    "xiao-pocket",
+    "xiao"
+   ]
+  },
+  {
+   "part": "xiao-right",
+   "against": [
+    "xiao-pocket",
+    "xiao"
    ]
   }
  ]

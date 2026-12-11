@@ -55,6 +55,13 @@ def display_rays(report, sampling):
 
 
 class FocusTests(unittest.TestCase):
+    def test_pupil_samples_do_not_move_the_emitting_field(self):
+        report = check_display_path(bench_fixture())
+        rays = display_rays(report, "pupil_target")
+        self.assertTrue(rays)
+        for ray in rays:
+            self.assertEqual(ray["field_mm"], ray["points_mm"][0][:2])
+
     def test_object_at_focus(self):
         r = check_display_path(thin_fixture())
         s = r["results"]

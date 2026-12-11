@@ -8,7 +8,7 @@ epsilon. The default maximum sag for generated circular chords is 0.02 mm.
 from bisect import bisect_right
 from functools import cached_property
 from heapq import heappop, heappush
-from itertools import count
+from itertools import chain, count
 import math
 from typing import NamedTuple
 
@@ -615,6 +615,8 @@ def material_intervals(mesh, start, end):
     travel = math.hypot(*direction)
     spans = []
     for shell in mesh.shells:
+        if _box_interval((start, start), shell.bounds, direction, 1.) is None:
+            continue
         hits = sorted(_segment_hits(shell.tree, start, direction))
         previous = 0.
         inside = _inside(shell, start)
@@ -640,6 +642,7 @@ def escape_directions(held, stops, directions, guard, *, held_guard=None, travel
     """
     held_guard = guard if held_guard is None else held_guard
     probes = []
+    edge_probes = []
     for shell in held.shells:
         faces = (shell.local or shell).vertices
         # A retained interior witness is sufficient. Uniformly sample large
@@ -647,11 +650,15 @@ def escape_directions(held, stops, directions, guard, *, held_guard=None, travel
         step = max(1, math.ceil(len(faces) / 128))
         for points in faces[::step]:
             normal = _Triangle(points).normal
-            centre = tuple(math.fsum(axis) / 3 for axis in zip(*points))
-            point = _step_inward(centre, normal, held_guard)
-            if shell.local:
-                point = _add(shell.pose[0], _rotate(shell.pose[1], point))
-            probes.append((point, shell))
+            for weights, candidates in (((1/3, 1/3, 1/3), probes),
+                                        ((.7, .15, .15), edge_probes),
+                                        ((.15, .7, .15), edge_probes),
+                                        ((.15, .15, .7), edge_probes)):
+                sample = tuple(math.fsum(w * v for w, v in zip(weights, axis)) for axis in zip(*points))
+                point = _step_inward(sample, normal, held_guard)
+                if shell.local:
+                    point = _add(shell.pose[0], _rotate(shell.pose[1], point))
+                candidates.append((point, shell))
     if not travel:
         envelope = _join([held.bounds, *(stop.bounds for stop in stops)])
         travel = math.dist(*envelope) + 1
@@ -659,12 +666,18 @@ def escape_directions(held, stops, directions, guard, *, held_guard=None, travel
     for direction in directions:
         delta = _mul(direction, travel)
         witness = None
-        for start, held_shell in probes:
-            for stop in stops:
+        for start, held_shell in chain(probes, edge_probes):
+            for index, stop in enumerate(stops):
                 if _box_interval((start, start), stop.bounds, delta, 1.) is None:
                     continue
                 for first, last, shell in material_intervals(stop, start, _add(start, delta)):
+                    # At least one end is a boundary hit. Its distance is an
+                    # upper bound on the midpoint's interior clearance.
+                    if last - first <= 2 * guard and (first > EPS or last < travel - EPS):
+                        continue
                     point = _add(start, _mul(direction, (first + last) / 2))
+                    if any(min(value - lo, hi - value) <= guard for value, lo, hi in zip(point, *shell.bounds)):
+                        continue
                     margin = _point_shell(shell, point) - guard
                     if margin <= EPS:
                         continue
@@ -672,7 +685,8 @@ def escape_directions(held, stops, directions, guard, *, held_guard=None, travel
                     if key not in safe_probes:
                         safe_probes[key] = _inside(held_shell, start) and _point_shell(held_shell, start) > held_guard
                     if safe_probes[key]:
-                        witness = {"point": point, "margin_mm": margin, "travel_mm": (first + last) / 2}
+                        witness = {"point": point, "margin_mm": margin, "travel_mm": (first + last) / 2,
+                                   "stop_index": index}
                         break
                 if witness:
                     break

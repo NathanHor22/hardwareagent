@@ -210,12 +210,13 @@
       ]
     },
     {
-      "title": "Print and prove the five joints",
+      "title": "Print and prove the locking joints",
       "do": [
         "Print the small coupon and the removable test pieces in the stated orientations. Test the dummy optics and the saddle on a spare frame.",
         "Slide every gate and wedge. Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
         "Measure release force and permanent set after repeated cycles and warm dwell. Reject damaged or loose samples.",
-        "Prepare removable edge shims. Dry-fit the joints and check the keys, clips and stops with the widest gaps on the coupon."
+        "Prepare removable edge shims. Dry-fit the joints and check the keys, clips and stops with the widest gaps on the coupon.",
+        "Print the hooked keys and keeper with the coupon. Flex each to its travel mark. Check that each springs back and holds against both end stops."
       ],
       "add": [
         "coupon"
@@ -246,8 +247,9 @@
     {
       "title": "Fit the XIAO edge tabs",
       "do": [
-        "Slide the tabs onto the bare edge lands. Pull the tabs back to lift the board.",
-        "Centre the board against its rear stop and fit edge pads. Plug the USB-C end into the XIAO with the other end free. Check that the board stays put, then unplug the lead."
+        "Flex the two outer hooks away from the cradle. Insert the tabs over the bare board edges and let both hooks return.",
+        "Fit edge pads and check less than 0.12 mm of board travel. Flex the hooks outward to undo the tabs.",
+        "Plug in the XIAO end of the USB cable with the other end free. Check the board stays put and unplug the cable."
       ],
       "insert_dir": {
         "xiao-left": [
@@ -286,7 +288,8 @@
       "title": "Seat the two empty optical housings",
       "do": [
         "Support the two empty housings side by side. Hold them in a temporary jig so both tenons line up with the rail.",
-        "Lower the rail straight onto both tenons together until both shoulders touch. Keep them supported as you fit the keys."
+        "Lower the rail straight onto both tenons together until both shoulders touch. Keep them supported as you fit the keys.",
+        "Fit hard backing at the tenons if needed. Leave room for each key shoulder and spring to seat fully."
       ],
       "insert_dir": {
         "splitter-housing": [
@@ -331,7 +334,8 @@
     {
       "title": "Key the splitter housing",
       "do": [
-        "Feed the narrow tip across the slot. Pull the thumb end back to remove the key."
+        "Lift the long spring over the tenon. Slide the thin end through until the spring drops behind the far cheek.",
+        "Support the joint. Lift the spring and slide the key back to release."
       ],
       "insert_dir": {
         "splitter-key": [
@@ -341,7 +345,7 @@
         ]
       },
       "insert_travel": {
-        "splitter-key": 24
+        "splitter-key": 27
       },
       "add": [
         "splitter-key"
@@ -401,8 +405,8 @@
     {
       "title": "Close the splitter gate",
       "do": [
-        "Slide the gate across the open ends. Its spring tongue takes up end play. Squeeze the tongue and slide back to release.",
-        "Fit soft strips at the non-optical edges so the closed gate holds the plate at its fixed end without tilt."
+        "Flex the long outer spring away from the channel. Slide the bar across the open ends and release the hook.",
+        "Fit soft edge pads. Flex the spring again and slide the gate out to undo."
       ],
       "insert_dir": {
         "plate-gate": [
@@ -456,7 +460,8 @@
     {
       "title": "Key the lens housing",
       "do": [
-        "Lead with the narrow tip. Slide the key across the tenon until it seats, then pull the thumb end back to release."
+        "Lift the long spring over the tenon. Slide the thin end through until the spring drops behind the far cheek.",
+        "Support the joint. Lift the spring and slide the key back to release."
       ],
       "insert_dir": {
         "lens-key": [
@@ -466,7 +471,7 @@
         ]
       },
       "insert_travel": {
-        "lens-key": 24
+        "lens-key": 27
       },
       "add": [
         "lens-key"
@@ -570,7 +575,9 @@
     {
       "title": "Lock the bezel turn",
       "do": [
-        "Slide the short catch into the slot at the top of the ring. Its tooth blocks reverse rotation. Pull the catch before untwisting."
+        "Pull the spring tip out to the side and slide the catch into its slot. Let the hook return behind the shoulder.",
+        "Pull the spring tip sideways again before sliding the catch out and turning the bezel.",
+        "Gauge the full radial play with the three rim shims fitted."
       ],
       "add": [
         "bezel-catch"
@@ -591,8 +598,24 @@
         ]
       },
       "insert_travel": {
-        "bezel-catch": 9
-      }
+        "bezel-catch": 12
+      },
+      "wrong": [
+        {
+          "part": "bezel-catch",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            22,
+            3,
+            9
+          ],
+          "text": "The short tooth faces the bezel window."
+        }
+      ]
     },
     {
       "title": "Slide in the empty carriage",
@@ -652,8 +675,8 @@
     {
       "title": "Capture the OLED mounting ears",
       "do": [
-        "Slide each clip down its side guide. The tabs catch the bare PCB ears and stop outside the display glass. Squeeze each release and slide up to undo.",
-        "Use a soft pad at each ear if needed. The clips should hold the board on its four supports without pushing on the glass."
+        "Flex each long spring toward the outside. Slide its tab over the bare board ears and let the spring catch beneath the lower guide.",
+        "Pull each spring away from its guide and lift the tab before removing the OLED."
       ],
       "insert_dir": {
         "oled-left": [
@@ -693,9 +716,8 @@
     {
       "title": "Fit the focus wedge and keeper",
       "do": [
-        "Slide the narrow end of the wedge through the carriage. Insert the keeper through the exterior loop so the wedge can move without falling out.",
-        "Pull the keeper to remove the wedge during bench service.",
-        "If the wedge bottoms before it grips, fit a flat backing strip at the broad face. Refit the keeper and check the full lock and release travel."
+        "Slide the narrow end of the wedge through its carriage. Lift the keeper spring outboard and push the keeper through the loop.",
+        "Release the spring under the carriage cheek. Flex it outboard and lift the keeper to free the wedge."
       ],
       "insert_dir": {
         "focus-key": [
@@ -711,7 +733,7 @@
       },
       "insert_travel": {
         "focus-key": 29,
-        "focus-keeper": 8
+        "focus-keeper": 9
       },
       "add": [
         "focus-key",
@@ -745,6 +767,20 @@
             21
           ],
           "text": "The captive loop faces outward."
+        },
+        {
+          "part": "focus-keeper",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            6,
+            4,
+            16
+          ],
+          "text": "The spring faces outboard where you can reach it."
         }
       ]
     },
@@ -780,7 +816,8 @@
     {
       "title": "Close the temple gate",
       "do": [
-        "Slide the gate beneath the temple until its stop seats and the tip returns. Press the tip inwards and pull the tab back to undo."
+        "Hold the side spring out. Slide the gate beneath the temple until the flange seats, then release the spring.",
+        "Flex the spring sideways and slide the gate out to undo."
       ],
       "insert_dir": {
         "temple-gate": [
@@ -823,7 +860,7 @@
     {
       "title": "Seat the rail assembly",
       "do": [
-        "Carry the rail assembly to the frame from above. Lower its open mortise onto the saddle shoulder.",
+        "Lower the rail straight onto both saddle bearing lands.",
         "Support the rail and lift it to remove it after pulling the key."
       ],
       "insert_dir": {
@@ -847,7 +884,8 @@
     {
       "title": "Key the complete rail",
       "do": [
-        "Slide the thin tip through the outer slot. Pull the thumb end back while supporting the rail to release."
+        "Lift the long spring over the tenon. Slide the thin end through until the spring drops behind the far cheek.",
+        "Support the joint. Lift the spring and slide the key back to release."
       ],
       "add": [
         "arm-key"
@@ -868,7 +906,7 @@
         ]
       },
       "insert_travel": {
-        "arm-key": 24
+        "arm-key": 27
       },
       "wrong": [
         {
@@ -1414,11 +1452,10 @@
   "access": [
     {
       "name": "Lens key fingers",
-      "start": [
-        47.2,
-        51,
-        91
-      ],
+      "start": {
+        "port": "lens-key:thumb",
+        "offset_mm": 14
+      },
       "end": "lens-key:thumb",
       "radius": 3,
       "ignore": [
@@ -1427,11 +1464,10 @@
     },
     {
       "name": "Rail key fingers",
-      "start": [
-        110.2,
-        51,
-        105
-      ],
+      "start": {
+        "port": "arm-key:thumb",
+        "offset_mm": 14
+      },
       "end": "arm-key:thumb",
       "radius": 3,
       "ignore": [
@@ -1468,11 +1504,10 @@
     },
     {
       "name": "Splitter key fingers",
-      "start": [
-        35,
-        51.1,
-        95
-      ],
+      "start": {
+        "port": "splitter-key:thumb",
+        "offset_mm": 15
+      },
       "end": "splitter-key:thumb",
       "radius": 3,
       "ignore": [
@@ -1481,16 +1516,16 @@
     },
     {
       "name": "Splitter gate fingers",
-      "start": [
-        8,
-        6.8,
-        86
-      ],
+      "start": {
+        "port": "plate-gate:thumb",
+        "offset_mm": 18
+      },
       "end": "plate-gate:thumb",
-      "radius": 3,
+      "radius": 2.3,
       "ignore": [
         "plate-gate"
-      ]
+      ],
+      "end_radius": 1.35
     },
     {
       "name": "Temple gate underside grip",
@@ -1512,15 +1547,16 @@
     {
       "name": "Bezel catch fingers",
       "start": [
-        67,
-        38.9,
-        60
+        74.0,
+        37.7,
+        87.0
       ],
       "end": "bezel-catch:thumb",
-      "radius": 2.5,
+      "radius": 1.6,
       "ignore": [
         "bezel-catch"
-      ]
+      ],
+      "end_radius": 1.25
     }
   ],
   "measurement_needs": [
@@ -1558,6 +1594,21 @@
       "key": "xiao:bare_pcb_thickness",
       "what": "bare PCB edge away from copper and solder",
       "tool": "micrometer"
+    },
+    {
+      "key": "xiao:locked_length_play",
+      "what": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB.",
+      "tool": "depth gauge or calipers"
+    },
+    {
+      "key": "xiao:locked_width_play",
+      "what": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB.",
+      "tool": "depth gauge or calipers"
+    },
+    {
+      "key": "bezel:locked_radial_play",
+      "what": "full radial bezel travel with the catch and three rim shims fitted",
+      "tool": "dial comparator"
     }
   ],
   "alternative_guide": {
@@ -1569,7 +1620,8 @@
       "part": "rail",
       "feature": "mortise width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges."
+      "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges.",
+      "calibrate_before_release": true
     },
     {
       "part": "rail",
@@ -1581,19 +1633,20 @@
       "part": "coupon",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "coupon",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "coupon",
       "feature": "mortise width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges."
+      "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges.",
+      "calibrate_before_release": true
     },
     {
       "part": "coupon",
@@ -1617,19 +1670,21 @@
       "part": "coupon",
       "feature": "bayonet lug race bore",
       "play_limit": 3.0,
-      "play_limit_basis": "ESTIMATED. The race is for turning only. The loaded bezel rests on the fixed shelf. Use the skirt shims to hold radial motion below the nominal 0.63 mm lug overlap, then confirm capture under an inverted dummy-lens check."
+      "play_limit_basis": "The race permits turning. After turning, three fitted shims restrain the bezel skirt. Gauge radial travel and prove the shelf overlaps both lugs with the dummy optic inverted."
     },
     {
       "part": "coupon",
       "feature": "bayonet track axial gap",
       "play_limit": 2.3,
-      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound.",
+      "calibrate_before_release": true
     },
     {
       "part": "coupon",
       "feature": "coupon splitter thickness",
       "play_limit": 1.8,
-      "play_limit_basis": "Same as the production splitter throat. Fit at most 0.9 mm of soft material on each non-optical side of the trial plate."
+      "play_limit_basis": "Same as the production splitter throat. Fit at most 0.9 mm of soft material on each non-optical side of the trial plate.",
+      "calibrate_before_release": true
     },
     {
       "part": "coupon",
@@ -1653,7 +1708,8 @@
       "part": "lens-housing",
       "feature": "lens outside diameter",
       "play_limit": 1.5,
-      "play_limit_basis": "Raw entry clearance is taken up by opposed rim pads. Use the alignment gauges after locking. The optics gate retraces the fitted decentre at the bounded registration limits."
+      "play_limit_basis": "Raw entry clearance is taken up by opposed rim pads. Use the alignment gauges after locking. The optics gate retraces the fitted decentre at the bounded registration limits.",
+      "calibrate_before_release": true
     },
     {
       "part": "lens-housing",
@@ -1671,31 +1727,32 @@
       "part": "lens-housing",
       "feature": "bayonet lug race bore",
       "play_limit": 3.0,
-      "play_limit_basis": "ESTIMATED. The race is for turning only. The loaded bezel rests on the fixed shelf. Use the skirt shims to hold radial motion below the nominal 0.63 mm lug overlap, then confirm capture under an inverted dummy-lens check."
+      "play_limit_basis": "The race permits turning. After turning, three fitted shims restrain the bezel skirt. Gauge radial travel and prove the shelf overlaps both lugs with the dummy optic inverted."
     },
     {
       "part": "lens-housing",
       "feature": "bayonet track axial gap",
       "play_limit": 2.3,
-      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound.",
+      "calibrate_before_release": true
     },
     {
       "part": "lens-housing",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "lens-housing",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "lens-housing",
       "feature": "bezel catch channel width",
       "play_limit": 2.35,
-      "play_limit_basis": "ESTIMATED. The channel only guides the catch. At the 2.35 mm total gap use a fitted side strip if needed so the tooth engages its stop across the full 1.76 mm tooth width. Physically check anti-turn engagement."
+      "play_limit_basis": "Side clearance allows assembly. Use a fitted strip if needed so the 1.70 mm catch tooth fully crosses its stopping edge."
     },
     {
       "part": "lens-housing",
@@ -1713,25 +1770,27 @@
       "part": "bezel",
       "feature": "bayonet lug race bore",
       "play_limit": 3.0,
-      "play_limit_basis": "ESTIMATED. The race is for turning only. The loaded bezel rests on the fixed shelf. Use the skirt shims to hold radial motion below the nominal 0.63 mm lug overlap, then confirm capture under an inverted dummy-lens check."
+      "play_limit_basis": "The race permits turning. After turning, three fitted shims restrain the bezel skirt. Gauge radial travel and prove the shelf overlaps both lugs with the dummy optic inverted."
     },
     {
       "part": "bezel",
       "feature": "bayonet track axial gap",
       "play_limit": 2.3,
-      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound.",
+      "calibrate_before_release": true
     },
     {
       "part": "splitter-housing",
       "feature": "splitter edge span",
       "play_limit": 2.1,
-      "play_limit_basis": "ESTIMATED. The 2.05 mm lip projects past the plate edge. A 2.1 mm full gap and 0.35 mm lip print allowance leave 0.65 mm overlap for a centred plate. Verify retained overlap separately and use a fitted side shim to bring lateral error below the 0.7665 mm sampled optical margin."
+      "play_limit_basis": "The 2.85 mm rear lips and the three front lands overlap the plate edges. Deduct the full side play and print allowance from the mesh section. Fit edge pads and gauge the locked optical alignment."
     },
     {
       "part": "splitter-housing",
       "feature": "splitter channel thickness",
       "play_limit": 1.8,
-      "play_limit_basis": "Seat the coating at the datum with opposed fitted pads. The optics gate checks the measured shift and tilt through the 10 mm comparator baseline."
+      "play_limit_basis": "Seat the coating at the datum with opposed fitted pads. The optics gate checks the measured shift and tilt through the 10 mm comparator baseline.",
+      "calibrate_before_release": true
     },
     {
       "part": "splitter-housing",
@@ -1755,13 +1814,13 @@
       "part": "splitter-housing",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "splitter-housing",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "plate-gate",
@@ -1779,37 +1838,37 @@
       "part": "lens-key",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "lens-key",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "splitter-key",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "splitter-key",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "arm-key",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "arm-key",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "screen",
@@ -1935,13 +1994,13 @@
       "part": "saddle",
       "feature": "tapered keyway height",
       "play_limit": 2.4,
-      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+      "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
     },
     {
       "part": "saddle",
       "feature": "keyway width",
       "play_limit": 2.4,
-      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+      "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
     },
     {
       "part": "temple-gate",
@@ -1995,13 +2054,33 @@
       "part": "bezel-catch",
       "feature": "bezel catch width counterpart",
       "play_limit": 2.35,
-      "play_limit_basis": "ESTIMATED. This is the clearance of the associated female lane, which has a separate positive stop. Check that the matching cap or hook stays engaged at the loose bound."
+      "play_limit_basis": "Side clearance allows assembly. Use a fitted strip if needed so the 1.70 mm catch tooth fully crosses its stopping edge."
     },
     {
       "part": "bezel-catch",
       "feature": "bezel catch height counterpart",
       "play_limit": 2.35,
       "play_limit_basis": "ESTIMATED. This is the clearance of the associated female lane, which has a separate positive stop. Check that the matching cap or hook stays engaged at the loose bound."
+    },
+    {
+      "part": "coupon",
+      "feature": "coupon keeper socket",
+      "play_limit_basis": "Use the 2.60 mm keeper blade in the trial socket. Check it clears during insertion and the hooked spring still takes hold of the cheek."
+    },
+    {
+      "part": "coupon",
+      "feature": "coupon XIAO tab track",
+      "play_limit_basis": "Trial the 2.45 mm tab through the available gap. Its return hook must drop behind the rigid shoulder after insertion."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "locked lens stop spacing",
+      "play_limit_basis": "Twice the gauged face height sets the tight end. Pad the rim to the locked focus and alignment limits."
+    },
+    {
+      "part": "xiao-pocket",
+      "feature": "XIAO tab track height",
+      "play_limit_basis": "The 2.45 mm tab needs entry clearance and headroom for pad adjustment. At the loose end the track roof and the recess retain the tab. Gauge locked board motion separately."
     }
   ],
   "measurement_limits": {
@@ -2238,6 +2317,20 @@
       "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
       "min_mm": 0,
       "max_mm": 0.01
+    },
+    "xiao:locked_length_play": {
+      "min_mm": 0.005,
+      "max_mm": 0.12,
+      "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
+    },
+    "xiao:locked_width_play": {
+      "min_mm": 0.005,
+      "max_mm": 0.12,
+      "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
+    },
+    "bezel:locked_radial_play": {
+      "max_mm": 0.035,
+      "basis": "Bound the full radial shift of the locked skirt so the bayonet shelves remain behind both lugs."
     }
   },
   "retention": [
@@ -2270,7 +2363,7 @@
         0.98,
         0.917
       ],
-      "frame": "splitter-housing",
+      "frame": "splitter",
       "installed_play_mm": [
         0.013,
         0.013,
@@ -2308,15 +2401,10 @@
         0.96,
         0.994
       ],
-      "play_fits": [
-        [
-          "xiao-pocket",
-          "XIAO side pocket"
-        ],
-        [
-          "xiao-pocket",
-          "XIAO end pocket"
-        ]
+      "installed_play_mm": [
+        0.12,
+        0,
+        0.12
       ]
     },
     {
@@ -2329,6 +2417,11 @@
         1,
         1,
         1
+      ],
+      "installed_play_mm": [
+        0,
+        0.035,
+        0
       ]
     },
     {
@@ -2402,6 +2495,47 @@
         1,
         1,
         1
+      ]
+    },
+    {
+      "part": "plate-gate",
+      "against": [
+        "splitter-housing"
+      ],
+      "frame": "splitter"
+    },
+    {
+      "part": "xiao-left",
+      "against": [
+        "xiao-pocket",
+        "xiao"
+      ]
+    },
+    {
+      "part": "xiao-right",
+      "against": [
+        "xiao-pocket",
+        "xiao"
+      ]
+    },
+    {
+      "part": "temple-gate",
+      "against": [
+        "saddle"
+      ]
+    },
+    {
+      "part": "oled-left",
+      "against": [
+        "screen",
+        "oled"
+      ]
+    },
+    {
+      "part": "oled-right",
+      "against": [
+        "screen",
+        "oled"
       ]
     }
   ]
