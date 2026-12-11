@@ -109,7 +109,7 @@
     },
     {
       "path": "data/models.json",
-      "sha256": "a02a9e4f88e9c8bd54cc471a3d035549f5af52e2e1f4bf5d9b4a4043bff32d89",
+      "sha256": "a72e60f6bba19b0668009f9934b201d9b03b4bea8a71e69fd2e4ed58d4f83909",
       "bytes": 18683
     },
     {
@@ -359,8 +359,8 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "d1dc63e790b650a32a572067f39aecedcd9859d223a2a7ecef6164b7a40d1b31",
-      "bytes": 33231
+      "sha256": "919bb05f523476398079967d2c9c0129a853066584e06deb953c6a586263a6bc",
+      "bytes": 33854
     },
     {
       "path": "docs/design/capability-sheet.md",
@@ -404,8 +404,8 @@
     },
     {
       "path": "examples/guides/fixtures/smart-glasses-xiao.measurements.json",
-      "sha256": "c9966189403b5c7c9deb45dcece0595fe6a6dad9c0e647ddc67e5798f81316dd",
-      "bytes": 30035
+      "sha256": "09d41d76f8ee3dcd947e8d590d176ca0a88e3624b64febf87bdc18d16474de4a",
+      "bytes": 30305
     },
     {
       "path": "examples/guides/mini-fpv-3-inch-toothpick-embed.html",
@@ -434,8 +434,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao-screwless.json",
-      "sha256": "f7d2557bc63ee31d472093b830f2365bfb765252fb176478b4a97b227beff806",
-      "bytes": 81642
+      "sha256": "b21cc15b08d5cbd977bf7e7ff00048b4e0af63416fc5ee707b043f565ac70a22",
+      "bytes": 82170
     },
     {
       "path": "examples/guides/smart-glasses-xiao.checks.json",
@@ -444,8 +444,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao.json",
-      "sha256": "19788a70e261651f69f93b9741a85d0ab8dd3381eabc5f87be3662d9b3e4697c",
-      "bytes": 132316
+      "sha256": "8da7ead35c275c0925a3b2968ebe4957a498b9313665450a98b1f7a4c7fad9f8",
+      "bytes": 135859
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -674,8 +674,8 @@
     },
     {
       "path": "scripts/geometry.py",
-      "sha256": "ecb12f67b28e821638610afcb6c792ed7676ffad11510df82e9b3a659ce9b41b",
-      "bytes": 57412
+      "sha256": "4621a00caed0f7271c6009ce1a263c4e426097ed1afc54413f2fc9f6a89c7d75",
+      "bytes": 61500
     },
     {
       "path": "scripts/guide_viewer.js",
@@ -684,13 +684,13 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "22ca94661b25ffd538c1a0781cbcf3a4e4ee1f0535f6840815b44652440b3cca",
-      "bytes": 160701
+      "sha256": "c3962d33d37761e7dda3aa722b63739225ddb7a478f1e692779c6cc5d658f91b",
+      "bytes": 162759
     },
     {
       "path": "scripts/mates.py",
-      "sha256": "cb94c8a857ac6476cd1b2f242d60a3a8b02668410d48667968cbc8d4e7178861",
-      "bytes": 54957
+      "sha256": "ad145ef351bbd774f3c62086fe5657fa6435e376dd95402ee0e1803735b826ab",
+      "bytes": 56583
     },
     {
       "path": "scripts/mcp_server.py",
@@ -709,8 +709,8 @@
     },
     {
       "path": "scripts/parts3d.py",
-      "sha256": "fc79bb64099276a069eaa9577a718e5259ebec1d164a0beee5fd81dd10005199",
-      "bytes": 192464
+      "sha256": "847a452ff7e4a8226184b2c8f7430c0a3af8cc0d590dfb20be1e152e4489a3b1",
+      "bytes": 193493
     },
     {
       "path": "scripts/physics_ledger.py",
@@ -729,8 +729,8 @@
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "da91e0833be5eaa8416cafe9bdedfe25f16179e7ad75d679f05f7cc4c98982f3",
-      "bytes": 44598
+      "sha256": "32a5138f8d4b178c39b285683eb6fb3c8417ee0b3e421de508ea1479d75bb946",
+      "bytes": 46581
     },
     {
       "path": "scripts/stl_check.py",
@@ -804,8 +804,8 @@
     },
     {
       "path": "tests/test_audit_fixes.py",
-      "sha256": "376a614399f018be1064de9cd0229195d8b7d5a12c32752f697a5c48a239674d",
-      "bytes": 13191
+      "sha256": "32925fbd246035b33a1628ba3e12e1c19cd9d172c3c75e1c82e379577f0bade6",
+      "bytes": 22421
     },
     {
       "path": "tests/test_bench_session.py",

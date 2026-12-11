@@ -1376,6 +1376,19 @@
       "tool": "calipers",
       "date": "2026-12-11",
       "fixture": true
+    },
+    {
+      "key": "oled:header_strip_length",
+      "value_mm": 19.15,
+      "tool": "calipers",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        19.145,
+        19.155
+      ],
+      "date": "2026-12-11",
+      "fixture": true
     }
   ]
 }

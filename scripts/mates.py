@@ -520,6 +520,7 @@ class _Assembly:
         self.parents = {}
         self.wired = set()
         self.pin_wires = {}
+        self.routes = []
         if not isinstance(models, dict):
             self.issue("invalid_spec", None, None, "provide a model dictionary keyed by model reference.")
             models = {}
@@ -815,6 +816,19 @@ class _Assembly:
                 at, normal = _world_port(self.poses[part], self.ports[part][name])
                 wire[field] = {"at": list(at), "dir": list(normal)}
                 self.wired.add(part)
+            via = []
+            for point in wire.get("via", []):
+                ref = point.get("port") if isinstance(point, dict) else point
+                offset = point.get("offset_mm", 0) if isinstance(point, dict) else 0
+                end = self.endpoint(ref, number)
+                if end is None or not _number(offset):
+                    self.issue("invalid_spec", number, None, 'give each wire "via" point as "part:port" or {port, offset_mm}.')
+                    via = None
+                    break
+                via.append((end, offset))
+            if via is not None:
+                wire.pop("_route", None)
+                self.routes.append((wire, source, via, target))
             if audit:
                 for connection, other in {source: wire["to"], target: wire["from"]}.items():
                     part, name = connection
@@ -824,6 +838,19 @@ class _Assembly:
                         if previous is not None:
                             self.issue("port_reused", number, part, name, previous, other, pins)
                         self.pin_wires[connection] = other
+
+    def measure_routes(self, number):
+        """Record the longest routed length of each connected wire over the steps it stays connected."""
+        for wire, *ends in self.routes:
+            points = []
+            for (part, name), offset in [(ends[0], 0), *ends[1], (ends[2], 0)]:
+                if part not in self.visible and part not in ends[0] + ends[2]:
+                    continue  # Waypoints on parts not yet placed do not constrain the route.
+                at, normal = _world_port(self.poses[part], self.ports[part][name])
+                points.append(_add(at, _scale(normal, offset)))
+            length = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+            if length > wire.get("_route", {}).get("length_mm", -1):
+                wire["_route"] = {"length_mm": length, "step": number, "points": [list(p) for p in points]}
 
     def pins(self, part):
         return [name for name, port in self.ports[part].items() if port[2] == "pin"]
@@ -1135,6 +1162,7 @@ class _Assembly:
             self.added.update(added)
             self.visible.update(added)
             self.visible.difference_update(removed)
+            self.measure_routes(number)
             if audit:
                 self.issue("step_empty", number, None, step, added)
                 self.issue("step_too_big", number, None, step, added)

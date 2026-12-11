@@ -2235,6 +2235,28 @@ class HardwareAgent:
                 rows[ident] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
         return rows
 
+    def _review_wire_reach(self, spec, resolved, bom):
+        """Check each connected wire that names its cable against that cable's sheet length."""
+        sheets_by_id = {row.get("id"): row.get("sheet") for row in (bom or spec.get("bom") or []) if isinstance(row, dict)}
+        limits = spec.get("measurement_limits", {})
+        rows = {}
+        for number, step in enumerate(resolved.get("steps", []), 1):
+            for wire in step.get("connect", []) if isinstance(step, dict) else []:
+                if not isinstance(wire, dict) or not wire.get("cable"):
+                    continue
+                key = f"{wire.get('from')} to {wire.get('to')}"
+                cable = wire["cable"]
+                sheet = self.sheets.sheets.get(sheets_by_id.get(cable) or "")
+                route = wire.get("_route")
+                slack = limits.get(f"{cable}:routed_slack", {}).get("min_mm", 0)
+                if sheet is None or route is None:
+                    rows[key] = {"verdict": "FAIL", "label": "UNKNOWN", "step": number,
+                                 "detail": f"no sheet for cable {cable}" if sheet is None else "no solved route"}
+                    continue
+                row = part_sheets.wire_reach(route["length_mm"], slack, sheet.get("mechanical", {}).get("length_one_way"))
+                rows[key] = {**row, "step": route["step"], "cable": cable}
+        return rows
+
     def _build_findings(self, spec, resolved, models, project, bom):
         import mates
 
@@ -2258,6 +2280,9 @@ class HardwareAgent:
                 observed.update(verdict="FAIL", min_mm=travel, basis="Required stock travel from the optics sweep.")
         failed = [f"{key}: {row['minimum']:.3f} to {row['maximum']:.3f} mm. {row['basis']}"
                   for key, row in inspections.items() if row["verdict"] == "FAIL"]
+        wires = self._review_wire_reach(spec, resolved, bom)
+        failed += [f"Wire {key} is too short: {row['detail']} at step {row.get('step')}."
+                   for key, row in wires.items() if row["verdict"] == "FAIL"]
         if failed:
             fit_check = ("FAIL", " ".join([*failed, fit_check[1]]))
         audit_spec = spec
@@ -2280,6 +2305,11 @@ class HardwareAgent:
         for key, recipe in printable.items():
             try:
                 walls[key] = part_sheets.printable_wall(recipe, profile)
+                # One connected watertight body: a cut-off island prints in mid-air.
+                body = part_sheets.printable_body(recipe)
+                walls[key]["single_body"] = body
+                if body["verdict"] == "FAIL":
+                    walls[key] = {**walls[key], "verdict": "FAIL", "detail": f"split or open: {body['detail']}"}
             except ValueError as exc:
                 walls[key] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
         wall_status = "FAIL" if any(row["verdict"] == "FAIL" for row in walls.values()) else (
@@ -2288,7 +2318,7 @@ class HardwareAgent:
             f"{key}: {row.get('detail') or format(row['thickness_mm'], '.3f') + ' mm (minimum ' + format(row['minimum_mm'], '.3f') + ' mm)'}."
             for key, row in walls.items() if row["verdict"] != "PASS")
         findings = {"assembly": assembly, "print_clearance": clearance, "parts_gated": parts_check,
-                    "fits": fit_check, "min_wall": (wall_status, wall_detail or "Printable walls pass the mesh screen."),
+                    "fits": fit_check, "min_wall": (wall_status, wall_detail or "Printable walls pass the mesh screen and each part is one watertight body."),
                     "retention": ("FAIL", "Escape is possible or uncertified for " + ", ".join(escape) + ".") if escape
                     else ("PASS", "The declared parts have geometric stops in each checked direction."),
                     "screw_engagement": screw_check, "optics": optics_check}
@@ -2296,6 +2326,7 @@ class HardwareAgent:
                                                 screws=screw_rows, measurements=measurements, warnings=warnings,
                                                 bom_gates=bom_gates, physics=self.physics.guide_records(project))
         payload["min_wall"] = walls
+        payload["wire_reach"] = wires
         payload["measurement_inspections"] = inspections
         payload["retention"] = retention
         return findings, report, payload

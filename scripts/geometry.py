@@ -8,7 +8,7 @@ epsilon. The default maximum sag for generated circular chords is 0.02 mm.
 from bisect import bisect_right
 from functools import cached_property
 from heapq import heappop, heappush
-from itertools import chain, count
+from itertools import chain, combinations, count
 import math
 from typing import NamedTuple
 
@@ -1168,6 +1168,102 @@ def minimum_wall(mesh, extrusion_width, layer_height):
                 weakest = {"thickness_mm": distance, "minimum_mm": limit, "ratio": ratio,
                            "point": start, "normal": normal}
     return weakest
+
+
+def connected_bodies(mesh, weld=1e-4):
+    """Count connected bodies and open boundary length of a tessellated solid.
+
+    Triangles join when they share an edge, including an edge that is split by
+    a T-junction on the neighbouring face. A watertight surface has every edge
+    covered by equal lengths in both directions. Pieces that touch along an
+    edge or have a vertex inside one another join into one body.
+    """
+    triangles, owner = [], []
+    for index, shell in enumerate(mesh.shells):
+        triangles.extend(shell.vertices)
+        owner.extend([index] * len(shell.vertices))
+    parents = list(range(len(triangles)))
+
+    def root(i):
+        while parents[i] != i:
+            parents[i] = parents[parents[i]]
+            i = parents[i]
+        return i
+
+    def join(a, b):
+        a, b = root(a), root(b)
+        if a != b:
+            parents[a] = b
+
+    places = 1 / weld
+    edges = {}
+    for i, triangle in enumerate(triangles):
+        points = [tuple(round(x * places) for x in p) for p in triangle]
+        for p, q in ((points[0], points[1]), (points[1], points[2]), (points[2], points[0])):
+            if p != q:
+                edges.setdefault((min(p, q), max(p, q)), []).append((1 if p < q else -1, i))
+    # Edges paired exactly join their faces. The rest are T-junction pieces
+    # or real holes, and are matched along their common line below.
+    loose = []
+    for (p, q), uses in edges.items():
+        for _, i in uses[1:]:
+            join(uses[0][1], i)
+        net = sum(sign for sign, _ in uses)
+        if net:
+            p, q = (tuple(x * weld for x in p), tuple(x * weld for x in q))
+            loose.append((p, q, net, uses[0][1]))
+    groups = list(range(len(loose)))
+
+    def group(i):
+        while groups[i] != i:
+            groups[i] = groups[groups[i]]
+            i = groups[i]
+        return i
+
+    def on_line(point, start, unit):
+        offset = _sub(point, start)
+        return _dot(offset, offset) - _dot(offset, unit) ** 2 <= (10 * weld) ** 2
+
+    units = [_mul(_sub(q, p), 1 / math.dist(p, q)) for p, q, _, _ in loose]
+    lengths = [math.dist(p, q) for p, q, _, _ in loose]
+    for a, b in combinations(range(len(loose)), 2):
+        # Test the short edge against the long edge's line: rounding tilts short edges.
+        a, b = (a, b) if lengths[a] >= lengths[b] else (b, a)
+        if all(on_line(x, loose[a][0], units[a]) for x in loose[b][:2]):
+            groups[group(a)] = group(b)
+    lines = {}
+    for i, (p, q, net, face) in enumerate(loose):
+        lines.setdefault(group(i), []).append(i)
+    open_length = 0.
+    for members in lines.values():
+        unit = units[members[0]]
+        spans = []
+        for i in members:
+            p, q, net, face = loose[i]
+            t0, t1 = _dot(p, unit), _dot(q, unit)
+            spans.append((min(t0, t1), max(t0, t1), net if t1 > t0 else -net, face))
+        events = sorted({t for span in spans for t in span[:2]})
+        for lo, hi in zip(events, events[1:]):
+            if hi - lo <= 2 * weld:
+                continue
+            middle = (lo + hi) / 2
+            active = [span for span in spans if span[0] < middle < span[1]]
+            if sum(span[2] for span in active):
+                open_length += hi - lo
+            for span in active[1:]:
+                join(active[0][3], span[3])
+    if len(mesh.shells) > 1:
+        for a, b in combinations(range(len(mesh.shells)), 2):
+            first, second = mesh.shells[a], mesh.shells[b]
+            if any(_inside(second, p) for t in first.vertices for p in t) or \
+                    any(_inside(first, p) for t in second.vertices for p in t):
+                join(owner.index(a), owner.index(b))
+    bodies = {}
+    for i in range(len(triangles)):
+        bodies.setdefault(root(i), []).append(i)
+    volumes = sorted((abs(math.fsum(_dot(t[0], _cross(t[1], t[2])) for t in (triangles[i] for i in members))) / 6
+                      for members in bodies.values()), reverse=True)
+    return {"bodies": len(bodies), "open_length_mm": open_length, "volumes_mm3": volumes}
 
 
 def _inside(shell, point):
