@@ -494,7 +494,23 @@ def run_check(name, inputs):
     if name == "planar_equilibrium":
         forces = [dict(f, at=[c / 1000 for c in f["at"]], magnitude=from_input(f["magnitude"], "N")) for f in inputs.get("forces", [])]
         supports = [dict(s, at=[c / 1000 for c in s["at"]]) for s in inputs.get("supports", [])]
-        return planar_equilibrium(forces, supports)
+        result = planar_equilibrium(forces, supports)
+        if "release_direction" in inputs:
+            release = inputs["release_direction"]
+            if len(release) != 2 or not math.hypot(*release):
+                raise ValueError("Give a nonzero planar release direction")
+            net = Q.of(0, unit="N")
+            for force in forces:
+                direction = force["dir"]
+                projection = sum(x * y for x, y in zip(direction, release)) / (math.hypot(*direction) * math.hypot(*release))
+                net += force["magnitude"] * projection
+            preload = from_input(inputs["preload"], "mm")
+            result["release_force"] = _show(net, "N")
+            result["preload"] = _show(preload, "mm")
+            result["verdicts"] = [{"check": "Net force opposes release at the loosest friction bound", "pass": net.hi < 0},
+                                  {"check": "Minimum contact preload is positive", "pass": preload.lo > 0}]
+            result["formulas"] += ["release force = sum(F · release unit vector), excluding the test fixture reaction"]
+        return result
     kwargs = {}
     if spec.get("section"):
         sec = dict(inputs.pop("section", {}))

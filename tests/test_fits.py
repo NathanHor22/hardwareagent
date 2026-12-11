@@ -20,12 +20,24 @@ def ideal_printer():
     profile = fits.default_printer_profile()
     profile["label"] = "MEASURED"
     for model in profile["features"].values():
+        model.pop("unbiased_prototype", None)
         model.update(scale=1, offset_mm=0, minus_mm=0, plus_mm=0, drift_per_mm=0,
                      label="VERIFIED", source={"printer": "ideal fixture"})
     return profile
 
 
 class FitTests(unittest.TestCase):
+    def test_default_printer_includes_unbiased_upper_envelope(self):
+        model = fits.default_printer_profile()["features"]["hole"]
+        for drawn in (4, 25.92965, 141):
+            with self.subTest(drawn=drawn):
+                low, high = fits.printed_bounds(model, drawn)
+                allowance = max(.5, .005 * drawn)
+                self.assertLessEqual(low, drawn - allowance)
+                self.assertGreaterEqual(high, drawn + allowance)
+        lens = fits.solve_fit(dimension("stock lens", 25, .1), None, "seat-for-disc", 1.50)
+        self.assertEqual("FAIL", lens["verdict"])
+
     def test_signed_chain_and_asymmetric_rss(self):
         inputs = [dimension("outer size", 10, 0.2, 0.3),
                   dimension("subtract spacer", 2, 0.1, 0.4) | {"coefficient": -1}]

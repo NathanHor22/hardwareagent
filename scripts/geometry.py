@@ -174,6 +174,19 @@ def _face(loops, at):
 
 def _solid(faces):
     for loops in faces:
+        # Export meshes retain shared edge subdivisions. The planar audit only needs the corners.
+        cleaned = []
+        for loop in loops:
+            if len(loop) > 4:
+                corners = []
+                for a, b, c in zip((loop[-1], *loop[:-1]), loop, (*loop[1:], loop[0])):
+                    u, v = _sub(b, a), _sub(c, b)
+                    if _dot(u, v) <= 0 or math.hypot(*_cross(u, v)) > EPS * max(math.hypot(*u), math.hypot(*v)):
+                        corners.append(b)
+                if len(corners) >= 3:
+                    loop = corners
+            cleaned.append(loop)
+        loops = cleaned
         if len(loops) == 1 and len(loops[0]) in (3, 4):
             a, b, c, *d = map(tuple, loops[0])
             if not d or _dot(_cross(_sub(b, a), _sub(c, a)), _cross(_sub(c, a), _sub(d[0], a))) >= 0:
@@ -375,7 +388,7 @@ def _piece_triangles(p, tolerance):
         r, h = p["r"], p["h"]
         top = 0 if kind == "cone" else p.get("r2", r)
         n = p["n"] if kind == "prism" else _segments(
-            max(r, top), tolerance, p.get("seg") or (32 if kind == "cone" else 48), 4)
+            max(r, top), min(tolerance, .006), p.get("seg") or (32 if kind == "cone" else 48), 4)
         yield from _revolve([(0, -h / 2), (r, -h / 2), (top, h / 2), (0, h / 2)], n,
                             math.pi / 2 if kind == "prism" else 0.)
     elif kind == "sphere":
@@ -430,6 +443,9 @@ class _Triangle:
         self.bounds = _bounds(points)
 
 
+_BVH_LEAF_SIZE = 4
+
+
 class _Node:
     __slots__ = "bounds", "size", "children", "triangles"
 
@@ -437,7 +453,7 @@ class _Node:
         self.bounds = _join(t.bounds for t in triangles)
         self.size = len(triangles)
         self.children, self.triangles = (), ()
-        if self.size <= 4:
+        if self.size <= _BVH_LEAF_SIZE:
             self.triangles = triangles
         else:
             lo, hi = self.bounds
@@ -447,31 +463,59 @@ class _Node:
             self.children = _Node(triangles[:mid]), _Node(triangles[mid:])
 
 
+class _PosedNode:
+    """Reuse model-space partitions and transform only the nodes actually searched."""
+
+    def __init__(self, node, position, axes):
+        self.node, self.position, self.axes = node, position, axes
+        self.size = node.size
+        lo, hi = node.bounds
+        center = tuple((a + b) / 2 for a, b in zip(lo, hi))
+        half = tuple((b - a) / 2 for a, b in zip(lo, hi))
+        middle = self.transform(center)
+        radius = tuple(abs(x) * half[0] + abs(y) * half[1] + abs(z) * half[2] for x, y, z in axes)
+        self.bounds = (_sub(middle, radius), _add(middle, radius))
+
+    def transform(self, point):
+        x, y, z = point
+        return tuple(offset + a * x + b * y + c * z for offset, (a, b, c) in zip(self.position, self.axes))
+
+    @cached_property
+    def children(self):
+        return tuple(_PosedNode(child, self.position, self.axes) for child in self.node.children)
+
+    @cached_property
+    def triangles(self):
+        return tuple(_Triangle(tuple(self.transform(p) for p in t.points)) for t in self.node.triangles)
+
+
 class _Shell:
-    def __init__(self, vertices, closed, opaque, pose=None, bounds=None, probes=None):
+    def __init__(self, vertices, closed, opaque, pose=None, bounds=None, probes=None, local=None):
         self.vertices = vertices
         self.closed = closed
         self.opaque = opaque
         self.pose = pose
+        self.local = local
         self.bounds = bounds if bounds is not None else _bounds(set(p for t in vertices for p in t))
         self.probes = probes if probes is not None else (vertices[0][0],)
 
     @cached_property
     def tree(self):
-        triangles = self.vertices
-        if self.pose:
+        if self.local is not None:
             at, q = self.pose
-            transform = {p: _add(at, _rotate(q, p)) for p in set(p for t in triangles for p in t)}
-            triangles = [tuple(transform[p] for p in t) for t in triangles]
-        return _Node([_Triangle(t) for t in triangles])
+            axes = tuple(zip(*(_rotate(q, axis) for axis in AXES)))
+            return _PosedNode(self.local.tree, at, axes)
+        return _Node([_Triangle(t) for t in self.vertices])
 
 
 class Mesh:
     """A union of physical recipe pieces. The AABB trees build on first use."""
 
-    def __init__(self, shells):
+    def __init__(self, shells, *, local_bounds=None, pose=None):
         self.shells = tuple(shells)
         self.bounds = _join(shell.bounds for shell in self.shells) if self.shells else None
+        self.local_bounds = local_bounds if pose is not None else self.bounds
+        self.pose = pose or (ZERO, IDENTITY)
 
     def opaque(self):
         return Mesh(s for s in self.shells if s.opaque)
@@ -529,8 +573,117 @@ def tessellate(recipe, *, chord_tolerance=CHORD_TOLERANCE):
                 axis = AXES["xyz".index(repeat.get("axis", "y"))]
                 placed = {p: _turn(xyz, axis, math.tau * i / copies) for p, xyz in placed.items()}
                 witnesses = [_turn(p, axis, math.tau * i / copies) for p in witnesses]
-            shells.append(_Shell(tuple(tuple(placed[p] for p in t) for t in triangles), closed, opaque, probes=witnesses))
+            shell = _Shell(tuple(tuple(placed[p] for p in t) for t in triangles), closed, opaque, probes=witnesses)
+            shell.axis_box = piece["t"] == "box" and not piece.get("radius") and not any(piece.get("rot", ZERO)) and not repeat
+            shells.append(shell)
     return Mesh(shells)
+
+
+def viewer_piece(piece):
+    """Share physical triangle positions with render and STL export."""
+    kind = piece["t"]
+    if kind == "extrude" and not piece.get("bevel"):
+        return piece  # Board textures use the flat Three.js UV layout.
+    if kind not in {"solid", "box", "cyl", "cone", "sphere", "torus", "lathe", "tube", "thread", "extrude"}:
+        return piece
+    if kind == "box" and not piece.get("radius"):
+        return piece
+    # Screw crests are drawn as threads. Exact review uses their conservative
+    # major-diameter envelope because the installed angular phase is unknown.
+    authored = {**piece, "collision_envelope": False} if kind == "thread" else piece
+    indices, vertices, seen = [], [], {}
+    for triangle in _piece_triangles(authored, CHORD_TOLERANCE):
+        if not _has_area(triangle):
+            continue
+        for point in triangle:
+            if point not in seen:
+                seen[point] = len(seen)
+                vertices.extend(round(x, 8) for x in point)
+            indices.append(seen[point])
+    return {**piece, "physical_mesh": {"positions": vertices, "indices": indices}}
+
+
+def solid_volume(mesh):
+    """Compute signed tetrahedral volume of the closed tessellated solid, in mm³."""
+    return math.fsum(abs(math.fsum(_dot(a, _cross(b, c)) for a, b, c in shell.vertices)) / 6
+                     for shell in mesh.shells if shell.closed)
+
+
+def material_intervals(mesh, start, end):
+    """Find occupied line intervals from the signed crossings of closed skins."""
+    direction = _sub(end, start)
+    travel = math.hypot(*direction)
+    spans = []
+    for shell in mesh.shells:
+        hits = sorted(_segment_hits(shell.tree, start, direction))
+        previous = 0.
+        inside = _inside(shell, start)
+        for value, sign in hits:
+            if abs(sign) <= EPS:
+                continue
+            if sign > 0 and inside and value - previous > EPS:
+                spans.append((previous * travel, value * travel, shell))
+            if inside != (sign < 0):
+                previous = value
+                inside = sign < 0
+        if inside and 1 - previous > EPS:
+            spans.append((previous * travel, travel, shell))
+    return spans
+
+
+def escape_directions(held, stops, directions, guard, *, held_guard=None, travel=0):
+    """Find a swept interior witness for each blocked translation.
+
+    A witness must reach solid material farther from every boundary than the
+    combined registration/print allowance. Missing witnesses leave the
+    direction uncertified.
+    """
+    held_guard = guard if held_guard is None else held_guard
+    probes = []
+    for shell in held.shells:
+        faces = (shell.local or shell).vertices
+        # A retained interior witness is sufficient. Uniformly sample large
+        # stock meshes and retain every face on small gates and keys.
+        step = max(1, math.ceil(len(faces) / 128))
+        for points in faces[::step]:
+            normal = _Triangle(points).normal
+            centre = tuple(math.fsum(axis) / 3 for axis in zip(*points))
+            point = _step_inward(centre, normal, held_guard)
+            if shell.local:
+                point = _add(shell.pose[0], _rotate(shell.pose[1], point))
+            probes.append((point, shell))
+    if not travel:
+        envelope = _join([held.bounds, *(stop.bounds for stop in stops)])
+        travel = math.dist(*envelope) + 1
+    result, safe_probes = [], {}
+    for direction in directions:
+        delta = _mul(direction, travel)
+        witness = None
+        for start, held_shell in probes:
+            for stop in stops:
+                if _box_interval((start, start), stop.bounds, delta, 1.) is None:
+                    continue
+                for first, last, shell in material_intervals(stop, start, _add(start, delta)):
+                    point = _add(start, _mul(direction, (first + last) / 2))
+                    margin = _point_shell(shell, point) - guard
+                    if margin <= EPS:
+                        continue
+                    key = held_shell, start
+                    if key not in safe_probes:
+                        safe_probes[key] = _inside(held_shell, start) and _point_shell(held_shell, start) > held_guard
+                    if safe_probes[key]:
+                        witness = {"point": point, "margin_mm": margin, "travel_mm": (first + last) / 2}
+                        break
+                if witness:
+                    break
+            if witness:
+                break
+        result.append({"direction": direction, "blocked": witness is not None, "witness": witness})
+    return result
+
+
+def _step_inward(point, normal, guard):
+    return _sub(point, _mul(normal, 2 * guard + 8 * EPS))
 
 
 def posed(mesh, position=ZERO, quaternion=IDENTITY):
@@ -543,8 +696,8 @@ def posed(mesh, position=ZERO, quaternion=IDENTITY):
         corners = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
         bounds = _bounds(_add(position, _rotate(quaternion, p)) for p in corners)
         probes = [_add(position, _rotate(quaternion, point)) for point in shell.probes]
-        shells.append(_Shell(shell.vertices, shell.closed, shell.opaque, (position, quaternion), bounds, probes))
-    return Mesh(shells)
+        shells.append(_Shell(shell.vertices, shell.closed, shell.opaque, (position, quaternion), bounds, probes, shell))
+    return Mesh(shells, local_bounds=mesh.bounds, pose=(position, quaternion))
 
 
 def envelope(start, end, *, radius=None, end_radius=None, size=None, roll=0):
@@ -634,23 +787,44 @@ def _box_interval(a, b, direction, last, *, strict=False):
     """Displacements for which A translated along direction can overlap B."""
     first = 0.
     margin = EPS if strict else -EPS
-    al, ah = a
-    bl, bh = b
-    for i, v in enumerate(direction):
-        minimum, maximum = bl[i] - ah[i] + margin, bh[i] - al[i] - margin
+    for lo, hi, low, high, v in zip(*a, *b, direction):
+        minimum, maximum = low - hi + margin, high - lo - margin
         if abs(v) <= 1e-15:
             if minimum > 0 or maximum < 0:
                 return None
         else:
             left, right = (minimum / v, maximum / v) if v > 0 else (maximum / v, minimum / v)
-            first, last = max(first, left), min(last, right)
+            if left > first:
+                first = left
+            if right < last:
+                last = right
             if first > last:
                 return None
     return first, last
 
 
+def _separated_in_model_frame(a, b, direction=ZERO, travel=0):
+    """Reject pairs whose bounding boxes stay apart along either model's axes."""
+    for fixed, other, advance in ((b, a, direction), (a, b, _mul(direction, -1))):
+        p, (x, y, z, w) = fixed.pose
+        if (x, y, z) == ZERO:
+            continue  # These axes were already checked in the world-frame broad phase.
+        inv = (-x, -y, -z, w)
+        at, q = other.pose
+        lo, hi = other.local_bounds
+        center = _mul(_add(lo, hi), .5)
+        half = _mul(_sub(hi, lo), .5)
+        middle = _rotate(inv, _add(_sub(at, p), _rotate(q, center)))
+        axes = zip(*(_rotate(inv, _rotate(q, axis)) for axis in AXES))
+        radius = tuple(abs(i) * half[0] + abs(j) * half[1] + abs(k) * half[2] for i, j, k in axes)
+        bounds = (_sub(middle, radius), _add(middle, radius))
+        if _box_interval(bounds, fixed.local_bounds, _rotate(inv, advance), travel) is None:
+            return True
+    return False
+
+
 def _node_pairs(a, b):
-    if a.children and a.size >= b.size:
+    if a.size > _BVH_LEAF_SIZE and a.size >= b.size:
         return ((node, b) for node in a.children)
     return ((a, node) for node in b.children)
 
@@ -915,7 +1089,7 @@ def mesh_distance(a, b, *, limit=math.inf):
             break
         if shells:
             push(first.tree, second.tree)
-        elif first.children or second.children:
+        elif max(first.size, second.size) > _BVH_LEAF_SIZE:
             for left, right in _node_pairs(first, second):
                 push(left, right)
         else:
@@ -954,9 +1128,40 @@ def _segment_hits(tree, start, direction, *, coplanar=False):
                             yield _clamp(_dot(_sub(a, start), direction) / length2), 0.
 
 
+def minimum_wall(mesh, extrusion_width, layer_height):
+    """Sample inward chords from tessellated faces in the STL bed orientation."""
+    weakest = None
+    for shell in mesh.shells:
+        if not shell.closed:
+            raise ValueError("A printable wall check needs a closed solid")
+        full_reach = math.dist(*shell.bounds) + 1
+        for points in shell.vertices:
+            triangle = _Triangle(points)
+            normal = triangle.normal
+            # Project one continuous extrusion and two bonded layers onto
+            # the thickness direction. Export places recipe Y normal to bed.
+            limit = math.hypot(extrusion_width * math.hypot(normal[0], normal[2]),
+                               2 * layer_height * normal[1])
+            reach = min(full_reach, weakest["ratio"] * limit + 2 * EPS) if weakest else full_reach
+            direction = _mul(normal, -reach)
+            start = tuple(math.fsum(axis) / 3 for axis in zip(*points))
+            distance = min((u * reach for u, sign in _segment_hits(shell.tree, start, direction)
+                            if u * reach > EPS and sign > EPS), default=None)
+            if distance is None:
+                continue
+            ratio = distance / limit
+            if weakest is None or ratio < weakest["ratio"]:
+                weakest = {"thickness_mm": distance, "minimum_mm": limit, "ratio": ratio,
+                           "point": start, "normal": normal}
+    return weakest
+
+
 def _inside(shell, point):
     if not shell.closed or not _bounds_inside(shell.bounds, point):
         return False
+    if shell.local is not None:
+        position, (x, y, z, w) = shell.pose
+        return _inside(shell.local, _rotate((-x, -y, -z, w), _sub(point, position)))
     length = math.dist(*shell.bounds) + 1
     # Deduplicate hits on triangulation seams, and retry if a ray grazes a rim.
     for axis in ((.827, .427, .363), (.233, -.897, .374), (-.367, .502, .783)):
@@ -1050,6 +1255,18 @@ def overlap(a, b, *, contact_allowance=0):
     """Detect interference and return a local penetration estimate and point."""
     if a.bounds is None or b.bounds is None or not _has_volume(a.bounds, b.bounds):
         return None
+    if _separated_in_model_frame(a, b):
+        return None
+    if all(len(m.shells) == 1 and m.pose[1] == IDENTITY
+           and getattr(m.shells[0].local or m.shells[0], "axis_box", False) for m in (a, b)):
+        # Parallel planar lips have a meaningful separating displacement
+        # even when a local interior sample sits close to their free surface.
+        overlap_mm = min(min(hi - low, high - lo) for lo, hi, low, high in zip(*a.bounds, *b.bounds))
+        if overlap_mm > contact_allowance + EPS:
+            point = tuple((max(lo, low) + min(hi, high)) / 2
+                          for lo, hi, low, high in zip(*a.bounds, *b.bounds))
+            return Penetration(overlap_mm, point)
+        return None
     for first in a.shells:
         for second in b.shells:
             if not _has_volume(first.bounds, second.bounds):
@@ -1060,7 +1277,7 @@ def overlap(a, b, *, contact_allowance=0):
                 p, q = pending.pop()
                 if _box_gap2(p.bounds, q.bounds) > EPS * EPS:
                     continue
-                if p.children or q.children:
+                if max(p.size, q.size) > _BVH_LEAF_SIZE:
                     pending.extend(_node_pairs(p, q))
                     continue
                 for t in p.triangles:
@@ -1109,6 +1326,8 @@ def sweep(a, b, direction, travel, *, seated=True):
     """
     if a.bounds is None or b.bounds is None or not _box_interval(a.bounds, b.bounds, direction, travel, strict=True):
         return None
+    if _separated_in_model_frame(a, b, direction, travel):
+        return None
     if seated and (hit := overlap(a, b)):
         return SweepHit(0., hit.point)
     best, result = travel, None
@@ -1128,7 +1347,7 @@ def sweep(a, b, direction, travel, *, seated=True):
             break
         if shells:
             push(first.tree, second.tree)
-        elif first.children or second.children:
+        elif max(first.size, second.size) > _BVH_LEAF_SIZE:
             for left, right in _node_pairs(first, second):
                 push(left, right)
         else:

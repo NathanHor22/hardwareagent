@@ -362,6 +362,15 @@ function solidGeometry(faces) {
   return geometry;
 }
 function pieceMesh(p, textures) {
+  if (p.physical_mesh) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(p.physical_mesh.positions, 3));
+    geometry.setIndex(p.physical_mesh.indices);
+    const meshGeometry = p.t === "solid" || p.t === "box" || p.t === "extrude"
+      ? geometry.toNonIndexed() : geometry;
+    meshGeometry.computeVertexNormals();
+    return new THREE.Mesh(meshGeometry, pieceMaterial(p.mat));
+  }
   if (p.t === "extrude") return extruded(p, textures);
   if (p.t === "label") {
     const c = document.createElement("canvas"), ctx = c.getContext("2d");
@@ -1064,14 +1073,22 @@ function fitMath(fit) {
     const draw = d.drawn_mm ?? d.feature_nominal;
     if (!model || !limits || !Number.isFinite(draw) || mating.min == null || d.clearance_min == null) return "";
     const {scale, drift_per_mm:drift = 0, offset_mm:offset, minus_mm:minus, plus_mm:plus} = model;
-    const low = (scale - drift) * draw + offset - minus, high = (scale + drift) * draw + offset + plus;
-    const needed = (mating.max + limits.gap_min - offset + minus) / (scale - drift);
+    const prototype = model.unbiased_prototype ? Math.max(.5, .005 * draw) : null;
+    const lower = (scale - drift) * draw + offset - minus;
+    const upper = (scale + drift) * draw + offset + plus;
+    const low = prototype == null ? lower : Math.min(lower, draw - prototype);
+    const high = prototype == null ? upper : Math.max(upper, draw + prototype);
+    const required = mating.max + limits.gap_min;
+    const biased = (required - offset + minus) / (scale - drift);
+    const needed = prototype == null ? biased : Math.max(biased, required + .5, required / .995);
     const minima = [needed, limits.CAD_floor == null ? null : mating.nominal + limits.CAD_floor, limits.draw_min].filter(v => v != null);
     return `${d.name ? `<h4>${escape(words(d.name))}</h4>` : ""}${mathsSteps([
       ["Choose a size to draw", "Use the largest of the calculated minimum and any CAD size limits",
-        `(${n(mating.max)} + ${n(limits.gap_min)} − (${n(offset)}) + ${n(minus)}) ÷ (${n(scale)} − ${n(drift)}) = ${n(needed)}. Max(${minima.map(n).join(", ")})`, d.feature_nominal, "mm"],
-      ["Smallest printed opening", "(scale − drift) × drawn size + offset − lower error", `(${n(scale)} − ${n(drift)}) × ${n(draw)} + (${n(offset)}) − ${n(minus)}`, low, "mm"],
-      ["Largest printed opening", "(scale + drift) × drawn size + offset + upper error", `(${n(scale)} + ${n(drift)}) × ${n(draw)} + (${n(offset)}) + ${n(plus)}`, high, "mm"],
+        `Max(${minima.map(n).join(", ")})`, d.feature_nominal, "mm"],
+      ["Smallest printed opening", prototype == null ? "Lower end of the fitted printer interval" : "Lower of the fitted interval and the prototype limit",
+        prototype == null ? n(lower) : `min(${n(lower)}, ${n(draw - prototype)})`, low, "mm"],
+      ["Largest printed opening", prototype == null ? "Upper end of the fitted printer interval" : "Upper of the fitted interval and the prototype limit",
+        prototype == null ? n(upper) : `max(${n(upper)}, ${n(draw + prototype)})`, high, "mm"],
       ["Clearance in the tightest case", "Smallest opening − largest mating part", `${n(low)} − ${n(mating.max)}`, d.clearance_min, "mm"],
       ["Clearance in the loosest case", "Largest opening − smallest mating part", `${n(high)} − ${n(mating.min)}`, d.clearance_max, "mm"],
     ], fit.label)}`;
@@ -1325,6 +1342,7 @@ function opticalContent() {
     .filter(([surface, margin]) => surface !== "pupil" && Number.isFinite(margin)).map(([, margin]) => margin));
   const window = [inputs.acceptance_min_d?.max, inputs.acceptance_max_d?.min];
   const travel = r.allowed_spacing_mm?.every(Number.isFinite) ? r.allowed_spacing_mm[1] - r.allowed_spacing_mm[0] : null;
+  const stock = r.stock_adjustment, sweep = r.tolerance_sweep, fitted = r.individual_adjustment;
   const focus = [datum("Display to lens spacing", inputs.spacing_mm?.value),
     datum(r.image_kind === "virtual" ? "Virtual image distance from eye" : "Image distance from eye", Number.isFinite(r.image_from_eye_mm) ? Math.abs(r.image_from_eye_mm) : r.image_from_eye_mm),
     datum("Eye demand band", r.eye_demand_bounds_d, "D"), datum("Acceptance window", window.every(Number.isFinite) ? window : null, "D"),
@@ -1337,6 +1355,12 @@ function opticalContent() {
     ${rays.some(ray => hasRayPath(ray) && (pupilRay(ray) || ray.branch === "see_through")) ? `<p><button id="ray-toggle" aria-pressed="${raysVisible}">Show rays in 3D</button></p>` : ""}
     ${sideRayDiagram(rays, r)}
     ${focus ? `<dl class="math">${focus}</dl>` : ""}
+    ${stock ? `<p><b>Stock focus travel</b> ${verdict(stock.verdict)} ${evidence(stock.label)}</p>
+      <dl>${datum("Required travel", stock.required_rail_travel_mm)}${datum("Target setting range", stock.required_rail_settings_mm)}</dl>` : ""}
+    ${fitted ? `<p><b>Focus with recorded lens and pupil datums</b> ${verdict(fitted.verdict)} ${evidence(fitted.label)}</p>
+      <dl>${datum("Target setting", fitted.results.target_spacing_mm)}</dl>` : ""}
+    ${sweep ? `<p><b>Installed alignment corners</b> ${verdict(sweep.verdict)}</p>
+      <dl>${datum("Traced corners", sweep.corners, "")}${datum("Smallest ray clearance", sweep.worst?.margin_mm)}</dl>` : ""}
     ${opticalMath(formulas, r, rays)}
     ${exploratory.length ? `<details class="math"><summary>Exploratory rays through the lens opening</summary><p>These rays test the lens opening. They are aimed at points on the lens, so some miss the eye by design. ${exploratory.length} stopped at ${clips(exploratory)}.</p></details>` : ""}</div>`;
 }
@@ -1347,11 +1371,22 @@ function inspectionContent(view, data) {
     case "fits": return data.fits.map((fit, i) => {
       const dims = fitDimensions(fit);
       const status = fit.verdict === "FAIL" ? "FAIL" : dims.some(d => d.play_limit == null) ? "TODO" : fit.verdict;
+      const measured = Object.entries(fit.finished_inspection || {}).map(([axis, row]) =>
+        `<p><b>Finished opening${axis === "size" ? "" : " " + escape(words(axis))}</b> ${verdict(row.verdict)} ${evidence(row.label)}</p>
+        ${clearanceBar({name:"", ...row}, row.verdict)}`).join("");
+      const mesh = fit.mesh_capture;
+      const retain = fit.retention;
+      const retention = !retain ? "" : "capture_ok" in retain ?
+        `<p><b>Retaining overlap</b> ${verdict(retain.capture_ok == null ? "UNKNOWN" : retain.capture_ok ? "PASS" : "FAIL")} ${evidence(retain.label)}</p>
+        <p>${escape(mm(retain.min))} minimum overlap · ${escape(mm(retain.min_overlap_mm))} required</p>` :
+        `<p><b>Retention surface</b> ${verdict(retain.verdict)} ${evidence(retain.label)}</p>${clearanceBar({...retain, floor:retain.floor_mm}, retain.verdict)}${fitMath(retain)}`;
       return `<article class="audit-row fit-item" data-fit="${i}">
       <div class="audit-title">${escape(fit.feature)} ${verdict(status)} ${evidence(fit.label)}</div>
       <p>${escape(fit.parts?.map(partName).join(" + "))}</p>
-      ${dims.map(d => clearanceBar(d, status)).join("")}${fit.error ? `<p>${escape(fit.error)}</p>` : ""}
-      ${fit.retention ? `<p><b>Retention surface</b> ${verdict(fit.retention.verdict)} ${evidence(fit.retention.label)}</p>${clearanceBar({...fit.retention, floor:fit.retention.floor_mm}, fit.retention.verdict)}${fitMath(fit.retention)}` : ""}
+      ${dims.map(d => clearanceBar(d, fit.cad_verdict || status)).join("")}${measured}${fit.error ? `<p>${escape(fit.error)}</p>` : ""}
+      ${mesh ? `<p><b>Minimum mesh lip overlap</b> ${escape(mm(mesh.minimum_overlap_mm))} ${verdict(mesh.verdict)} ${evidence(mesh.label)}</p>` : ""}
+      ${fit.play_limit_basis ? `<details class="math"><summary>Play limit basis</summary><p>${escape(fit.play_limit_basis)}</p></details>` : ""}
+      ${retention}
       ${fitMath(fit)}<button type="button" class="fit-highlight" aria-label="Highlight mating features for ${escape(fit.feature)}" aria-pressed="false">Highlight mating features</button></article>`;
     }).join("");
     case "optics": return opticalContent();
@@ -1523,11 +1558,15 @@ function playInsertion(paths) {
 function drawAccessVolume(zone) {
   const endpoint = ref => {
     if (Array.isArray(ref)) return new THREE.Vector3(...ref);
+    const offset = ref?.offset_mm ?? 0;
+    ref = ref?.port ?? ref;
     if (typeof ref !== "string") return null;
     const [id, port] = ref.split(":"), part = parts[id];
-    if (!part || !portInfo(part, port)) return null;
+    const info = part && portInfo(part, port);
+    if (!info) return null;
     const a = anim.find(a => a.obj === part.obj);
-    return a ? new THREE.Vector3(...portInfo(part, port).at).applyQuaternion(a.qTo).add(a.to) : anchorWorld(ref);
+    const local = new THREE.Vector3(...info.at).addScaledVector(new THREE.Vector3(...info.dir), offset);
+    return a ? local.applyQuaternion(a.qTo).add(a.to) : part.obj.localToWorld(local);
   };
   const start = endpoint(zone.start), end = endpoint(zone.end);
   if (!start || !end || !start.distanceToSquared(end)) return;

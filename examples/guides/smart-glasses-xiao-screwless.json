@@ -204,8 +204,9 @@
     {
       "title": "Measure your printer and parts",
       "do": [
-        "Print the calibration coupon and save the printer profile. Record the frame width and height at both ends of the saddle.",
-        "Measure compressed felt, OLED ears and holes, lens rim and bevel, splitter edges, XIAO edge and the dressed cord. The defaults are measure-before-printing placeholders."
+        "Use Print files to print the calibration coupon in the mount material and orientation. Measure the marked holes, slots and bars after it cools and save the printer profile.",
+        "Measure compressed felt, OLED ears and holes, lens rim and bevel, splitter edges, XIAO edge and the dressed cord. The defaults are measure-before-printing placeholders.",
+        "Open Checks to find the measurement keys, what to measure, and which tools to use."
       ]
     },
     {
@@ -213,7 +214,8 @@
       "do": [
         "Print the small coupon and the removable test pieces in the stated orientations. Test the dummy optics and the saddle on a spare frame.",
         "Slide every gate and wedge. Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
-        "Measure release force and permanent set after repeated cycles and warm dwell. Reject damaged or loose samples."
+        "Measure release force and permanent set after repeated cycles and warm dwell. Reject damaged or loose samples.",
+        "Prepare removable edge shims. Dry-fit the joints and check the keys, clips and stops with the widest gaps on the coupon."
       ],
       "add": [
         "coupon"
@@ -236,12 +238,16 @@
           "to": "xiao-pocket:board",
           "offset": 0
         }
+      ],
+      "remove": [
+        "coupon"
       ]
     },
     {
       "title": "Fit the XIAO edge tabs",
       "do": [
-        "Slide the tabs onto the bare edge lands. Pull the tabs back to lift the board."
+        "Slide the tabs onto the bare edge lands. Pull the tabs back to lift the board.",
+        "Centre the board against its rear stop and fit edge pads. Plug the USB-C end into the XIAO with the other end free. Check that the board stays put, then unplug the lead."
       ],
       "insert_dir": {
         "xiao-left": [
@@ -277,22 +283,30 @@
       ]
     },
     {
-      "title": "Fit the splitter channels",
+      "title": "Seat the two empty optical housings",
       "do": [
-        "Seat the second fixed tenon against its rail shoulder. Pull the key before lowering the channels."
+        "Support the two empty housings side by side. Hold them in a temporary jig so both tenons line up with the rail.",
+        "Lower the rail straight onto both tenons together until both shoulders touch. Keep them supported as you fit the keys."
       ],
       "insert_dir": {
         "splitter-housing": [
           0,
           1,
           0
+        ],
+        "lens-housing": [
+          0,
+          1,
+          0
         ]
       },
       "insert_travel": {
-        "splitter-housing": 19
+        "splitter-housing": 19,
+        "lens-housing": 19
       },
       "add": [
         "rail",
+        "lens-housing",
         "splitter-housing"
       ],
       "mates": [
@@ -301,7 +315,17 @@
           "port": "shoulder",
           "to": "rail:splitter_datum",
           "fit": "inside"
+        },
+        {
+          "part": "lens-housing",
+          "port": "shoulder",
+          "to": "rail:lens_datum",
+          "fit": "inside"
         }
+      ],
+      "insert_together": [
+        "lens-housing",
+        "splitter-housing"
       ]
     },
     {
@@ -377,7 +401,8 @@
     {
       "title": "Close the splitter gate",
       "do": [
-        "Slide the gate across the open ends. Its spring tongue takes up end play. Squeeze the tongue and slide back to release."
+        "Slide the gate across the open ends. Its spring tongue takes up end play. Squeeze the tongue and slide back to release.",
+        "Fit soft strips at the non-optical edges so the closed gate holds the plate at its fixed end without tilt."
       ],
       "insert_dir": {
         "plate-gate": [
@@ -419,30 +444,13 @@
       "more": "Use a clean sliver of removable felt on the non-optical edge if the dummy plate rattles. The gate must stop on the printed housing. Check that the thin dummy cannot escape on inversion and that the thick dummy slides without scraping."
     },
     {
-      "title": "Fit the fixed lens housing",
+      "title": "Check the lens housing shoulder",
       "do": [
-        "Push the tenon up until the shoulder seats under the rail. Withdraw it down after removing the key."
+        "Keep supporting the lens housing. Confirm the shoulder sits flat under the rail before feeding its key."
       ],
-      "insert_dir": {
-        "lens-housing": [
-          0,
-          1,
-          0
-        ]
-      },
-      "insert_travel": {
-        "lens-housing": 19
-      },
-      "add": [
-        "lens-housing"
-      ],
-      "mates": [
-        {
-          "part": "lens-housing",
-          "port": "shoulder",
-          "to": "rail:lens_datum",
-          "fit": "inside"
-        }
+      "highlight": [
+        "lens-housing",
+        "rail"
       ]
     },
     {
@@ -519,7 +527,8 @@
     {
       "title": "Enter the bezel windows",
       "do": [
-        "Align the two entry windows and push the bezel to its housing stops. The bezel contacts the housing around the rim."
+        "Align the two entry windows and push the bezel to its housing stops. The bezel contacts the housing around the rim.",
+        "Fit soft pads at the lens rim to hold it against the fixed stop. Use the dummy lens first and turn it over to check capture."
       ],
       "insert_dir": {
         "bezel": [
@@ -643,7 +652,8 @@
     {
       "title": "Capture the OLED mounting ears",
       "do": [
-        "Slide each clip down its side guide. The tabs catch the bare PCB ears and stop outside the display glass. Squeeze each release and slide up to undo."
+        "Slide each clip down its side guide. The tabs catch the bare PCB ears and stop outside the display glass. Squeeze each release and slide up to undo.",
+        "Use a soft pad at each ear if needed. The clips should hold the board on its four supports without pushing on the glass."
       ],
       "insert_dir": {
         "oled-left": [
@@ -684,7 +694,8 @@
       "title": "Fit the focus wedge and keeper",
       "do": [
         "Slide the narrow end of the wedge through the carriage. Insert the keeper through the exterior loop so the wedge can move without falling out.",
-        "Pull the keeper to remove the wedge during bench service."
+        "Pull the keeper to remove the wedge during bench service.",
+        "If the wedge bottoms before it grips, fit a flat backing strip at the broad face. Refit the keeper and check the full lock and release travel."
       ],
       "insert_dir": {
         "focus-key": [
@@ -741,7 +752,8 @@
       "title": "Line and seat the temple saddle",
       "do": [
         "Fold removable felt over the saddle contact faces and tuck the ends under the gate. Set the saddle over the measured temple with the hinge open.",
-        "Lift the saddle off after removing the gate and rail. Check the frame for marks and hinge freedom."
+        "Lift the saddle off after removing the gate and rail. Check the frame for marks and hinge freedom.",
+        "Fit the felt and any backing against the roof and sides. Close the gate and check that the saddle cannot rock or slide."
       ],
       "insert_dir": {
         "saddle": [
@@ -891,8 +903,10 @@
     {
       "title": "Wire and power the display",
       "do": [
-        "Keep the XIAO bench supported. Connect GND, 3V3, SDA and SCL to GND, VIN, Data and Clk with slack across the focus travel.",
-        "Check the pin labels and shorts before connecting USB. Put a test word on the display."
+        "Keep both USB ends disconnected. Solder the supplied four-pin strip into GND, VIN, Data and Clk on the OLED.",
+        "Use four female jumpers. Keep the socket ends for the OLED and cut the other ends. Tin and solder each bare end onto its XIAO pad.",
+        "Match XIAO GND, 3V3, D4 and D5 to OLED GND, VIN, Data and Clk. Route the leads with slack and strain relief away from the clips.",
+        "Check for shorts, then connect USB and use the test-word sketch in Details."
       ],
       "connect": [
         {
@@ -925,13 +939,14 @@
           "port": "end_1",
           "to": "xiao:usb_c"
         }
-      ]
+      ],
+      "more": "For the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}"
     },
     {
       "title": "Focus, lock, and recheck the view",
       "do": [
         "Pull the wedge to unlock. Slide only the display, focus the test word, then press the wedge home.",
-        "PLA can creep and relax. Re-seat the wedge if focus shifts. A fine index rack is a fallback after proving its teeth, backlash and optics.",
+        "PLA can creep. Check focus after warming and reseat the smooth wedge if it drifts.",
         "Check the image, visible field, frame marks, hinge and slack on a padded bench before wear."
       ],
       "add": [
@@ -944,7 +959,7 @@
           "to": "glasses:right_eye"
         }
       ],
-      "more": "The marked display-to-lens window is 31.5 to 35.0 mm. The fine rack option is an experimental process variant. Set focus_lock to rack for both the rail and carriage and leave out the wedge. The 0.24 mm pitch fits the provisional optical error budget for one tooth before play. The default printer envelope fails the rack fit. Prove the tooth, clearance and backlash on the selected process before using this option."
+      "more": "Use the smooth wedge with the default printer profile. The optional 0.24 mm rack needs a separate process coupon. Measure the printed tooth and pocket, confirm free engagement and no more than 0.12 mm backlash at the nearest tooth and no more than 0.08 mm of other carriage error, and rerun the focus check before installing it. The dial-indicator limits apply after lock. Fit opposed shims to the lens and splitter, and register the emitting area with the carriage locked."
     }
   ],
   "bom": [
@@ -1053,7 +1068,41 @@
     {
       "id": "glasses",
       "part": "Your glasses",
-      "qty": 1
+      "qty": 1,
+      "gate": "measure",
+      "gate_reason": "The clamp and eye datums depend on the owner's frame.",
+      "measurements": [
+        {
+          "key": "glasses:temple_width",
+          "what": "temple width at the start, centre and end of the clamp footprint",
+          "tool": "zeroed padded calipers"
+        },
+        {
+          "key": "glasses:temple_height",
+          "what": "temple height at the start, centre and end of the clamp footprint",
+          "tool": "zeroed padded calipers"
+        },
+        {
+          "key": "glasses:temple_profile",
+          "what": "temple contour, taper and twist across the clamp",
+          "tool": "contour gauge and angle gauge"
+        },
+        {
+          "key": "glasses:hinge_sweep",
+          "what": "hinge axis and clearance through its sweep",
+          "tool": "scaled photographs and angle gauge"
+        },
+        {
+          "key": "glasses:rim_offset",
+          "what": "rim and fixed tether lug relative to the temple clamp datum",
+          "tool": "scaled photographs and ruler"
+        },
+        {
+          "key": "glasses:pupil_offset",
+          "what": "pupil position relative to the clamp on the worn frame",
+          "tool": "scaled front and side photographs"
+        }
+      ]
     },
     {
       "id": "saddle",
@@ -1100,19 +1149,49 @@
     {
       "id": "liner",
       "part": "Clean removable felt liner (measure-only, no adhesive)",
-      "qty": 1
+      "qty": 1,
+      "gate": "measure",
+      "gate_reason": "The actual felt compression controls the lined saddle size.",
+      "measurements": [
+        {
+          "key": "liner:compressed_thickness",
+          "what": "installed felt thickness under light contact pressure",
+          "tool": "low-force thickness gauge"
+        }
+      ]
     },
     {
       "id": "tether",
       "part": "Sterling AN20040001 cord",
-      "sheet": "sterling-an20040001",
-      "qty": 1
+      "qty": 1,
+      "gate": "none",
+      "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
     },
     {
       "id": "bezel-catch",
       "part": "Printed sliding bezel catch",
       "qty": 1,
       "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "fit-shims",
+      "qty": 1,
+      "part": "Removable backing and edge shim stock",
+      "gate": "none",
+      "gate_reason": "Cut to the delivered joint gaps and prove retention on the dummy assembly. No stock shim dimension is assumed."
+    },
+    {
+      "id": "jumpers",
+      "part": "Schmartboard 920-0112-50 female jumper",
+      "qty": 4,
+      "sheet": "schmartboard-920-0112-50"
+    },
+    {
+      "id": "oled-header",
+      "part": "Four-pin 2.54 mm header supplied with Adafruit 326",
+      "qty": 1,
+      "gate": "none",
+      "gate_reason": "The four-pin termination comes in the counted display package."
     }
   ],
   "display_path": {
@@ -1154,7 +1233,7 @@
         "source": "Residual vertex datum after focus calibration."
       },
       "splitter_gap_mm": {
-        "value": 8.999784,
+        "value": 9.899784,
         "minus": 0.15,
         "plus": 0.15,
         "label": "ESTIMATED",
@@ -1230,6 +1309,93 @@
         "path": "optical.effective_focal_length"
       },
       "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit."
+    },
+    "stop_measurements": {
+      "rail_min_mm": "focus:usable_min",
+      "rail_max_mm": "focus:usable_max"
+    },
+    "individual_lens": {
+      "measurement": "lens:back_focal_length",
+      "what": "delivered lens back focal distance",
+      "tool": "collimated target and scale"
+    },
+    "individual_eye_relief": {
+      "measurement": "glasses:pupil_offset",
+      "what": "pupil plane from the coating on the reflected axis",
+      "tool": "scaled photographs"
+    },
+    "tolerance_sweep": {
+      "lens_xy_mm": [
+        {
+          "measurement": "alignment:lens_xy_x",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.02
+        },
+        {
+          "measurement": "alignment:lens_xy_y",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.02
+        }
+      ],
+      "display_xy_mm": [
+        {
+          "measurement": "alignment:display_xy_x",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.016
+        },
+        {
+          "measurement": "alignment:display_xy_y",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.016
+        }
+      ],
+      "splitter_shift_mm": [
+        {
+          "measurement": "alignment:splitter_shift_x",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.013
+        },
+        {
+          "measurement": "alignment:splitter_shift_y",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.013
+        },
+        {
+          "measurement": "alignment:splitter_shift_z",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.013
+        }
+      ],
+      "splitter_tilt_deg": [
+        {
+          "measurement": "alignment:splitter_tilt_x",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.01,
+          "lever_mm": 10
+        },
+        {
+          "measurement": "alignment:splitter_tilt_y",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.01,
+          "lever_mm": 10
+        },
+        {
+          "measurement": "alignment:splitter_tilt_z",
+          "what": "Maximum absolute installed error from the centred, locked datum.",
+          "tool": "dial indicator or optical comparator",
+          "limit_mm": 0.01,
+          "lever_mm": 10
+        }
+      ]
     }
   },
   "clearance_min": 0.02,
@@ -1287,11 +1453,10 @@
     },
     {
       "name": "USB-C moulding",
-      "start": [
-        194.4,
-        6.58,
-        -70
-      ],
+      "start": {
+        "port": "xiao:usb_c",
+        "offset_mm": 34
+      },
       "end": "xiao:usb_c",
       "size": [
         12.5,
@@ -1355,6 +1520,888 @@
       "radius": 2.5,
       "ignore": [
         "bezel-catch"
+      ]
+    }
+  ],
+  "measurement_needs": [
+    {
+      "key": "tether:finished_diameter",
+      "what": "braid, sealed tip and doubled cord envelope under light contact force",
+      "tool": "low-force thickness gauge"
+    },
+    {
+      "key": "lens:rim_thickness",
+      "what": "lens rim thickness around the bearing edge",
+      "tool": "low-force thickness gauge"
+    },
+    {
+      "key": "lens:rim_bearing_height",
+      "what": "height from the lens midplane to the bearing face at the lip radius",
+      "tool": "optical comparator"
+    },
+    {
+      "key": "oled:finished_hole_diameter",
+      "what": "smallest of the four plated mounting holes",
+      "tool": "pin gauges"
+    },
+    {
+      "key": "oled:board_width",
+      "what": "full PCB span across the two mounting ears",
+      "tool": "calipers"
+    },
+    {
+      "key": "oled:pcb_thickness",
+      "what": "bare PCB edge at the mounting ears",
+      "tool": "micrometer"
+    },
+    {
+      "key": "xiao:bare_pcb_thickness",
+      "what": "bare PCB edge away from copper and solder",
+      "tool": "micrometer"
+    }
+  ],
+  "alternative_guide": {
+    "label": "Screw mount",
+    "slug": "build-the-sunday-smart-glasses-mount"
+  },
+  "fits": [
+    {
+      "part": "rail",
+      "feature": "mortise width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges."
+    },
+    {
+      "part": "rail",
+      "feature": "tether eye",
+      "play_limit": 2.8,
+      "play_limit_basis": "ESTIMATED. Gauge a 6 mm minimum closed stopper knot against the rail. For the example 2.2 mm cord envelope and 2.8 mm full gap, this leaves 1 mm across the hole. Gauge a larger stopper if the delivered cord requires a larger opening."
+    },
+    {
+      "part": "coupon",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "coupon",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "coupon",
+      "feature": "mortise width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges."
+    },
+    {
+      "part": "coupon",
+      "feature": "dovetail flank-normal gap",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. On a 0.8 rise/run flank, 2.4 mm full normal float projects to 1.54 mm sideways to one edge. Verify that the independent bearing-overlap check still leaves lip capture. A loaded gib takes up lateral shift at the locked setting."
+    },
+    {
+      "part": "coupon",
+      "feature": "dovetail cavity height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. A fitted backing up to 2.2 mm under the pressure point plus approximately 0.2 mm of keeper-limited ramp adjustment brings the carriage against the fixed dovetail flanks. With the wedge seated, the 2 m optical band leaves about 0.32 mm one-sided axial error. Limit measured lock drift to 0.08 mm."
+    },
+    {
+      "part": "coupon",
+      "feature": "bayonet skirt bore",
+      "play_limit": 2.9,
+      "play_limit_basis": "ESTIMATED. Positive capture uses the separate lug shelf and stop. Half a 2.9 mm clearance allows 1.45 mm radial float. Use three equal removable side shims and prove shelf overlap at every lug after seating the catch."
+    },
+    {
+      "part": "coupon",
+      "feature": "bayonet lug race bore",
+      "play_limit": 3.0,
+      "play_limit_basis": "ESTIMATED. The race is for turning only. The loaded bezel rests on the fixed shelf. Use the skirt shims to hold radial motion below the nominal 0.63 mm lug overlap, then confirm capture under an inverted dummy-lens check."
+    },
+    {
+      "part": "coupon",
+      "feature": "bayonet track axial gap",
+      "play_limit": 2.3,
+      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+    },
+    {
+      "part": "coupon",
+      "feature": "coupon splitter thickness",
+      "play_limit": 1.8,
+      "play_limit_basis": "Same as the production splitter throat. Fit at most 0.9 mm of soft material on each non-optical side of the trial plate."
+    },
+    {
+      "part": "coupon",
+      "feature": "coupon tab lane",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "coupon",
+      "feature": "splitter gate witness rail width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "coupon",
+      "feature": "splitter gate witness rail height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "lens outside diameter",
+      "play_limit": 1.5,
+      "play_limit_basis": "Raw entry clearance is taken up by opposed rim pads. Use the alignment gauges after locking. The optics gate retraces the fitted decentre at the bounded registration limits."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "lens rim axial seat",
+      "play_limit": 1.6,
+      "play_limit_basis": "ESTIMATED. The lens bears on the fixed rim face. Add a fitted pad up to 1.6 mm behind the rim and retain with the bezel. The focus check allows about 0.32 mm one-sided error at 2 m. Gauge 0.08 mm maximum motion after seating."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "bayonet skirt bore",
+      "play_limit": 2.9,
+      "play_limit_basis": "ESTIMATED. Positive capture uses the separate lug shelf and stop. Half a 2.9 mm clearance allows 1.45 mm radial float. Use three equal removable side shims and prove shelf overlap at every lug after seating the catch."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "bayonet lug race bore",
+      "play_limit": 3.0,
+      "play_limit_basis": "ESTIMATED. The race is for turning only. The loaded bezel rests on the fixed shelf. Use the skirt shims to hold radial motion below the nominal 0.63 mm lug overlap, then confirm capture under an inverted dummy-lens check."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "bayonet track axial gap",
+      "play_limit": 2.3,
+      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "bezel catch channel width",
+      "play_limit": 2.35,
+      "play_limit_basis": "ESTIMATED. The channel only guides the catch. At the 2.35 mm total gap use a fitted side strip if needed so the tooth engages its stop across the full 1.76 mm tooth width. Physically check anti-turn engagement."
+    },
+    {
+      "part": "lens-housing",
+      "feature": "bezel catch channel height",
+      "play_limit": 2.35,
+      "play_limit_basis": "ESTIMATED. Use a fitted strip under the catch if needed so the tooth stays below the bezel land when pulled up. This assigns up to 2.35 mm to sliding entry and means the installed tooth must be checked at both ends of travel."
+    },
+    {
+      "part": "bezel",
+      "feature": "bayonet skirt bore",
+      "play_limit": 2.9,
+      "play_limit_basis": "ESTIMATED. Positive capture uses the separate lug shelf and stop. Half a 2.9 mm clearance allows 1.45 mm radial float. Use three equal removable side shims and prove shelf overlap at every lug after seating the catch."
+    },
+    {
+      "part": "bezel",
+      "feature": "bayonet lug race bore",
+      "play_limit": 3.0,
+      "play_limit_basis": "ESTIMATED. The race is for turning only. The loaded bezel rests on the fixed shelf. Use the skirt shims to hold radial motion below the nominal 0.63 mm lug overlap, then confirm capture under an inverted dummy-lens check."
+    },
+    {
+      "part": "bezel",
+      "feature": "bayonet track axial gap",
+      "play_limit": 2.3,
+      "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "splitter edge span",
+      "play_limit": 2.1,
+      "play_limit_basis": "ESTIMATED. The 2.05 mm lip projects past the plate edge. A 2.1 mm full gap and 0.35 mm lip print allowance leave 0.65 mm overlap for a centred plate. Verify retained overlap separately and use a fitted side shim to bring lateral error below the 0.7665 mm sampled optical margin."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "splitter channel thickness",
+      "play_limit": 1.8,
+      "play_limit_basis": "Seat the coating at the datum with opposed fitted pads. The optics gate checks the measured shift and tilt through the 10 mm comparator baseline."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "splitter end capture",
+      "play_limit": 2.0,
+      "play_limit_basis": "ESTIMATED. Seat the plate at the hard end and use up to 2.0 mm of fitted backing at the gate. A 2.0 mm free gap would defeat the optical alignment. Confirm the fitted plate stays on the hard end when inverted."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "splitter gate rail width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "splitter gate rail height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "splitter-housing",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "plate-gate",
+      "feature": "splitter gate counterpart rail width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "plate-gate",
+      "feature": "splitter gate counterpart rail height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "lens-key",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "lens-key",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "splitter-key",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "splitter-key",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "arm-key",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "arm-key",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "screen",
+      "feature": "dovetail flank-normal gap",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. On a 0.8 rise/run flank, 2.4 mm full normal float projects to 1.54 mm sideways to one edge. Verify that the independent bearing-overlap check still leaves lip capture. A loaded gib takes up lateral shift at the locked setting."
+    },
+    {
+      "part": "screen",
+      "feature": "dovetail cavity height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. A fitted backing up to 2.2 mm under the pressure point plus approximately 0.2 mm of keeper-limited ramp adjustment brings the carriage against the fixed dovetail flanks. With the wedge seated, the 2 m optical band leaves about 0.32 mm one-sided axial error. Limit measured lock drift to 0.08 mm."
+    },
+    {
+      "part": "screen",
+      "feature": "OLED pocket between edge rests",
+      "play_limit": 1.8,
+      "play_limit_basis": "ESTIMATED. The two 4.0 mm hooks start at 1.3 mm from the rail centre, giving 2.7 mm nominal reach. Allow 1.8 mm for side entry while retaining at least 0.9 mm of hook reach toward the measured bare ears. Seat on the posts and confirm all four hooks before wiring."
+    },
+    {
+      "part": "screen",
+      "feature": "OLED tab to standoff gap",
+      "play_limit": 1.6,
+      "play_limit_basis": "ESTIMATED. Use a fitted pad up to 1.6 mm at each mounting ear so the clips hold the PCB against its support lands. Give the cable slack and check 0.08 mm maximum movement at the locked focus setting."
+    },
+    {
+      "part": "screen",
+      "feature": "OLED post clearance envelope",
+      "play_limit": 2.2,
+      "play_limit_basis": "ESTIMATED. The paired posts are inside the four fixed PCB lands and the clips preload the ears. With at most 2.2 mm full bore clearance, verify the PCB stays registered to the lit centre before clamping."
+    },
+    {
+      "part": "screen",
+      "feature": "OLED ear clip lane height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "screen",
+      "feature": "OLED ear clip lane width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "screen",
+      "feature": "focus wedge entry height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The keeper stroke provides 0.0633 mm lift per mm of travel, roughly 0.2 mm total. Fit a backing strip up to 2.2 mm at the broad wedge face if needed so the pressure tongue loads before the keeper stops it."
+    },
+    {
+      "part": "screen",
+      "feature": "focus wedge entry width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 4 mm wide wedge spans the pressure tongue. Up to 2.4 mm full side travel still leaves 1.6 mm loaded width. Check the tongue bears over this width through lock and release."
+    },
+    {
+      "part": "screen",
+      "feature": "focus keeper track",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The keeper is held by its thumb cap and crosses the external loop. A fitted strip can remove lateral drift after the blade enters. Verify blade reaches across the loop even at its furthest allowed side position."
+    },
+    {
+      "part": "oled-left",
+      "feature": "clip lane counterpart height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "oled-left",
+      "feature": "clip lane counterpart width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "oled-right",
+      "feature": "clip lane counterpart height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "oled-right",
+      "feature": "clip lane counterpart width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "focus-key",
+      "feature": "focus wedge captivity slot",
+      "play_limit": 4.5,
+      "play_limit_basis": "ESTIMATED. The loop starts at 7.4 mm and ends at the 13 mm thumb face. Reserve at least 0.6 mm of end web and the approximately 1.25 mm blade. The 4.5 mm free-travel budget includes print allowance. Pull to confirm captivity without blocking release."
+    },
+    {
+      "part": "focus-keeper",
+      "feature": "keeper lane counterpart",
+      "play_limit": 2.35,
+      "play_limit_basis": "ESTIMATED. This is the clearance of the associated female lane, which has a separate positive stop. Check that the matching cap or hook stays engaged at the loose bound."
+    },
+    {
+      "part": "saddle",
+      "feature": "lined temple width",
+      "play_limit": 2.0,
+      "play_limit_basis": "ESTIMATED. The lined saddle is intended for opposing fitted face shims up to 1 mm each. The gate holds them inside the saddle. Verify no lateral drift through hinge motion and handling on the measured frame."
+    },
+    {
+      "part": "saddle",
+      "feature": "lined temple height",
+      "play_limit": 2.0,
+      "play_limit_basis": "ESTIMATED. Up to 2 mm of fitted roof backing under the felt closes the height gap. The gate seats below the temple. Prove no roll before tying the independent cord."
+    },
+    {
+      "part": "saddle",
+      "feature": "temple gate rail width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "saddle",
+      "feature": "temple gate rail height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "saddle",
+      "feature": "tapered keyway height",
+      "play_limit": 2.4,
+      "play_limit_basis": "The 0.16 rise/run and 16 mm extra insertion travel provide 2.56 mm take-up. Reserve 0.16 mm for an extra millimetre of seating travel. The shoulder must seat before the key reaches its thumb stop."
+    },
+    {
+      "part": "saddle",
+      "feature": "keyway width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The 7 mm tenon and 3.4 mm key leave 3.6 mm before side clearance. Reserve roughly 0.6 mm of nominal web per cheek, leaving 2.4 mm. Key and tenon shear are checked separately at the weak section."
+    },
+    {
+      "part": "temple-gate",
+      "feature": "temple gate counterpart rail width",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "temple-gate",
+      "feature": "temple gate counterpart rail height",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+    },
+    {
+      "part": "xiao-pocket",
+      "feature": "XIAO side pocket",
+      "play_limit": 1.6,
+      "play_limit_basis": "ESTIMATED. Use the removable clips with thin fitted edge pads to centre the board. Limit free entry gap to 1.6 mm so a centred board shifts at most 0.8 mm per side before compression. Verify USB alignment and no strain at the mounted plug."
+    },
+    {
+      "part": "xiao-pocket",
+      "feature": "XIAO end pocket",
+      "play_limit": 1.7,
+      "play_limit_basis": "ESTIMATED. Hold the board at its hard rear stop with the edge clips. Allow 1.7 mm along the open entry face and route slack so the cable is not the end stop. Try the published 15 mm straight USB approach."
+    },
+    {
+      "part": "xiao-pocket",
+      "feature": "XIAO tab clearance",
+      "play_limit": 1.6,
+      "play_limit_basis": "ESTIMATED. Use fitted pads up to 1.6 mm at the bare edges so the removable tabs seat the board on all four supports. Verify the board stays put when the plug is pulled."
+    },
+    {
+      "part": "xiao-pocket",
+      "feature": "XIAO edge clip counterpart opening",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "xiao-left",
+      "feature": "edge clip counterpart opening",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "xiao-right",
+      "feature": "edge clip counterpart opening",
+      "play_limit": 2.4,
+      "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+    },
+    {
+      "part": "bezel-catch",
+      "feature": "bezel catch width counterpart",
+      "play_limit": 2.35,
+      "play_limit_basis": "ESTIMATED. This is the clearance of the associated female lane, which has a separate positive stop. Check that the matching cap or hook stays engaged at the loose bound."
+    },
+    {
+      "part": "bezel-catch",
+      "feature": "bezel catch height counterpart",
+      "play_limit": 2.35,
+      "play_limit_basis": "ESTIMATED. This is the clearance of the associated female lane, which has a separate positive stop. Check that the matching cap or hook stays engaged at the loose bound."
+    }
+  ],
+  "measurement_limits": {
+    "glasses:hinge_sweep": {
+      "basis": "Maximum excursion into the 1 mm hinge keep-out reserved during the dry fit.",
+      "min_mm": 0,
+      "max_mm": 1.0
+    },
+    "glasses:pupil_offset": {
+      "basis": "Locate the fitted coating and pupil plane at the ray-traced 10 mm standoff, within the alignment budget.",
+      "min_mm": 9.85,
+      "max_mm": 10.15
+    },
+    "glasses:rim_offset": {
+      "basis": "The tether attachment must stay in the 6 mm centred adjustment region about the 22 mm marked frame datum.",
+      "min_mm": 19.0,
+      "max_mm": 25.0
+    },
+    "glasses:temple_height": {
+      "basis": "Keep both contact faces seated within the 4.5 mm saddle datum and the one-mm per-side pad budget.",
+      "min_mm": 3.5,
+      "max_mm": 5.5
+    },
+    "glasses:temple_profile": {
+      "basis": "The contour step must compress within the remaining 0.30 mm pad take-up at the grip.",
+      "min_mm": 0,
+      "max_mm": 0.3
+    },
+    "glasses:temple_width": {
+      "basis": "Check the glasses against the lined saddle trial envelope and preserve overlap at both gate tracks.",
+      "min_mm": 2.4,
+      "max_mm": 4.2
+    },
+    "lens:back_focal_length": {
+      "basis": "Once recentered, the measured lens must have a usable focus setting inside the travel stops.",
+      "min_mm": 32.6,
+      "max_mm": 34.5
+    },
+    "lens:rim_bearing_height": {
+      "basis": "The bearing plane must stay between the holder lip and the back-shim compression region.",
+      "min_mm": 1.3,
+      "max_mm": 1.8
+    },
+    "lens:rim_thickness": {
+      "basis": "The 2 mm nominal spherical edge must remain within the backing and bevel capture depth.",
+      "min_mm": 1.65,
+      "max_mm": 2.35
+    },
+    "oled:active_registration": {
+      "basis": "Keep the lit centre over the midpoint of the 24.13 mm mounting pitch.",
+      "min_mm": 11.9,
+      "max_mm": 12.23
+    },
+    "oled:flex_width": {
+      "basis": "The folded ribbon must pass between the inside edges of the two standoff lands.",
+      "min_mm": 14.7,
+      "max_mm": 16.2
+    },
+    "oled:glass_height": {
+      "basis": "The lit plane must lie within the supported [1.35, 1.55] mm panel thickness and 0.10 mm datum setup allowance.",
+      "min_mm": 1.3,
+      "max_mm": 1.65
+    },
+    "oled:glass_x": {
+      "basis": "Registration of the lit centre to the 24.13 mm hole-pair midpoint.",
+      "min_mm": 11.9,
+      "max_mm": 12.23
+    },
+    "oled:glass_y": {
+      "basis": "The focus aperture retains its field margin within the height budget about the 3.526 mm lit position.",
+      "min_mm": 3.4,
+      "max_mm": 3.65
+    },
+    "oled:header_envelope": {
+      "basis": "The mated header and housing must leave the 11 mm rear lead passage open.",
+      "min_mm": 0,
+      "max_mm": 11
+    },
+    "oled:mounting_bore": {
+      "basis": "The purchased bore must pass the M2 screw and leave load-bearing PCB under the spacer.",
+      "min_mm": 2.19,
+      "max_mm": 2.95
+    },
+    "oled:mounting_pitch_x": {
+      "basis": "The 24.13 mm tooling datum leaves 0.15 mm per pair for fixed pin registration.",
+      "min_mm": 23.98,
+      "max_mm": 24.28
+    },
+    "oled:mounting_pitch_y": {
+      "basis": "The 26.67 mm tooling datum leaves 0.15 mm per pair for fixed pin registration.",
+      "min_mm": 26.52,
+      "max_mm": 26.82
+    },
+    "oled:mounting_diagonal": {
+      "basis": "Check racking against the diagonal derived from the two 0.15 mm pitch allowances.",
+      "min_mm": 35.745897736606,
+      "max_mm": 36.185897736605995
+    },
+    "oled:pcb_ear_span": {
+      "basis": "The clips and/or spacers must seat on the exposed ear lands within the locator envelope.",
+      "min_mm": 28.95,
+      "max_mm": 29.47
+    },
+    "oled:pcb_thickness": {
+      "basis": "The board must retain bearing under the mounts and fit the ear or spacer stack.",
+      "min_mm": 1.4,
+      "max_mm": 1.8
+    },
+    "oled:socket_height": {
+      "basis": "Keep the socket out of the rear standoff and lead routing envelope.",
+      "min_mm": 0,
+      "max_mm": 4.4
+    },
+    "tether:finished_diameter": {
+      "basis": "The gauge must include the seal and dressed cord and leave 1 mm running clearance to the eye below the 6 mm stopper.",
+      "min_mm": 1.35,
+      "max_mm": 2.5
+    },
+    "xiao:bare_pcb_thickness": {
+      "basis": "The support lands and two tab hooks are sized for a 1.6 mm bare edge with a 0.2 mm pad allowance.",
+      "min_mm": 1.4,
+      "max_mm": 1.8
+    },
+    "xiao:finished_hole_diameter": {
+      "basis": "The solder connection must fit the plated through hole and leave copper around the header footprint.",
+      "min_mm": 0.72,
+      "max_mm": 1.2
+    },
+    "xiao:solder_protrusion": {
+      "basis": "Leave at least 0.2 mm to the 1.4 mm lower support cavity.",
+      "min_mm": 0,
+      "max_mm": 1.2
+    },
+    "xiao:usb_mouth_height": {
+      "basis": "Centre the USB mouth in the holder clearance while retaining the straight plug approach.",
+      "min_mm": 2.9,
+      "max_mm": 3.45
+    },
+    "jumpers:housing_width": {
+      "basis": "Adjacent jumper sockets must clear the 2.54 mm header pitch.",
+      "min_mm": 0,
+      "max_mm": 2.54
+    },
+    "jumpers:housing_height": {
+      "basis": "The socket body must fit the header lane without fouling a neighbouring pad.",
+      "min_mm": 0,
+      "max_mm": 2.54
+    },
+    "jumpers:housing_length": {
+      "basis": "The socket shell must cover the seated pin without hitting the grip or cable turn.",
+      "min_mm": 4.8,
+      "max_mm": 16.0
+    },
+    "jumpers:insertion_depth": {
+      "basis": "The socket must engage the straight pin and clear the plastic shoulder.",
+      "min_mm": 4.2,
+      "max_mm": 5.5
+    },
+    "jumpers:routed_slack": {
+      "basis": "Cover the full 3.5 mm focus stroke and leave 8.5 mm free for cable bend and release.",
+      "min_mm": 12.0
+    },
+    "liner:compressed_thickness": {
+      "basis": "The two installed felt faces occupy the 0.4 to 1 mm side-pad capture budget.",
+      "min_mm": 0.2,
+      "max_mm": 0.5
+    },
+    "oled:board_width": {
+      "basis": "The measured width must leave support and clip bearing at the ear envelope.",
+      "min_mm": 28.95,
+      "max_mm": 29.47
+    },
+    "oled:finished_hole_diameter": {
+      "basis": "The screwless square locator must clear this measured bore without losing registration at the ears.",
+      "min_mm": 2.19,
+      "max_mm": 2.95
+    },
+    "focus:usable_min": {
+      "basis": "Measure the fixed rail stop from the nominal lens vertex with the display installed.",
+      "min_mm": 30,
+      "max_mm": 36
+    },
+    "focus:usable_max": {
+      "basis": "Measure the fixed rail stop from the nominal lens vertex with the display installed.",
+      "min_mm": 30,
+      "max_mm": 36
+    },
+    "alignment:lens_xy_x": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.02
+    },
+    "alignment:lens_xy_y": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.02
+    },
+    "alignment:display_xy_x": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.016
+    },
+    "alignment:display_xy_y": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.016
+    },
+    "alignment:splitter_shift_x": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.013
+    },
+    "alignment:splitter_shift_y": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.013
+    },
+    "alignment:splitter_shift_z": {
+      "basis": "Maximum absolute installed error from the centred, locked datum.",
+      "min_mm": 0,
+      "max_mm": 0.013
+    },
+    "alignment:splitter_tilt_x": {
+      "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
+      "min_mm": 0,
+      "max_mm": 0.01
+    },
+    "alignment:splitter_tilt_y": {
+      "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
+      "min_mm": 0,
+      "max_mm": 0.01
+    },
+    "alignment:splitter_tilt_z": {
+      "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
+      "min_mm": 0,
+      "max_mm": 0.01
+    }
+  },
+  "retention": [
+    {
+      "part": "lens",
+      "against": [
+        "lens-housing",
+        "bezel"
+      ],
+      "stock_min_scale": [
+        0.996,
+        0.977,
+        0.996
+      ],
+      "frame": "lens-housing",
+      "installed_play_mm": [
+        0.02,
+        0.02,
+        0.05
+      ]
+    },
+    {
+      "part": "splitter",
+      "against": [
+        "splitter-housing",
+        "plate-gate"
+      ],
+      "stock_min_scale": [
+        0.976,
+        0.98,
+        0.917
+      ],
+      "frame": "splitter-housing",
+      "installed_play_mm": [
+        0.013,
+        0.013,
+        0.013
+      ],
+      "installed_tilt_deg": 0.1
+    },
+    {
+      "part": "oled",
+      "against": [
+        "screen",
+        "oled-left",
+        "oled-right"
+      ],
+      "stock_min_scale": [
+        0.99,
+        0.99,
+        0.99
+      ],
+      "installed_play_mm": [
+        0.016,
+        0.016,
+        0.1
+      ]
+    },
+    {
+      "part": "xiao",
+      "against": [
+        "xiao-pocket",
+        "xiao-left",
+        "xiao-right"
+      ],
+      "stock_min_scale": [
+        0.995,
+        0.96,
+        0.994
+      ],
+      "play_fits": [
+        [
+          "xiao-pocket",
+          "XIAO side pocket"
+        ],
+        [
+          "xiao-pocket",
+          "XIAO end pocket"
+        ]
+      ]
+    },
+    {
+      "part": "bezel",
+      "against": [
+        "lens-housing",
+        "bezel-catch"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "part": "bezel-catch",
+      "against": [
+        "lens-housing",
+        "bezel"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "part": "lens-key",
+      "against": [
+        "lens-housing",
+        "rail"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "part": "splitter-key",
+      "against": [
+        "splitter-housing",
+        "rail"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "part": "arm-key",
+      "against": [
+        "saddle",
+        "rail"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "part": "focus-key",
+      "against": [
+        "screen",
+        "focus-keeper",
+        "rail"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "part": "focus-keeper",
+      "against": [
+        "screen",
+        "focus-key"
+      ],
+      "stock_min_scale": [
+        1,
+        1,
+        1
       ]
     }
   ]

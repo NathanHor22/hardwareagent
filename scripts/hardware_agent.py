@@ -1016,7 +1016,6 @@ class HardwareAgent:
             if record is None:
                 return {"name": f"record_measurement {key}", "source": {"measured": key}, "label": "UNKNOWN"}
             result = fits.measurement_contributor(record)
-            result["source"] = {"measured": key}
             if not strict:
                 return {"value": result["nominal"], "minus": result["minus"], "plus": result["plus"],
                         "unit": "mm", "source": result["source"], "label": result["label"]}
@@ -1029,12 +1028,17 @@ class HardwareAgent:
             if condition:
                 source["condition"] = condition
             result = {"name": value.get("name", f"{sheet}.{path}"), "source": source, "label": "UNKNOWN"}
-            if datum["kind"] == "unknown" or (strict and not part_sheets.has_explicit_bounds(datum)):
+            gauge = value.get("gauge_endpoint")
+            fixed = datum.get(gauge) if gauge in ("min", "max") else None
+            if datum["kind"] == "unknown" or (strict and fixed is None and not part_sheets.has_explicit_bounds(datum)):
                 result["name"] = f"{sheet}.{path} (needs min/max)"
                 return result
             label = part_sheets.KIND_LABEL[datum["kind"]]
             nominal = datum.get("typ", datum.get("max", datum.get("min")))
             lo, hi = datum.get("min", nominal), datum.get("max", nominal)
+            if fixed is not None:
+                nominal = lo = hi = fixed
+                source["gauge_endpoint"] = gauge
             if nominal is None:
                 return result
             if strict:
@@ -1118,15 +1122,26 @@ class HardwareAgent:
             result["label"] = part_sheets.computed_label(result["label"], start["label"], end["label"])
             result["formula"] += "; thread_start_margin = stack_min - thread_start_max; thread_end_margin = thread_end_min - stack_max - nut_max"
         if max_tip_mm is not None:
-            if type(max_tip_mm) not in (int, float) or not math.isfinite(max_tip_mm) or max_tip_mm < 0:
-                raise ValueError("max_tip_mm must be a nonnegative limit beyond the nut far face")
-            result["inputs"].append({"name": "maximum tip protrusion", "value": max_tip_mm, "unit": "mm",
-                                     "label": "ESTIMATED", "source": {"assumed": "Caller-supplied design limit"}})
-            result["bounds"]["max_tip_mm"] = max_tip_mm
-            if result["margin_max_mm"] is None:
+            if isinstance(max_tip_mm, dict):
+                reserve = max_tip_mm.get("reserve_mm", 0)
+                tip = chain(max_tip_mm, "finished free space past nut")
+                result["inputs"].extend(tip["inputs"])
+                result["missing"].extend(tip["missing"])
+                result["label"] = part_sheets.computed_label(result["label"], tip["label"])
+                limit = None if tip["min"] is None else tip["min"] - reserve
+            else:
+                limit = max_tip_mm
+                if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
+                    raise ValueError("max_tip_mm must be a nonnegative limit beyond the nut far face")
+                result["inputs"].append({"name": "maximum tip protrusion", "value": limit, "unit": "mm",
+                                         "label": "ESTIMATED", "source": {"assumed": "Caller-supplied design limit"}})
+            if limit is not None and (type(limit) not in (int, float) or not math.isfinite(limit)):
+                raise ValueError("max_tip_mm must be a finite limit beyond the nut far face")
+            result["bounds"]["max_tip_mm"] = limit
+            if result["margin_max_mm"] is None or limit is None:
                 checks.append("UNKNOWN")
             else:
-                result["tip_clearance_mm"] = max_tip_mm - result["margin_max_mm"]
+                result["tip_clearance_mm"] = limit - result["margin_max_mm"]
                 checks.append("PASS" if result["tip_clearance_mm"] >= -1e-12 else "FAIL")
             result["formula"] += "; tip_clearance = max_tip_mm - margin_max"
         result["verdict"] = "FAIL" if "FAIL" in checks else "UNKNOWN" if "UNKNOWN" in checks else "PASS"
@@ -1181,7 +1196,8 @@ class HardwareAgent:
         """Return this project's private measurement snapshot."""
         project = project or "default"
         result = fits.load_measurements(self.state_dir, project)
-        result.update(label="MEASURED" if result["measurements"] else "UNKNOWN", verdict="PASS")
+        labels = [fits.measurement_contributor(row)["label"] for row in result["measurements"]]
+        result.update(label=fits.weakest(*labels) if labels else "UNKNOWN", verdict="PASS")
         return self._log_build_check(project, "list_measurements", {}, result)
 
     def check_display_path(self, config, project="", part=""):
@@ -1216,7 +1232,46 @@ class HardwareAgent:
                 raise ValueError(f'{value["part"]} has no recipe dimension {value["dim"]!r}')
             dimension = dimensions[value["dim"]]
             return {**dimension, "source": {**value, "evidence": dimension.get("why")}}
+        if "volume_of" in value:
+            import geometry
+            import parts3d
+
+            recipe = parts3d.build(value["volume_of"], self.state_dir / "models", **self._fit_state(project))
+            if not recipe.get("printable"):
+                raise ValueError("Volume evidence needs a printable solid")
+            return {"value": geometry.solid_volume(geometry.tessellate(recipe)), "unit": "mm³", "label": "CALCULATED",
+                    "source": {"part": value["volume_of"], "method": "Signed tetrahedra of current tessellated solid"}}
+        if "calculation" in value:
+            operation = value["calculation"]
+            operands = [self._replay_input(x, project) for x in value["operands"]]
+            quantities = [mechanics.from_input(x, x["unit"]) for x in operands]
+            first, *rest = quantities
+            for quantity in rest:
+                if operation == "sum":
+                    first = first + quantity
+                elif operation == "product":
+                    first = first * quantity
+                elif operation == "quotient":
+                    first = first / quantity
+                else:
+                    raise ValueError(f"Unknown replay calculation {operation!r}")
+            low, high = first.to(value["unit"])
+            return {"min": low, "max": high, "unit": value["unit"], "label": first.label,
+                    "source": {"calculation": operation, "operands": operands}}
         return {key: self._replay_input(item, project) for key, item in value.items()}
+
+    @staticmethod
+    def _replay_basis(value, basis, seen=frozenset()):
+        if isinstance(value, list):
+            return [HardwareAgent._replay_basis(x, basis, seen) for x in value]
+        if isinstance(value, dict):
+            if value.keys() == {"basis"}:
+                key = value["basis"]
+                if key in seen:
+                    raise ValueError(f"Cyclic replay basis {key}")
+                return HardwareAgent._replay_basis(basis[key], basis, seen | {key})
+            return {key: HardwareAgent._replay_basis(x, basis, seen) for key, x in value.items()}
+        return value
 
     @staticmethod
     def _beam_anchors(anchors):
@@ -1267,6 +1322,7 @@ class HardwareAgent:
                 row["check"] = checks[tool] or args.get("check", tool)
                 if "project" in args:
                     raise ValueError("Set the replay project at the file or tool level")
+                args = self._replay_basis(args, spec.get("basis", {}))
                 resolved = args if tool in native else self._replay_input(args, project)
                 if "anchors" in run:
                     if row["check"] != "cantilever" or tool not in ("physics_check", "beam_bending"):
@@ -1516,7 +1572,7 @@ class HardwareAgent:
 
         needs, failures = dict(needs), []
         sheet_by_part, non_sheet_parts, bom_gates = {}, set(), []
-        measured = {row["key"] for row in observations["measurements"]}
+        measured = {row["key"]: fits.measurement_contributor(row)["label"] for row in observations["measurements"]}
         for item in bom or []:
             if isinstance(item, dict) and item.get("qty", 1) == 0:
                 continue
@@ -1543,7 +1599,8 @@ class HardwareAgent:
                         declared_needs = [_measurement_need(row) for row in rows]
                         needs.update((row["key"], row) for row in declared_needs)
                         missing = list(dict.fromkeys(row["key"] for row in declared_needs if row["key"] not in measured))
-                        bom_row.update(status="TODO" if missing else "PASS", label="UNKNOWN" if missing else "MEASURED",
+                        bom_row.update(status="TODO" if missing else "PASS",
+                                       label="UNKNOWN" if missing else fits.weakest(*(measured[row["key"]] for row in declared_needs)),
                                        missing=missing)
                 except ValueError as exc:
                     bom_row.update(status="FAIL", detail=str(exc))
@@ -1640,11 +1697,10 @@ class HardwareAgent:
 
     @staticmethod
     def _clearance_at_drawn(dimension, drawn):
-        change = drawn - dimension["feature_nominal"]
         model = next((item["model"] for item in dimension["inputs"] if item.get("model")), {})
-        drift = model.get("drift_per_mm", 0)
-        low = dimension["clearance_min"] + change * (model["scale"] - drift)
-        high = dimension["clearance_max"] + change * (model["scale"] + drift)
+        minimum, maximum = fits.printed_bounds(model, drawn)
+        low = minimum - dimension["mating_max"]
+        high = maximum - dimension["mating_min"]
         play = dimension["play_limit"]
         return low, high, play is None or high <= play
 
@@ -1676,8 +1732,8 @@ class HardwareAgent:
                 raise ValueError("play_limit must be a nonnegative number of mm")
             high = dimension.get("clearance_max")
             loose = None if high is None else limit is None or high <= limit or math.isclose(high, limit, rel_tol=0, abs_tol=1e-12)
-            if dimension.get("retention"):
-                retain = dimension["retention"]["loose_ok"]
+            if retention := dimension.get("retention"):
+                retain = retention.get("capture_ok", retention.get("loose_ok"))
                 loose = False if False in (loose, retain) else None if None in (loose, retain) else True
             inputs = [{**item, "play_limit": limit} if "gap_min" in item else item for item in dimension["inputs"]]
             checked[axis] = {**dimension, "play_limit": limit, "loose_ok": loose, "inputs": inputs}
@@ -1699,7 +1755,7 @@ class HardwareAgent:
             entries = {row["feature"]: row for row in recipe.get("fits", [])}
             recipes.update({(ident, feature): entries.get(feature, {})
                             for feature in dict.fromkeys([*recipe.get("fit_features", []), *entries])})
-        recorded = {row["key"] for row in observations["measurements"]}
+        recorded = {row["key"]: fits.measurement_contributor(row) for row in observations["measurements"]}
         pending, evidence, reports, warnings, needs = [], [], [], [], {}
         for ident, feature in dict.fromkeys([*recipes, *declared]):
             label = f"{ident}/{feature}"
@@ -1710,6 +1766,9 @@ class HardwareAgent:
             parts = [ident]
             result = entry.get("result") or {}
             drawn = entry.get("drawn_mm")
+            calibration = entry.get("calibration_todo")
+            inspection = None
+            capture = entry.get("mesh_capture")
             try:
                 play_limit = self._fit_play_limit(entry, args, declaration, result)
                 if row:
@@ -1732,7 +1791,7 @@ class HardwareAgent:
                     result = self._limit_saved_fit(result, play_limit)
                 if not result:
                     pending.append(f"{label} needs solve_fit inputs.")
-                if drawn is not None and result.get("feature_nominal") is not None:
+                if not calibration and drawn is not None and result.get("feature_nominal") is not None:
                     designed = result["feature_nominal"]
                     actual = drawn if isinstance(drawn, dict) else {"size": drawn}
                     target = designed if isinstance(designed, dict) else {"size": designed}
@@ -1751,10 +1810,29 @@ class HardwareAgent:
                             result.update(clearance_min=low if "dimensions" in result else low["size"],
                                           clearance_max=high if "dimensions" in result else high["size"],
                                           loose_ok=all(row[2] for row in clearances.values()))
-                if result.get("verdict") == "FAIL":
+                if calibration:
+                    pending.append(f"{label}: {calibration}")
+                    result = {**result, "verdict": "UNKNOWN", "tight_ok": None, "loose_ok": None}
+                elif result.get("verdict") == "FAIL":
                     errors.append(f"{label} fails at {result.get('clearance_min')} to {result.get('clearance_max')} mm clearance.")
                 elif result and (result.get("tight_ok") is not True or result.get("loose_ok") is not True):
                     pending.append(f"{label} needs " + ", ".join(result.get("missing") or ["tight and loose clearance results"]) + ".")
+                for axis, key in (row.get("finished_measurements") or {}).items():
+                    needs.setdefault(key, {"key": key, "what": feature, "tool": "calipers"})
+                    prediction = (result.get("dimensions") or {"size": result})[axis]
+                    if key in recorded:
+                        inspected = fits.inspect_opening(recorded[key], prediction)
+                        if inspected["verdict"] == "FAIL":
+                            errors.append(f"{label} measured {inspected['clearance_min']:.3f} to "
+                                          f"{inspected['clearance_max']:.3f} mm clearance at {key}.")
+                    else:
+                        inspected = {"verdict": "UNKNOWN", "missing": [key]}
+                    inspection = {**(inspection or {}), axis: inspected}
+                    if inspected["verdict"] == "UNKNOWN":
+                        pending.append(f"{label} needs a bounded finished opening and mating size for {key}.")
+                if capture and capture["verdict"] == "FAIL":
+                    errors.append(f"{label} has only {capture['minimum_overlap_mm']:.3f} mm of mesh lip overlap "
+                                  "at the loosest fit.")
                 if result:
                     dimensions = result.get("dimensions") or {"size": result}
                     for axis, dimension in dimensions.items():
@@ -1768,24 +1846,31 @@ class HardwareAgent:
                         for contributor in _fit_contributors(dimension.get("inputs", [])):
                             source = contributor.get("source") or {}
                             name = contributor.get("name") or axis
-                            if "measured" in source:
-                                key = source["measured"]
+                            if "measurement" in source or "measured" in source:
+                                key = source.get("measurement", source.get("measured"))
                                 if isinstance(key, dict):
                                     key = key.get("key")
-                                if key in recorded:
-                                    continue
                                 if isinstance(key, str):
-                                    needs.setdefault(key, {"key": key, "what": name, "tool": "calipers"})
+                                    if key not in recorded:
+                                        needs.setdefault(key, {"key": key, "what": name, "tool": "calipers"})
+                                    if key not in recorded or "measured" in source:
+                                        continue
+                            if (contributor.get("label") == "ESTIMATED" and "printer" in source
+                                    and "drawn_mm" in source and all(contributor.get(k) is not None
+                                                                    for k in ("nominal", "minus", "plus"))):
+                                continue
                             if "sheet" in source and "path" in source:
                                 value = self.sheets.value(source["sheet"], source["path"], source.get("condition", ""))
-                                if part_sheets.has_explicit_bounds(value) and not self.sheets.check_sources(self.sheets.require(source["sheet"])):
+                                bounded = part_sheets.has_explicit_bounds(value) or (
+                                    source.get("gauge_endpoint") in ("min", "max") and value.get(source["gauge_endpoint"]) is not None)
+                                if bounded and not self.sheets.check_sources(self.sheets.require(source["sheet"])):
                                     continue
                             evidence.append(f"{label} needs sheet min/max or a recorded measurement for {name}.")
                     if result.get("printer_profile_label") == "ESTIMATED" or any(
                             item.get("model", {}).get("source", {}).get("assumed")
                             for dimension in dimensions.values() for item in dimension.get("inputs", [])
                             if item.get("model")):
-                        warnings.append(f"{label} is ESTIMATED. Print the calibration coupon and save the project printer profile.")
+                        warnings.append("Printer fits use an ESTIMATED profile. Print the calibration coupon and save the project printer profile.")
                     elif any(dimension.get("extrapolated") for dimension in dimensions.values()):
                         warnings.append(f"{label} exceeds the calibrated size range and is ESTIMATED.")
             except (ValueError, TypeError, AttributeError, KeyError, ArithmeticError) as exc:
@@ -1796,7 +1881,13 @@ class HardwareAgent:
                 "inputs": result.get("inputs", []), "clearance_min": result.get("clearance_min"),
                 "clearance_max": result.get("clearance_max"), "floor": result.get("floor_mm") if "dimensions" not in result
                 else {key: item.get("floor_mm") for key, item in result["dimensions"].items()},
-                "play_limit": result.get("play_limit"), "verdict": result.get("verdict", "UNKNOWN"),
+                "play_limit": result.get("play_limit"),
+                "play_limit_basis": declaration.get("play_limit_basis", entry.get("play_limit_basis")),
+                "verdict": ("FAIL" if (capture or {}).get("verdict") == "FAIL" or
+                            any(row["verdict"] == "FAIL" for row in (inspection or {}).values())
+                            else result.get("verdict", "UNKNOWN")),
+                "cad_verdict": result.get("verdict", "UNKNOWN"), "finished_inspection": inspection,
+                "mesh_capture": capture,
                 "label": result.get("label", "UNKNOWN"), "tight_ok": result.get("tight_ok"),
                 "loose_ok": result.get("loose_ok"), "missing": result.get("missing", []),
                 "drawn_mm": drawn, "feature_nominal": result.get("feature_nominal"),
@@ -1804,6 +1895,7 @@ class HardwareAgent:
                 "mating_bounds": {axis: {k: d.get(f"mating_{k}") for k in ("min", "max", "nominal")}
                                   for axis, d in (result.get("dimensions") or {"size": result}).items()},
             })
+        warnings = list(dict.fromkeys(warnings))
         detail = [*errors, *pending, *warnings]
         return (("FAIL" if errors else "TODO" if pending else "PASS",
                  " ".join(detail) or "All declared printed fits pass."), reports, evidence, warnings, needs)
@@ -1853,6 +1945,23 @@ class HardwareAgent:
         return ("FAIL" if errors else "TODO" if pending else "PASS",
                 " ".join([*errors, *pending]) or "All installed screws pass the engagement check."), reports
 
+    @staticmethod
+    def _measurement_inspections(spec, observations):
+        """Check specimen datums that constrain registration, access or a finished load path."""
+        records = {row["key"]: fits.measurement_contributor(row) for row in observations["measurements"]}
+        rows = {}
+        for key, limits in spec.get("measurement_limits", {}).items():
+            observed = records.get(key)
+            row = {**limits, "observation": observed, "verdict": "UNKNOWN"}
+            if observed is not None:
+                low = observed["nominal"] - observed["minus"]
+                high = observed["nominal"] + observed["plus"]
+                passes = (fits._at_least(low, limits.get("min_mm", -math.inf))
+                          and fits._at_least(limits.get("max_mm", math.inf), high))
+                row.update(minimum=low, maximum=high, verdict="PASS" if passes else "FAIL")
+            rows[key] = row
+        return rows
+
     def _review_optics(self, spec, resolved, project):
         if "display_path" not in spec:
             return ("PASS", "No display path is declared."), None
@@ -1863,6 +1972,93 @@ class HardwareAgent:
             return ("TODO", "Declare display_path.config for check_display_path."), report
         try:
             result = self.check_display_path(path["config"], project)
+            nominal = self._dimension_inputs(path["config"], project, strict=False)
+            installed = nominal
+            stock = path.get("adjustment_basis")
+            if stock is not None:
+                if not isinstance(stock, dict) or not {"center_thickness_mm", "focal_length_mm"} <= stock.keys():
+                    raise ValueError("adjustment_basis needs bounded stock thickness and effective focal length")
+                available = path.get("stop_measurements", {})
+                stock_config = {**nominal, **self._dimension_inputs(stock, project, strict=False),
+                                "focus_mode": "adjustable"}
+                for stop in ("rail_min_mm", "rail_max_mm"):
+                    if stop in available:
+                        reading = self._dimension_inputs({"measurement": available[stop]}, project, strict=False)
+                        if reading["label"] != "UNKNOWN":
+                            design = optics._input(stop, stock_config[stop])
+                            measured = optics._input(stop, reading)
+                            chosen = max(design.hi, measured.hi) if stop == "rail_min_mm" else min(design.lo, measured.lo)
+                            stock_config[stop] = {**reading, "value": chosen, "minus": 0, "plus": 0}
+                stock_result = optics.check_display_path(stock_config)
+                required = ("rail_target_verdict", "rail_acceptance_verdict")
+                travel = stock_result["results"]
+                travel_verdict = ("FAIL" if travel.get("issues") else
+                                  fits._verdict(*(travel.get(k) == "PASS" if k in travel else None for k in required)))
+                result["results"]["stock_adjustment"] = {
+                    key: value for key, value in travel.items()
+                    if key.startswith(("rail_", "required_rail_", "eye_demand_bounds"))
+                } | {"verdict": travel_verdict, "label": stock_result["label"],
+                     "issues": travel.get("issues", [])}
+                result["results"]["stock_adjustment_verdict"] = travel_verdict
+                if travel_verdict == "FAIL" or result["verdict"] == "PASS":
+                    result["verdict"] = travel_verdict
+            if individual := path.get("individual_lens"):
+                reading = self._dimension_inputs(individual, project, strict=False)
+                eye = self._dimension_inputs(path.get("individual_eye_relief"), project, strict=False)
+                if reading["label"] != "UNKNOWN" and eye["label"] != "UNKNOWN":
+                    # For the symmetric lens, BFL=(1-dP)/(P*(2-dP)),
+                    # P=(n-1)/R and d=t/n. Recover the delivered power.
+                    bfl = optics._input("focal_length_mm", reading)
+                    t = optics._input("center_thickness_mm", nominal["center_thickness_mm"]).value
+                    n = optics._input("lens_index", nominal["lens_index"]).value
+                    d = t / n
+                    radii = [(n - 1) * (2 * b + d + math.hypot(2 * b, d)) / 2
+                             for b in (bfl.lo, bfl.value, bfl.hi)]
+                    curvature = {"min": radii[0], "value": radii[1], "max": radii[2],
+                                 "label": part_sheets.computed_label(reading["label"]), "source": reading["source"]}
+                    trial = {**nominal, "radius1_mm": curvature,
+                             "radius2_mm": {**curvature, "min": -radii[2], "value": -radii[1], "max": -radii[0]},
+                             "eye_relief_mm": eye}
+                    candidate = optics.check_display_path(trial)
+                    settings = candidate["results"]
+                    if "target_spacing_mm" in settings:
+                        trial["spacing_mm"] = {**trial["spacing_mm"], "value": settings["target_spacing_mm"]}
+                        candidate = optics.check_display_path(trial)
+                        installed = trial
+                    result["results"]["individual_adjustment"] = {
+                        "verdict": candidate["verdict"], "label": candidate["label"], "results": candidate["results"]}
+                    result["results"]["individual_adjustment_verdict"] = candidate["verdict"]
+                    if candidate["verdict"] == "FAIL" or result["verdict"] == "PASS":
+                        result["verdict"] = candidate["verdict"]
+            sweep = path.get("tolerance_sweep")
+            if sweep is not None:
+                sweep_config = {}
+                unknown = []
+                for name, entries in sweep.items():
+                    values = []
+                    for entry in entries:
+                        if isinstance(entry, dict):
+                            reading = self._dimension_inputs(entry, project, strict=False)
+                            if reading["label"] == "UNKNOWN":
+                                unknown.append(entry["measurement"])
+                            value = max(entry["limit_mm"], reading.get("value", 0) + reading.get("plus", 0))
+                            if "lever_mm" in entry:
+                                value = math.degrees(math.atan(value / entry["lever_mm"]))
+                            values.append(value)
+                        else:
+                            values.append(entry)
+                    sweep_config[name] = values
+                if unknown:
+                    result["missing_inputs"].extend(unknown)
+                    result["results"]["tolerance_sweep"] = {"verdict": "UNKNOWN", "missing": unknown}
+                    verdict = "UNKNOWN"
+                else:
+                    swept = optics.check_display_path({**installed, "tolerance_sweep": sweep_config})["results"]
+                    result["results"]["tolerance_sweep"] = swept.get("tolerance_sweep")
+                    verdict = swept.get("tolerance_sweep_verdict", "UNKNOWN")
+                result["results"]["tolerance_sweep_verdict"] = verdict
+                if verdict == "FAIL" or result["verdict"] == "PASS":
+                    result["verdict"] = verdict
         except (ValueError, TypeError, KeyError, AttributeError, ArithmeticError) as exc:
             return ("FAIL", f"display_path.config: {exc}."), report
         report.update({key: result[key] for key in report if key != "rays"})
@@ -1912,6 +2108,8 @@ class HardwareAgent:
             ("print_clearance", "model-builder", findings.get("print_clearance", pending_spec)),
             ("parts_gated", "parts-scout", findings.get("parts_gated", pending_spec)),
             ("fits", "model-builder", findings.get("fits", pending_spec)),
+            ("min_wall", "model-builder", findings.get("min_wall", pending_spec)),
+            ("retention", "model-builder", findings.get("retention", pending_spec)),
             ("screw_engagement", "physics-checker", findings.get("screw_engagement", pending_spec)),
             ("optics", "physics-checker", findings.get("optics", pending_spec)),
             ("physics", "physics-checker", physics if valid else pending_spec),
@@ -1948,6 +2146,87 @@ class HardwareAgent:
         return {part.get("model") or part["id"]: models[key] for part in spec["parts"]
                 if part.get("shape") == "model" and (key := mates.model_key(part)) in models}
 
+    @staticmethod
+    def _review_retention(spec, resolved, model_parts, profile, fit_rows):
+        import geometry
+        import mates
+
+        rows = {}
+        parts = {ident: part for ident, (part, _) in model_parts.items()}
+        poses = {ident: mates._pose(part) for ident, part in parts.items()}
+        visible = set() if any("add" in step for step in resolved["steps"]) else set(poses)
+        for number, step in enumerate(resolved["steps"], 1):
+            poses.update((ident, mates._pose(pose)) for ident, pose in step.get("poses", {}).items())
+            visible.update(mates._step_refs(step, "add", parts, [], number))
+            visible.difference_update(mates._step_refs(step, "remove", parts, [], number))
+        meshes = {}
+        directions = [tuple(sign * x for x in axis) for axis in geometry.AXES for sign in (-1, 1)]
+
+        def mesh(ident, scale=(1, 1, 1)):
+            key = ident, tuple(scale)
+            if key not in meshes:
+                if ident not in visible:
+                    raise ValueError(f"{ident} is absent from the final assembly.")
+                if len(scale) != 3 or not all(type(x) in (int, float) and 0 < x <= 1 for x in scale):
+                    raise ValueError("Stock minimum scale needs three positive factors at most one.")
+                recipe = model_parts[ident][1]
+                local = geometry.tessellate(recipe)
+                if tuple(scale) != (1, 1, 1):
+                    local = geometry.Mesh(
+                        geometry._Shell(tuple(tuple(tuple(x * f for x, f in zip(p, scale))
+                                                   for p in t) for t in shell.vertices), shell.closed, shell.opaque)
+                        for shell in local.shells)
+                if local.bounds is None:
+                    raise ValueError(f"{ident} has no solid geometry")
+                meshes[key] = geometry.posed(local, *poses[ident])
+            return meshes[key]
+
+        for entry in spec.get("retention", []):
+            ident = entry["part"]
+            try:
+                held = mesh(ident, entry.get("stock_min_scale", (1, 1, 1)))
+                against = entry["against"]
+                if not against or ident in against:
+                    raise ValueError("Give installed retaining parts distinct from the held part.")
+                stops = [mesh(other) for other in against]
+                # Use process uncertainty once at each side of the contact.
+                # The relative registration bound is additional to that error.
+                size = max(hi - lo for stop in stops for lo, hi in zip(*stop.local_bounds))
+                pairs = [(fits._profile_feature(profile, f"outer_{axis}"), "outer") for axis in "xyz"]
+                pairs += [(fits._profile_feature(profile, name), "opening") for name in ("hole", "slot_x", "slot_y")]
+                if any(model is None for model, _ in pairs):
+                    raise ValueError("Bound printer dimensions before checking retention.")
+                changes = []
+                for model, kind in pairs:
+                    low, high = fits.printed_bounds(model, size)
+                    changes.append(size - low if kind == "outer" else high - size)
+                guard = max(geometry.EPS, max(changes) / 2)
+                stock = not model_parts[ident][1].get("printable")
+                held_guard = 0. if stock else max(0., *changes[:3]) / 2
+                play = math.hypot(*entry.get("installed_play_mm", (0, 0, 0)))
+                # Registration and opening error reduce the receiving
+                # witness once. The bought part is already at stock minimum.
+                for anchor, feature in entry.get("play_fits", []):
+                    match = next((r for r in fit_rows if r["parts"][0] == anchor and r["feature"] == feature), None)
+                    if match is None or match.get("clearance_max") is None:
+                        raise ValueError(f"Bound the play of {anchor}/{feature}.")
+                    play = math.hypot(play, match["clearance_max"])
+                if angle := entry.get("installed_tilt_deg"):
+                    play += math.dist(*held.bounds) * math.sin(math.radians(angle) / 2)
+                guard += play
+                axes = directions
+                if frame := entry.get("frame"):
+                    axes = directions.copy()
+                    for axis in (geometry._rotate(poses[frame][1], direction) for direction in directions):
+                        if all(math.dist(axis, other) > 1e-7 for other in axes):
+                            axes.append(axis)
+                results = geometry.escape_directions(held, stops, axes, guard, held_guard=held_guard)
+                rows[ident] = {"verdict": "PASS" if all(x["blocked"] for x in results) else "FAIL",
+                               "directions": results, "guard_mm": guard, "against": against, "label": "ESTIMATED"}
+            except (KeyError, ArithmeticError, TypeError, ValueError) as exc:
+                rows[ident] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
+        return rows
+
     def _build_findings(self, spec, resolved, models, project, bom):
         import mates
 
@@ -1958,9 +2237,21 @@ class HardwareAgent:
         for ref in _measurement_references([spec.get("screw_engagement"), spec.get("display_path")]):
             key = ref["measurement"]
             needs.setdefault(key, {"key": key, "what": ref.get("what") or key, "tool": ref.get("tool") or "calipers"})
+        inspections = self._measurement_inspections(spec, observations)
+        for key, row in inspections.items():
+            needs.setdefault(key, {"key": key, "what": row.get("what") or key, "tool": row.get("tool") or "calipers"})
         parts_check, measurements, bom_gates = self._review_parts_gated(resolved, bom, models, observations, missing_evidence, needs)
         screw_check, screw_rows = self._review_screws(spec, model_parts, bom, project)
         optics_check, optical = self._review_optics(spec, resolved, project)
+        if optical and "lens-ring:focus_travel" in inspections:
+            travel = optical["results"].get("stock_adjustment", {}).get("required_rail_travel_mm")
+            observed = inspections["lens-ring:focus_travel"]
+            if travel is not None and observed.get("minimum", math.inf) < travel:
+                observed.update(verdict="FAIL", min_mm=travel, basis="Required stock travel from the optics sweep.")
+        failed = [f"{key}: {row['minimum']:.3f} to {row['maximum']:.3f} mm. {row['basis']}"
+                  for key, row in inspections.items() if row["verdict"] == "FAIL"]
+        if failed:
+            fit_check = ("FAIL", " ".join([*failed, fit_check[1]]))
         audit_spec = spec
         if optical and isinstance(spec.get("sight", []), list):
             rays = [r["points_mm"] for r in optical["rays"] if r["verdict"] == "PASS" and len(r["points_mm"]) > 1
@@ -1970,11 +2261,35 @@ class HardwareAgent:
                 audit_spec = {**spec, "sight": [*spec.get("sight", []), sight]}
         report = mates.check(audit_spec, models, exact=True)
         assembly, clearance = self._review_assembly(report)
+        profile = fits.load_printer_profile(self._printer_dir(project))
+        retention = self._review_retention(spec, resolved, model_parts, profile, fit_rows)
+        escape = [ident for ident, row in retention.items() if row["verdict"] != "PASS"]
+        printable = {key: recipe for key, recipe in models.items() if recipe.get("printable")}
+        if printable and any("calibration coupon" in warning for warning in warnings):
+            coupon = fits.calibration_coupon()
+            printable[coupon["id"]] = coupon
+        walls = {}
+        for key, recipe in printable.items():
+            try:
+                walls[key] = part_sheets.printable_wall(recipe, profile)
+            except ValueError as exc:
+                walls[key] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
+        wall_status = "FAIL" if any(row["verdict"] == "FAIL" for row in walls.values()) else (
+            "TODO" if any(row["verdict"] == "UNKNOWN" for row in walls.values()) else "PASS")
+        wall_detail = " ".join(
+            f"{key}: {row.get('detail') or format(row['thickness_mm'], '.3f') + ' mm (minimum ' + format(row['minimum_mm'], '.3f') + ' mm)'}."
+            for key, row in walls.items() if row["verdict"] != "PASS")
         findings = {"assembly": assembly, "print_clearance": clearance, "parts_gated": parts_check,
-                    "fits": fit_check, "screw_engagement": screw_check, "optics": optics_check}
+                    "fits": fit_check, "min_wall": (wall_status, wall_detail or "Printable walls pass the mesh screen."),
+                    "retention": ("FAIL", "Escape is possible or uncertified for " + ", ".join(escape) + ".") if escape
+                    else ("PASS", "The declared parts have geometric stops in each checked direction."),
+                    "screw_engagement": screw_check, "optics": optics_check}
         payload = assembly_guide.checks_payload(fits=fit_rows, optics=optical, problems=report["problems"],
                                                 screws=screw_rows, measurements=measurements, warnings=warnings,
                                                 bom_gates=bom_gates, physics=self.physics.guide_records(project))
+        payload["min_wall"] = walls
+        payload["measurement_inspections"] = inspections
+        payload["retention"] = retention
         return findings, report, payload
 
     def review_build(self, spec=None, spec_file="", bom=None, project=""):
@@ -2076,12 +2391,14 @@ class HardwareAgent:
             return {**result, "status": "CONFIRM_FEATURES", "features": inferred["features"], "evidence": inferred["evidence"],
                     "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK], "review": review,
                     "instruction": "Show this, let the user tick/reject marks and answer the questions, then set spec.features."}
-        required = {"fits", "screw_engagement", "optics", "parts_gated"}
+        required = {"fits", "screw_engagement", "optics", "parts_gated", "min_wall", "retention"}
         has_build_evidence = (bom is not None or payload["fits"] or payload["measurements_needed"] or
                   any(key in spec for key in ("fits", "screw_engagement", "display_path")) or
                   any(recipe.get("family") == "screw" for recipe in models.values()))
         if not has_build_evidence:
-            required.clear()
+            required.intersection_update({"min_wall", "retention"})
+        if has_build_evidence and coverage["failing"]:
+            required.add("physics")
         pending = [check for check in review["checks"] if check["id"] in required and check["status"] != "PASS"]
         if pending and not allow_unchecked:
             return {"status": "BLOCKED_BUILD_CHECKS", "project": project, "pending": pending, "review": review}

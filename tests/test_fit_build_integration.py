@@ -59,7 +59,7 @@ class FitBuildIntegrationTests(unittest.TestCase):
         result = self.agent.call("solve_fit", {"mating": PLATE, "kind": "slot-for-plate", "play_limit": .8})
         self.assertEqual((True, False, "FAIL"), (result["tight_ok"], result["loose_ok"], result["verdict"]))
         self.assertAlmostEqual(.1, result["clearance_min"])
-        self.assertAlmostEqual(1.6407035, result["clearance_max"])
+        self.assertAlmostEqual(result["feature_nominal"] + .5 - 2.75, result["clearance_max"])
         self.assertEqual((2.75, 3.25), (result["mating_min"], result["mating_max"]))
         unknown = self.agent.solve_fit({"sheet": "seeed-xiao-esp32s3", "path": "mechanical.header.through_hole_diameter"},
                                        "hole-for-pin/screw")
@@ -71,7 +71,10 @@ class FitBuildIntegrationTests(unittest.TestCase):
         recipe = coupon["recipe"]
         self.assertTrue(recipe["printable"])
         document = guide_data(coupon["guide"]["path"])
-        self.assertEqual(json.loads(json.dumps(recipe)), document["models"][recipe["id"]])
+        rendered = document["models"][recipe["id"]]
+        for piece in rendered["pieces"]:
+            self.assertTrue(piece.pop("physical_mesh")["indices"])
+        self.assertEqual(json.loads(json.dumps(recipe)), rendered)
         form = coupon["measurement_form"]["measurements"]
         values = {row["id"]: [.99 * row["nominal_mm"] - .05] for row in form}
         readings = {"tool": "caliper", "resolution_mm": .01, "layer_height_mm": .2, "nozzle_mm": .4,

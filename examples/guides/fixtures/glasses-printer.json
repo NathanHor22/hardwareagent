@@ -1,0 +1,114 @@
+{
+  "fixture": true,
+  "tool": "Synthetic coupon micrometer",
+  "resolution_mm": 0.01,
+  "layer_height_mm": 0.2,
+  "nozzle_mm": 0.4,
+  "readings": {
+    "hole_2": [
+      1.295,
+      1.405
+    ],
+    "hole_3": [
+      2.29,
+      2.4
+    ],
+    "hole_3.4": [
+      2.688,
+      2.798
+    ],
+    "hole_5": [
+      4.28,
+      4.39
+    ],
+    "hole_25": [
+      24.18,
+      24.29
+    ],
+    "pin_2": [
+      2.395,
+      2.505
+    ],
+    "pin_3": [
+      3.4,
+      3.51
+    ],
+    "pin_3.4": [
+      3.802,
+      3.912
+    ],
+    "pin_5": [
+      5.41,
+      5.52
+    ],
+    "slot_x_1": [
+      0.3,
+      0.41
+    ],
+    "slot_y_1": [
+      0.3,
+      0.41
+    ],
+    "slot_x_2": [
+      1.295,
+      1.405
+    ],
+    "slot_y_2": [
+      1.295,
+      1.405
+    ],
+    "slot_x_3": [
+      2.29,
+      2.4
+    ],
+    "slot_y_3": [
+      2.29,
+      2.4
+    ],
+    "slot_x_3.25": [
+      2.53875,
+      2.64875
+    ],
+    "slot_y_3.25": [
+      2.53875,
+      2.64875
+    ],
+    "outer_x_10": [
+      10.435,
+      10.545
+    ],
+    "outer_x_20": [
+      20.485,
+      20.595
+    ],
+    "outer_x_40": [
+      40.585,
+      40.695
+    ],
+    "outer_y_10": [
+      10.435,
+      10.545
+    ],
+    "outer_y_20": [
+      20.485,
+      20.595
+    ],
+    "outer_y_35": [
+      35.56,
+      35.67
+    ],
+    "outer_z_5": [
+      4.48,
+      4.59
+    ],
+    "outer_z_10": [
+      9.455,
+      9.565
+    ],
+    "outer_z_15": [
+      14.43,
+      14.54
+    ]
+  },
+  "note": "Synthetic process-coupon readings for the two offline glasses examples. Print and gauge your own coupon for a physical build."
+}

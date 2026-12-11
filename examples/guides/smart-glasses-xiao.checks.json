@@ -23,57 +23,92 @@
     "solid_prints": {
       "rail": {
         "model": "mount-rail",
-        "volume_mm3": 3396.8460341729883,
+        "volume_mm3": {
+          "volume_of": "mount-rail"
+        },
         "mass": {
-          "min": 4.178120622032776,
-          "max": 4.178120622032776,
-          "unit": "g",
-          "label": "ESTIMATED",
-          "why": "Solid recipe volume and nominal PLA density. Weigh the finished print."
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-rail"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
         }
       },
       "screen-holder": {
         "model": "mount-oled-holder",
-        "volume_mm3": 3222.2095801141136,
+        "volume_mm3": {
+          "volume_of": "mount-oled-holder"
+        },
         "mass": {
-          "min": 3.9633177835403597,
-          "max": 3.9633177835403597,
-          "unit": "g",
-          "label": "ESTIMATED",
-          "why": "Solid recipe volume and nominal PLA density. Weigh the finished print."
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-oled-holder"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
         }
       },
       "lens-ring": {
         "model": "mount-lens-ring",
-        "volume_mm3": 2619.1130299674805,
+        "volume_mm3": {
+          "volume_of": "mount-lens-ring"
+        },
         "mass": {
-          "min": 3.221509026860001,
-          "max": 3.221509026860001,
-          "unit": "g",
-          "label": "ESTIMATED",
-          "why": "Solid recipe volume and nominal PLA density. Weigh the finished print."
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-lens-ring"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
         }
       },
       "plate-holder": {
         "model": "mount-splitter-holder",
-        "volume_mm3": 4544.531067644059,
+        "volume_mm3": {
+          "volume_of": "mount-splitter-holder"
+        },
         "mass": {
-          "min": 5.589773213202192,
-          "max": 5.589773213202192,
-          "unit": "g",
-          "label": "ESTIMATED",
-          "why": "Solid recipe volume and nominal PLA density. Weigh the finished print."
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-splitter-holder"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
         }
       },
       "arm": {
-        "model": "mount_arm",
-        "volume_mm3": 1477.8247023276656,
+        "model": "mount-link",
+        "volume_mm3": {
+          "volume_of": "mount-link"
+        },
         "mass": {
-          "min": 1.8177243838630286,
-          "max": 1.8177243838630286,
-          "unit": "g",
-          "label": "ESTIMATED",
-          "why": "Solid recipe volume and nominal PLA density. Weigh the finished print."
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-link"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
         }
       }
     },
@@ -100,18 +135,34 @@
       "why": "Trial allowance for all installed screws, washers, nuts, spacers, soldered header and the portion of the slack leads and tether carried by the mount. Weigh the assembled kit."
     },
     "rail_assembly_mass": {
-      "min": 31.45272064563533,
-      "max": 51.45272064563533,
-      "unit": "g",
-      "label": "ESTIMATED",
-      "why": "Rail and three holders plus the provisional payload allowances."
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "printed_rail_mass"
+        },
+        {
+          "basis": "display_mass"
+        },
+        {
+          "basis": "optics_and_tape"
+        },
+        {
+          "basis": "hardware_and_leads"
+        }
+      ],
+      "unit": "g"
     },
     "mass_above_clamp": {
-      "min": 33.27044502949836,
-      "max": 53.27044502949836,
-      "unit": "g",
-      "label": "ESTIMATED",
-      "why": "Rail assembly and printed arm."
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "rail_assembly_mass"
+        },
+        {
+          "basis": "printed_link_mass"
+        }
+      ],
+      "unit": "g"
     },
     "geometry_method": "Revised solved ports and assembled payload bounding boxes. Recalculate these snapshots after any geometry or measurement changes.",
     "clamp_horizontal_radius": {
@@ -155,6 +206,195 @@
       "unit": "mm",
       "label": "ESTIMATED",
       "why": "Assumed minimum distance from screw axis to resultant compression on the opposite contact land, outside the 3.5 mm hole. Assumes seated stiff faces. Verify the effective contact lever and joint opening under load."
+    },
+    "printed_rail_mass": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-rail"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-oled-holder"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-lens-ring"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "volume_of": "mount-splitter-holder"
+            },
+            {
+              "basis": "density"
+            }
+          ],
+          "unit": "g"
+        }
+      ],
+      "unit": "g"
+    },
+    "printed_link_mass": {
+      "calculation": "product",
+      "operands": [
+        {
+          "volume_of": "mount-link"
+        },
+        {
+          "basis": "density"
+        }
+      ],
+      "unit": "g"
+    },
+    "rail_force": {
+      "calculation": "product",
+      "operands": [
+        {
+          "basis": "rail_assembly_mass"
+        },
+        {
+          "basis": "standard_gravity"
+        },
+        {
+          "basis": "acceleration_factor"
+        }
+      ],
+      "unit": "N"
+    },
+    "clamp_force": {
+      "calculation": "product",
+      "operands": [
+        {
+          "basis": "mass_above_clamp"
+        },
+        {
+          "basis": "standard_gravity"
+        },
+        {
+          "basis": "acceleration_factor"
+        }
+      ],
+      "unit": "N"
+    },
+    "link_overhang_factor": {
+      "calculation": "quotient",
+      "operands": [
+        {
+          "basis": "link_axial_reach"
+        },
+        {
+          "part": "mount-link",
+          "dim": "span"
+        }
+      ],
+      "unit": ""
+    },
+    "link_force": {
+      "calculation": "product",
+      "operands": [
+        {
+          "basis": "clamp_force"
+        },
+        {
+          "basis": "link_overhang_factor"
+        }
+      ],
+      "unit": "N"
+    },
+    "fastener_lever_factor": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "value": 1,
+          "unit": "",
+          "label": "ESTIMATED",
+          "why": "Direct force plus moment opening."
+        },
+        {
+          "calculation": "quotient",
+          "operands": [
+            {
+              "basis": "bolt_reach"
+            },
+            {
+              "basis": "compression_lever"
+            }
+          ],
+          "unit": ""
+        }
+      ],
+      "unit": ""
+    },
+    "fastener_force": {
+      "calculation": "product",
+      "operands": [
+        {
+          "basis": "rail_force"
+        },
+        {
+          "basis": "fastener_lever_factor"
+        }
+      ],
+      "unit": "N"
+    },
+    "clamp_fastener_force": {
+      "calculation": "product",
+      "unit": "N",
+      "operands": [
+        {
+          "basis": "clamp_force"
+        },
+        {
+          "calculation": "sum",
+          "unit": "",
+          "operands": [
+            {
+              "value": 1,
+              "unit": "",
+              "label": "CALCULATED"
+            },
+            {
+              "calculation": "quotient",
+              "unit": "",
+              "operands": [
+                {
+                  "basis": "clamp_horizontal_radius"
+                },
+                {
+                  "basis": "compression_lever"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
   "runs": [
@@ -176,11 +416,7 @@
                 -1
               ],
               "magnitude": {
-                "min": 0.32627160974853014,
-                "max": 1.5672138292455902,
-                "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Revised assembly mass and trial acceleration."
+                "basis": "clamp_force"
               },
               "name": "weight at outer radius"
             }
@@ -217,11 +453,7 @@
               ],
               "name": "rail payload at outer reach",
               "magnitude": {
-                "min": 0.3084458229195197,
-                "max": 1.5137364687585593,
-                "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Revised rail payload and trial acceleration."
+                "basis": "rail_force"
               }
             }
           ],
@@ -256,11 +488,7 @@
                 0
               ],
               "magnitude": {
-                "min": 0.32627160974853014,
-                "max": 1.5672138292455902,
-                "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Revised assembly mass and trial acceleration."
+                "basis": "clamp_force"
               },
               "name": "effective sideways load"
             }
@@ -296,11 +524,7 @@
                 -1
               ],
               "magnitude": {
-                "min": 0.3084458229195197,
-                "max": 1.5137364687585593,
-                "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Revised rail payload and trial acceleration."
+                "basis": "rail_force"
               },
               "name": "opening force"
             }
@@ -338,11 +562,7 @@
         "part": "rail",
         "inputs": {
           "force": {
-            "min": 0.3084458229195197,
-            "max": 1.5137364687585593,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Equivalent tip load from the revised payload and overhang."
+            "basis": "rail_force"
           },
           "length": {
             "part": "mount-rail",
@@ -352,11 +572,11 @@
             "type": "rect",
             "width": {
               "part": "mount-rail",
-              "dim": "net_width"
+              "dim": "net_width_floor"
             },
             "height": {
               "part": "mount-rail",
-              "dim": "net_height"
+              "dim": "net_height_floor"
             }
           },
           "youngs_modulus": {
@@ -370,41 +590,45 @@
             "condition": "layer adhesion"
           }
         }
+      },
+      "anchors": {
+        "part": "rail",
+        "support": "rail:link_datum",
+        "tip": "rail:slot_1",
+        "load": {
+          "at": "rail:slot_1",
+          "dir": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "step": 27
       }
     },
     {
       "tool": "physics_check",
-      "note": "Vertical bending to the modelled end. Across-layer (Z) modulus and layer-adhesion tensile strength from the solid PLA coupon. The equivalent tip force includes the opening moment from weight beyond this end.",
+      "note": "Worst-case printed section in the active printer envelope and the upper handling load. The load acts at the rail-end bore. The offset web leaves the screen-side edge clear.",
       "args": {
         "check": "cantilever",
         "part": "arm",
         "inputs": {
           "force": {
-            "min": 0.41629790021093116,
-            "max": 2.0430340325319367,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Equivalent tip load from the revised payload and overhang."
+            "basis": "link_force"
           },
           "length": {
-            "value": 50.231944269,
-            "unit": "mm",
-            "label": "CALCULATED",
-            "why": "Centre-to-centre spacing of the two link holes"
+            "part": "mount-link",
+            "dim": "span"
           },
           "section": {
             "type": "rect",
             "width": {
-              "value": 5.201005025,
-              "unit": "mm",
-              "label": "CALCULATED",
-              "why": "Link width minus one screw hole diameter"
+              "part": "mount-link",
+              "dim": "net_width_floor"
             },
             "height": {
-              "value": 3,
-              "unit": "mm",
-              "label": "CALCULATED",
-              "why": "Link thickness at the screw holes"
+              "part": "mount-link",
+              "dim": "net_height_floor"
             }
           },
           "youngs_modulus": {
@@ -418,6 +642,20 @@
             "condition": "layer adhesion"
           }
         }
+      },
+      "anchors": {
+        "part": "arm",
+        "support": "arm:clamp_end",
+        "tip": "arm:rail_end",
+        "load": {
+          "at": "arm:rail_end",
+          "dir": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "step": 27
       }
     },
     {
@@ -430,18 +668,10 @@
           "count": 1,
           "shear_planes": 1,
           "tension": {
-            "min": 16.229487324191325,
-            "max": 79.64823967900932,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Opening reaction at the revised reach."
+            "basis": "fastener_force"
           },
           "shear": {
-            "min": 0.32627160974853014,
-            "max": 1.5672138292455902,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Revised assembly mass and trial acceleration."
+            "basis": "clamp_force"
           },
           "stress_area": {
             "sheet": "unbrako-120870",
@@ -454,6 +684,48 @@
           "shear_strength": {
             "sheet": "unbrako-120870",
             "path": "mechanical.shear_strength"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Worst current clamp load and opening couple at the separate M3 × 14 fastener. Screen steel shear at proof stress divided by √3 using von Mises. The thread bearing and joint still need the bench trial.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "M3 × 14 link-to-clamp screw",
+        "inputs": {
+          "count": 1,
+          "shear_planes": 1,
+          "tension": {
+            "basis": "clamp_fastener_force"
+          },
+          "shear": {
+            "basis": "clamp_force"
+          },
+          "stress_area": {
+            "sheet": "unbrako-400509",
+            "path": "mechanical.tensile_stress_area"
+          },
+          "proof_strength": {
+            "sheet": "unbrako-400509",
+            "path": "mechanical.proof_strength"
+          },
+          "shear_strength": {
+            "calculation": "product",
+            "unit": "MPa",
+            "operands": [
+              {
+                "sheet": "unbrako-400509",
+                "path": "mechanical.proof_strength"
+              },
+              {
+                "value": 0.5773502691896258,
+                "unit": "",
+                "label": "ESTIMATED",
+                "why": "Von Mises pure shear at the screw proof stress, used as a screening estimate."
+              }
+            ]
           }
         }
       }
@@ -500,485 +772,6 @@
       }
     },
     {
-      "tool": "solve_fit",
-      "args": {
-        "part": "rail",
-        "feature": "adjustment slot width",
-        "kind": "sliding",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 3.5
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "rail",
-        "feature": "tether cable path",
-        "kind": "hole-for-pin/screw",
-        "floor": 1.0,
-        "mating": {
-          "contributors": [
-            {
-              "name": "tether:finished_diameter",
-              "nominal": 2,
-              "minus": 0.1,
-              "plus": 0.1,
-              "source": {
-                "assumed": "Measure before printing. Gauge the sealed end and doubled cord."
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "rail",
-        "feature": "adjustment slot length",
-        "kind": "slot-for-plate",
-        "floor": 1.0,
-        "mating": {
-          "contributors": [
-            {
-              "name": "adjustment slot length",
-              "nominal": 100,
-              "minus": 0,
-              "plus": 0,
-              "source": {
-                "assumed": "Design envelope"
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "screen-holder",
-        "feature": "board window width",
-        "kind": "pocket-for-board",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "adafruit-326-stemma-qt",
-              "path": "panel_reference.dimensions.viewing_width"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "screen-holder",
-        "feature": "board window height",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "adafruit-326-stemma-qt",
-              "path": "panel_reference.dimensions.viewing_height"
-            }
-          ],
-          "printer_feature": "slot_y",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "screen-holder",
-        "feature": "ribbon relief width",
-        "kind": "slot-for-plate",
-        "floor": 1.0,
-        "mating": {
-          "contributors": [
-            {
-              "name": "oled:flex_width",
-              "nominal": 15.5,
-              "minus": 0.1,
-              "plus": 0.1,
-              "source": {
-                "assumed": "Measure before printing. Measure the folded flex at the intended exit."
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "screen-holder",
-        "feature": "corner seat diameter",
-        "kind": "seat-for-disc",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "wuerth-960020010",
-              "path": "mechanical.outer_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "screen-holder",
-        "feature": "board screw holes",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-104159",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 2.5
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "screen-holder",
-        "feature": "foot screw hole",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 3.5
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "lens-ring",
-        "feature": "lens seat diameter",
-        "kind": "seat-for-disc",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "optosigma-slb-25b-35p",
-              "path": "mechanical.diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "lens-ring",
-        "feature": "lens seat depth",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "name": "lens:rim_thickness",
-              "nominal": 2,
-              "minus": 0.1,
-              "plus": 0.1,
-              "source": {
-                "assumed": "Measure before printing. Gauge the delivered rim and inspect its bevel."
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "outer_z",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "lens-ring",
-        "feature": "foot screw hole",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 3.5
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "plate-holder",
-        "feature": "plate jaw gap",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "knight-optical-bae2507",
-              "path": "mechanical.thickness"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "plate-holder",
-        "feature": "counterbore diameter",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.head_dimensions.diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "plate-holder",
-        "feature": "counterbore depth",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.head_dimensions.height"
-            }
-          ],
-          "printer_feature": "outer_z",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "plate-holder",
-        "feature": "through hole",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 3.5
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "clamp",
-        "feature": "temple slot width",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "name": "glasses:temple_width",
-              "nominal": 3,
-              "minus": 0.1,
-              "plus": 0.1,
-              "source": {
-                "assumed": "Measure before printing. Measure the widest temple section over the clamp footprint."
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "clamp",
-        "feature": "temple slot height",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "name": "glasses:temple_height",
-              "nominal": 4.5,
-              "minus": 0.1,
-              "plus": 0.1,
-              "source": {
-                "assumed": "Measure before printing. Measure the tallest temple section over the clamp footprint."
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "slot_y",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "clamp",
-        "feature": "hex pocket across flats",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "accu-hpn-m3-a2",
-              "path": "mechanical.width_across_flats"
-            }
-          ],
-          "printer_feature": "slot_x",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "clamp",
-        "feature": "hex pocket depth",
-        "kind": "slot-for-plate",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "accu-hpn-m3-a2",
-              "path": "mechanical.thickness"
-            }
-          ],
-          "printer_feature": "outer_z",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "clamp",
-        "feature": "clamp lacing bores",
-        "kind": "hole-for-pin/screw",
-        "floor": 1.0,
-        "mating": {
-          "contributors": [
-            {
-              "name": "tether:finished_diameter",
-              "nominal": 2,
-              "minus": 0.1,
-              "plus": 0.1,
-              "source": {
-                "assumed": "Measure before printing. Gauge the sealed end and doubled cord."
-              },
-              "label": "ESTIMATED"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 0
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "clamp",
-        "feature": "boss screw hole",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 3.5
-        }
-      }
-    },
-    {
-      "tool": "solve_fit",
-      "args": {
-        "part": "arm",
-        "feature": "link screw holes",
-        "kind": "hole-for-pin/screw",
-        "floor": 0.1,
-        "mating": {
-          "contributors": [
-            {
-              "sheet": "unbrako-400509",
-              "path": "mechanical.thread_major_diameter"
-            }
-          ],
-          "printer_feature": "hole",
-          "draw_min": 3.5
-        }
-      }
-    },
-    {
       "tool": "check_screw_engagement",
       "args": {
         "part": "screen-screws",
@@ -1002,14 +795,7 @@
             "path": "mechanical.length"
           },
           {
-            "name": "OLED bare PCB thickness. Measure the delivered board.",
-            "nominal": 1.6,
-            "minus": 0.1,
-            "plus": 0.1,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "OLED bare PCB thickness. Measure the delivered board."
-            }
+            "measurement": "oled:pcb_thickness"
           }
         ],
         "nut_thickness": {
@@ -1017,26 +803,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.4,
-          "minus": 0.4,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "screen-screws:thread_start",
+          "what": "start of the complete threads from the under-head face of screen-screws",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 9.6,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "screen-screws:thread_end",
+          "what": "end of the complete threads from the under-head face of screen-screws",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "screen-screws:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at screen-screws through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1063,14 +844,7 @@
             "path": "mechanical.length"
           },
           {
-            "name": "OLED bare PCB thickness. Measure the delivered board.",
-            "nominal": 1.6,
-            "minus": 0.1,
-            "plus": 0.1,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "OLED bare PCB thickness. Measure the delivered board."
-            }
+            "measurement": "oled:pcb_thickness"
           }
         ],
         "nut_thickness": {
@@ -1078,26 +852,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.4,
-          "minus": 0.4,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "screen-screw-2:thread_start",
+          "what": "start of the complete threads from the under-head face of screen-screw-2",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 9.6,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "screen-screw-2:thread_end",
+          "what": "end of the complete threads from the under-head face of screen-screw-2",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "screen-screw-2:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at screen-screw-2 through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1124,14 +893,7 @@
             "path": "mechanical.length"
           },
           {
-            "name": "OLED bare PCB thickness. Measure the delivered board.",
-            "nominal": 1.6,
-            "minus": 0.1,
-            "plus": 0.1,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "OLED bare PCB thickness. Measure the delivered board."
-            }
+            "measurement": "oled:pcb_thickness"
           }
         ],
         "nut_thickness": {
@@ -1139,26 +901,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.4,
-          "minus": 0.4,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "screen-screw-3:thread_start",
+          "what": "start of the complete threads from the under-head face of screen-screw-3",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 9.6,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "screen-screw-3:thread_end",
+          "what": "end of the complete threads from the under-head face of screen-screw-3",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "screen-screw-3:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at screen-screw-3 through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1185,14 +942,7 @@
             "path": "mechanical.length"
           },
           {
-            "name": "OLED bare PCB thickness. Measure the delivered board.",
-            "nominal": 1.6,
-            "minus": 0.1,
-            "plus": 0.1,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "OLED bare PCB thickness. Measure the delivered board."
-            }
+            "measurement": "oled:pcb_thickness"
           }
         ],
         "nut_thickness": {
@@ -1200,26 +950,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.4,
-          "minus": 0.4,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "screen-screw-4:thread_start",
+          "what": "start of the complete threads from the under-head face of screen-screw-4",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 9.6,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "screen-screw-4:thread_end",
+          "what": "end of the complete threads from the under-head face of screen-screw-4",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "screen-screw-4:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at screen-screw-4 through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1232,24 +977,10 @@
         },
         "stack": [
           {
-            "name": "screen-holder foot_thickness",
-            "nominal": 4,
-            "minus": 0.52,
-            "plus": 0.72,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "screen-holder:foot_thickness"
           },
           {
-            "name": "rail net_height",
-            "nominal": 3.5,
-            "minus": 0.5175,
-            "plus": 0.7174999999999999,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "rail:bearing_thickness"
           },
           {
             "sheet": "accu-hpw-m3-a2-bl",
@@ -1261,26 +992,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.5,
-          "minus": 0.5,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "rail-screen-screw:thread_start",
+          "what": "start of the complete threads from the under-head face of rail-screen-screw",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 13.5,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "rail-screen-screw:thread_end",
+          "what": "end of the complete threads from the under-head face of rail-screen-screw",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "rail-screen-screw:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at rail-screen-screw through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1303,14 +1029,7 @@
             }
           },
           {
-            "name": "rail net_height",
-            "nominal": 3.5,
-            "minus": 0.5175,
-            "plus": 0.7174999999999999,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "rail:bearing_thickness"
           },
           {
             "sheet": "accu-hpw-m3-a2-bl",
@@ -1322,26 +1041,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.5,
-          "minus": 0.5,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "rail-lens-screw:thread_start",
+          "what": "start of the complete threads from the under-head face of rail-lens-screw",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 13.5,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "rail-lens-screw:thread_end",
+          "what": "end of the complete threads from the under-head face of rail-lens-screw",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "rail-lens-screw:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at rail-lens-screw through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1364,14 +1078,7 @@
             }
           },
           {
-            "name": "rail net_height",
-            "nominal": 3.5,
-            "minus": 0.5175,
-            "plus": 0.7174999999999999,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "rail:bearing_thickness"
           },
           {
             "sheet": "accu-hpw-m3-a2-bl",
@@ -1383,26 +1090,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.5,
-          "minus": 0.5,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "spare-m3-screw:thread_start",
+          "what": "start of the complete threads from the under-head face of spare-m3-screw",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 13.5,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "spare-m3-screw:thread_end",
+          "what": "end of the complete threads from the under-head face of spare-m3-screw",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "spare-m3-screw:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at spare-m3-screw through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1425,14 +1127,7 @@
             }
           },
           {
-            "name": "rail net_height",
-            "nominal": 3.5,
-            "minus": 0.5175,
-            "plus": 0.7174999999999999,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "rail:bearing_thickness"
           },
           {
             "sheet": "accu-hpw-m3-a2-bl",
@@ -1444,26 +1139,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.5,
-          "minus": 0.5,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "rail-plate-screw:thread_start",
+          "what": "start of the complete threads from the under-head face of rail-plate-screw",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 13.5,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "rail-plate-screw:thread_end",
+          "what": "end of the complete threads from the under-head face of rail-plate-screw",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 7
+        "max_tip_mm": {
+          "measurement": "rail-plate-screw:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at rail-plate-screw through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1476,24 +1166,10 @@
         },
         "stack": [
           {
-            "name": "arm net_height",
-            "nominal": 3,
-            "minus": 0.515,
-            "plus": 0.715,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "arm:link_thickness"
           },
           {
-            "name": "rail net_height",
-            "nominal": 3.5,
-            "minus": 0.5175,
-            "plus": 0.7174999999999999,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "rail:bearing_thickness"
           },
           {
             "sheet": "accu-hpw-m3-a2-bl",
@@ -1505,26 +1181,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.5,
-          "minus": 0.5,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "link-rail-screw:thread_start",
+          "what": "start of the complete threads from the under-head face of link-rail-screw",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 11.5,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "link-rail-screw:thread_end",
+          "what": "end of the complete threads from the under-head face of link-rail-screw",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 7
+        "max_tip_mm": {
+          "measurement": "link-rail-screw:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at link-rail-screw through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1537,14 +1208,7 @@
         },
         "stack": [
           {
-            "name": "arm net_height",
-            "nominal": 3,
-            "minus": 0.515,
-            "plus": 0.715,
-            "label": "ESTIMATED",
-            "source": {
-              "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
-            }
+            "measurement": "arm:link_thickness"
           },
           {
             "name": "clamp boss_grip",
@@ -1566,26 +1230,21 @@
           "path": "mechanical.thickness"
         },
         "thread_start": {
-          "name": "Inspect the first complete thread. One-pitch allowance for the provisional preview.",
-          "nominal": 0.5,
-          "minus": 0.5,
-          "plus": 0,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the first complete thread. One-pitch allowance for the provisional preview."
-          }
+          "measurement": "clamp-screw:thread_start",
+          "what": "start of the complete threads from the under-head face of clamp-screw",
+          "tool": "depth gauge and mating nut"
         },
         "thread_end": {
-          "name": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits.",
-          "nominal": 13.5,
-          "minus": 0.3000000000000007,
-          "plus": 0.3000000000000007,
-          "label": "ESTIMATED",
-          "source": {
-            "assumed": "Inspect the last complete thread. One-pitch tip allowance from the stock length limits."
-          }
+          "measurement": "clamp-screw:thread_end",
+          "what": "end of the complete threads from the under-head face of clamp-screw",
+          "tool": "depth gauge and mating nut"
         },
-        "max_tip_mm": 8
+        "max_tip_mm": {
+          "measurement": "clamp-screw:tip_free_space",
+          "what": "smallest free axial depth from the far nut face at clamp-screw through full travel and hinge sweep",
+          "tool": "depth gauge",
+          "reserve_mm": 0.2
+        }
       }
     },
     {
@@ -1681,6 +1340,106 @@
           "rail_max_mm": 35
         }
       }
+    },
+    {
+      "tool": "check_display_path",
+      "note": "Verify target and acceptance travel over stock lens bounds.",
+      "args": {
+        "part": "stock focus travel",
+        "config": {
+          "radius1_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.surface_radius_magnitude"
+          },
+          "radius2_mm": {
+            "value": -36.33,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "optosigma-slb-25b-35p",
+              "path": "optical.surface_radius_magnitude",
+              "why": "Signed exit surface"
+            }
+          },
+          "center_thickness_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "mechanical.center_thickness"
+          },
+          "lens_index": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.refractive_index"
+          },
+          "spacing_mm": {
+            "value": 33.260216,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Indicated setting for a nominal calibrated unit. Bench-lock to within 0.10 mm."
+          },
+          "lens_seat_mm": {
+            "value": 0,
+            "minus": 0.05,
+            "plus": 0.05,
+            "label": "ESTIMATED",
+            "source": "Residual vertex datum after focus calibration."
+          },
+          "splitter_gap_mm": {
+            "value": 8.999784,
+            "minus": 0.15,
+            "plus": 0.15,
+            "label": "ESTIMATED",
+            "source": "Nominal solved back vertex to the S1 coating."
+          },
+          "eye_relief_mm": {
+            "value": 10.0,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Assumed pupil plane placement. Measure this on the empty frame."
+          },
+          "active_width_mm": {
+            "value": 22.044,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_width"
+            }
+          },
+          "active_height_mm": {
+            "value": 11.164,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_height"
+            }
+          },
+          "lens_clear_diameter_mm": 22.41,
+          "splitter_clear_width_mm": 22.23,
+          "splitter_clear_height_mm": 13.23,
+          "plate_thickness_mm": {
+            "sheet": "knight-optical-bae2507",
+            "path": "mechanical.thickness"
+          },
+          "plate_index": 1.52,
+          "pupil_z_mm": 0,
+          "pupil_y_mm": 0,
+          "pupil_diameter_mm": 2.5,
+          "eyebox_width_mm": 0,
+          "eyebox_height_mm": 0,
+          "eyebox_depth_mm": 0,
+          "target_distance_mm": 2000,
+          "acceptance_min_d": 0.25,
+          "acceptance_max_d": 0.75,
+          "rail_min_mm": 31.5,
+          "rail_max_mm": 35,
+          "focal_length_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.effective_focal_length"
+          },
+          "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit.",
+          "focus_mode": "adjustable"
+        }
+      }
     }
-  ]
+  ],
+  "scope": "Replay loads, fasteners and optics. Fit rows are recalculated from the actual recipes, specimen observations and active printer profile during review."
 }

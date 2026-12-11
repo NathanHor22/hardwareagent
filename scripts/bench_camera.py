@@ -198,6 +198,20 @@ def _read_packet(config, cv, capture_factory=None):
             capture.release()
 
 
+def _retry_windows_file_io(operation, *args):
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            return operation(*args)
+        except PermissionError as exc:
+            # MoveFileEx can report ACCESS_DENIED for an open destination.
+            # A reader or file scanner may release its conflicting handle shortly.
+            if (os.name != "nt" or getattr(exc, "winerror", None) not in {5, 32, 33}
+                    or time.monotonic() >= deadline):
+                raise
+            time.sleep(0.02)
+
+
 def _atomic(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".camera-", suffix=".tmp")
@@ -206,21 +220,24 @@ def _atomic(path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        _retry_windows_file_io(os.replace, temporary, path)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
 
 
 def _bounded_read(path, limit):
+    def read():
+        if path.is_file():
+            with path.open("rb") as stream:
+                if 0 < os.fstat(stream.fileno()).st_size <= limit:
+                    data = stream.read(limit + 1)
+                    if 0 < len(data) <= limit:
+                        return data
+        raise CameraError("Stored camera file is absent, empty or outside its size bound")
+
     try:
-        if not path.is_file() or not 0 < path.stat().st_size <= limit:
-            raise CameraError("Stored camera file is absent, empty or outside its size bound")
-        with path.open("rb") as stream:
-            data = stream.read(limit + 1)
-        if len(data) > limit:
-            raise CameraError("Stored camera file exceeds its size bound")
-        return data
+        return _retry_windows_file_io(read)
     except OSError as exc:
         raise CameraError("Stored camera file could not be read") from exc
 

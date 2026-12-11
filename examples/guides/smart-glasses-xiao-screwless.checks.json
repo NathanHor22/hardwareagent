@@ -14,7 +14,132 @@
       "label": "ESTIMATED",
       "test": "Measure incipient slide on the actual printed surface, dry and after cycling."
     },
-    "parts": "Use the printed specimen and the saved printer profile before applying loads to the frame."
+    "parts": "Use the printed specimen and the saved printer profile before applying loads to the frame.",
+    "rail_worst_force": {
+      "value": 1.85,
+      "unit": "N",
+      "label": "ESTIMATED",
+      "why": "Upper rail handling trial including the widened rail."
+    },
+    "saddle_payload": {
+      "value": 1.8,
+      "unit": "N",
+      "label": "ESTIMATED",
+      "why": "Upper trial payload."
+    },
+    "saddle_cable_pull": {
+      "value": 0.6,
+      "unit": "N",
+      "label": "ESTIMATED",
+      "why": "Cable force can act in either sense."
+    },
+    "saddle_force": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "saddle_payload"
+        },
+        {
+          "basis": "saddle_cable_pull"
+        }
+      ],
+      "unit": "N"
+    },
+    "rail_moment": {
+      "calculation": "product",
+      "operands": [
+        {
+          "basis": "rail_worst_force"
+        },
+        {
+          "part": "screwless-rail",
+          "dim": "beam_span"
+        }
+      ],
+      "unit": "N·mm"
+    },
+    "saddle_moment": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "basis": "saddle_payload"
+            },
+            {
+              "value": 83,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Payload trial lever."
+            }
+          ],
+          "unit": "N·mm"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "basis": "saddle_cable_pull"
+            },
+            {
+              "value": 46,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Cable lever."
+            }
+          ],
+          "unit": "N·mm"
+        }
+      ],
+      "unit": "N·mm"
+    },
+    "couple_lever": {
+      "part": "screwless-saddle",
+      "dim": "couple_lever_floor"
+    },
+    "joint_reaction": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "saddle_force"
+        },
+        {
+          "calculation": "quotient",
+          "operands": [
+            {
+              "basis": "saddle_moment"
+            },
+            {
+              "basis": "couple_lever"
+            }
+          ],
+          "unit": "N"
+        }
+      ],
+      "unit": "N"
+    },
+    "rail_joint_reaction": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "rail_worst_force"
+        },
+        {
+          "calculation": "quotient",
+          "operands": [
+            {
+              "basis": "rail_moment"
+            },
+            {
+              "basis": "couple_lever"
+            }
+          ],
+          "unit": "N"
+        }
+      ],
+      "unit": "N"
+    }
   },
   "runs": [
     {
@@ -49,13 +174,13 @@
               ],
               "dir": [
                 0,
-                1
+                -1
               ],
               "magnitude": {
-                "value": 0.6,
+                "min": -0.6,
+                "max": 0.6,
                 "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Provisional screwless geometry or handling load."
+                "label": "ESTIMATED"
               },
               "name": "slack cable handling"
             }
@@ -75,36 +200,27 @@
     },
     {
       "tool": "physics_check",
-      "note": "Envelope of the long saddle link. Section and turn compliance need the prototype.",
+      "note": "Lower-bound printed section with the active profile and upper representative handling load. Check printed roots, grip and handling separately.",
       "args": {
         "check": "cantilever",
         "part": "saddle",
         "inputs": {
           "force": {
-            "value": 1.8,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
+            "basis": "saddle_force"
           },
           "length": {
-            "value": 44,
-            "unit": "mm",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
+            "part": "screwless-saddle",
+            "dim": "link_span"
           },
           "section": {
             "type": "rect",
             "width": {
-              "value": 12,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
+              "part": "screwless-saddle",
+              "dim": "link_width_floor"
             },
             "height": {
-              "value": 4.1,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
+              "part": "screwless-saddle",
+              "dim": "link_height_floor"
             }
           },
           "youngs_modulus": {
@@ -122,34 +238,30 @@
     },
     {
       "tool": "physics_check",
-      "note": "Conservative no-tail section approximation for the slotted rail. Check inverted payload and catches separately.",
+      "note": "Lower-bound printed section with the active profile and upper representative handling load. Check printed roots, grip and handling separately.",
       "args": {
         "check": "cantilever",
         "part": "rail",
         "inputs": {
           "force": {
-            "value": 1.8,
+            "value": 1.85,
             "unit": "N",
             "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
+            "why": "1.8 N trial handling force plus 0.05 N to cover the wider solid rail under the same handling case."
           },
           "length": {
-            "value": 79,
-            "unit": "mm",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
+            "part": "screwless-rail",
+            "dim": "beam_span"
           },
           "section": {
             "type": "rect",
             "width": {
-              "value": 5.5,
-              "unit": "mm",
-              "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
+              "part": "screwless-rail",
+              "dim": "beam_width_floor"
             },
             "height": {
               "part": "screwless-rail",
-              "dim": "beam_height"
+              "dim": "beam_height_floor"
             }
           },
           "youngs_modulus": {
@@ -212,17 +324,14 @@
     },
     {
       "tool": "physics_check",
-      "note": "Shoulder average compression F/A. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
       "args": {
         "check": "fastener_joint",
         "part": "shoulder bearing",
         "inputs": {
           "count": 1,
           "shear": {
-            "value": 6,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Conservative prototype handling force, including a moment couple. Replace with weighed mount, lever arm and bounded tug."
+            "basis": "joint_reaction"
           },
           "shear_planes": 1,
           "stress_area": {
@@ -246,17 +355,14 @@
     },
     {
       "tool": "physics_check",
-      "note": "Tenon shear F/A with one weakest section. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
       "args": {
         "check": "fastener_joint",
         "part": "tenon cheek shear",
         "inputs": {
           "count": 1,
           "shear": {
-            "value": 6,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Conservative prototype handling force, including a moment couple. Replace with weighed mount, lever arm and bounded tug."
+            "basis": "joint_reaction"
           },
           "shear_planes": 1,
           "stress_area": {
@@ -280,17 +386,14 @@
     },
     {
       "tool": "physics_check",
-      "note": "Net tensile stress F/A at the window cheek. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
       "args": {
         "check": "fastener_joint",
         "part": "tenon net ligament",
         "inputs": {
           "count": 1,
           "shear": {
-            "value": 6,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Conservative prototype handling force, including a moment couple. Replace with weighed mount, lever arm and bounded tug."
+            "basis": "joint_reaction"
           },
           "shear_planes": 1,
           "stress_area": {
@@ -314,17 +417,14 @@
     },
     {
       "tool": "physics_check",
-      "note": "Single shear plane F/A at the thin side. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
       "args": {
         "check": "fastener_joint",
         "part": "tusk key shear",
         "inputs": {
           "count": 1,
           "shear": {
-            "value": 6,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Conservative prototype handling force, including a moment couple. Replace with weighed mount, lever arm and bounded tug."
+            "basis": "joint_reaction"
           },
           "shear_planes": 1,
           "stress_area": {
@@ -348,17 +448,14 @@
     },
     {
       "tool": "physics_check",
-      "note": "Projected key bearing F/A at the far ramp contact. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
       "args": {
         "check": "fastener_joint",
         "part": "tusk key crushing",
         "inputs": {
           "count": 1,
           "shear": {
-            "value": 6,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Conservative prototype handling force, including a moment couple. Replace with weighed mount, lever arm and bounded tug."
+            "basis": "joint_reaction"
           },
           "shear_planes": 1,
           "stress_area": {
@@ -382,17 +479,14 @@
     },
     {
       "tool": "physics_check",
-      "note": "Two relish surfaces combined in A. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
       "args": {
         "check": "fastener_joint",
         "part": "tusk relish tear-out",
         "inputs": {
           "count": 1,
           "shear": {
-            "value": 6,
-            "unit": "N",
-            "label": "ESTIMATED",
-            "why": "Conservative prototype handling force, including a moment couple. Replace with weighed mount, lever arm and bounded tug."
+            "basis": "joint_reaction"
           },
           "shear_planes": 1,
           "stress_area": {
@@ -499,7 +593,7 @@
           "shear_planes": 1,
           "stress_area": {
             "value": 15,
-            "unit": "mm\u00b2",
+            "unit": "mm²",
             "label": "ESTIMATED",
             "why": "Provisional screwless geometry or handling load."
           },
@@ -535,7 +629,7 @@
           "shear_planes": 1,
           "stress_area": {
             "value": 3,
-            "unit": "mm\u00b2",
+            "unit": "mm²",
             "label": "ESTIMATED",
             "why": "Provisional screwless geometry or handling load."
           },
@@ -571,7 +665,7 @@
           "shear_planes": 1,
           "stress_area": {
             "value": 1.6,
-            "unit": "mm\u00b2",
+            "unit": "mm²",
             "label": "ESTIMATED",
             "why": "Provisional screwless geometry or handling load."
           },
@@ -608,10 +702,20 @@
                 0
               ],
               "magnitude": {
-                "value": 0.16,
-                "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Ejecting component normalized to unit transverse load."
+                "calculation": "product",
+                "operands": [
+                  {
+                    "part": "screwless-cross-key",
+                    "dim": "taper_tangent"
+                  },
+                  {
+                    "value": 1,
+                    "unit": "N",
+                    "label": "ESTIMATED",
+                    "why": "Unit normal load."
+                  }
+                ],
+                "unit": "N"
               },
               "name": "N sin(alpha) / cos(alpha)"
             },
@@ -642,7 +746,17 @@
                 0
               ]
             }
-          ]
+          ],
+          "release_direction": [
+            1,
+            0
+          ],
+          "preload": {
+            "value": 0.08,
+            "unit": "mm",
+            "label": "ESTIMATED",
+            "why": "Installed shim screen. The coupon must prove positive preload."
+          }
         }
       }
     },
@@ -664,10 +778,20 @@
                 0
               ],
               "magnitude": {
-                "value": 0.06333333333333332,
-                "unit": "N",
-                "label": "ESTIMATED",
-                "why": "Ejecting component normalized to unit transverse load."
+                "calculation": "product",
+                "operands": [
+                  {
+                    "part": "screwless-focus-key",
+                    "dim": "taper_tangent"
+                  },
+                  {
+                    "value": 1,
+                    "unit": "N",
+                    "label": "ESTIMATED",
+                    "why": "Unit normal load."
+                  }
+                ],
+                "unit": "N"
               },
               "name": "N sin(alpha) / cos(alpha)"
             },
@@ -698,7 +822,15 @@
                 0
               ]
             }
-          ]
+          ],
+          "release_direction": [
+            1,
+            0
+          ],
+          "preload": {
+            "part": "screwless-screen",
+            "dim": "focus_gib_lift"
+          }
         }
       }
     },
@@ -798,22 +930,20 @@
     },
     {
       "tool": "physics_check",
-      "note": "Nominal outer-fibre strain 1.5*h*y/L^2 = 0.00512 at 0.43 mm.",
+      "note": "Lengthened split roots reduce strain under the trial release motion. Use the default printer upper root thickness for the displacement-controlled case and test the actual clip with the coupon.",
       "args": {
         "check": "cantilever",
         "part": "OLED ear clips",
         "inputs": {
           "force": {
-            "value": 0.2723836590256949,
+            "value": 0.4404253290253777,
             "unit": "N",
             "label": "ESTIMATED",
-            "why": "Linear Euler-Bernoulli force at the provisional excursion."
+            "why": "Equivalent Euler?Bernoulli force at 0.43 mm imposed release travel and the upper printed root thickness."
           },
           "length": {
-            "value": 11,
-            "unit": "mm",
-            "label": "ESTIMATED",
-            "why": "Provisional screwless geometry or handling load."
+            "part": "screwless-oled-left",
+            "dim": "beam_length"
           },
           "section": {
             "type": "rect",
@@ -824,10 +954,10 @@
               "why": "Provisional screwless geometry or handling load."
             },
             "height": {
-              "value": 0.96,
+              "value": 1.4647999999999999,
               "unit": "mm",
               "label": "ESTIMATED",
-              "why": "Provisional screwless geometry or handling load."
+              "why": "Upper width of the 0.96 mm split root in the default outer profile, before coupon proof."
             }
           },
           "youngs_modulus": {
@@ -917,7 +1047,7 @@
             },
             "height": {
               "part": "screwless-screen",
-              "dim": "focus_gib_beam_thickness"
+              "dim": "focus_gib_beam_thickness_floor"
             }
           },
           "youngs_modulus": {
@@ -935,7 +1065,7 @@
     },
     {
       "tool": "physics_check",
-      "note": "Screen VIN and ground jumpers at 20 \u00b0C. The OLED sheet gives only an approximate typical current. This is a conductor-only drop at that current, excluding pins and crimps.",
+      "note": "Screen VIN and ground jumpers at 20 °C. The OLED sheet gives only an approximate typical current. This is a conductor-only drop at that current, excluding pins and crimps.",
       "args": {
         "check": "wire_drop",
         "part": "jumpers",
@@ -955,9 +1085,9 @@
           "resistivity": {
             "min": 0.0192156,
             "max": 0.0192156,
-            "unit": "\u03a9\u00b7mm\u00b2/m",
+            "unit": "Ω·mm²/m",
             "label": "CALCULATED",
-            "why": "Effective value at the published upper conductor resistance: Schmartboard 920-0112-50 electrical.resistance_per_length (239 \u03a9/km at 20 \u00b0C) \u00d7 electrical.cross_section (0.0804 mm\u00b2) / 1000. Use with that same nominal area."
+            "why": "Effective value at the published upper conductor resistance: Schmartboard 920-0112-50 electrical.resistance_per_length (239 Ω/km at 20 °C) × electrical.cross_section (0.0804 mm²) / 1000. Use with that same nominal area."
           },
           "supply_voltage": {
             "sheet": "seeed-xiao-esp32s3",
@@ -1008,7 +1138,7 @@
             "source": "Residual vertex datum after focus calibration."
           },
           "splitter_gap_mm": {
-            "value": 8.999784,
+            "value": 9.899784,
             "minus": 0.15,
             "plus": 0.15,
             "label": "ESTIMATED",
@@ -1058,6 +1188,146 @@
           "rail_max_mm": 35
         },
         "part": "display"
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "0.20 N lateral handling at the lens centre.",
+      "args": {
+        "check": "cantilever",
+        "part": "lens neck",
+        "inputs": {
+          "force": {
+            "value": 0.2,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Three times gravity on approximately 5.2 g of glass plus handling reserve."
+          },
+          "length": {
+            "part": "screwless-lens",
+            "dim": "neck_span"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "part": "screwless-lens",
+              "dim": "neck_width_floor"
+            },
+            "height": {
+              "part": "screwless-lens",
+              "dim": "neck_thickness_floor"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "across layers"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "layer adhesion"
+          }
+        }
+      }
+    },
+    {
+      "tool": "check_display_path",
+      "note": "Verify target and acceptance travel over stock lens bounds.",
+      "args": {
+        "part": "stock focus travel",
+        "config": {
+          "radius1_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.surface_radius_magnitude"
+          },
+          "radius2_mm": {
+            "value": -36.33,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "optosigma-slb-25b-35p",
+              "path": "optical.surface_radius_magnitude",
+              "why": "Signed exit surface"
+            }
+          },
+          "center_thickness_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "mechanical.center_thickness"
+          },
+          "lens_index": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.refractive_index"
+          },
+          "spacing_mm": {
+            "value": 33.260216,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Indicated setting for a nominal calibrated unit. Bench-lock to within 0.10 mm."
+          },
+          "lens_seat_mm": {
+            "value": 0,
+            "minus": 0.05,
+            "plus": 0.05,
+            "label": "ESTIMATED",
+            "source": "Residual vertex datum after focus calibration."
+          },
+          "splitter_gap_mm": {
+            "value": 9.899784,
+            "minus": 0.15,
+            "plus": 0.15,
+            "label": "ESTIMATED",
+            "source": "Nominal solved back vertex to the S1 coating."
+          },
+          "eye_relief_mm": {
+            "value": 10.0,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Assumed pupil plane placement. Measure this on the empty frame."
+          },
+          "active_width_mm": {
+            "value": 22.044,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_width"
+            }
+          },
+          "active_height_mm": {
+            "value": 11.164,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_height"
+            }
+          },
+          "lens_clear_diameter_mm": 22.41,
+          "splitter_clear_width_mm": 22.23,
+          "splitter_clear_height_mm": 13.23,
+          "plate_thickness_mm": {
+            "sheet": "knight-optical-bae2507",
+            "path": "mechanical.thickness"
+          },
+          "plate_index": 1.52,
+          "pupil_z_mm": 0,
+          "pupil_y_mm": 0,
+          "pupil_diameter_mm": 2.5,
+          "eyebox_width_mm": 0,
+          "eyebox_height_mm": 0,
+          "eyebox_depth_mm": 0,
+          "target_distance_mm": 2000,
+          "acceptance_min_d": 0.25,
+          "acceptance_max_d": 0.75,
+          "rail_min_mm": 31.5,
+          "rail_max_mm": 35,
+          "focal_length_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.effective_focal_length"
+          },
+          "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit.",
+          "focus_mode": "adjustable"
+        }
       }
     }
   ]

@@ -682,6 +682,12 @@ class _Assembly:
         if type(mate.get("each", False)) is not bool or mate.get("fit") not in (None, "inside"):
             self.issue("invalid_spec", number, part, f'use a boolean "each" and optional "inside" fit for mate "{part}:{port}" to "{mate["to"]}".')
             return []
+        if "offset_range" in mate:
+            interval = mate["offset_range"]
+            if (mate.get("fit") != "inside" or not isinstance(interval, (list, tuple)) or len(interval) != 2
+                    or not all(_number(x) for x in interval) or interval[0] > interval[1]):
+                self.issue("invalid_spec", number, part, 'give the inside mate an ordered finite "offset_range".')
+                return []
         if part == target[0]:
             self.issue("mate_conflict", number, part, port, mate["to"], 'a part cannot mate to itself')
             return []
@@ -728,6 +734,8 @@ class _Assembly:
                 part = mate["part"]
                 if part in primary:
                     secondary.append(mate)
+                elif "offset_range" in mate:
+                    self.issue("invalid_spec", number, part, 'use "offset_range" on a secondary inside mate.')
                 else:
                     primary[part] = mate
         if expanded:
@@ -784,6 +792,12 @@ class _Assembly:
         target, name = mate["to"].split(":", 1)
         at, axis = _world_port(self.poses[part], self.ports[part][self.aliases[part].get(port, port)])
         to, normal = _world_port(self.poses[target], self.ports[target][self.aliases[target].get(name, name)])
+        if "offset_range" in mate:
+            low, high = mate["offset_range"]
+            delta = _sub(at, to)
+            axial = _dot(delta, normal)
+            return (low - 1e-6 <= axial <= high + 1e-6 and
+                    math.dist(at, _add(to, _scale(normal, axial))) <= 1e-6 and _dot(axis, normal) < -1 + 1e-6)
         return math.dist(at, _add(to, _scale(normal, mate.get("offset", 0)))) <= 1e-6 and _dot(axis, normal) < -1 + 1e-6
 
     def connect(self, step, number, audit):
@@ -866,7 +880,7 @@ class _Assembly:
             fingerprint = self.poses[a], self.poses[b], (minimum, allowance)
             previous, hit, low = self.pair_results.get(pair, (None, None, None))
             same = previous == fingerprint or (
-                previous is not None and previous[2] == minimum
+                previous is not None and previous[2] == fingerprint[2]
                 and _same_pose(_relative_pose(*previous[:2]), _relative_pose(*fingerprint[:2]), geometry.EPS / 10)
             )
             if not same:
@@ -897,12 +911,26 @@ class _Assembly:
             return
         for key in directions.keys() | travels.keys():
             self.issue("unknown_part", number, key, self.parts)
+        together = step.get("insert_together", [])
+        if together:
+            if (not isinstance(together, list) or not all(isinstance(p, str) for p in together)
+                    or len(set(together)) < 2 or any(p not in added or p not in directions for p in together)):
+                self.issue("invalid_spec", number, None, 'list newly added parts with explicit directions in "insert_together".')
+                together = []
+            elif any(directions[p] != directions[together[0]] or travels.get(p, default_travel) !=
+                     travels.get(together[0], default_travel) for p in together):
+                self.issue("invalid_spec", number, None, 'give the parts in "insert_together" the same direction and travel.')
+                together = []
         for part in dict.fromkeys((*added, *directions)):
             if part not in meshes:
                 continue
             target = primary.get(part, {}).get("to")
             direction = directions.get(part, self.parts[part].get("insert_dir"))
             fixed = installed.copy()
+            if part in together:
+                # Rigid co-motion preserves the final relative geometry. The
+                # seated collision check has already tested these pairs.
+                fixed.difference_update(together)
             if target:
                 target_id, port = target.split(":", 1)
                 port = self.aliases[target_id].get(port, port)
@@ -945,6 +973,9 @@ class _Assembly:
 
     def read_zones(self, step_count):
         def endpoint(value):
+            if isinstance(value, dict):
+                return (isinstance(value.get("port"), str) and ":" in value["port"]
+                        and _number(value.get("offset_mm")))
             return _vector(value) or isinstance(value, str) and ":" in value
 
         for code, field in (("access_blocked", "access"), ("sight_blocked", "sight")):
@@ -983,12 +1014,16 @@ class _Assembly:
             else:
                 path = []
                 for value in (zone["start"], zone["end"]):
+                    offset = 0.
+                    if isinstance(value, dict):
+                        offset, value = value["offset_mm"], value["port"]
                     if isinstance(value, str):
                         ref = self.endpoint(value, number)
                         if ref is None:
                             break
                         part, port = ref
-                        value, _ = _world_port(self.poses[part], self.ports[part][port])
+                        value, normal = _world_port(self.poses[part], self.ports[part][port])
+                        value = _add(value, _scale(normal, offset))
                     path.append(value)
                 if len(path) != 2:
                     continue

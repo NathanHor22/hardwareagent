@@ -105,7 +105,7 @@ PARAMS = {
                        "angle": (45, -180, 180, "deg"), "riser": (7.4, 0, 65)},
     "temple_clamp": {"temple_w": (3, 1, 25), "temple_h": (4.5, 1, 25), "wall": (2.5, 1, 12), "length": (22, 5, 80),
                      "tether_diameter": (RETENTION_CORD_DIAMETER_MM, .2, 12)},
-    "mount_arm": {"length": (35, 10, 140), "width": (9, 5, 45), "thickness": (4, 1, 20),
+    "mount_arm": {"length": (35, 10, 140), "width": (9, 5, 45), "thickness": (4, 1, 20), "web_offset": (0, -20, 20),
                   "hole": (APPROXIMATE_M3_CLEARANCE_MM, 1, 12)},
     "sight_marker": {"diameter": (12, 2, 30)},
     "retention_cord": {"length": (95, 30, 300), "diameter": (RETENTION_CORD_DIAMETER_MM, .5, 4)},
@@ -721,9 +721,13 @@ def _rect(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-def _bore_loop(diameter, x=0, y=0, sides=64):
+def _bore_loop(diameter, x=0, y=0, sides=None):
     # A faceted hole must clear the specified diameter even between vertices.
-    return [(x + u, y + v) for u, v in _circle(diameter / (2 * math.cos(math.pi / sides)), sides)]
+    radius = diameter / 2
+    if sides is None:
+        # Bound the extra opening at each vertex by the 0.02 mm geometry chord tolerance.
+        sides = max(24, 4 * math.ceil(math.pi / (4 * math.acos(radius / (radius + .02)))))
+    return [(x + u, y + v) for u, v in _circle(radius / math.cos(math.pi / sides), sides)]
 
 
 def _mount(family, p, supplied, printer_profile=None, measurements=None):
@@ -742,7 +746,9 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
             return tolerance.measurement_contributor(observations[key])
         value = p[parameter]
         pending.append({"key": key, "parameter": parameter, "placeholder_mm": value, "instruction": instruction})
-        return _assumed(key, value, "Measure before printing. " + instruction, allowance)
+        estimate = _assumed(key, value, "Measure before printing. " + instruction, allowance)
+        estimate["source"]["measurement"] = key
+        return estimate
 
     def fit(feature, mates_with, mating, kind="close", *, seat_ports=(), method="slot-for-plate",
             printer_feature=None, draw_min=0, play_limit=None):
@@ -754,7 +760,8 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         result = tolerance.solve_fit(options, profile, method, play_limit=play_limit, floor=p[f"fit_{kind}"])
         drawn = result["feature_nominal"]
         entry = {"feature": feature, "mates_with": mates_with, "nominal_mm": mating["nominal"], "fit": kind,
-                 "drawn_mm": drawn, "result": result}
+                 "drawn_mm": drawn, "result": result,
+                 "fit_args": {"mating": options, "kind": method, "floor": p[f"fit_{kind}"]}}
         if seat_ports:
             entry["ports"] = list(seat_ports)
         fits.append(entry)
@@ -796,7 +803,10 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         cord = fit("tether cable path", "Sterling AN20040001",
                    measurement("tether:finished_diameter", "tether_diameter", "Gauge the sealed end and doubled cord."),
                    "loose", seat_ports=("tether_slot",), method="hole-for-pin/screw")
-        length = fit("adjustment slot length", "nominal slot travel envelope", l - 14, "loose")
+        p.setdefault("hardware_span", l - 14)
+        span = measurement("rail:hardware_span", "hardware_span",
+                           "Measure the outside span of the outermost screw shanks at the ends of their intended travel on a full-size trial layout.")
+        length = fit("adjustment slot length", "laid-out rail hardware travel", span, "loose")
         if slot >= min(w, washer["nominal"] - washer["minus"], length) or length >= l:
             raise ValueError("Rail slot must fit inside the rail and be narrower than the M3 washer")
         tether_x = length / 2 + cord / 2 + .75
@@ -822,6 +832,13 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         add("clamp_seat", (3 - l / 2, -h / 2, 0), DOWN)
         dim("net_width", w - slot, "Rail width minus the adjustment slot width")
         dim("net_height", h, "Rail thickness at the slot")
+        body = _printed_size(profile, "rail outside width", w, "outer_y")
+        height = _printed_size(profile, "rail thickness", h, "outer_z")
+        opening = _printed_size(profile, "rail slot width", slot, "slot_x")
+        dim("net_width_floor", body["nominal"] - body["minus"] - opening["nominal"] - opening["plus"],
+            "Minimum outside rail width minus the maximum printed slot")
+        dim("net_height_floor", height["nominal"] - height["minus"], "Minimum finished rail thickness")
+        dims["net_width_floor"]["label"] = dims["net_height_floor"]["label"] = "ESTIMATED"
         dim("free_span", l / 2 + abs(p["link_at"]), "From the link attachment to the far rail end")
         dim("slot_length", length, "End-to-end adjustment slot length")
         dim("hole_diameter", slot, "Minimum M3 slot width")
@@ -841,8 +858,6 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
                  printer_feature="slot_y", seat_ports=window_ports)
         flex = fit("ribbon relief width", "OLED flex ribbon",
                    measurement("oled:flex_width", "flex_width", "Measure the folded flex at the intended exit."), "loose")
-        spacer = fit("corner seat diameter", "Würth 960020010 spacer", _stock(_SPACER, "mechanical.outer_diameter"),
-                     method="seat-for-disc")
         mounts = [(sx * (w / 2 - inset), y + sy * (h / 2 - inset)) for sx in (-1, 1) for sy in (-1, 1)]
         screw_ports = tuple(f"hole_{i}{suffix}" for i in range(1, 5) for suffix in ("", "_back"))
         hole = fit("board screw holes", "Unbrako 104159 M2", _stock(_M2, "mechanical.thread_major_diameter"),
@@ -850,7 +865,7 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         diameter = screw_fit("foot screw hole", "hole_1_top", "hole_1_bottom")
         cx, cy = glass_x["nominal"] - (w / 2 - inset), y - glass_y["nominal"]
         top, low, window_top = y + H / 2, cy - wh / 2, cy + wh / 2
-        radius = hole / (2 * math.cos(math.pi / 64))
+        radius = hole / 2 + .02
         if (max(flex, ww) >= W or not base < low < window_top < top or inset >= min(w, h) / 2
                 or any(py - radius <= base or py + radius >= top or abs(x) + radius >= W / 2
                        or (abs(x) - radius <= ww / 2 and low < py + radius and py - radius < window_top)
@@ -864,16 +879,15 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         outline = [(W / 2, base), (W / 2, top), (cx + flex / 2, top), *neck, (cx - flex / 2, top),
                    (-W / 2, top), (-W / 2, base)]
         holes = [_bore_loop(hole, x, yy) for x, yy in mounts]
-        landings = [_bore_loop(spacer, x, yy) for x, yy in mounts]
+        # Full flat spacer lands avoid the thin crescent between a recess and
+        # the OLED aperture. Preserve the original bearing face and PCB pose.
         recess = .35
         solid.cap("z", -t, outline, holes, up=False)
-        solid.cap("z", 0, outline, landings)
-        solid.walls("z", -t, 0, outline, omit=[len(outline) - 1])
-        for bore_loop, landing in zip(holes, landings):
-            solid.cap("z", -recess, landing, [bore_loop])
+        solid.cap("z", -recess, outline, holes)
+        solid.walls("z", -t, -recess, outline, omit=[len(outline) - 1])
+        for bore_loop in holes:
             solid.walls("z", -t, -recess, bore_loop, inner=True)
-            solid.walls("z", -recess, 0, landing, inner=True)
-        foot(W, -foot_offset, base, W, -t, 0, diameter)
+        foot(W, -foot_offset, base, W, -t, -recess, diameter)
         add("board_centre", (0, y, 0), BACK)
         add("board_seat", (0, y, 0), BACK)
         add("display_datum", (cx, cy, _stock(_SPACER, "mechanical.length")["nominal"] - recess - glass_height["nominal"]),
@@ -888,7 +902,8 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         dim("board_screw_hole_diameter", hole, "M2 board screw holes")
         dim("board_plate_thickness", t - recess, "Screw bearing plane to recessed spacer landing")
         dim("foot_thickness", base, "Rail screw bearing stack above the rail")
-        dim("spacer_landing_diameter", spacer, "Minimum flat spacer landing around each through hole")
+        dim("spacer_landing_diameter", _stock(_SPACER, "mechanical.outer_diameter")["nominal"],
+            "Outside diameter of the spacer on the flat holder land")
     elif family == "lens_ring":
         diameter, edge, wall, lip = (p[k] for k in ("diameter", "lens_edge", "wall", "lip"))
         r, base = diameter / 2 + wall, 4.5
@@ -945,9 +960,17 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         head_depth = fit("counterbore depth", "Unbrako M3 socket head", _stock(_M3, "mechanical.head_dimensions.height"),
                          printer_feature="outer_z", seat_ports=("counterbore_seat",))
         diameter = screw_fit("through hole", "hole_1_top", "hole_1_bottom")
+        underhead = _stock(_M3, "mechanical.underhead_transition_diameter")
+        underhead.update(name="maximum under-head transition gauge", minus=0, plus=0)
+        underhead["source"]["gauge_endpoint"] = "max"
+        # Reserve 0.30 mm of head bearing on each side of the entrance.
+        head_stock = _stock(_M3, "mechanical.head_dimensions.diameter")
+        relief_limit = head_stock["nominal"] - head_stock["minus"] - .60 - underhead["nominal"]
+        relief = fit("under-head transition relief", "ISO 4762 da gauge", underhead,
+                     method="hole-for-pin/screw", play_limit=relief_limit)
         shoulder = y - head_depth
-        if diameter >= head:
-            raise ValueError("Splitter counterbore must be wider than the through hole")
+        if not diameter < relief < head:
+            raise ValueError("Splitter counterbore needs a flat bearing ring outside the transition relief")
         ends = max(w * .28, head / 2 + 1)
         plate_shift = t / 2
 
@@ -970,12 +993,19 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         near = -jz - .6
         far = max(jz + .6, -screw_z + head / 2 + 1)
         profile = [(x, z + (near + far) / 2) for x, z in _round_rect(2 * jx + 1.2, far - near, .5)]
-        small, large = _bore_loop(diameter, y=-screw_z), _bore_loop(head, y=-screw_z)
+        small, large = (_bore_loop(d, y=-screw_z, sides=32) for d in (diameter, head))
+        chamfer = _bore_loop(relief, y=-screw_z, sides=32)
+        chamfer_start = shoulder - (relief - diameter) / 2
         solid.cap("y", 0, profile, [small], up=False)
         solid.cap("y", y, profile, [large, *(outline for outline, _, _ in stands)])
-        solid.cap("y", shoulder, large, [small])
+        solid.cap("y", shoulder, large, [chamfer])
         solid.walls("y", 0, y, profile)
-        solid.walls("y", 0, shoulder, small, inner=True)
+        solid.walls("y", 0, chamfer_start, small, inner=True)
+        lower_loop = solid.ring("y", chamfer_start, small)
+        upper_loop = solid.ring("y", shoulder, chamfer)
+        for i in range(len(small)):
+            k = (i + 1) % len(small)
+            solid.faces.append([[lower_loop[i], upper_loop[i], upper_loop[k], lower_loop[k]]])
         solid.walls("y", shoulder, y, large, inner=True)
         # Mask only the sacrificial near edge. An external removable tape
         # bridge holds measured soft shims against the opposite face.
@@ -1065,9 +1095,11 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         hole = screw_fit("link screw holes", "clamp_end", "rail_end", "hole_1", "hole_2",
                          "hole_1_top", "hole_2_top", "hole_1_bottom", "hole_2_bottom")
         x = l / 2 - w / 2
-        if hole >= w or 2 * x <= hole:
+        offset = p.get("web_offset", 0)
+        if hole >= w - 2 * abs(offset) or 2 * x <= hole:
             raise ValueError("Mount arm needs two separated screw holes narrower than the arm")
-        solid.prism("y", 0, t, _round_rect(l, w, w / 2), [_bore_loop(hole, -x), _bore_loop(hole, x)])
+        outline = [(u, v - offset) for u, v in _round_rect(l, w, w / 2)]
+        solid.prism("y", 0, t, outline, [_bore_loop(hole, -x), _bore_loop(hole, x)])
         add("clamp_end", (-x, 0, 0), DOWN, "hole")
         add("rail_end", (x, t, 0), UP, "hole")
         add("hole_1", (-x, t, 0), UP, "hole")
@@ -1077,6 +1109,15 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         dim("net_width", w - hole, "Link width minus one screw hole diameter")
         dim("net_height", t, "Link thickness at the screw holes")
         dim("span", 2 * x, "Centre-to-centre spacing of the two link holes")
+        body = _printed_size(profile, "link outside width", w, "outer_x")
+        height = _printed_size(profile, "link thickness", t, "outer_z")
+        bore_model = _printed_size(profile, "link bore", hole, "hole")
+        # For force-controlled bending, stress is greatest at the smallest width and height together.
+        dim("net_width_floor", body["nominal"] - body["minus"] - bore_model["nominal"] - bore_model["plus"],
+            "Minimum finished link width minus maximum finished bore under the active printer profile")
+        dim("net_height_floor", height["nominal"] - height["minus"],
+            "Minimum finished link thickness under the active printer profile")
+        dims["net_width_floor"]["label"] = dims["net_height_floor"]["label"] = "ESTIMATED"
         dim("hole_diameter", hole, "M3 link screw hole diameter")
     return [_piece("solid", mat, faces=solid.faces)], ports, {
         "fits": fits, "fit_features": [entry["feature"] for entry in fits], "dims": dims,
@@ -1164,7 +1205,7 @@ def _joinery_edges(faces):
 
 _TUSK = 7.0
 _TUSK_SHOULDER = 12.0
-_KEY_WIDTH = 3.4
+_KEY_WIDTH = 3.7
 _KEY_TIP = 2.3
 _KEY_RISE = .16
 _KEY_Z0 = -10.0
@@ -1177,8 +1218,10 @@ _FOCUS_LIT = 1.49
 _FOCUS_X = 3.2 + 33.260216 + _FOCUS_LIT
 _FOCUS_RANGE = (3.2 + 31.5 + _FOCUS_LIT, 3.2 + 35 + _FOCUS_LIT)
 _LENS_Y = -28.4723567839196
-_SPLITTER_X = -12.199784
-_ARM_X = 63.0
+_SPLITTER_X = -13.099784
+# Move the rail on the saddle with the fold so the reflected axis still
+# reaches the same pupil. Lens and display stay registered to the rail.
+_ARM_X = 62.1
 _RACK_PITCH = .24
 _PLA_PRO = "polymaker-polylite-pla-pro"
 
@@ -1189,10 +1232,10 @@ def _printed_size(profile, name, size, feature):
     if model is None:
         return {"name": name}
     nominal = model["scale"] * size + model["offset_mm"]
-    drift = model.get("drift_per_mm", 0) * size
+    low, high = tolerance.printed_bounds(model, size)
     label = tolerance.weakest(profile["label"], model["label"], "ESTIMATED")
-    return {"name": name, "nominal": nominal, "minus": model["minus_mm"] + drift,
-            "plus": model["plus_mm"] + drift, "source": {"printer": model["source"], "drawn_mm": size},
+    return {"name": name, "nominal": nominal, "minus": nominal - low,
+            "plus": high - nominal, "source": {"printer": model["source"], "drawn_mm": size},
             "label": label}
 
 
@@ -1207,16 +1250,15 @@ class _Joinery:
         if key in self.observations:
             return tolerance.measurement_contributor(self.observations[key])
         self.pending.append({"key": key, "placeholder_mm": placeholder, "instruction": what})
-        return _assumed(key, placeholder, "Measure before printing. " + what, allowance)
+        estimate = _assumed(key, placeholder, "Measure before printing. " + what, allowance)
+        estimate["source"]["measurement"] = key
+        return estimate
 
     def male(self, name, size, feature="outer_x"):
         key = "coupon:" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
         if key in self.observations:
             value = tolerance.measurement_contributor(self.observations[key])
             return {**value, "source": {**value["source"], "drawn_mm": size}}
-        if not any(row["key"] == key for row in self.pending):
-            self.pending.append({"key": key, "placeholder_mm": size,
-                                 "instruction": f"Measure the printed {name} across its mating section."})
         return _printed_size(self.profile, name, size, feature)
 
     def fit(self, name, partner, mating, *, kind="sliding", ports=(), limit=3, floor="close",
@@ -1236,7 +1278,8 @@ class _Joinery:
         nominal = math.fsum(m.get("source", {}).get("drawn_mm", m["nominal"]) * m.get("coefficient", 1)
                             for m in contributors)
         row = {"feature": name, "mates_with": partner, "nominal_mm": nominal, "fit": floor,
-               "drawn_mm": drawn, "ports": list(ports), "result": result}
+               "drawn_mm": drawn, "ports": list(ports), "result": result,
+               "fit_args": {"mating": options, "kind": kind, "floor": self.params[f"fit_{floor}"]}}
         if record:
             self.fits.append(row)
         return drawn
@@ -1245,6 +1288,14 @@ class _Joinery:
         self.dims[name] = {"value": value, "unit": unit, "why": why, "label": label}
         return value
 
+    def print_floor(self, name, drawn, feature):
+        bound = self.male(name, drawn, feature)
+        return bound["nominal"] - bound["minus"]
+
+    def print_ceiling(self, name, drawn, feature):
+        bound = self.male(name, drawn, feature)
+        return bound["nominal"] + bound["plus"]
+
     def port(self, name, at, direction, kind="seat"):
         self.ports[name] = _port(at, direction, kind, name.replace("_", " "))
 
@@ -1252,13 +1303,24 @@ class _Joinery:
         window = self.key_fit()
         relish = 6
         top = window + relish
-        self.dim("shoulder_bearing_area", _TUSK_SHOULDER**2 - self.mortise(record=False)**2, "mm²")
-        net = _TUSK - self.key_width(record=False)
-        self.dim("tenon_shear_area", net * _TUSK, "mm²")
-        self.dim("tenon_net_area", net * _TUSK, "mm²")
+        shoulder = self.print_floor("shoulder width", _TUSK_SHOULDER, "outer_x")
+        mortise = self.mortise(record=False)
+        mortise_low = self.print_floor("mortise width", mortise, "slot_x")
+        mortise_high = self.print_ceiling("mortise width", mortise, "slot_x")
+        tenon = self.print_floor("tenon width", _TUSK, "outer_x")
+        keyway = self.print_ceiling("keyway width", self.key_width(record=False), "slot_x")
+        key = self.print_floor("key width", _KEY_WIDTH, "outer_x")
+        # The first supported material in compression is at the mortise
+        # edge. Bound the opposing key reaction by its bearing footprint.
+        self.dim("couple_lever_floor", (mortise_low - key) / 2, label="ESTIMATED")
+        self.dim("shoulder_bearing_area", (shoulder - mortise_high) * shoulder / 2, "mm²", label="ESTIMATED")
+        net = (tenon - keyway) * tenon
+        self.dim("tenon_shear_area", net, "mm²", label="ESTIMATED")
+        self.dim("tenon_net_area", net, "mm²", label="ESTIMATED")
         self.dim("relish", relish)
-        self.dim("relish_shear_area", 2 * relish * _TUSK, "mm²")
-        self.dim("key_bearing_area", _KEY_WIDTH * _TUSK, "mm²")
+        relish_floor = self.print_floor("relish above keyway", relish, "outer_z")
+        self.dim("relish_shear_area", 2 * relish_floor * tenon, "mm²", label="ESTIMATED")
+        self.dim("key_bearing_area", key * tenon, "mm²", label="ESTIMATED")
         self.port("shoulder", (x, -4, z), UP)
         self.port("keyway", (x, 0, z), BACK, "hole")
         a = (x - _TUSK / 2, -4.5, z - _TUSK / 2)
@@ -1290,8 +1352,13 @@ class _Joinery:
 
 def _joinery_rail(j):
     mortise = j.mortise() / 2
+    mortise_fit = j.fits[-1]["result"]
+    mortise_max = mortise_fit["mating_min"] + mortise_fit["clearance_max"]
     # Datum stops are the squared shoulders around each mortise.
-    add = [((-22, -4, -7), (61, 0, 7)), ((52, -4, -12), (61, 0, 7)), ((57, -4, 7.2), (73, 0, 19)), ((58, -4, 5), (73, 0, 8))]
+    rail_width = 16
+    half = rail_width / 2
+    add = [((-22, -4, -half), (61, 0, half)), ((52, -4, -12), (61, 0, half)),
+           ((57, -4, 12 - half), (73, 0, 12 + half))]
     cut = [((x - mortise, -4, z - mortise), (x + mortise, 0, z + mortise))
            for x, z in ((0, 0), (_SPLITTER_X, 0), (_ARM_X, 12))]
     tether = j.measure("tether:finished_diameter", 2, "Gauge the sealed cord end and dressed loop.")
@@ -1301,8 +1368,13 @@ def _joinery_rail(j):
     for name, x in (("lens", 0), ("splitter", _SPLITTER_X), ("arm", _ARM_X)):
         j.port(f"{name}_datum", (x, -4, 12 if name == "arm" else 0), DOWN, "hole")
     j.port("focus_datum", (_FOCUS_X, -4, 0), DOWN)
-    j.dim("beam_width", 7 - mortise)
+    j.dim("beam_width", rail_width - 2 * mortise)
     j.dim("beam_height", 4)
+    j.dim("beam_width_floor", j.print_floor("rail outside width", rail_width, "outer_y") - mortise_max,
+          why="Minimum rail stock width less the maximum mortise width", label="ESTIMATED")
+    j.dim("beam_height_floor", j.print_floor("rail stock thickness", 4, "outer_z"),
+          why="Minimum thickness from the active printer profile", label="ESTIMATED")
+    j.dim("beam_span", _ARM_X + 22, why="From the saddle shoulder to the far rail end")
     j.dim("focus_min", _FOCUS_RANGE[0])
     j.dim("focus_max", _FOCUS_RANGE[1])
     j.dim("rack_pitch", j.params["rack_pitch"])
@@ -1328,7 +1400,9 @@ def _joinery_rail(j):
             gap = pitch * .72
         j.fits.append({"feature": "rack index pocket", "mates_with": "screen rack pawl",
                        "nominal_mm": tooth, "drawn_mm": gap, "fit": "close", "ports": ["focus_datum"],
-                       "result": solved})
+                       "result": solved, "play_limit_basis": "Use the nearest 0.24 mm index. Half a step plus 0.12 mm of free backlash uses 0.24 mm of the roughly 0.32 mm optical allowance.",
+                       **({"calibration_todo": "Print the fine rack and pawl process coupon, measure tooth, pocket and backlash, then save a compatible printer profile. Use the smooth wedge until the rack clears and focus passes."}
+                          if j.profile["label"] != "MEASURED" else {})})
         rib = ((first - pitch, -4, 6.7), (first + (count + 1) * pitch, -2.55, 9))
         add.append(rib)
         for i in range(count):
@@ -1355,7 +1429,9 @@ def _joinery_key(j):
     j.port("slide", (0, 0, 0), FRONT)
     j.port("thumb", (0, 2.6, _KEY_Z1), BACK)
     minimum = _KEY_TIP + _KEY_RISE * (-_TUSK / 2 - _KEY_Z0)
-    j.dim("shear_area", _KEY_WIDTH * minimum, "mm²")
+    width = j.print_floor("key width", _KEY_WIDTH, "outer_x")
+    height = j.print_floor("key minimum working height", minimum, "outer_z")
+    j.dim("shear_area", width * height, "mm²", label="ESTIMATED")
     j.dim("taper_tangent", _KEY_RISE, "")
     j.dim("taper_angle", math.degrees(math.atan(_KEY_RISE)), "deg")
     j.dim("taper_take_up", _KEY_RISE * 16, why="Available extra advance with a minimum thumb grip remaining")
@@ -1388,20 +1464,37 @@ def _joinery_saddle(j):
            ((-outer, height / 2 + 1.6, -33), (4.5, height / 2 + 5.2, 2)),
            ((-outer, height / 2 + 1.6, -6), (50.7, height / 2 + 5.2, 4)),
            ((38.7, height / 2 + 1.6, -34), (50.7, height / 2 + 5.2, 4)),
-           ((38.7, height / 2 + 4.2, -34), (50.7, 14.5, -22))]
+           ((38.7, height / 2 + 4.2, -34), (50.7, 13.7, -22))]
     cut = [((-width / 2, gate_y - tall / 2, -9), (width / 2, height / 2, 9)),
            ((-width / 2 - track, gate_y - tall / 2 + .6, -9),
             (width / 2 + track, gate_y + tall / 2, 9))]
     x, y, z = 44.70016753356248, 18.5, -28
+    # The rail bears on two end lands. The recessed centre makes the
+    # inner edge of each land a lower bound on the reaction lever.
+    add.append(((x - 9.65, 11.4, z - 5), (x + 9.65, 13.7, z + 5.6)))
+    for lo, hi in ((-9.65, -7.45), (7.45, 9.65)):
+        add.append(((x + lo, 13.7, z - 5), (x + hi, y - 4, z + 5.6)))
+    add.append(((x - _TUSK / 2, 13.6, z - _TUSK / 2), (x + _TUSK / 2, 14.1, z + _TUSK / 2)))
     tongue, window = j.tenon(x, z)
     def move(box):
         return tuple((a, b + y, c) for a, b, c in box)
     add.extend(map(move, tongue))
     cut.extend(map(move, window))
+    inner = j.print_floor("shoulder bearing land position", 7.45, "outer_x")
+    key = j.print_ceiling("key bearing half width", _KEY_WIDTH, "outer_x") / 2
+    j.dim("couple_lever_floor", inner - key, label="ESTIMATED", why="Near edge of the bearing land to the far key reaction")
+    pad_width = j.print_floor("bearing land width", 2.20, "outer_x")
+    pad_breadth = j.print_floor("bearing land breadth", 10.60, "outer_y")
+    j.dim("shoulder_bearing_area", pad_width * pad_breadth, "mm²", label="ESTIMATED")
     j.port("shoulder", (x, y - 4, z), UP)
     j.port("keyway", (x, y, z), BACK, "hole")
     j.port("temple", (0, 0, 0), DOWN)
     j.port("gate", (0, gate_y + .3, 0), BACK, "hole")
+    j.dim("link_span", math.hypot(x, z), why="Plan distance from the temple datum to the saddle shoulder")
+    j.dim("link_width_floor", j.print_floor("saddle link width", 12, "outer_x"),
+          why="Minimum end-of-link width from the printer profile", label="ESTIMATED")
+    j.dim("link_height_floor", j.print_floor("saddle link thickness", 3.6, "outer_y"),
+          why="Minimum thickness of the long link section in its side print orientation", label="ESTIMATED")
     return j.finish(_block_faces(add, cut),
                     "Lay the long arm and tenon axis in the bed plane. Inspect the roof, shoulder and both keyway ligaments.")
 
@@ -1501,14 +1594,15 @@ def _joinery_lens(j):
     pocket, axial, seat = _lens_stack(j)
     _bayonet_dims(j)
     roof = -10.4
+    neck_back, neck_front = -4.75, -2.48
     # The skirt stops ahead of the upper support. The lug surfaces take the lock load.
     radii = (11.85, pocket / math.cos(math.pi / 32), _BAY_BODY, _BAY_LUG, _BAY_LUG + 2)
-    faces = _bayonet_mesh([-2.65, -2.48, -seat - .04, -.55, .75, 1.37], radii, _LENS_Y,
-                         lambda i, k, a: (k == 0 and i <= 1) or k == 1 or
-                         (k == 2 and i == 3 and a % 16 in (15, 0)) or
-                         (k >= 2 and i == 0 and a in (7, 8)), roof=roof)
+    faces = _bayonet_mesh([neck_back, -2.65, neck_front, -seat - .04, -.55, .75, 1.37], radii, _LENS_Y,
+                         lambda i, k, a: (k == 0 and 1 <= i <= 2) or (k == 1 and i >= 1) or
+                         (k == 2 and i == 4 and a % 16 in (15, 0)) or
+                         (k >= 2 and i <= 1 and a in (7, 8)), roof=roof)
     tongue, cut = j.tenon()
-    add = [((-2.65, roof, -4), (-2.48, -4, 4)), ((-6, -7, -6), (6, -4, 6)), *tongue]
+    add = [((neck_back, roof, -4), (neck_front, -4, 4)), ((-6, -7, -6), (6, -4, 6)), *tongue]
     catch_width = j.fit("bezel catch channel width", "printed bezel catch", j.male("bezel catch width", 2.3),
                         ports=("bezel_catch",))
     catch_gap = j.fit("bezel catch channel height", "printed bezel catch", j.male("bezel catch height", 1.2),
@@ -1516,13 +1610,16 @@ def _joinery_lens(j):
     add.append(((-2.62, -10.32, -3.2), (4.1, -10.32 + catch_gap + 1.4, 3.2)))
     cut.append(((-1.9, -10.32, -catch_width / 2), (4.1, -10.32 + catch_gap, catch_width / 2)))
     j.port("bezel_catch", (0, -9.62, 0), RIGHT, "hole")
-    opening = ((-2.65, roof, -4), (-2.48, roof, 4))
+    opening = ((neck_back, roof, -4), (neck_front, roof, 4))
     faces.extend(_block_faces(add, cut, [opening]))
     j.port("lens", (0, _LENS_Y, 0), LEFT, "seat")
     j.port("twist_lock", (0, _LENS_Y, 0), RIGHT, "seat")
     j.dim("lens_bore", 2 * pocket)
     j.dim("rim_axial_clearance", axial)
     j.dim("rim_seat_x", -seat - .04)
+    j.dim("neck_span", roof - _LENS_Y, why="From the continuous neck section to the centre of the optical load")
+    j.dim("neck_width_floor", j.print_floor("neck width", 8, "outer_y"), label="ESTIMATED")
+    j.dim("neck_thickness_floor", j.print_floor("neck thickness", neck_front - neck_back, "outer_x"), label="ESTIMATED")
     j.dim("lug_shear_area", 2 * _BAY_BODY * math.tau / 16 * 1.3, "mm²")
     j.dim("lug_bearing_area", _BAY_BODY * math.tau / 16 * (_BAY_LUG - _BAY_BODY), "mm²")
     return j.finish(faces, "Lens aperture flat on the bed where possible. The neck and tenon need in-plane roads, so orient on the screen-side face and inspect the short lug ledges.")
@@ -1569,17 +1666,13 @@ def _joinery_splitter(j):
     width = j.fit("splitter edge span", "BAE2507 width", _stock(_PLATE, "mechanical.length"),
                   ports=("optic",), limit=2.3)
     span = j.fits[-1]["result"]
-    lip = 2.05
-    # The outer face can float across the full span until it meets the opposing stop.
-    max_shift = span["clearance_max"] / 2
-    overlap = [_assumed("printed splitter lip", lip, "Drawn bearing overlap before lateral play", .35),
-               _assumed("signed lateral float", -max_shift, "Half of worst-case full span clearance")]
+    lip = 1.9
     thick = j.fit("splitter channel thickness", "BAE2507 edge", _stock(_PLATE, "mechanical.thickness"),
-                  kind="positive-retention", ports=("optic",), limit=1.8,
-                  retention={"overlap": overlap, "min_overlap_mm": .1})
+                  ports=("optic",), limit=1.8)
     space = j.fit("splitter end capture", "BAE2507 height", _stock(_PLATE, "mechanical.width"),
                   ports=("optic",), limit=2.0, printer_feature="slot_y")
     track, depth = _gate_track(j, "splitter gate", width=2.8)
+    opening_fit = next(row for row in j.fits if row["feature"] == "splitter channel thickness")
     half = width / 2
     low, high = -space / 2, 7.72
     rear, front = -1.5 - thick / 2, -1.5 + thick / 2
@@ -1589,19 +1682,51 @@ def _joinery_splitter(j):
     for sign in (-1, 1):
         def side(a, b):
             return tuple(sorted((sign * a, sign * b)))
-        a, b = side(half - 2.05, half + (.64 if sign == 1 else 1.8))
-        c, d = side(half - 2.5, half)
-        # The near-lens rail gets more relief on S1; the two lips retain the glass on inversion.
-        lip_front = front + (-.22 if sign == 1 else .55)
-        rails.append(((a, low - depth - 1, rear - .6), (b, high + 1, lip_front)))
+        a, b = side(half - lip, half + (.75 if sign == 1 else 1.4))
+        c, d = side(half - lip - .5, half)
+        rails.append(((a, low - depth - 1, rear - 1.2), (b, high + 1, front + (.58 if sign == 1 else 1.1))))
+        pad_a, pad_b = side(half - 3.2, half + .7)
+        rails.append(((pad_a, -.8, front), (pad_b, 1.0, front + .92)))
+        if sign == 1:
+            rails.append(((a, low - depth - 1, front), (b, low - .1, front + .63)))
+            # Keep three positive front lands on the near edge while opening
+            # the incoming oblique ray corridors between them.
+            for y0, y1 in ((-4.7, -.8), (1.0, 5.6), (6.8, high + 1)):
+                cut.append(((a, y0, front), (b, y1, front + .58)))
+            # Leave the glass-facing land intact above the gate. Below the
+            # glass, relieve the corner the lens and bezel pass during assembly.
+            cut.append(((half - 1, low - depth - 1, front), (b, -6.4, front + .95)))
         cut.append(((c, low - depth - 1, rear), (d, high, front)))
         cut.append(((a, low - depth + .1, -4.0 if sign < 0 else -2.9), (b, low - .1, 1.1 if sign < 0 else .75)))
-    cut.extend([((12.6, low - depth - 1, -.57), (half + 1.0, high + 1, front + .5)),
-                ((10.5, 7.38, -.42), (half + 1.0, high + 1, front + .5))])
-    rails.append(((-half - 1.8, high, rear - .6), (half + .50, high + 2.1, front - .9)))
+    rails.append(((-half - 1.4, high, rear - 1.2), (half + .50, high + 2.1, front - .9)))
     join_lo = (-3.5, high + 2.1, rear - .6)
     join_hi = (3.5, high + 2.1, front - .9)
     channel_faces = _block_faces(rails, cut, [(join_lo, join_hi)])
+    # The witness sections are normal to the plate and use the same
+    # tessellated channel boundaries as the assembled model and the STL.
+    if __package__:
+        from . import geometry
+    else:
+        import geometry
+    channel = geometry.tessellate({"pieces": [{"t": "solid", "faces": channel_faces}]})
+    reference = half + 4
+
+    def section(t, height):
+        return sorted((lo - reference, hi - reference) for lo, hi, _ in geometry.material_intervals(
+            channel, (-reference, height, t), (reference, height, t)))
+
+    overlaps = []
+    for height in (-5.4, .1, 6.1):
+        sides = section((rear + front) / 2, height)
+        for face in (section(front + .29, height), section(rear - .6, height)):
+            if len(sides) >= 2 and len(face) >= 2:
+                overlaps.extend((face[0][1] - sides[0][1], sides[-1][0] - face[-1][0]))
+            else:
+                overlaps.extend((0., 0.))
+    minimum = j.print_floor("splitter lip overlap", min(overlaps), "outer_x") - span["clearance_max"]
+    opening_fit["mesh_capture"] = {"nominal_overlaps_mm": overlaps, "span_play_mm": span["clearance_max"],
+                                   "minimum_overlap_mm": minimum, "minimum_required_mm": .1,
+                                   "verdict": "PASS" if minimum >= .1 else "FAIL", "label": "ESTIMATED"}
     base = [(join_lo[0], join_lo[1], join_lo[2]), (join_lo[0], join_lo[1], join_hi[2]),
             (join_hi[0], join_lo[1], join_hi[2]), (join_hi[0], join_lo[1], join_lo[2])]
     boundary = _joinery_edges([*channel_faces, [base]])[-1][0]
@@ -1621,8 +1746,8 @@ def _joinery_splitter(j):
     j.port("gate", _plate_transform((0, low - depth / 2, -1.04)), (math.sqrt(.5), 0, -math.sqrt(.5)))
     j.dim("channel_throat", thick)
     j.dim("plate_channel_span", width)
-    j.dim("min_edge_overlap", tolerance.chain(overlap)["min"], label="ESTIMATED",
-          why="Projected edge lip less print allowance and estimated half-span play")
+    j.dim("min_edge_overlap", minimum, label="ESTIMATED",
+          why="Minimum tessellated lip overlap minus print allowance and full side-to-side movement")
     j.dim("gate_clearance", space)
     return j.finish(faces, "On a side channel, with length and loaded tenon parallel to the bed. Keep the ray-side jaw and sliding surfaces free of support scars.")
 
@@ -1682,13 +1807,21 @@ def _joinery_screen(j):
     pin = 1.2
     # The bored partner is stock, so solve the reverse stack at its smallest finished bore.
     pin_fit = tolerance.chain([hole])
-    pin_band = tolerance.chain([j.male("printed locating post", pin)])
+    post = {**j.male("printed locating post side", pin / math.sqrt(2), "pin"), "coefficient": math.sqrt(2)}
+    pin_band = tolerance.chain([post])
     if pin_fit["min"] < pin_band["max"] + j.params["fit_close"]:
         raise ValueError("The printed OLED locator does not clear the measured finished bore.")
-    # Use the same fit solver with the finished hole as the fixed limit for the CAD post.
-    j.fit("OLED post clearance envelope", "printed OLED locator in delivered plated bore",
-          j.male("locating post", pin), kind="hole-for-pin/screw", ports=("board",), limit=2.5,
-          draw_min=pin_fit["min"])
+    # The drilled opening is fixed. Check it against the printed square's diagonal.
+    low = pin_fit["min"] - pin_band["max"]
+    high = pin_fit["max"] - pin_band["min"]
+    j.fits.append({"feature": "OLED post clearance envelope", "mates_with": "delivered OLED plated bore",
+                   "nominal_mm": pin, "drawn_mm": hole["nominal"], "fit": "close", "ports": ["board"],
+                   "result": {"formula": "finished bore diameter − printed post diagonal", "inputs": [hole, post],
+                              "clearance_min": low, "clearance_max": high, "feature_nominal": hole["nominal"],
+                              "floor_mm": j.params["fit_close"], "play_limit": 2.2, "tight_ok": True,
+                              "loose_ok": high <= 2.2, "verdict": "PASS" if high <= 2.2 else "FAIL",
+                              "label": "ESTIMATED",
+                              "printer_profile_label": j.profile["label"]}})
     blade = 1.3
     tab_h = j.fit("OLED ear clip lane height", "OLED ear clip", j.male("clip blade", blade),
                   ports=("clip_left", "clip_right"), limit=3)
@@ -1750,9 +1883,11 @@ def _joinery_screen(j):
     grip_x = 6.15
     # Slit beam in the channel roof. It springs toward the rail as the wedge enters.
     spring_x = wedge_w / 2 - .05
-    pad_top = -.11 - _TAIL_HEIGHT
+    gib_lift = .07
+    pad_top = -gib_lift - _TAIL_HEIGHT
     beam_top = min(y0 + .95, pad_top - .15)
-    beam_bottom = beam_top - .5
+    gib_thickness = .97
+    beam_bottom = beam_top - gib_thickness
     if j.params["focus_lock"] == "wedge":
         add.extend([
             ((-spring_x, beam_bottom, -5.8), (spring_x + .6, beam_top, 5.8)),
@@ -1781,8 +1916,10 @@ def _joinery_screen(j):
     j.dim("focus_wedge_height", wedge_h)
     j.dim("focus_wedge_width", wedge_w)
     j.dim("focus_gib_beam_length", 2 * spring_x)
-    j.dim("focus_gib_beam_thickness", .5)
-    j.dim("focus_gib_lift", .11)
+    j.dim("focus_gib_beam_thickness", gib_thickness)
+    j.dim("focus_gib_beam_thickness_floor", j.print_floor("focus gib thickness", gib_thickness, "outer_z"),
+          label="ESTIMATED", why="Minimum finished thickness from the active printer profile")
+    j.dim("focus_gib_lift", gib_lift)
     j.dim("board_standoff", 2)
     j.dim("oled_pcb_width", board_w)
     j.dim("oled_pcb_height", board_h)
@@ -1805,9 +1942,10 @@ def _joinery_ear_clip(j):
         add.append(((-.65, y - 1.15, a), (.65, y + 1.15, b)))
     a, b = sorted((sign * -.6, sign * 1.4))
     add.append(((-.65, root - 1.4, a), (.95, root + 2, b)))
-    cut = [((-.65, root - 11.8, -.34), (.65, root - 1.5, .34))]
+    slit_start, slit_end = -.2, root - 1.5
+    cut = [((-.65, slit_start, -.34), (.65, slit_end, .34))]
     j.port("slide", (0, 0, 0), DOWN)
-    j.dim("beam_length", 11)
+    j.dim("beam_length", slit_end - slit_start)
     j.dim("beam_thickness", .96)
     return j.finish(_block_faces(add, cut), "Ear clip broad face flat, with the split beam length in the bed plane.",
                     material="pla_grey")
@@ -1855,23 +1993,26 @@ def _joinery_xiao(j):
                    kind="pocket-for-board", ports=("board",), limit=1.9)
     pcb = j.measure("xiao:bare_pcb_thickness", 1.6, "Gauge the bare board edge and confirm component and solder keep-outs.")
     grip = j.fit("XIAO tab clearance", "XIAO PCB", pcb, kind="pocket-for-board", ports=("board",), limit=1.8)
-    usb = _stock("tensility-10-03675", "mechanical.plug_width")
-    j.fit("USB-C entry mouth", "USB-C molded plug", usb, ports=("usb",), floor="loose", limit=4)
     gap, end = width / 2, length / 2
     slide_width = j.fit("XIAO edge clip counterpart opening", "printed edge clips", j.male("clip side", 1.25), ports=("tab_left", "tab_right"))
+    stop = 2.3
     base = [((-end - 2, -5, -gap - 2), (end, -3, gap + 2)),
             ((-end - 2.7, -5, -gap - 2), (-end - .65, .1, gap + 2))]
     windows = []
     for s in (-1, 1):
         a, b = sorted((s * gap, s * (gap + 2)))
         base.append(((-end, -3, a), (end - 1.0, -.25, b)))
+        # Stop the two bare front corners without covering the USB approach.
+        a, b = sorted((s * 7.3, s * (gap + 2)))
+        base.extend([((end - 1, -5, a), (end + stop, -3, b)),
+                     ((end, -3, a), (end + stop, -.15, b))])
         # Board rests at four short pads, clear of the USB shell and the populated faces.
         for x in (-8.8, 7.5):
             c, d = sorted((s * 8.05, s * (gap + .1)))
             base.append(((x - .7, -3, c), (x + .7, -1.6, d)))
         # The two open side lanes take removable edge tabs after the board seats.
         a, b = sorted((s * (gap + .30), s * (gap + 2.2)))
-        base.append(((-8.1, -.55, a), (-.62, grip + .8, b)))
+        base.append(((-8.1, -.55, a), (.08, grip + .8, b)))
         a, b = sorted((s * (gap + .30), s * (gap + .5 + slide_width / 2)))
         windows.append(((-8.1, grip - 2.1, a), (-.72, grip - 1.35 + slide_width, b)))
     j.port("board", (.813, -1.6, 0), UP, "seat")

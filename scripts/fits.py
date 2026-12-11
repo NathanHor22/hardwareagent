@@ -39,6 +39,7 @@ _FORMULA = (
     "Pmax = (scale + drift) * draw + offset + plus; "
     "draw = max((Mmax + gap_min - offset + minus) / (scale - drift), Mnom + CAD_floor, draw_min), "
     "omitting unset limits; "
+    "union P with draw +/- max(0.5, 0.005*draw) for the prototype service; "
     "clearance_min = Pmin - Mmax; clearance_max = Pmax - Mmin"
 )
 
@@ -115,12 +116,13 @@ def default_printer_profile():
     """Return starting estimates for FFF, with no claim about a particular printer."""
     features = {}
     for name in ("hole", "pin", "slot_x", "slot_y", "outer_x", "outer_y", "outer_z"):
-        # Add both prototype allowances to enclose the service example's max() rule.
+        # Keep the undersize screen and also enclose the service's unbiased range.
         offset = -0.2 if name in ("hole", "slot_x", "slot_y") else 0
         extra_z = 0.2 if name == "outer_z" else 0
         source = {"assumed": f"{name}: signed offset {offset:g} mm and extra upper Z allowance {extra_z:g} mm",
                   "reference": _PROTOTYPE_FDM}
-        features[name] = _model(1, offset, 0.5, 0.5 + extra_z, source, "ESTIMATED", drift=0.005)
+        features[name] = _model(1, offset, 0.5, 0.5 + extra_z, source, "ESTIMATED", drift=0.005,
+                                unbiased_prototype=True)
     return {
         "schema": PROFILE_SCHEMA,
         "label": "ESTIMATED",
@@ -149,6 +151,19 @@ def _profile_feature(profile, feature):
     return model
 
 
+def printed_bounds(model, drawn):
+    """Enclose the signed prediction and the stated prototype service envelope."""
+    centre = model["scale"] * drawn + model["offset_mm"]
+    drift = model.get("drift_per_mm", 0) * drawn
+    low = centre - model["minus_mm"] - drift
+    high = centre + model["plus_mm"] + drift
+    if model.get("unbiased_prototype"):
+        allowance = max(.5, .005 * drawn)
+        low = min(low, drawn - allowance)
+        high = max(high, drawn + allowance)
+    return low, high
+
+
 def _at_least(value, limit):
     return value >= limit or math.isclose(value, limit, rel_tol=0, abs_tol=1e-12)
 
@@ -171,19 +186,23 @@ def _fit_dimension(mating, profile, feature, play_limit, gap, cad_floor, design_
     if result["missing"]:
         return result
 
-    offset, minus, plus = (model[key] for key in ("offset_mm", "minus_mm", "plus_mm"))
+    offset, minus = (model[key] for key in ("offset_mm", "minus_mm"))
     lower_scale = model["scale"] - model.get("drift_per_mm", 0)
-    upper_scale = model["scale"] + model.get("drift_per_mm", 0)
-    computed = math.fsum((part["max"], gap, -offset, minus)) / lower_scale
+    required = math.fsum((part["max"], gap))
+    computed = math.fsum((required, -offset, minus)) / lower_scale
+    if model.get("unbiased_prototype"):
+        computed = max(computed, required + .5, required / .995)
     bounds = [computed]
     if cad_floor is not None:
         bounds.append(part["nominal"] + cad_floor)
     if design_min is not None:
         bounds.append(design_min)
     drawn = max(bounds)
-    # Use the algebraically equivalent difference from the tight-bound solution at the floor.
-    low = gap + lower_scale * (drawn - computed)
-    high = math.fsum((upper_scale * drawn, offset, plus, -part["min"]))
+    minimum, maximum = printed_bounds(model, drawn)
+    low = math.fsum((minimum, -part["max"]))
+    high = math.fsum((maximum, -part["min"]))
+    if math.isclose(low, gap, rel_tol=0, abs_tol=1e-12):
+        low = gap
     tight_ok = drawn > 0 and _at_least(low, gap)
     loose_ok = play_limit is None or _at_least(play_limit, high)
     size_range = model.get("range_mm")
@@ -202,6 +221,22 @@ def _fit_dimension(mating, profile, feature, play_limit, gap, cad_floor, design_
 
 def _all(values):
     return False if False in values else None if None in values else True
+
+
+def inspect_opening(observation, prediction):
+    """Compare an actual opening with bounded mates without printer error twice."""
+    result = {"input": observation, "clearance_min": None, "clearance_max": None, "verdict": "UNKNOWN"}
+    if prediction.get("mating_min") is None or prediction.get("mating_max") is None:
+        return result
+    low = observation["nominal"] - observation["minus"] - prediction["mating_max"]
+    high = observation["nominal"] + observation["plus"] - prediction["mating_min"]
+    floor = next(item["gap_min"] for item in prediction["inputs"] if "gap_min" in item)
+    limit = prediction["play_limit"]
+    tight = _at_least(low, floor)
+    loose = limit is None or _at_least(limit, high)
+    return {**result, "clearance_min": low, "clearance_max": high, "floor": floor, "play_limit": limit,
+            "tight_ok": tight, "loose_ok": loose, "verdict": _verdict(tight, loose),
+            "label": computed_label(observation["label"], prediction["label"])}
 
 
 def _verdict(tight_ok, loose_ok):
@@ -401,8 +436,11 @@ def measurement_contributor(measurement):
     if not isinstance(repeats, (list, tuple)):
         raise ValueError(f"{key}: repeats must be an array of readings")
     spread = max((abs(_number(reading, f"{key} repeat", minimum=0) - value) for reading in repeats), default=0)
+    source = {"measured": {"key": key, "date": observed}}
+    if measurement.get("fixture") is True:
+        source["fixture"] = True
     return {"name": key, "nominal": value, "minus": spread + guard, "plus": spread + guard,
-            "source": {"measured": {"key": key, "date": observed}}, "label": "MEASURED"}
+            "source": source, "label": "ESTIMATED" if "fixture" in source else "MEASURED"}
 
 
 def load_measurements(state_dir, project):
@@ -566,7 +604,7 @@ def profile_from_measurements(measured):
         )
     settings_source = {"printer": "Reported coupon print settings"}
     return {
-        "schema": PROFILE_SCHEMA, "label": "MEASURED", "features": features,
+        "schema": PROFILE_SCHEMA, "label": "ESTIMATED" if measured.get("fixture") is True else "MEASURED", "features": features,
         "layer_height": {"value_mm": layer, "label": "ESTIMATED", "source": settings_source},
         "nozzle": {"value_mm": nozzle, "label": "ESTIMATED", "source": dict(settings_source)},
         "observations": deepcopy(measured),

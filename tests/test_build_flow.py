@@ -301,7 +301,7 @@ class GuideRoundTripTests(unittest.TestCase):
             {"id": "base", "part": "Specimen", "gate": "measure", "gate_reason": "Maker unknown for this specimen",
              "measurements": [bore, height]},
             {"id": "tape", "part": "Tape", "gate": "none", "gate_reason": "A temporary visual marker"},
-        ], fits=[{"part": "base", "feature": "Pin opening", "kind": "hole-for-pin/screw", "drawn_mm": 5,
+        ], fits=[{"part": "base", "feature": "Pin opening", "kind": "hole-for-pin/screw", "drawn_mm": 4.99,
                   "mating": {"measurement": bore["key"]}, "play_limit": 1.5}])
         concept = agent.render_assembly_guide(spec, stage="concept")
         self.assertEqual("CONCEPT_RENDERED", concept["status"])

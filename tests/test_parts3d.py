@@ -311,25 +311,53 @@ class ManufacturerBoardTests(unittest.TestCase):
         self.cached_source(xiao["project"], "xiao-opl.kicad_pcb")
         self.cached_source(entries["adafruit-326"]["source"]["url"], "oled.brd")
 
-    def test_glasses_physics_replay_allows_final_render(self):
-        spec = parts3d.ROOT / "examples/guides/smart-glasses-xiao.json"
-        checks = spec.with_suffix(".checks.json")
-        if not checks.is_file():
-            self.skipTest("The smart-glasses physics replay file is absent")
+    def test_both_glasses_guides_gate_observations_and_render_offline(self):
         self.cache_glasses_sources()
-        state = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        shutil.copytree(self.cache, state / "models")
         # The agent CLI and MCP server load sibling modules from scripts.
         self.enterContext(patch.object(sys, "path", [str(parts3d.ROOT / "scripts"), *sys.path]))
         from hardware_agent import HardwareAgent
 
-        agent = HardwareAgent(parts3d.ROOT, state)
-        replay = agent.replay_physics(str(checks))
-        self.assertTrue(replay["rows"], replay)
-        self.assertFalse([row for row in replay["rows"] if row["error"]], replay)
-        screw_rows = [row for row in replay["rows"] if row["check"] == "screw_engagement"]
-        self.assertEqual(10, len(screw_rows))
-        self.assertTrue(all(row["verdicts"] and all(v["pass"] for v in row["verdicts"]) for row in screw_rows), screw_rows)
+        guides = parts3d.ROOT / "examples/guides"
         with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            result = agent.render_assembly_guide(spec_file=str(spec), layout="embed", allow_unchecked=True)
-        self.assertEqual("RENDERED_UNCHECKED", result["status"], result)
+            for name, screw_count in (("smart-glasses-xiao", 10), ("smart-glasses-xiao-screwless", 0)):
+                with self.subTest(guide=name), tempfile.TemporaryDirectory() as state:
+                    shutil.copytree(self.cache, Path(state) / "models")
+                    with patch.dict(os.environ, {"HARDWARE_AGENT_STATE": state}):
+                        agent = HardwareAgent(parts3d.ROOT)
+                    spec = agent.get_assembly_guide_example(name)["spec"]
+                    self.assertEqual(name, spec["project"])
+                    concept = agent.render_assembly_guide(spec=spec, stage="concept", layout="embed")
+                    self.assertEqual("CONCEPT_RENDERED", concept["status"], concept)
+                    review = agent.review_build(spec=spec)
+                    self.assertFalse(review["ready"])
+                    self.assertEqual("TODO", next(row["status"] for row in review["checks"] if row["id"] == "parts_gated"))
+                    checks = review["guide_checks"]
+                    self.assertTrue(any("calibration coupon" in warning for warning in checks["warnings"]))
+                    self.assertEqual(screw_count, len(checks["screw_engagement"]))
+                    self.assertTrue(checks["fits"])
+                    for row in checks["fits"]:
+                        self.assertEqual("ESTIMATED", row["label"], row)
+                        self.assertTrue(row["play_limit_basis"], row)
+
+                    fixture = json.loads((guides / "fixtures" / f"{name}.measurements.json").read_text(encoding="utf-8"))
+                    self.assertIn("example measurements — replace with your own", fixture["note"])
+                    needed = {row["key"] for row in checks["measurements_needed"]
+                              if row["status"] == "TODO" and row["what"] and row["tool"]}
+                    self.assertTrue(needed)
+                    self.assertEqual(needed, {row["key"] for row in fixture["measurements"]})
+                    for measurement in fixture["measurements"]:
+                        agent.record_measurement(measurement, project=name)
+                    coupon = json.loads((guides / "fixtures/glasses-printer.json").read_text(encoding="utf-8"))
+                    agent.save_printer_profile(coupon, project=name)
+                    replay = agent.replay_physics(str(guides / f"{name}.checks.json"))
+                    self.assertTrue(replay["rows"], replay)
+                    self.assertFalse([row for row in replay["rows"] if row["error"]], replay)
+
+                    ready = agent.review_build(spec=spec)
+                    self.assertTrue(ready["ready"], ready["checks"])
+                    self.assertFalse(ready["guide_checks"]["measurements_needed"])
+                    self.assertTrue(any("calibration coupon" in warning for warning in ready["guide_checks"]["warnings"]))
+                    final = agent.render_assembly_guide(spec=spec, layout="embed")
+                    self.assertEqual("RENDERED", final["status"], final)
+                    link = spec["alternative_guide"]["slug"] + "-embed.html"
+                    self.assertIn(f'href="{link}"', Path(final["path"]).read_text(encoding="utf-8"))

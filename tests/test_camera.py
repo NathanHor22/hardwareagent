@@ -68,6 +68,44 @@ class CameraTestBase(unittest.TestCase):
 
 
 class CameraContractTests(CameraTestBase):
+    def test_atomic_capture_replace_handles_an_open_destination(self):
+        path = self.state / "capture.json"
+        bench_camera._atomic(path, b"old capture")
+        replace = os.replace
+        blocked = []
+        with path.open("rb") as reader:
+            def replace_while_reading(source, destination):
+                try:
+                    replace(source, destination)
+                except PermissionError as error:
+                    blocked.append(error)
+                    self.assertEqual(b"old capture", reader.read())
+                    reader.close()
+                    raise
+
+            with patch.object(os, "replace", side_effect=replace_while_reading):
+                bench_camera._atomic(path, b"new capture")
+            if os.name != "nt":
+                self.assertEqual(b"old capture", reader.read())
+
+        self.assertEqual(int(os.name == "nt"), len(blocked))
+        self.assertEqual(b"new capture", path.read_bytes())
+        self.assertEqual([path], list(path.parent.iterdir()))
+
+    def test_atomic_capture_replace_preserves_destination_if_sharing_violation_persists(self):
+        path = self.state / "capture.json"
+        bench_camera._atomic(path, b"old capture")
+        blocked = PermissionError(13, "Synthetic persistent sharing violation", str(path), 32)
+        with patch.object(os, "replace", side_effect=blocked) as replace, \
+                patch.object(bench_camera.time, "monotonic", side_effect=[0, 0.5, 2]), \
+                patch.object(bench_camera.time, "sleep"):
+            with self.assertRaises(PermissionError):
+                bench_camera._atomic(path, b"new capture")
+
+        self.assertEqual(2 if os.name == "nt" else 1, replace.call_count)
+        self.assertEqual(b"old capture", path.read_bytes())
+        self.assertEqual([path], list(path.parent.iterdir()))
+
     def test_status_and_agent_startup_do_not_import_opencv_or_open_devices(self):
         from hardware_agent import HardwareAgent
         factory = Mock(side_effect=AssertionError("Unexpected device access"))

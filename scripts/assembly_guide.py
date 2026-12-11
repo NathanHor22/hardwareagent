@@ -255,13 +255,29 @@ def render_html(spec, layout="page", height=560):
         spec = dict(spec, steps=[{"kit": True, "title": "What you need"}] + list(spec["steps"]),
                     start=(spec["start"] + 1) if isinstance(spec.get("start"), int) else spec.get("start"))
     title = html.escape(spec["title"])
+    alternative = spec.get("alternative_guide", {})
+    alternative_link = ""
+    if (isinstance(alternative, dict) and isinstance(alternative.get("label"), str)
+            and isinstance(alternative.get("slug"), str)
+            and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", alternative["slug"])):
+        suffix = "-embed" if layout == "embed" else ""
+        alternative_link = (f'<a class="alternative-guide" href="{alternative["slug"]}{suffix}.html">'
+                            f'{html.escape(alternative["label"])}</a>')
     css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height)))
+    if spec.get("models"):
+        if __package__:
+            from .geometry import viewer_piece
+        else:
+            from geometry import viewer_piece
+        spec = {**spec, "models": {key: {**recipe, "pieces": [viewer_piece(piece) for piece in recipe["pieces"]]}
+                                   if "pieces" in recipe else recipe
+                                   for key, recipe in spec["models"].items()}}
     # Escape script terminators in user-supplied copy and board labels.
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     viewer = Path(__file__).with_name("guide_viewer.js").read_text(encoding="utf-8")
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
-    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer}
-    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER)__", lambda m: substitutions[m[0]], TEMPLATE)
+    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer, "__ALTERNATIVE__": alternative_link}
+    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE)__", lambda m: substitutions[m[0]], TEMPLATE)
     return page, summary
 
 
@@ -305,6 +321,7 @@ TEMPLATE = r"""<!doctype html>
 .callout.red{border-color:#f06062}.callout.green{border-color:#34a865}.callout.black{border-color:var(--muted)}.callout.blue{border-color:#5698fc}.callout.yellow{border-color:#c99925}
 #sidebar{position:absolute;top:var(--inset);left:var(--inset);bottom:var(--nav-space);width:var(--sidebar-width);display:flex;flex-direction:column;gap:8px;z-index:2}
 #instructions{min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:8px}
+.alternative-guide{color:var(--accent);justify-self:start}
 #head{display:grid;justify-items:start;gap:6px}
 #titlerow{display:flex;align-items:flex-start;gap:10px}
 #stepno{font-size:56px;font-weight:800;line-height:1;color:var(--accent);flex:none}#stepno:empty{display:none}
@@ -416,6 +433,7 @@ __BASECSS__
 <div id="partsbox"></div>
 <details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>
 <div id="inspection-links"></div>
+__ALTERNATIVE__
 </div><div id="checks"></div>
 <section id="inspection" aria-labelledby="inspection-title" hidden>
 <header><h2 id="inspection-title">Checks</h2><button id="inspection-close" aria-label="Close checks">Close</button></header>

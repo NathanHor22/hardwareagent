@@ -269,6 +269,15 @@ def _reflect(v, n):
     return _step(v, n, -2*_dot(v, n))
 
 
+def _tilt(v, degrees):
+    point = list(v)
+    for i, angle in enumerate(degrees):
+        j, k = (i + 1) % 3, (i + 2) % 3
+        c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        point[j], point[k] = c * point[j] - s * point[k], s * point[j] + c * point[k]
+    return point
+
+
 def _refract(v, normal, n1, n2):
     n = _unit(normal)
     if _dot(v, n) > 0:
@@ -320,35 +329,41 @@ _X, _Z = (1., 0., 0.), (0., 0., 1.)
 
 def _plate_margin(hit, center, v):
     offset = _delta(hit, center)
-    w = v["splitter_clear_width_mm"]/2 - abs(_dot(offset, _ALONG))
-    h = v["splitter_clear_height_mm"]/2 - abs(offset[1])
+    w = v["splitter_clear_width_mm"]/2 - abs(_dot(offset, v.get("plate_width", _ALONG)))
+    h = v["splitter_clear_height_mm"]/2 - abs(_dot(offset, v.get("plate_height", (0., 1., 0.))))
     return min(w, h) if min(w, h) >= 0 else -math.hypot(min(w, 0), min(h, 0))
 
 
 def _through_lens(pixel, u, w, v):
     r1, r2, t, n = (v[k] for k in _RX)
     seat = v["lens_seat_mm"]
+    dx, dy = v.get("lens_xy_mm", (0., 0.))
+    local_pixel = [pixel[0] - dx, pixel[1] - dy, pixel[2]]
     front = [u, w, seat+_sag(r1, math.hypot(u, w))]
     normal = [u, w, front[2]-seat-r1]
-    inside = _refract(_unit(_delta(front, pixel)), normal, 1., n)
+    inside = _refract(_unit(_delta(front, local_pixel)), normal, 1., n)
     back, normal = _surface(front, inside, seat+t, r2)
+    for point in (front, back):
+        point[0] += dx
+        point[1] += dy
     return front, back, _refract(inside, normal, n, 1.)
 
 
-def _aim(pixel, pupil, center, v):
+def _aim(pixel, pupil, center, v, guess=(0., 0.)):
     """Solve two entrance-surface coordinates for the requested pupil point.
 
     Reflect the *target* in the splitter so the residual can be evaluated
     before applying any aperture stop. A failed solve cannot certify clipping.
     """
-    target = [pupil[2]-center[2], pupil[1], center[2]+pupil[0]]
+    normal = v.get("plate_normal", _N)
+    target = _step(pupil, normal, -2 * _dot(_delta(pupil, center), normal))
 
     def evaluate(u, w):
         front, back, outgoing = _through_lens(pixel, u, w, v)
         end = _plane(back, outgoing, target, _Z)
         return _delta(end, target)[:2], (front, back, outgoing)
 
-    u, w = 0., 0.
+    u, w = guess
     for _ in range(32):
         residual, path = evaluate(u, w)
         err = math.hypot(*residual)
@@ -404,22 +419,24 @@ def _eye_positions(v, center):
 def _fold_to_pupil(pixel, front, back, outgoing, center, eye, v, desc):
     radius, rp = v["lens_clear_diameter_mm"]/2, v["pupil_diameter_mm"]/2
     points = [pixel, front, back]
-    margins = [("lens_front", radius-math.hypot(*front[:2])),
-               ("lens_back", radius-math.hypot(*back[:2]))]
+    dx, dy = v.get("lens_xy_mm", (0., 0.))
+    margins = [(name, radius - math.hypot(point[0] - dx, point[1] - dy))
+               for name, point in (("lens_front", front), ("lens_back", back))]
     if min(m for _, m in margins) >= -_EPS:
-        plate = _plane(back, outgoing, center, _N)
-        if _dot(outgoing, _N) >= 0:
+        normal = v.get("plate_normal", _N)
+        plate = _plane(back, outgoing, center, normal)
+        if _dot(outgoing, normal) >= 0:
             raise ValueError("ray does not approach front coating")
         points.append(plate)
         margins.append(("splitter_front", _plate_margin(plate, center, v)))
         if margins[-1][1] >= -_EPS:
-            end = _plane(plate, _reflect(outgoing, _N), eye, _X)
+            end = _plane(plate, _reflect(outgoing, normal), eye, _X)
             points.append(end)
             margins.append(("pupil", rp-math.hypot(end[1]-eye[1], end[2]-eye[2])))
     return _ray("display", points, margins, **desc)
 
 
-def _display_rays(v, center):
+def _display_rays(v, center, *, pupil_only=False, guesses=None):
     radius = v["lens_clear_diameter_mm"]/2
     # The two spherical caps must enclose glass across the specified opening.
     if v["center_thickness_mm"] + _sag(v["radius2_mm"], radius) <= _sag(v["radius1_mm"], radius):
@@ -429,10 +446,11 @@ def _display_rays(v, center):
     rp = v["pupil_diameter_mm"]/2
     samples = {"chief": (0., 0.), "left": (-rp, 0.), "right": (rp, 0.),
                "bottom": (0., -rp), "top": (0., rp)}
+    dx, dy = v.get("display_xy_mm", (0., 0.))
     for x, y in fields:
-        pixel = [x, y, -v["spacing_mm"]]
-        for eye in _eye_positions(v, center):
-            for sampling, name in product(("lens_stop", "pupil_target"), samples):
+        pixel = [x + dx, y + dy, -v["spacing_mm"]]
+        for index, eye in enumerate(_eye_positions(v, v.get("nominal_coating", center))):
+            for sampling, name in product(("pupil_target",) if pupil_only else ("lens_stop", "pupil_target"), samples):
                 dz, dy = samples[name]
                 desc = dict(field_mm=[x, y], eye_center_mm=eye, sampling=sampling, sample=name)
                 try:
@@ -443,11 +461,59 @@ def _display_rays(v, center):
                     else:
                         pupil = [eye[0], eye[1]+dy, eye[2]+dz]
                         desc["pupil_target_mm"] = pupil
-                        front, back, outgoing = _aim(pixel, pupil, center, v)
+                        key = x, y, index, name
+                        guess = guesses.get(key, (0., 0.)) if guesses is not None else (0., 0.)
+                        front, back, outgoing = _aim(pixel, pupil, center, v, guess)
+                        if guesses is not None:
+                            guesses[key] = tuple(_delta(front[:2], v.get("lens_xy_mm", (0., 0.))))
                     yield _fold_to_pupil(pixel, front, back, outgoing, center, eye, v, desc)
                 except ValueError as exc:
                     yield dict(branch="display", **desc, verdict="UNKNOWN", reason=str(exc),
                                clipped_at=None, margin_mm=None, margins_mm={}, points_mm=[pixel])
+
+
+def _tolerance_sweep(q, v, center, config):
+    """Retrace the required pupil rays at combined installed play endpoints."""
+    fields = {"lens_xy_mm": 2, "display_xy_mm": 2, "splitter_shift_mm": 3, "splitter_tilt_deg": 3}
+    if not isinstance(config, dict) or config.keys() - fields.keys():
+        raise ValueError("Invalid optical tolerance sweep axes")
+    spans = []
+    for name, dimensions in fields.items():
+        bounds = config.get(name, [0] * dimensions)
+        if len(bounds) != dimensions or any(_number(x) < 0 for x in bounds):
+            raise ValueError(f"{name} needs {dimensions} nonnegative half-ranges")
+        spans.extend((-x, x) if x else (0.,) for x in bounds)
+    axial = q["lens_seat_mm"], q["spacing_mm"]
+    spans.extend((a.lo, a.hi) if a.lo != a.hi else (a.value,) for a in axial)
+    weight = 1
+    # Reflection through Y=0 maps the opposite corner onto the same set of
+    # field/pupil rays. Retain one representative only for a centred pupil.
+    if v["pupil_y_mm"] == 0:
+        reflected = next((axis for axis in (1, 3, 5, 7, 9) if len(spans[axis]) == 2), None)
+        if reflected is not None:
+            spans[reflected] = spans[reflected][:1]
+            weight = 2
+    worst = None
+    count, failed, unknown = 0, 0, 0
+    guesses = {}
+    for corner in product(*spans):
+        lens, display, shift, tilt = corner[:2], corner[2:4], corner[4:7], corner[7:10]
+        coating = _step(center, shift, 1.)
+        trial = {**v, "nominal_coating": center, "lens_xy_mm": lens, "display_xy_mm": display,
+                 "lens_seat_mm": corner[10], "spacing_mm": corner[11],
+                 "plate_normal": _tilt(_N, tilt), "plate_width": _tilt(_ALONG, tilt),
+                 "plate_height": _tilt((0., 1., 0.), tilt)}
+        count += 1
+        for ray in _display_rays(trial, coating, pupil_only=True, guesses=guesses):
+            margins = [margin for surface, margin in ray["margins_mm"].items() if surface != "pupil"]
+            failed += ray["verdict"] == "FAIL"
+            unknown += ray["verdict"] == "UNKNOWN"
+            if margins and (worst is None or min(margins) < worst["margin_mm"]):
+                worst = {"margin_mm": min(margins), "corner": list(corner), "field_mm": ray["field_mm"],
+                         "sample": ray["sample"]}
+    return {"corners": count * weight, "traced_corners": count, "clipped_rays": failed * weight,
+            "unresolved_rays": unknown * weight, "worst": worst,
+            "verdict": "FAIL" if failed else "UNKNOWN" if unknown else "PASS"}
 
 
 def _scene_ray(v, center):
@@ -569,10 +635,26 @@ def check_display_path(config):
                                     inputs=[k for k in (*trace_keys, *_PLATE) if k in q],
                                     value={"$ref": "#/rays"}, unit="mm",
                                     label=computed_label(*(labels[k] for k in (*trace_keys, *_PLATE) if k in q))))
-    gates = [results.get(k, "UNKNOWN") for k in ("fixed_focus_verdict", "clipping_verdict", "see_through_verdict")]
+    gates = [results.get(k, "UNKNOWN") for k in ("clipping_verdict", "see_through_verdict")]
+    if config.get("focus_mode") == "adjustable":
+        if not all(k in q for k in _RAIL):
+            gates.append("UNKNOWN")
+    else:
+        gates.append(results.get("fixed_focus_verdict", "UNKNOWN"))
+    if "tolerance_sweep" in config:
+        sweep = {"verdict": "UNKNOWN"}
+        if all(k in q for k in trace_keys):
+            try:
+                sweep = _tolerance_sweep(q, v, center, config["tolerance_sweep"])
+            except (ValueError, TypeError, ArithmeticError) as exc:
+                issues.append(f"tolerance sweep: {exc}")
+        results["tolerance_sweep"] = sweep
+        results["tolerance_sweep_verdict"] = sweep["verdict"]
+        gates.append(sweep["verdict"])
     if all(k in q for k in _RAIL):
         gates.append(results.get("rail_target_verdict", "UNKNOWN"))
-        if "spacing_mm" in v:
+        gates.append(results.get("rail_acceptance_verdict", "UNKNOWN"))
+        if "spacing_mm" in v and config.get("focus_mode") != "adjustable":
             margin = min(v["spacing_mm"]-q["rail_min_mm"].hi, q["rail_max_mm"].lo-v["spacing_mm"])
             record("fixed_rail_margin_mm", "min(command-low stop, high stop-command)",
                    ["spacing_mm", *_RAIL], margin)

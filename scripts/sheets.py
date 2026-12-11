@@ -59,7 +59,8 @@ _DERIVED = {
     "Wh": (3600.0, (1, 1, 1, 0, 0)), "Ah": (3600.0, (0, 1, 1, 0, 0)), "rpm": (2 * 3.141592653589793 / 60, (0, 0, -1, 0, 0)),
     "°": (3.141592653589793 / 180, NONE_DIM if "NONE_DIM" in globals() else (0, 0, 0, 0, 0)),
     "m²": (1.0, (0, 0, 0, 0, 2)), "mm²": (1e-6, (0, 0, 0, 0, 2)), "cm²": (1e-4, (0, 0, 0, 0, 2)),
-    "m³": (1.0, (0, 0, 0, 0, 3)), "cm³": (1e-6, (0, 0, 0, 0, 3)), "mm⁴": (1e-12, (0, 0, 0, 0, 4)), "cm⁴": (1e-8, (0, 0, 0, 0, 4)),
+    "m³": (1.0, (0, 0, 0, 0, 3)), "cm³": (1e-6, (0, 0, 0, 0, 3)), "mm³": (1e-9, (0, 0, 0, 0, 3)),
+    "mm⁴": (1e-12, (0, 0, 0, 0, 4)), "cm⁴": (1e-8, (0, 0, 0, 0, 4)), "s²": (1., (0, 0, 2, 0, 0)),
     "g·cm²": (1e-7, (1, 1, 3, 0, 0)), "kg·m²": (1.0, (1, 1, 3, 0, 0)), "LSB": (1.0, (0, 0, 0, 0, 0)), "bit": (1.0, (0, 0, 0, 0, 0)),
 }
 
@@ -362,6 +363,24 @@ def has_explicit_bounds(value):
     return (isinstance(value, dict) and value.get("kind") in KINDS - {"unknown"}
             and all(type(value.get(end)) in (int, float) and math.isfinite(value[end]) for end in ("min", "max"))
             and value["min"] <= value["max"])
+
+
+def printable_wall(recipe, profile):
+    """Screen tessellated material against the active extrusion and layer settings."""
+    if __package__:
+        from . import geometry
+    else:
+        import geometry
+
+    nozzle, layer = (profile.get(key, {}) for key in ("nozzle", "layer_height"))
+    values = [row.get("value_mm") for row in (nozzle, layer)]
+    if not all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in values):
+        return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "Supply nozzle and layer height."}
+    result = geometry.minimum_wall(geometry.tessellate(recipe), *values)
+    if result is None:
+        return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "No thickness chord was found."}
+    return {**result, "label": computed_label(nozzle["label"], layer["label"]),
+            "verdict": "PASS" if result["ratio"] >= 1 - 1e-7 else "FAIL"}
 
 
 _IC_COND = re.compile(r"IC\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")

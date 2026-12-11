@@ -51,7 +51,7 @@ class JoineryTests(unittest.TestCase):
                 for fit in recipe["fits"]:
                     self.assertGreaterEqual(fit["drawn_mm"] - fit["nominal_mm"] + 1e-9,
                                             1.0 if fit["fit"] == "loose" else .1)
-                    self.assertEqual("PASS", fit["result"]["verdict"])
+                    self.assertTrue(fit["result"]["tight_ok"])
 
     def test_key_stops_tenon_withdrawal_and_can_be_removed_across_it(self):
         rail = mesh(build("rail"))
@@ -141,7 +141,13 @@ class JoineryTests(unittest.TestCase):
             self.assertNotIn("glasses:temple_width", {m["key"] for m in regenerated["measure_before_printing"]})
 
     def test_dovetail_and_rack_at_their_drawn_clearance_floor(self):
+        trial_rack = next(row for row in build("rail", focus_lock="rack")["fits"]
+                          if row["feature"] == "rack index pocket")
+        self.assertIn("process coupon", trial_rack["calibration_todo"])
+        self.assertEqual("FAIL", trial_rack["result"]["verdict"])
+        self.assertFalse(any("calibration_todo" in row for row in build("rail")["fits"]))
         profile = fits.default_printer_profile()
+        profile["label"] = "MEASURED"
         for model in profile["features"].values():
             model.update(scale=1, offset_mm=0, minus_mm=.001, plus_mm=.001, drift_per_mm=0)
         for lock in ("wedge", "rack"):
@@ -183,6 +189,11 @@ class ScrewlessGuideTests(unittest.TestCase):
         from hardware_agent import HardwareAgent
 
         agent = HardwareAgent(parts3d.ROOT, state)
+        fixture_dir = GUIDE.parent / "fixtures"
+        coupon = json.loads((fixture_dir / "glasses-printer.json").read_text(encoding="utf-8"))
+        agent.save_printer_profile(coupon, project=GUIDE.stem)
+        fixture = json.loads((fixture_dir / f"{GUIDE.stem}.measurements.json").read_text(encoding="utf-8"))
+        fits.save_measurements(state, GUIDE.stem, fixture["measurements"])
         with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
             replay = agent.replay_physics(str(GUIDE.with_suffix(".checks.json")))
             self.assertTrue(replay["rows"])

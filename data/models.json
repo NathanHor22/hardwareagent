@@ -151,7 +151,7 @@
    },
    "params": {
     "length": 114,
-    "width": 12,
+    "width": 15,
     "height": 3.5,
     "link_at": 46
    },
@@ -619,6 +619,29 @@
    "params": {
     "part": "coupon"
    }
+  },
+  "mount-link": {
+   "label": "Reinforced Sunday glasses rail link",
+   "family": "mount_arm",
+   "printable": true,
+   "source": {
+    "type": "generated",
+    "licence": "Sunday (MIT)",
+    "attribution": "Sunday",
+    "approximate": [
+     "Untested v1 design"
+    ]
+   },
+   "params": {
+    "length": 64.73194426856281,
+    "thickness": 3,
+    "width": 14.5,
+    "web_offset": 2.75
+   },
+   "orientation": {
+    "top": "Rail fastener side"
+   },
+   "category": "material"
   }
  }
 }
