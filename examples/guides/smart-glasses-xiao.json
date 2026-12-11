@@ -17,20 +17,20 @@
    "model": "xiao-esp32s3",
    "position": [
     144,
-    14,
+    32,
     -70
    ]
   },
   {
    "id": "row-a",
-   "label": "W?rth 61300711121 seven-pin header",
+   "label": "Würth 61300711121 seven-pin header",
    "qty": 1,
    "shape": "model",
    "model": "wuerth-61300711121"
   },
   {
    "id": "row-b",
-   "label": "W?rth 61300711121 seven-pin header",
+   "label": "Würth 61300711121 seven-pin header",
    "qty": 1,
    "shape": "model",
    "model": "wuerth-61300711121"
@@ -170,7 +170,7 @@
   },
   {
    "id": "screen-screws",
-   "label": "Unbrako 104159 M2 ? 10 socket screw",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -182,7 +182,7 @@
   },
   {
    "id": "screen-spacers",
-   "label": "W?rth 960020010 insulating spacer",
+   "label": "Würth 960020010 insulating spacer",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -206,7 +206,7 @@
   },
   {
    "id": "rail-screen-screw",
-   "label": "Unbrako 400509 M3 ? 14 socket screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
    "model": "unbrako-400509"
@@ -227,7 +227,7 @@
   },
   {
    "id": "rail-lens-screw",
-   "label": "Unbrako 400509 M3 ? 14 socket screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
    "model": "unbrako-400509"
@@ -248,7 +248,7 @@
   },
   {
    "id": "rail-plate-screw",
-   "label": "Unbrako 400509 M3 ? 14 socket screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
    "model": "unbrako-400509"
@@ -269,7 +269,7 @@
   },
   {
    "id": "link-rail-screw",
-   "label": "Unbrako 120870 M3 ? 12 socket screw",
+   "label": "Unbrako 120870 M3 × 12 socket screw",
    "qty": 1,
    "shape": "model",
    "model": "unbrako-120870"
@@ -304,14 +304,14 @@
   },
   {
    "id": "clamp-screw",
-   "label": "Unbrako 400509 M3 ? 14 socket screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
    "model": "unbrako-400509"
   },
   {
    "id": "spare-m3-screw",
-   "label": "Unbrako 400509 M3 ? 14 socket screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -347,7 +347,7 @@
   },
   {
    "id": "screen-screw-2",
-   "label": "Unbrako 104159 M2 ? 10 socket screw",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -359,7 +359,7 @@
   },
   {
    "id": "screen-spacer-2",
-   "label": "W?rth 960020010 insulating spacer",
+   "label": "Würth 960020010 insulating spacer",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -383,7 +383,7 @@
   },
   {
    "id": "screen-screw-3",
-   "label": "Unbrako 104159 M2 ? 10 socket screw",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -395,7 +395,7 @@
   },
   {
    "id": "screen-spacer-3",
-   "label": "W?rth 960020010 insulating spacer",
+   "label": "Würth 960020010 insulating spacer",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -419,7 +419,7 @@
   },
   {
    "id": "screen-screw-4",
-   "label": "Unbrako 104159 M2 ? 10 socket screw",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -431,7 +431,7 @@
   },
   {
    "id": "screen-spacer-4",
-   "label": "W?rth 960020010 insulating spacer",
+   "label": "Würth 960020010 insulating spacer",
    "qty": 1,
    "shape": "model",
    "position": [
@@ -472,7 +472,7 @@
    "model": "mount-xiao-pocket",
    "position": [
     144,
-    14,
+    32,
     -70
    ]
   },
@@ -839,7 +839,7 @@
    ],
    "do": [
     "Lower the board so the two header rows enter the open wells.",
-    "The four corner pads support the board. Keep the wire ends above the cradle floor."
+    "The four corner pads support the board. Lead the four wires out through the open front, under the USB end."
    ],
    "insert_dir": {
     "xiao": [
@@ -3807,13 +3807,13 @@
   },
   {
    "id": "row-a",
-   "part": "W?rth 61300711121 seven-pin header",
+   "part": "Würth 61300711121 seven-pin header",
    "qty": 1,
    "sheet": "wuerth-61300711121"
   },
   {
    "id": "row-b",
-   "part": "W?rth 61300711121 seven-pin header",
+   "part": "Würth 61300711121 seven-pin header",
    "qty": 1,
    "sheet": "wuerth-61300711121"
   },
@@ -3931,13 +3931,13 @@
   },
   {
    "id": "screen-screws",
-   "part": "Unbrako 104159 M2 ? 10 socket screw",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "sheet": "unbrako-104159"
   },
   {
    "id": "screen-spacers",
-   "part": "W?rth 960020010 insulating spacer",
+   "part": "Würth 960020010 insulating spacer",
    "qty": 1,
    "sheet": "wuerth-960020010"
   },
@@ -3949,7 +3949,7 @@
   },
   {
    "id": "rail-screen-screw",
-   "part": "Unbrako 400509 M3 ? 14 socket screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "sheet": "unbrako-400509"
   },
@@ -3967,7 +3967,7 @@
   },
   {
    "id": "rail-lens-screw",
-   "part": "Unbrako 400509 M3 ? 14 socket screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "sheet": "unbrako-400509"
   },
@@ -3985,7 +3985,7 @@
   },
   {
    "id": "rail-plate-screw",
-   "part": "Unbrako 400509 M3 ? 14 socket screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "sheet": "unbrako-400509"
   },
@@ -4003,7 +4003,7 @@
   },
   {
    "id": "link-rail-screw",
-   "part": "Unbrako 120870 M3 ? 12 socket screw",
+   "part": "Unbrako 120870 M3 × 12 socket screw",
    "qty": 1,
    "sheet": "unbrako-120870"
   },
@@ -4033,13 +4033,13 @@
   },
   {
    "id": "clamp-screw",
-   "part": "Unbrako 400509 M3 ? 14 socket screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "sheet": "unbrako-400509"
   },
   {
    "id": "spare-m3-screw",
-   "part": "Unbrako 400509 M3 ? 14 socket screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "sheet": "unbrako-400509"
   },
@@ -4057,13 +4057,13 @@
   },
   {
    "id": "screen-screw-2",
-   "part": "Unbrako 104159 M2 ? 10 socket screw",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "sheet": "unbrako-104159"
   },
   {
    "id": "screen-spacer-2",
-   "part": "W?rth 960020010 insulating spacer",
+   "part": "Würth 960020010 insulating spacer",
    "qty": 1,
    "sheet": "wuerth-960020010"
   },
@@ -4075,13 +4075,13 @@
   },
   {
    "id": "screen-screw-3",
-   "part": "Unbrako 104159 M2 ? 10 socket screw",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "sheet": "unbrako-104159"
   },
   {
    "id": "screen-spacer-3",
-   "part": "W?rth 960020010 insulating spacer",
+   "part": "Würth 960020010 insulating spacer",
    "qty": 1,
    "sheet": "wuerth-960020010"
   },
@@ -4093,13 +4093,13 @@
   },
   {
    "id": "screen-screw-4",
-   "part": "Unbrako 104159 M2 ? 10 socket screw",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
    "qty": 1,
    "sheet": "unbrako-104159"
   },
   {
    "id": "screen-spacer-4",
-   "part": "W?rth 960020010 insulating spacer",
+   "part": "Würth 960020010 insulating spacer",
    "qty": 1,
    "sheet": "wuerth-960020010"
   },

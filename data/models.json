@@ -12,8 +12,8 @@
     "approximate": [
      "The PCB is 1.60 mm in the official KiCad project and 1.25 mm in the official mechanical STEP. The recipe uses the KiCad value.",
      "USB-C shell height, wall, tongue, contacts and retention marks are representative. Outline and connector placement use the published footprint and connector dimensions.",
-     "Shield bends, tabs and marking layout are representative. The can envelope is measured from Seeed?s STEP in the part-family references.",
-     "Package heights and surface finishes are representative where the maker?s package drawing gives no value.",
+     "Shield bends, tabs and marking layout are representative. The can envelope is measured from Seeed’s STEP in the part-family references.",
+     "Package heights and surface finishes are representative where the maker’s package drawing gives no value.",
      "Silkscreen uses a canvas font. The plated castellations and drill barrels are simplified."
     ]
    },
@@ -297,7 +297,7 @@
    "category": "generic"
   },
   "unbrako-104159": {
-   "label": "Unbrako 104159 M2 ? 10 socket screw",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
    "family": "screw",
    "printable": false,
    "sheet": "unbrako-104159",
@@ -318,7 +318,7 @@
    }
   },
   "unbrako-120870": {
-   "label": "Unbrako 120870 M3 ? 12 socket screw",
+   "label": "Unbrako 120870 M3 × 12 socket screw",
    "family": "screw",
    "printable": false,
    "sheet": "unbrako-120870",
@@ -339,7 +339,7 @@
    }
   },
   "unbrako-400509": {
-   "label": "Unbrako 400509 M3 ? 14 socket screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
    "family": "screw",
    "printable": false,
    "sheet": "unbrako-400509",
@@ -396,7 +396,7 @@
    }
   },
   "wuerth-960020010": {
-   "label": "W?rth 960020010 insulating spacer",
+   "label": "Würth 960020010 insulating spacer",
    "family": "washer",
    "printable": false,
    "sheet": "wuerth-960020010",
@@ -410,7 +410,7 @@
    }
   },
   "wuerth-61300711121": {
-   "label": "W?rth 61300711121 seven-pin header",
+   "label": "Würth 61300711121 seven-pin header",
    "family": "pin_header",
    "printable": false,
    "sheet": "wuerth-61300711121",
@@ -665,7 +665,7 @@
    "sheet": "polymaker-polylite-pla-pro",
    "params": {
     "part": "xiao",
-    "header_clearance": 9
+    "header_clearance": 27
    }
   },
   "mount-xiao-left": {
@@ -675,7 +675,7 @@
    "sheet": "polymaker-polylite-pla-pro",
    "params": {
     "part": "xiao_left",
-    "header_clearance": 9
+    "header_clearance": 27
    }
   },
   "mount-xiao-right": {
@@ -685,7 +685,7 @@
    "sheet": "polymaker-polylite-pla-pro",
    "params": {
     "part": "xiao_right",
-    "header_clearance": 9
+    "header_clearance": 27
    }
   }
  }

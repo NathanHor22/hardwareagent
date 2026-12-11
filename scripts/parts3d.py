@@ -115,7 +115,7 @@ PARAMS["screwless_mount"] = {
     "part": ("rail", None, None, "choice"),
     "focus_lock": ("wedge", None, None, "choice"), "rack_pitch": (.24, .15, 2),
     "temple_w": (3.2, 1, 25), "temple_h": (4.5, 1, 25), "liner": (.35, .1, 3),
-    "header_clearance": (0, 0, 16),
+    "header_clearance": (0, 0, 30),
     "fit_close": (.1, .1, None), "fit_loose": (1, 1, None),
 }
 PARAMS["stemma_qt"] = PARAMS["jst_sh"]

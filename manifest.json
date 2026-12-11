@@ -109,8 +109,8 @@
     },
     {
       "path": "data/models.json",
-      "sha256": "f85cc22ef56cd73b8cd7330bfbd140c5a134abb15fb284bf731c307de3ac00cc",
-      "bytes": 18671
+      "sha256": "a02a9e4f88e9c8bd54cc471a3d035549f5af52e2e1f4bf5d9b4a4043bff32d89",
+      "bytes": 18683
     },
     {
       "path": "data/part-families.json",
@@ -444,8 +444,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao.json",
-      "sha256": "d65741ab60fbe1590badfce981bf89a549a8312b247ac1a4821eee844027acf1",
-      "bytes": 132260
+      "sha256": "e726fa892e71dd3470b7060c7d1ca43ffe8875eb8cfaaa1f9cec262c3cb6fd0a",
+      "bytes": 132316
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -709,7 +709,7 @@
     },
     {
       "path": "scripts/parts3d.py",
-      "sha256": "a1aa042374db229a0587384ef92a08d403e0b3e6a99e42402f1e5725c0c1641a",
+      "sha256": "e684ac4a0cc773613fbae7c9fe5290d51fbc1247846b64d5b69b9f40096a6fb9",
       "bytes": 192373
     },
     {
