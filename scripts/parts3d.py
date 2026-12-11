@@ -1838,7 +1838,14 @@ def _splitter_channel(j, *, thickness=None):
             for y0, y1 in openings:
                 cut.append(((a, y0, front), (b, y1, front + .85)))
             if screw_mount:
-                cut.append(((half - .45, -7.15, front), (half + .85, high + 1, front + 1.50)))
+                # Cut the lip back between the lands, but leave a 0.45 mm thick,
+                # 0.6 mm wide web at the two near-edge lands so they stay joined
+                # to the rail. The web stops at x = half + .15, clear of the lens.
+                for y0, y1 in ((-7.15, -6.2), (-4.7, 5.6), (6.8, high + 1)):
+                    cut.append(((half - .45, y0, front), (half + .85, y1, front + 1.50)))
+                for y0, y1 in ((-6.2, -4.7), (5.6, 6.8)):
+                    cut.append(((half - .45, y0, front + .45), (half + .85, y1, front + 1.50)))
+                    cut.append(((half + .15, y0, front), (half + .85, y1, front + 1.50)))
                 cut.append(((half - .85, 6.8, front - .86), (half + 1.5, high + 1, front + 1.50)))
                 cut.append(((half, -4.7, front - .75), (half + 1.5, 5.6, front + 1.50)))
             # Leave the glass-facing land intact above the gate. Below the
@@ -2208,7 +2215,10 @@ def _joinery_xiao(j):
                          ports=("tab_left", "tab_right"), limit=2.6, printer_feature="slot_y")
     stop = 2.3
     floor = -5 - j.params["header_clearance"]
-    base = [((-end - 2, floor, -gap - 2), (end, floor + 2, gap + 2)),
+    # The tall cradle cannot stand free against a USB plug or cable pull, so its
+    # floor grows two 12 mm ears to tape or clamp to the bench.
+    ear = 14 if j.params["header_clearance"] else 2
+    base = [((-end - 2, floor, -gap - ear), (end, floor + 2, gap + ear)),
             ((-end - 2.7, floor, -gap - 2), (-end - .65, .1, gap + 2))]
     windows = []
     for s in (-1, 1):
@@ -2219,21 +2229,26 @@ def _joinery_xiao(j):
         base.extend([((end - 1, floor, a), (end + stop, -3, b)),
                      ((end, -3, a), (end + stop, -.15, b))])
         # Board rests at four short pads, clear of the USB shell and the populated faces.
-        for x in ((-9.88, 9.8) if j.params["header_clearance"] else (-8.8, 7.5)):
+        # The tall cradle uses full-height ribs (no ledge overhang), pulled clear of the header ends.
+        for x0, x1 in (((-10.60, -9.50), (9.50, 10.52)) if j.params["header_clearance"] else ((-9.52, -8.08), (6.78, 8.22))):
             c, d = sorted((s * 8.05, s * (gap + .1)))
-            base.append(((x - .72, -3, c), (x + .72, -1.6, d)))
+            base.append(((x0, floor if j.params["header_clearance"] else -3, c), (x1, -1.6, d)))
         # The two open side lanes take removable edge tabs after the board seats.
-        first, last = (-13.9, -5.6) if j.params["header_clearance"] else (-8.1, .08)
+        # Both variants use the rear corner so pads D4/D5 (left) stay open for the iron.
+        first, last = (-13.9, -5.6)
         a, b = sorted((s * (gap + .30), s * (gap + 3.25)))
         base.append(((first, -.55, a), (last, grip - 1.4 + slide_height + 1.25, b)))
         a, b = sorted((s * (gap + .30), s * (gap + .5 + slide_width / 2)))
         windows.append(((first, grip - 2.1, a), (last - .80, grip - 1.4 + slide_height, b)))
-        tab_x = -9.73 if j.params["header_clearance"] else -3.7
+        tab_x = -9.73
         a, b = sorted((s * (gap + 2.3), s * (gap + 4.55)))
         base.append(((tab_x - .7, grip - 1.6, a), (tab_x + 1.0, grip + 1.15, b)))
     j.port("board", (.813, -1.6, 0), UP, "seat")
     j.port("usb", (end, 1.58, 0), RIGHT)
-    tab_x = -9.73 if j.params["header_clearance"] else -3.7
+    if j.params["header_clearance"]:
+        # Leads leave along the floor through the open front, under the USB end.
+        j.port("lead_exit", (end + stop, floor + 3, 0), RIGHT)
+    tab_x = -9.73
     j.port("tab_left", (tab_x, grip - 1.4, -gap - .5), LEFT)
     j.port("tab_right", (tab_x, grip - 1.4, gap + .5), LEFT)
     j.dim("pocket_width", width)
@@ -2247,7 +2262,7 @@ def _joinery_xiao_clip(j):
     side = 1 if j.params["part"] == "xiao_right" else -1
     a, b = sorted((side * -.4, side * .9))
     c, d = sorted((side * -3.25, side * .3))
-    pad = (-.93, .75) if j.params["header_clearance"] else (-2.8, 2.8)
+    pad = (-.93, .75)
     add = [((-20.4, .015, a), (2.8, 2.45, b)),
            ((pad[0], .10, c), (pad[1], 2.45, d)),
            ((-2.8, -.55, min(0, side * .9)), (-1.5, .3, max(0, side * .9)))]

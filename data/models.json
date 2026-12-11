@@ -665,7 +665,7 @@
    "sheet": "polymaker-polylite-pla-pro",
    "params": {
     "part": "xiao",
-    "header_clearance": 27
+    "header_clearance": 29
    }
   },
   "mount-xiao-left": {
@@ -675,7 +675,7 @@
    "sheet": "polymaker-polylite-pla-pro",
    "params": {
     "part": "xiao_left",
-    "header_clearance": 27
+    "header_clearance": 29
    }
   },
   "mount-xiao-right": {
@@ -685,7 +685,7 @@
    "sheet": "polymaker-polylite-pla-pro",
    "params": {
     "part": "xiao_right",
-    "header_clearance": 27
+    "header_clearance": 29
    }
   }
  }

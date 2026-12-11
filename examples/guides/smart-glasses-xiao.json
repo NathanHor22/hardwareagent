@@ -16,9 +16,9 @@
    "shape": "model",
    "model": "xiao-esp32s3",
    "position": [
-    144,
-    32,
-    -70
+    77,
+    34,
+    0
    ]
   },
   {
@@ -106,9 +106,9 @@
    "shape": "model",
    "model": "mount-temple-clamp",
    "position": [
-    65.5,
+    40,
     6.95,
-    10
+    12
    ]
   },
   {
@@ -471,9 +471,9 @@
    "shape": "model",
    "model": "mount-xiao-pocket",
    "position": [
-    144,
-    32,
-    -70
+    77,
+    34,
+    0
    ]
   },
   {
@@ -611,6 +611,30 @@
    "more": "The XIAO pin names are on its reverse. The middle holes of the two rows locate the strips in the drawing."
   },
   {
+   "title": "Trim the ends of the screen’s pin strip",
+   "camera": [
+    100,
+    90,
+    80
+   ],
+   "target": [
+    65,
+    3,
+    -20
+   ],
+   "do": [
+    "Before soldering, file both ends of the black bar on the supplied eight-pin strip until the bar measures 19.0 to 19.3 mm end to end. Keep the end pins seated in the bar.",
+    "Measure the trimmed bar with calipers and record it as **oled:header_strip_length**."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The black bar measures 19.0 to 19.3 mm"
+    }
+   ],
+   "more": "The M2 screw heads at the two holes beside the strip need room. Hole centres sit 12.065 mm either side of the strip centre (Adafruit 326 Eagle board, 24.13 mm pitch). The screw head is up to 3.8 mm across (Unbrako 104159). The pins can shift 0.255 mm sideways in their 1.0 mm holes (0.49 mm minimum pin, Würth 61300811121). An untrimmed bar can be 20.67 mm long and would overlap the heads by 0.17 mm. A 19.3 mm bar leaves 12.065 − 1.9 − 9.65 − 0.255 = 0.26 mm, above the 0.2 mm assembly clearance. CALCULATED from sheet values."
+  },
+  {
    "title": "Solder the screen’s pin strip",
    "add": [
     "oled"
@@ -626,7 +650,7 @@
     -20
    ],
    "do": [
-    "Find the row of holes beside **VIN** on the glass side. Feed the short ends of the supplied strip through from the back, beside the white sockets.",
+    "Find the row of holes beside **VIN** on the glass side. Feed the short ends of the trimmed strip through from the back, beside the white sockets.",
     "Hold the black bar flat against the back. Solder the short ends on the glass side. If the strip arrived soldered, inspect those joints."
    ],
    "arrows": [
@@ -700,25 +724,89 @@
      "from": "oled:VIN",
      "to": "xiao:3V3",
      "color": "#d1242f",
-     "label": "Red"
+     "label": "Red",
+     "cable": "jumpers",
+     "via": [
+      {
+       "port": "oled:VIN",
+       "offset_mm": 24.5
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 8.5
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:3V3",
+       "offset_mm": -31
+      }
+     ]
     },
     {
      "from": "oled:GND",
      "to": "xiao:GND",
      "color": "#1f2328",
-     "label": "Black"
+     "label": "Black",
+     "cable": "jumpers",
+     "via": [
+      {
+       "port": "oled:GND",
+       "offset_mm": 24.5
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 8.5
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:GND",
+       "offset_mm": -31
+      }
+     ]
     },
     {
      "from": "oled:Data",
      "to": "xiao:D4",
      "color": "#1f6feb",
-     "label": "Blue"
+     "label": "Blue",
+     "cable": "jumpers",
+     "via": [
+      {
+       "port": "oled:Data",
+       "offset_mm": 24.5
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 8.5
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:D4",
+       "offset_mm": -31
+      }
+     ]
     },
     {
      "from": "oled:Clk",
      "to": "xiao:D5",
      "color": "#bf8700",
-     "label": "Yellow"
+     "label": "Yellow",
+     "cable": "jumpers",
+     "via": [
+      {
+       "port": "oled:Clk",
+       "offset_mm": 24.5
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 8.5
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:D5",
+       "offset_mm": -31
+      }
+     ]
     }
    ],
    "arrows": [
@@ -839,7 +927,8 @@
    ],
    "do": [
     "Lower the board so the two header rows enter the open wells.",
-    "The four corner pads support the board. Lead the four wires out through the open front, under the USB end."
+    "The four corner pads support the board. Lead the four wires out through the open front, under the USB end.",
+    "Tape or clamp both floor ears to the bench before you plug in USB."
    ],
    "insert_dir": {
     "xiao": [
@@ -951,7 +1040,7 @@
     }
    ],
    "do": [
-    "Push the USB-C plug straight into the socket on the end of the XIAO.",
+    "Hold the cradle down by its taped or clamped ears. Push the USB-C plug straight into the socket on the end of the XIAO.",
     "Plug the other end of the data cable into your computer."
    ],
    "arrows": [
@@ -970,7 +1059,8 @@
      "icon": "usb",
      "expect": "Both plugs are fully seated"
     }
-   ]
+   ],
+   "more": "Why the ears are taped down: the cradle and board weigh about 12.5 g (cradle 7.69 cm³ × 1.23 g/cm³ = 9.5 g solid, plus about 3 g for the XIAO), about 0.12 N. The USB plug axis is 35.6 mm above the bench. Standing free, the cradle tips at F = W × b / h = 0.12 N × 13.3 mm / 35.6 mm ≈ 0.045 N along the plug, and 0.12 N × 23.4 mm / 35.6 mm ≈ 0.08 N sideways across the ears. A USB-C plug needs roughly 5 to 20 N to insert and 8 to 20 N to pull out (ESTIMATED from the USB Type-C connector specification; neither the XIAO nor the cable sheet gives a force). No practical base width resists that: 5 N would need a 1.5 m lever. So the 12 mm ears exist to take a strip of tape or a small clamp, and your hand takes the plug force. ESTIMATED."
   },
   {
    "title": "Measure the voltage at the screen",
@@ -1052,9 +1142,9 @@
     -80
    ],
    "target": [
-    56,
-    24,
-    28
+    40,
+    16,
+    20
    ],
    "do": [
     "Print the clamp and link together. Clear the screw and lacing holes.",
@@ -3760,7 +3850,7 @@
     7.5
    ],
    "steps": [
-    10
+    11
    ],
    "ignore": [
     "usb"
@@ -4753,6 +4843,11 @@
    "key": "lens-cap:head_relief",
    "what": "smallest and largest finished chamfer mouth on the cap ears",
    "tool": "3.60 mm transition gauge and calipers"
+  },
+  {
+   "key": "oled:header_strip_length",
+   "what": "black header bar length end to end after trimming",
+   "tool": "calipers"
   }
  ],
  "fits": [
@@ -5392,6 +5487,11 @@
    "min_mm": 0.005,
    "max_mm": 0.12,
    "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
+  },
+  "oled:header_strip_length": {
+   "basis": "The two M2 screw heads beside the strip need 0.2 mm clearance: 2 × (12.065 − 1.9 − 0.2 − 0.255) mm = 19.42 mm at most, and the bar must still hold the end pins.",
+   "min_mm": 19.0,
+   "max_mm": 19.3
   }
  },
  "retention": [

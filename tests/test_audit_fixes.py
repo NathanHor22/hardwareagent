@@ -3,6 +3,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import fits
 import geometry
+import mates
 from hardware_agent import HardwareAgent
 import mechanics
 import optics
@@ -212,7 +214,8 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertEqual(bom["jumpers"]["qty"], len(wiring["connect"]))
         self.assertEqual(1, bom["oled-header"]["qty"])
         self.assertIn("Adafruit_SSD1306", wiring["more"])
-        self.assertIn("other end free", " ".join(spec["steps"][3]["do"]))
+        tabs = next(step for step in spec["steps"] if step["title"] == "Fit the XIAO edge tabs")
+        self.assertIn("other end free", " ".join(tabs["do"]))
 
     def test_synthetic_observations_keep_provenance_in_private_state(self):
         _, reading = self._fixture(SCREW, "lens-ring:seat_bore")
@@ -229,6 +232,162 @@ class AuditRegressionTests(unittest.TestCase):
         self.assertLess(trial, lace)
         self.assertIn("Print the clamp and link together", " ".join(steps[trial]["do"]))
         self.assertFalse(any("two 12 mm steel screws" in s.get("more", "") for s in steps))
+
+
+def _printable_models():
+    """Every printable recipe in both glasses guides plus the calibration coupon."""
+    found = {}
+    for name in (SCREW, SCREWLESS):
+        for part in guide(name)["parts"]:
+            key = part.get("model")
+            if key in parts3d.registry() and key not in found:
+                recipe = parts3d.build(key)
+                if recipe.get("printable"):
+                    found[key] = recipe
+    coupon = fits.calibration_coupon()
+    found[coupon["id"]] = coupon
+    return found
+
+
+class ModelAuditTests(unittest.TestCase):
+    """Regression cases from the 3D model audit of both glasses mounts."""
+
+    def test_every_printable_recipe_is_one_watertight_body(self):
+        models = _printable_models()
+        self.assertIn("mount-splitter-holder", models)
+        self.assertIn("screwless-coupon", models)
+        for key, recipe in models.items():
+            with self.subTest(model=key):
+                row = sheets.printable_body(recipe)
+                self.assertEqual((1, "PASS"), (row["bodies"], row["verdict"]), row["detail"])
+
+    def test_single_body_rule_rejects_an_island_and_an_open_skin(self):
+        island = {"pieces": [{"t": "solid", "faces": parts3d._block_faces(
+            [((0, 0, 0), (4, 4, 4)), ((6, 0, 0), (8, 2, 2))])}]}
+        row = sheets.printable_body(island)
+        self.assertEqual(("FAIL", 2), (row["verdict"], row["bodies"]))
+        joined = {"pieces": [{"t": "solid", "faces": parts3d._block_faces(
+            [((0, 0, 0), (4, 4, 4)), ((4, 0, 0), (8, 2, 2))])}]}
+        self.assertEqual("PASS", sheets.printable_body(joined)["verdict"])
+        faces = parts3d._block_faces([((0, 0, 0), (4, 4, 4))])
+        open_skin = geometry.Mesh([geometry._Shell(geometry.tessellate(
+            {"pieces": [{"t": "solid", "faces": faces}]}).shells[0].vertices[2:], True, True)])
+        self.assertGreater(geometry.connected_bodies(open_skin)["open_length_mm"], 1)
+
+    def test_review_fails_a_split_printable_recipe(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"HARDWARE_AGENT_STATE": folder}):
+            agent = HardwareAgent()
+        split = {"printable": True, "pieces": [{"t": "box", "size": [4, 4, 4]}, {"t": "box", "size": [2, 2, 2], "at": [9, 0, 0]}]}
+        with patch.object(sheets, "printable_wall", return_value={"verdict": "PASS", "label": "CALCULATED"}):
+            spec = {"title": "split", "parts": [{"id": "p", "shape": "model", "model": "split"}], "steps": [{"title": "t", "add": ["p"]}]}
+            findings, _, payload = agent._build_findings(spec, {"parts": spec["parts"], "steps": spec["steps"]},
+                                                         {"split": split}, "split-test", None)
+        self.assertEqual("FAIL", findings["min_wall"][0])
+        self.assertIn("2 separate bodies", findings["min_wall"][1])
+        self.assertEqual(2, payload["min_wall"]["split"]["single_body"]["bodies"])
+
+    def test_screwless_left_tab_leaves_the_xiao_pads_open(self):
+        sheet = json.loads((ROOT / "data/sheets/components/dev-board/seeed-xiao-esp32s3.json").read_text(encoding="utf-8"))
+        pitch = sheet["mechanical"]["header"]["pitch"]["typ"]
+        for key in ("screwless-xiao", "mount-xiao-pocket"):
+            pocket = parts3d.build(key)
+            board_x = pocket["ports"]["board"]["at"][0]
+            last_pad = board_x - 3 * pitch - .9  # seven pads per side, 1.8 mm pad
+            tab_x = pocket["ports"]["tab_left"]["at"][0]
+            with self.subTest(pocket=key):
+                # The clip's contact pad spans tab_x - .93 to tab_x + .75 along the board.
+                self.assertLess(tab_x + .75, last_pad)
+
+    def test_screwless_solders_before_mounting_with_the_eight_pin_strip(self):
+        spec = guide(SCREWLESS)
+        steps = spec["steps"]
+        titles = [step["title"] for step in steps]
+        solder = titles.index("Solder the screen strip and the four XIAO leads")
+        first_mount = min(i for i, step in enumerate(steps) if {"xiao", "xiao-pocket", "oled"} & set(step.get("add", [])))
+        self.assertLess(solder, first_mount)
+        self.assertIn("eight-pin strip", " ".join(steps[solder]["do"]))
+        text = json.dumps(spec, ensure_ascii=False)
+        self.assertNotIn("four-pin", text)
+        wiring = next(step for step in steps if step.get("connect"))
+        self.assertNotIn("Solder", " ".join(wiring["do"]))
+        tabs = next(step for step in steps if step["title"] == "Fit the XIAO edge tabs")
+        self.assertIn("other end free", " ".join(tabs["do"]))
+
+    def test_screen_screw_heads_clear_the_trimmed_header_bar(self):
+        spec = guide(SCREW)
+        load = lambda path: json.loads((ROOT / "data/sheets/components" / path).read_text(encoding="utf-8"))["mechanical"]
+        oled, strip, screw = (load(p) for p in ("display/adafruit-326-stemma-qt.json",
+                                                 "connector/wuerth-61300811121.json", "fastener/unbrako-104159.json"))
+        hole_offset = oled["mounting"]["pitch_x"]["typ"] / 2
+        head = screw["head_dimensions"]["diameter"]["max"] / 2
+        float_mm = (oled["header"]["drill"]["typ"] - strip["pin_width"]["min"]) / 2
+        clearance = spec.get("clearance_min", mates.CLEARANCE_MIN)
+        bar = spec["measurement_limits"]["oled:header_strip_length"]["max_mm"]
+        self.assertGreaterEqual(hole_offset - head - bar / 2 - float_mm, clearance)
+        # The untrimmed sheet maximum interferes, so the trim step is required.
+        self.assertLess(hole_offset - head - strip["strip_length"]["max"] / 2, 0)
+        titles = [step["title"] for step in spec["steps"]]
+        trim = next(i for i, t in enumerate(titles) if t.startswith("Trim the ends of the screen"))
+        solder = next(i for i, t in enumerate(titles) if t.startswith("Solder the screen"))
+        self.assertEqual(trim + 1, solder)
+        self.assertIn("oled:header_strip_length", {row["key"] for row in spec["measurement_needs"]})
+
+    def test_wire_reach_rule(self):
+        length = {"kind": "stated", "typ": 177.8}
+        self.assertEqual(("PASS", "ESTIMATED"), tuple(sheets.wire_reach(160, 12, length)[k] for k in ("verdict", "label")))
+        self.assertEqual("FAIL", sheets.wire_reach(170, 12, length)["verdict"])
+        self.assertEqual("FAIL", sheets.wire_reach(10, 12, {"kind": "unknown"})["verdict"])
+
+    def test_tall_cradle_has_full_height_ribs_ears_and_bend_room(self):
+        pocket = parts3d.build("mount-xiao-pocket")
+        mesh = geometry.tessellate(pocket)
+        floor = pocket["bbox"]["min"][1]
+        self.assertAlmostEqual(-34, floor)  # 29 mm header clearance below the 5 mm board stack
+        self.assertGreaterEqual(pocket["bbox"]["max"][2] - pocket["dims"]["pocket_width"]["value"] / 2, 14)
+        for x in (-10.05, 10.0):
+            for z in (-8.9, 8.9):
+                spans = geometry.material_intervals(mesh, (x, floor + .01, z), (x, -1.7, z))
+                with self.subTest(x=x, z=z):
+                    self.assertEqual(1, len(spans))  # one rib from the floor, no hanging ledge
+        self.assertIn("lead_exit", pocket["ports"])
+        usb = next(step for step in guide(SCREW)["steps"] if step["title"] == "Plug the XIAO into the computer")
+        self.assertIn("ESTIMATED", usb["more"])
+        self.assertIn("ears", usb["do"][0])
+
+
+class WireReachGuideTests(unittest.TestCase):
+    """Needs the official board sources from the private model cache."""
+
+    def setUp(self):
+        self.cache = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        private = Path(os.environ.get("SUNDAY_MODEL_CACHE", Path.home() / ".sunday" / "state" / "models"))
+        entries = parts3d.registry()
+        xiao = entries["xiao-esp32s3"]
+        for url in (xiao["pins"]["footprint_zip"], xiao["pins"]["symbol_zip"], xiao["project"], entries["adafruit-326"]["source"]["url"]):
+            raw = parts3d._source_path(url, private)
+            if not raw.is_file():
+                self.skipTest("board sources are absent from the private download cache")
+            shutil.copyfile(raw, parts3d._source_path(url, self.cache))
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, {"HARDWARE_AGENT_STATE": folder}))
+        self.agent = HardwareAgent()
+
+    def _reach(self, spec):
+        models, _ = parts3d.load_for_spec(spec, self.cache, offline_ok=True)
+        resolved, _ = mates.resolve(spec, models, exact=False)
+        return self.agent._review_wire_reach(spec, resolved, None)
+
+    def test_screen_jumpers_reach_at_every_step(self):
+        spec = guide(SCREW)
+        rows = self._reach(spec)
+        self.assertEqual(4, len(rows))
+        for key, row in rows.items():
+            with self.subTest(wire=key):
+                self.assertEqual("PASS", row["verdict"], row["detail"])
+        for part in spec["parts"]:
+            if part["id"] in ("xiao", "xiao-pocket"):
+                part["position"] = [144, 34, -70]  # the audited layout
+        self.assertTrue(any(row["verdict"] == "FAIL" for row in self._reach(spec).values()))
 
 
 if __name__ == "__main__":

@@ -383,6 +383,44 @@ def printable_wall(recipe, profile):
             "verdict": "PASS" if result["ratio"] >= 1 - 1e-7 else "FAIL"}
 
 
+SINGLE_BODY_OPEN_MM = .01
+
+
+def printable_body(recipe):
+    """A printable recipe must tessellate to one connected, watertight body."""
+    if __package__:
+        from . import geometry
+    else:
+        import geometry
+
+    result = geometry.connected_bodies(geometry.tessellate(recipe))
+    ok = result["bodies"] == 1 and result["open_length_mm"] <= SINGLE_BODY_OPEN_MM
+    detail = (f"{result['bodies']} separate bodies "
+              f"({', '.join(format(v, '.2f') for v in result['volumes_mm3'])} mm³)" if result["bodies"] != 1 else "one body")
+    if result["open_length_mm"] > SINGLE_BODY_OPEN_MM:
+        detail += f", {result['open_length_mm']:.3f} mm of open edge"
+    return {**result, "verdict": "PASS" if ok else "FAIL", "label": "CALCULATED", "detail": detail}
+
+
+def wire_reach(route_mm, slack_mm, length):
+    """A routed lead plus its required slack must fit inside the shortest delivered cable.
+
+    length is a sheet quantity; the lower limit is used, or the typical value
+    when the sheet gives no limit (then the result is ESTIMATED).
+    """
+    if not isinstance(length, dict) or length.get("kind") in (None, "unknown"):
+        return {"verdict": "FAIL", "label": "UNKNOWN", "detail": "The cable sheet gives no length."}
+    available = length.get("min", length.get("typ"))
+    if type(available) not in (int, float) or type(slack_mm) not in (int, float):
+        return {"verdict": "FAIL", "label": "UNKNOWN", "detail": "Give a cable length and a routed slack limit."}
+    label = KIND_LABEL[length["kind"]] if "min" in length else "ESTIMATED"
+    spare = available - route_mm - slack_mm
+    return {"verdict": "PASS" if spare >= 0 else "FAIL", "label": label, "route_mm": route_mm, "slack_mm": slack_mm,
+            "length_mm": available, "spare_mm": spare,
+            "detail": f"routed {route_mm:.1f} mm + slack {slack_mm:.1f} mm against {available:.1f} mm "
+                      f"({'min' if 'min' in length else 'typ'}), spare {spare:.1f} mm"}
+
+
 _IC_COND = re.compile(r"IC\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")
 _IB_COND = re.compile(r"IB1?\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")
 

@@ -224,9 +224,20 @@
       "more": "Print the coupon and XIAO pocket with the floor on the bed. Print the rail broad top down. Lay the temple link on its side so the tenon axis lies in the bed plane. Lay each cross-key and focus wedge on its broad face. Print the focus keeper on its side. Print the carriage on its long side, the lens housing on its screen-side face, and the splitter housing on a channel side. Print the bezel, temple and splitter gates, OLED clips and XIAO clips flat. Check that the slicer leaves continuous roads through every loaded key, root and lip. Use supports only where your coupon and preview show a bridge needs one, and keep support scars away from bearing surfaces and glass."
     },
     {
+      "title": "Solder the screen strip and the four XIAO leads",
+      "do": [
+        "Keep both USB ends disconnected. Feed the short ends of the supplied eight-pin strip through the OLED header holes from the back. Hold the black bar flat and solder all eight pins on the glass side.",
+        "Use four female jumpers. Keep the socket ends for the OLED and cut the other ends. Tin and solder each bare end onto XIAO GND, 3V3, D4 and D5.",
+        "Do this on the bench before either board goes into a printed part, so the iron never touches PLA. Check for bridges between neighbouring pads."
+      ],
+      "remove": [
+        "coupon"
+      ]
+    },
+    {
       "title": "Set the XIAO in its pocket",
       "do": [
-        "Set the XIAO on the four pads. Keep the socket and solder pads open. Lift the board to undo after removing the clips."
+        "Set the soldered XIAO on the four pads with its four leads trailing clear of the pocket walls. Keep the USB socket open. Lift the board to undo after removing the clips."
       ],
       "add": [
         "xiao-pocket",
@@ -239,9 +250,6 @@
           "to": "xiao-pocket:board",
           "offset": 0
         }
-      ],
-      "remove": [
-        "coupon"
       ]
     },
     {
@@ -646,7 +654,7 @@
     {
       "title": "Set the OLED on its posts",
       "do": [
-        "Lower the PCB onto the four corner posts from the lens side. Leave the glass and ribbon clear. The ear clips remove first."
+        "Lower the PCB, strip already soldered, onto the four corner posts from the lens side. Leave the glass and ribbon clear. The ear clips remove first."
       ],
       "insert_dir": {
         "oled": [
@@ -941,9 +949,8 @@
     {
       "title": "Wire and power the display",
       "do": [
-        "Keep both USB ends disconnected. Solder the supplied four-pin strip into GND, VIN, Data and Clk on the OLED.",
-        "Use four female jumpers. Keep the socket ends for the OLED and cut the other ends. Tin and solder each bare end onto its XIAO pad.",
-        "Match XIAO GND, 3V3, D4 and D5 to OLED GND, VIN, Data and Clk. Route the leads with slack and strain relief away from the clips.",
+        "Keep both USB ends disconnected. Push each jumper socket onto its OLED strip pin. Match XIAO GND, 3V3, D4 and D5 to OLED GND, VIN, Data and Clk.",
+        "Route the leads with slack and strain relief away from the clips.",
         "Check for shorts, then connect USB and use the test-word sketch in Details."
       ],
       "connect": [
@@ -1226,10 +1233,10 @@
     },
     {
       "id": "oled-header",
-      "part": "Four-pin 2.54 mm header supplied with Adafruit 326",
+      "part": "Eight-pin 2.54 mm header strip supplied with Adafruit 326",
       "qty": 1,
       "gate": "none",
-      "gate_reason": "The four-pin termination comes in the counted display package."
+      "gate_reason": "The eight-pin strip comes in the counted display package."
     }
   ],
   "display_path": {
