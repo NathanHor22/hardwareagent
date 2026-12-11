@@ -1270,8 +1270,8 @@ def _joinery_edges(faces):
 
 _TUSK = 7.0
 _TUSK_SHOULDER = 12.0
-_KEY_WIDTH = 3.7
-_KEY_TIP = 2.3
+_KEY_WIDTH = 3.1
+_KEY_TIP = 3.1
 _KEY_RISE = .16
 _KEY_Z0 = -10.0
 _KEY_Z1 = 21.0
@@ -1366,7 +1366,8 @@ class _Joinery:
 
     def tenon(self, x=0, z=0):
         window = self.key_fit()
-        relish = 6
+        # The thicker key raises the window. Keep the tenon top under the spring hook.
+        relish = 5.2
         top = window + relish
         shoulder = self.print_floor("shoulder width", _TUSK_SHOULDER, "outer_x")
         mortise = self.mortise(record=False)
@@ -1423,7 +1424,7 @@ def _joinery_rail(j):
     rail_width = 16
     half = rail_width / 2
     add = [((-22, -4, -half), (61, 0, half)), ((52, -4, -12), (61, 0, half)),
-           ((57, -4, 12 - half), (73, 0, 12 + half))]
+           ((48, -4, 12 - half), (75.5, 0, 12 + half))]
     cut = [((x - mortise, -4, z - mortise), (x + mortise, 0, z + mortise))
            for x, z in ((0, 0), (_SPLITTER_X, 0), (_ARM_X, 12))]
     tether = j.measure("tether:finished_diameter", 2, "Gauge the sealed cord end and dressed loop.")
@@ -1566,8 +1567,8 @@ def _joinery_saddle(j):
     x, y, z = 44.70016753356248, 18.5, -28
     # The rail bears on two end lands. The recessed centre makes the
     # inner edge of each land a lower bound on the reaction lever.
-    add.append(((x - 9.65, 11.4, z - 5), (x + 9.65, 13.7, z + 5.6)))
-    for lo, hi in ((-9.65, -7.45), (7.45, 9.65)):
+    add.append(((x - 13.0, 11.4, z - 5), (x + 13.0, 13.7, z + 5.6)))
+    for lo, hi in ((-13.0, -11.2), (11.2, 13.0)):
         add.append(((x + lo, 13.7, z - 5), (x + hi, y - 4, z + 5.6)))
     add.append(((x - _TUSK / 2, 13.6, z - _TUSK / 2), (x + _TUSK / 2, 14.1, z + _TUSK / 2)))
     tongue, window = j.tenon(x, z)
@@ -1575,10 +1576,10 @@ def _joinery_saddle(j):
         return tuple((a, b + y, c) for a, b, c in box)
     add.extend(map(move, tongue))
     cut.extend(map(move, window))
-    inner = j.print_floor("shoulder bearing land position", 7.45, "outer_x")
+    inner = j.print_floor("shoulder bearing land position", 11.2, "outer_x")
     key = j.print_ceiling("key bearing half width", _KEY_WIDTH, "outer_x") / 2
     j.dim("couple_lever_floor", inner - key, label="ESTIMATED", why="Near edge of the bearing land to the far key reaction")
-    pad_width = j.print_floor("bearing land width", 2.20, "outer_x")
+    pad_width = j.print_floor("bearing land width", 1.80, "outer_x")
     pad_breadth = j.print_floor("bearing land breadth", 10.60, "outer_y")
     j.dim("shoulder_bearing_area", pad_width * pad_breadth, "mm²", label="ESTIMATED")
     j.port("shoulder", (x, y - 4, z), UP)
