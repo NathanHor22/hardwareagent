@@ -243,6 +243,127 @@ def evidence_ref(v):
     return f"{v.get('source', '?')} p.{v.get('page', '?')}" + (f" ({v['condition']})" if v.get("condition") else "")
 
 
+MECHANICAL_REQUIREMENTS = {
+    "biconvex_lens": ("mechanical.diameter", "mechanical.center_thickness", "optical.effective_focal_length"),
+    "plate_beamsplitter": ("mechanical.length", "mechanical.width", "mechanical.thickness"),
+    "nut": ("mechanical.width_across_flats", "mechanical.thickness"),
+    "washer": ("mechanical.outer_diameter", "mechanical.inner_diameter", "mechanical.thickness"),
+    "spacer": ("mechanical.length", "mechanical.outer_diameter", "mechanical.inner_diameter"),
+    "cord": ("mechanical.diameter or mechanical.finished_diameter",),
+}
+
+FIT_PLAY_LIMITS = {
+    "hole-for-pin/screw": "diametral gap (hole diameter minus pin or screw diameter) before excessive slop",
+    "slot-for-plate": "gap across the slot (opening minus plate thickness) before the plate can shift or tilt too far",
+    "pocket-for-board": "total gap along that axis (pocket size minus board size) before registration is lost",
+    "seat-for-disc": "total gap along that axis (seat diameter minus disc diameter, or recess depth minus edge thickness) before the disc can shift",
+    "sliding": "total gap across the sliding interface before rattle, skew or misalignment",
+    "press/retention": "lead-in clearance before the part can enter misaligned",
+    "diameter": "diametral gap (opening diameter minus mating diameter) before excessive movement",
+    "opening": "total gap between the opening and its mating part before it can move out of position",
+}
+
+# Datum-specific bench checks for parts whose makers publish no usable limits.
+FIT_MEASUREMENTS = {
+    "seeed-xiao-esp32s3": {
+        "finished_hole_diameter": ("finished plated bores across both seven-pin rows", "pin gauges"),
+        "bare_pcb_thickness": ("bare board edge thickness", "micrometer"),
+        "usb_mouth_height": ("USB mouth centre height from the installed support datum", "height gauge"),
+        "solder_protrusion": ("lowest solder joint and tail below the support datum", "height gauge"),
+    },
+    "adafruit-326-stemma-qt": {
+        "mounting_bore": ("four finished mounting bores on the identified revision", "pin gauges"),
+        "mounting_pitch_x": ("horizontal mounting-hole pitches", "calipers and gauge pins"),
+        "mounting_pitch_y": ("vertical mounting-hole pitches", "calipers and gauge pins"),
+        "mounting_diagonal": ("both mounting-hole diagonals", "calipers and gauge pins"),
+        "pcb_ear_span": ("board ear span between opposed ends", "calipers"),
+        "pcb_thickness": ("bare PCB edge thickness at the mounting supports", "micrometer"),
+        "active_registration": ("illuminated corners relative to mounting-hole centres", "calibrated top-view image"),
+        "glass_x": ("horizontal offset of the lit centre from the fixing axes", "calibrated top-view image"),
+        "glass_y": ("vertical offset of the lit centre from the fixing axes", "calibrated top-view image"),
+        "glass_height": ("emitting surface height from the mounting supports", "height gauge"),
+        "socket_height": ("socket and solder envelope from the mounting supports", "height gauge"),
+        "flex_width": ("folded flex width at its intended exit", "calipers"),
+        "header_envelope": ("supplied reverse strip with all four jumpers seated", "calipers and depth gauge"),
+    },
+    "schmartboard-920-0112-50": {
+        "housing_width": ("four adjacent seated jumper housing widths", "calipers"),
+        "housing_height": ("seated jumper housing height", "calipers"),
+        "housing_length": ("jumper housing overall length", "calipers"),
+        "insertion_depth": ("seated jumper depth", "depth gauge"),
+        "routed_slack": ("remaining routed slack through the focus travel", "ruler"),
+    },
+    "optosigma-slb-25b-35p": {
+        "rim_thickness": ("lens edge thickness around the seat's bearing radius", "low-force thickness gauge or optical comparator"),
+        "rim_bearing_height": ("axial height of the bevel at the lip contact radius", "optical comparator"),
+        "back_focal_length": ("usable back focal length from the emitting plane to the lens vertex", "focus target and scale"),
+    },
+    "sterling-an20040001": {
+        "finished_diameter": ("braid, sealed tip and doubled cord envelope under light contact force", "low-force thickness gauge"),
+    },
+    "wuerth-00833-18": {
+        "underhead_length": ("under-head length of the delivered screw", "calipers"),
+        "head_diameter": ("head outside diameter of the delivered screw", "calipers"),
+        "head_height": ("head height above its bearing face", "calipers"),
+        "thread_start": ("first full thread from the under-head bearing face", "M3 × 0.5 mating nut and depth gauge"),
+        "thread_end": ("last full thread from the under-head bearing face", "M3 × 0.5 mating nut and depth gauge"),
+    },
+    "anonymous_header": {
+        "pin_width": ("square solder-tail width on the anonymous seven-pin strip", "micrometer"),
+        "pin_span": ("pin centres from the first to last pin on the strip", "calipers"),
+        "solder_tail_length": ("solder-tail protrusion below the carrier", "depth gauge"),
+    },
+    "glasses": {
+        "temple_width": ("temple width at the start, centre and end of the clamp footprint", "zeroed padded calipers"),
+        "temple_height": ("temple height at the start, centre and end of the clamp footprint", "zeroed padded calipers"),
+        "temple_profile": ("temple contour, taper and twist across the clamp", "contour gauge and angle gauge"),
+        "hinge_sweep": ("hinge axis and clearance through its sweep", "scaled photographs and angle gauge"),
+        "rim_offset": ("rim and fixed tether lug relative to the temple clamp datum", "scaled photographs and ruler"),
+        "pupil_offset": ("pupil position relative to the clamp on the worn frame", "scaled front and side photographs"),
+    },
+    "mount_rail": {
+        "slot_width": ("slot width at both ends and the middle", "pin gauges"),
+        "slot_length": ("usable rail slot length through the travel", "calipers"),
+        "bearing_thickness": ("rail bearing thickness along the slot", "calipers"),
+        "flatness": ("rail flatness along its bearing face", "straightedge and feeler gauges"),
+        "washer_overlap": ("washer overlap and unobstructed travel with feet and tether installed", "calipers"),
+    },
+    "oled_holder": {
+        "mounting_bore": ("four finished screw bores and their pitches", "pin gauges and calipers"),
+        "window": ("window aperture and registration to the lit panel", "calipers and calibrated image"),
+        "flex_relief": ("flex relief and installed header, spacer and nut envelopes", "calipers and depth gauge"),
+        "foot_thickness": ("holder foot stack thickness", "calipers"),
+    },
+    "lens_ring": {
+        "seat_bore": ("lens seat bore and lip opening", "calipers and stepped coupon"),
+        "seat_depth": ("seat depth and capture at the lens bearing radius", "depth gauge and stepped coupon"),
+        "focus_travel": ("unobstructed travel through focus", "optical target and ruler"),
+    },
+    "splitter_holder": {
+        "jaw_gap": ("gap and taper along both jaws", "gauge blocks or feeler gauges"),
+        "pocket": ("plate pocket, driver recess and head bearing plane", "calipers and depth gauge"),
+        "jaw_rise": ("jaw height change over a recorded run from the rail datum", "height gauge and calipers"),
+    },
+    "temple_clamp": {
+        "temple_slot": ("clamp slot against the three measured temple sections", "padded calipers and printed coupon"),
+        "nut_pocket": ("nut pocket, insertion passage and boss thickness", "calipers, depth gauge and mating nut"),
+        "tip_clearance": ("screw reach and tip-to-frame clearance throughout hinge sweep", "depth gauge"),
+    },
+    "mount_arm": {
+        "hole_spacing": ("link bore IDs and centre-to-centre separation", "pin gauges and calipers"),
+        "link_thickness": ("link thickness at both mounting faces", "micrometer"),
+        "hinge_displacement": ("hinge-to-rail displacement through unloaded motion", "scaled front and side photographs"),
+    },
+}
+
+
+def has_explicit_bounds(value):
+    """Production limits exclude typical-only and one-sided values."""
+    return (isinstance(value, dict) and value.get("kind") in KINDS - {"unknown"}
+            and all(type(value.get(end)) in (int, float) and math.isfinite(value[end]) for end in ("min", "max"))
+            and value["min"] <= value["max"])
+
+
 _IC_COND = re.compile(r"IC\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")
 _IB_COND = re.compile(r"IB1?\s*=\s*([\d.]+)\s*(mA|A|µA|uA)")
 
@@ -263,6 +384,13 @@ class SheetStore:
         self.sheets, self.errors, self.coverage, self.origin = {}, [], {}, {}
         req_path = Path(root) / "data" / "sheet-requirements.json"
         self.requirements = json.loads(req_path.read_text(encoding="utf-8")) if req_path.exists() else {"categories": {}, "source_policy": {}}
+        for category, paths in MECHANICAL_REQUIREMENTS.items():
+            rule = self.requirements["categories"].setdefault(category, {})
+            rule["required"] = list(dict.fromkeys([*rule.get("required", ()), *paths]))
+            # A cord sheet identifies the nominal stock. The installed braid/end envelope is a separate fit datum.
+            rule["bounded"] = ["mechanical.finished_diameter"] if category == "cord" else list(paths)
+            if category == "cord":
+                rule["recommended"] = list(dict.fromkeys([*rule.get("recommended", ()), "mechanical.finished_diameter"]))
         digest = hashlib.sha256()
         paths = [(p, "library") for p in (sorted(self.dir.rglob("*.json")) if self.dir.exists() else [])]
         if self.user_dir and self.user_dir.exists():
@@ -324,14 +452,17 @@ class SheetStore:
 
     def completeness(self, sheet):
         cat = self.requirements.get("categories", {}).get(sheet["category"], {})
-        def present(path):
+        def present(path, bounded=False):
             node = sheet
             for k in path.split("."):
                 if not isinstance(node, dict) or k not in node:
                     return False
                 node = node[k]
+            if bounded:
+                return has_explicit_bounds(node)
             return not (isinstance(node, dict) and node.get("kind") == "unknown")
-        ok = lambda path: any(present(alt.strip()) for alt in path.split(" or "))
+        def ok(path):
+            return any(present(alt.strip(), path in cat.get("bounded", ())) for alt in path.split(" or "))
         missing = [p for p in cat.get("required", []) if not ok(p)]
         weak = [p for p in cat.get("recommended", []) if not ok(p)]
         return {"category_known": bool(cat), "missing_required": missing, "missing_recommended": weak,

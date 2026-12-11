@@ -684,6 +684,43 @@
         }
       ],
       "unknown": []
-    }
+    },
+    "biconvex_lens": {
+      "sheet": "optosigma-slb-25b-35p",
+      "sheet_dims": {
+        "diameter": "mechanical.diameter",
+        "edge": "mechanical.edge_thickness",
+        "centre": "mechanical.center_thickness",
+        "radius": "optical.surface_radius_magnitude",
+        "focal_length": "optical.effective_focal_length",
+        "n": "optical.refractive_index"
+      },
+      "unknown": [
+        "delivered rim bearing profile"
+      ]
+    },
+    "plate_beamsplitter": {
+      "sheet": "knight-optical-bae2507",
+      "sheet_dims": {
+        "width": "mechanical.length",
+        "height": "mechanical.width",
+        "thickness": "mechanical.thickness"
+      },
+      "unknown": [
+        "protective chamfer",
+        "coating side marking"
+      ]
+    },
+     "screwless_mount": {
+       "label": "Sunday mount v2 screwless joinery",
+       "sheet": "polymaker-polylite-pla-pro",
+     "sheet_dims": {},
+       "dims": {},
+       "unknown": [
+         "printer dimensional capability",
+         "temple section and liner compression",
+         "static friction and permissible printed latch strain"
+       ]
+     }
   }
 }

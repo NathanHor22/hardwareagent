@@ -862,14 +862,15 @@ class _Assembly:
             minimum = 0 if pair in mated else clearance
             if gap > 0 and gap >= minimum:
                 continue
-            fingerprint = self.poses[a], self.poses[b], minimum
+            allowance = geometry.CHORD_TOLERANCE if pair in mated else 0
+            fingerprint = self.poses[a], self.poses[b], (minimum, allowance)
             previous, hit, low = self.pair_results.get(pair, (None, None, None))
             same = previous == fingerprint or (
                 previous is not None and previous[2] == minimum
                 and _same_pose(_relative_pose(*previous[:2]), _relative_pose(*fingerprint[:2]), geometry.EPS / 10)
             )
             if not same:
-                hit = geometry.overlap(first, second) if gap == 0 else None
+                hit = geometry.overlap(first, second, contact_allowance=allowance) if gap == 0 else None
                 low = geometry.mesh_distance(first, second, limit=minimum) if minimum and hit is None else None
                 self.pair_results[pair] = fingerprint, hit, low
                 previous = fingerprint
@@ -916,14 +917,27 @@ class _Assembly:
                     continue
                 backward = _scale(_unit(direction), -1)
                 best, blocker = None, None
-                for other in meshes:
-                    # A collision at the seat is already a collision finding.
-                    if other == part or other not in fixed or frozenset((part, other)) in self.colliding:
+                moving = {part}
+                for child in meshes:
+                    if child not in installed:
                         continue
-                    hit = geometry.sweep(meshes[part], meshes[other], backward,
-                                         best.mm if best else travel, seated=False)
-                    if hit is not None and (best is None or hit.mm < best.mm):
-                        best, blocker = hit, other
+                    parent = self.parents.get(child)
+                    while parent is not None:
+                        if parent == part:
+                            moving.add(child)
+                            break
+                        parent = self.parents.get(parent)
+                for member in meshes:
+                    if member not in moving:
+                        continue
+                    for other in meshes:
+                        # A carried part moves with its parent.
+                        if other in moving or other not in fixed or frozenset((member, other)) in self.colliding:
+                            continue
+                        hit = geometry.sweep(meshes[member], meshes[other], backward,
+                                             best.mm if best else travel, seated=False)
+                        if hit is not None and (best is None or hit.mm < best.mm):
+                            best, blocker = hit, other
                 if best is not None:
                     self.issue("insertion_blocked", number, part, blocker, best, travel,
                                other=blocker, travel_mm=travel, offset_mm=best.mm, point=list(best.point))
@@ -1037,8 +1051,12 @@ class _Assembly:
         if not _number(floor):
             self.issue("invalid_spec", None, None, 'give the floor a finite Y coordinate.')
             floor = -12
-        positioned_only = not any(part.get("family") or self.recipes[key].get("pieces")
-                                  for key, part in self.parts.items()) and not any(
+        # Mixed legacy guides can swap in a detailed part before the rest of
+        # their assembly has mates. Keep positional diagnostics advisory.
+        positioned_only = all(not part.get("family") and not self.recipes[key].get("pieces")
+                              for key, part in self.parts.items()) or any(
+            part.get("shape") not in (None, "model") for part in self.parts.values())
+        positioned_only = positioned_only and not any(
             isinstance(step, dict) and any(step.get(key) for key in ("mates", "poses", "connect")) for step in steps)
         level = "warn" if positioned_only else "error"
         staged = not any(isinstance(step, dict) and "add" in step for step in steps)

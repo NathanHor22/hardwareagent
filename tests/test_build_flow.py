@@ -37,7 +37,7 @@ class BuildFlowTests(unittest.TestCase):
         self.parts3d = parts3d
         self.mates = mates
         self.enterContext(patch.object(parts3d, "load_for_spec", return_value=({}, [])))
-        self.enterContext(patch.object(mates, "resolve", side_effect=lambda spec, models: (deepcopy(spec), {"ok": True, "problems": []})))
+        self.enterContext(patch.object(mates, "resolve", side_effect=lambda spec, models, exact: (deepcopy(spec), {"ok": True, "problems": []})))
         self.enterContext(patch.object(mates, "check", return_value={"ok": True, "problems": []}))
         self.writer = self.enterContext(patch.object(assembly_guide, "write_guide", wraps=assembly_guide.write_guide))
 
@@ -74,7 +74,9 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(set(run["required_checks"]), {"planar_equilibrium", "simply_supported_beam", "fastener_joint",
                                                        "cantilever", "wire_drop"})
         categories = self.agent.plan_physics_checks([])["part_categories"]
-        self.assertTrue(all(entry["category"] in categories for entry in parts3d.registry().values()))
+        registry = parts3d.registry()
+        self.assertTrue(all(parts3d.part_metadata({"model": ident}, registry)["category"] in categories
+                            for ident in registry))
         self.assertTrue(all(family["category"] in categories for family in parts3d.families().values()))
 
     def test_concept_renders_missing_physics_and_models_and_returns_mate_problems(self):
@@ -83,7 +85,7 @@ class BuildFlowTests(unittest.TestCase):
         spec["features"] = ["holds_load"]
         self.parts3d.load_for_spec.return_value = ({}, ["offline"])
         problem = {"level": "error", "code": "unknown_port", "step": 1, "part": "base", "message": "Use base:top."}
-        self.mates.resolve.side_effect = lambda spec, models: (spec, {"ok": False, "problems": [problem]})
+        self.mates.resolve.side_effect = lambda spec, models, exact: (spec, {"ok": False, "problems": [problem]})
         result = self.agent.render_assembly_guide(spec, stage="concept", bom=[{"part": "Exact base", "category": "generic"}])
         self.assertEqual(result["status"], "CONCEPT_RENDERED")
         self.assertEqual(result["problems"], [problem])
@@ -109,7 +111,7 @@ class BuildFlowTests(unittest.TestCase):
     def test_final_assembly_error_blocks_even_an_unchecked_draft(self):
         problem = {"level": "error", "code": "unknown_port", "message": "Use base:top."}
         report = {"ok": False, "problems": [problem]}
-        self.mates.resolve.side_effect = lambda spec, models: (spec, report)
+        self.mates.resolve.side_effect = lambda spec, models, exact: (spec, report)
         self.mates.check.return_value = report
         result = self.agent.render_assembly_guide(guide_spec(), allow_unchecked=True)
         self.assertEqual(result["status"], "BLOCKED_ASSEMBLY")
@@ -197,7 +199,10 @@ class BuildFlowTests(unittest.TestCase):
         self.assertIn("supported tool", unknown["error"])
         logged_beam, logged_waiver = self.agent.physics.load("test replay")["entries"]
         self.assertEqual("wire_drop", logged_waiver["check"])
-        self.assertEqual(self.agent.describe_part("mount-rail")["dims"]["free_span"], logged_beam["inputs"]["length"])
+        span_source = logged_beam["inputs"]["length"]["source"]
+        self.assertEqual(span, {key: span_source[key] for key in span})
+        self.assertEqual(self.agent.describe_part("mount-rail")["dims"]["free_span"]["value"],
+                         logged_beam["inputs"]["length"]["value"])
         datum = self.agent.query_part_value(sheet, "mechanical.youngs_modulus", "across layers")
         modulus = logged_beam["inputs"]["youngs_modulus"]
         self.assertEqual(datum["label"], modulus["label"])
@@ -252,6 +257,25 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual("Build LOD 2 or better models for base.", review["detail"])
         self.assertEqual(models, self.mates.check.call_args.args[1])
 
+    def test_saved_fit_accepts_recipe_and_spec_limits(self):
+        spec = guide_spec()
+        spec["parts"][0].update(shape="model", model="mount")
+        spec["bom"] = [{"id": "base", "part": "Fixture", "gate": "none", "gate_reason": "Catalog-free fixture"}]
+        self.agent.record_measurement({"key": "pin:width", "tool": "micrometer", "value_mm": 4,
+                                       "resolution_mm": .01, "repeats": [4], "date": "2026-12-11"})
+        solved = self.agent.solve_fit({"measurement": "pin:width"}, "hole-for-pin/screw")
+        entry = {"feature": "Test bore", "kind": "hole-for-pin/screw", "result": solved,
+                 "drawn_mm": solved["feature_nominal"], "play_limit": 2}
+        self.parts3d.load_for_spec.return_value = ({"mount": {"lod": 2, "fits": [entry]}}, [])
+        self.assertEqual("PASS", checks(self.agent.review_build(spec))["fits"]["status"])
+        spec["fits"] = [{"part": "base", "feature": "Test bore", "play_limit": .2}]
+        review = self.agent.review_build(spec)
+        self.assertEqual("FAIL", checks(review)["fits"]["status"])
+        self.assertEqual(.2, review["guide_checks"]["fits"][0]["play_limit"])
+        self.assertIsNone(solved["play_limit"])
+        del spec["bom"][0]["gate_reason"]
+        self.assertIn("gate_reason", checks(self.agent.review_build(spec))["parts_gated"]["detail"])
+
     def test_model_tools_expose_families_and_descriptions(self):
         self.enterContext(patch.object(parts3d, "registry", return_value={"mount": {"label": "Mount", "source": {"type": "family"}}}))
         self.enterContext(patch.object(parts3d, "families", return_value={"screw": {"params": {"length": {"unit": "mm"}}}}))
@@ -263,6 +287,86 @@ class BuildFlowTests(unittest.TestCase):
         ref = {"family": "screw", "params": {"length": 10}}
         self.agent.describe_part(ref)
         self.parts3d.describe.assert_called_with(ref, self.agent.state_dir / "models")
+
+
+class GuideRoundTripTests(unittest.TestCase):
+    def test_render_replay_measure_review_and_render_final(self):
+        state = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        agent = HardwareAgent(ROOT, state)
+        project = "Specimen fixture"
+        bore = {"key": "base:pin_diameter", "tool": "micrometer", "what": "Pin diameter across the contact area"}
+        height = {"key": "base:height", "tool": "calipers", "what": "Height from the bench datum"}
+        spec = guide_spec()
+        spec.update(project=project, features=["overhang_or_arm"], bom=[
+            {"id": "base", "part": "Specimen", "gate": "measure", "gate_reason": "Maker unknown for this specimen",
+             "measurements": [bore, height]},
+            {"id": "tape", "part": "Tape", "gate": "none", "gate_reason": "A temporary visual marker"},
+        ], fits=[{"part": "base", "feature": "Pin opening", "kind": "hole-for-pin/screw", "drawn_mm": 5,
+                  "mating": {"measurement": bore["key"]}, "play_limit": 1.5}])
+        concept = agent.render_assembly_guide(spec, stage="concept")
+        self.assertEqual("CONCEPT_RENDERED", concept["status"])
+        self.assertEqual("measure", concept["next"]["parts-scout"]["parts"][0]["gate"])
+
+        def q(value, unit):
+            return {"value": value, "unit": unit, "label": "ESTIMATED", "why": "Fixture input"}
+
+        anchors = {"part": "base", "step": 1, "support": [0, 0, 0], "tip": [10, 0, 0],
+                   "load": {"at": [10, 0, 0], "dir": [0, -1, 0]}}
+        replay_file = state / "fixture.checks.json"
+        replay_file.write_text(json.dumps({"schema": "sunday.physics-replay/v1", "project": project, "runs": [
+            {"tool": "beam_bending", "anchors": anchors, "args": {
+                "force": q(.5, "N"), "length": q(10, "mm"),
+                "section": {"type": "rect", "width": q(5, "mm"), "height": q(5, "mm")},
+                "youngs_modulus": q(2, "GPa"), "strength": q(40, "MPa")}},
+            {"tool": "physics_check", "args": {"check": "fastener_joint", "inputs": {
+                "count": 1, "stress_area": q(4, "mm²"), "proof_strength": q(100, "MPa"),
+                "shear_strength": q(60, "MPa"), "tension": q(.5, "N")}}},
+        ]}), encoding="utf-8")
+        replay = agent.replay_physics(replay_file)
+        self.assertEqual([None, None], [row["error"] for row in replay["rows"]])
+
+        review = agent.review_build(spec)
+        self.assertFalse(review["ready"])
+        self.assertEqual("TODO", checks(review)["parts_gated"]["status"])
+        self.assertEqual("TODO", checks(review)["fits"]["status"])
+        self.assertEqual("PASS", checks(review)["physics"]["status"])
+        needs = review["guide_checks"]["measurements_needed"]
+        for datum in (bore, height):
+            self.assertIn(dict(datum, status="TODO"), needs)
+            self.assertIn(datum["key"], checks(review)["parts_gated"]["detail"])
+        self.assertEqual("BLOCKED_BUILD_CHECKS", agent.render_assembly_guide(spec)["status"])
+
+        for datum, value in ((bore, 4), (height, 5)):
+            agent.record_measurement({"key": datum["key"], "tool": datum["tool"], "value_mm": value,
+                                      "resolution_mm": .01, "repeats": [value], "date": "2026-12-11"}, project)
+        review = agent.review_build(spec)
+        self.assertTrue(review["ready"], review["checks"])
+        self.assertEqual("MEASURED", review["guide_checks"]["bom_gates"][0]["label"])
+        self.assertEqual("PASS", review["guide_checks"]["bom_gates"][1]["status"])
+        low_limit = deepcopy(spec)
+        low_limit["fits"][0]["play_limit"] = .5
+        self.assertEqual("FAIL", checks(agent.review_build(low_limit))["fits"]["status"])
+        no_limit = deepcopy(spec)
+        del no_limit["fits"][0]["play_limit"]
+        fit_gate = checks(agent.review_build(no_limit))["fits"]
+        self.assertEqual("TODO", fit_gate["status"])
+        self.assertIn("diametral gap", fit_gate["detail"])
+
+        final = agent.render_assembly_guide(spec)
+        self.assertEqual("RENDERED", final["status"])
+        html = Path(final["path"]).read_text(encoding="utf-8")
+        payload = json.JSONDecoder().raw_decode(html.split("const SPEC = ", 1)[1])[0]["checks"]
+        self.assertEqual(review["checks"], payload["review_checks"])
+        self.assertEqual(final["review"]["guide_checks"], payload)
+        self.assertEqual([], payload["measurements_needed"])
+        beam, joint = payload["physics"]
+        self.assertEqual(anchors, beam["anchors"])
+        self.assertEqual("cantilever", beam["check"])
+        self.assertIn("δ = F·L³/(3·E·I)", beam["formulas"])
+        self.assertEqual("Fixture input", beam["inputs"][0]["source"])
+        self.assertEqual("ESTIMATED", beam["inputs"][0]["label"])
+        self.assertGreater(beam["result"]["tip_deflection"]["min"], 0)
+        self.assertGreater(joint["margin"]["tension_safety_factor"]["min"], 2)
 
 
 class RuntimeTests(unittest.TestCase):

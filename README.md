@@ -10,12 +10,12 @@ Ask “How do I build smart glasses?” and Sunday shows a WebGL concept first. 
 
 ```text
 Idea → 3D concept → three roles in parallel → review_build → final 3D guide
-                         parts-scout       gates the counted BOM against manufacturer sheets
-                         physics-checker   runs and logs the required load and power checks
-                         model-builder     fits detailed parts and wires their named ports
+                         parts-scout       gates every BOM item and gets tolerances or measurements
+                         physics-checker   calculates fits, screw engagement, optics, loads and power
+                         model-builder     draws the solved sizes and checks the exact assembly geometry
 ```
 
-Review findings go back to the named role. The final guide opens with a parts page, then shows each action, the exact connection and which way the part fits. Hosts without subagents run the same three briefs in order.
+Every build, including wiring, uses all three roles. Hosts without subagents run their briefs in order. Review findings go back to the named role. Chat gets one guide link. The guide holds progress, measurement requests and the steps showing each connection and its orientation.
 
 The default Python requirements are `mcp`, `pypdf` and `pypdfium2`. Three.js draws the models in the browser without a CAD stack. If you need a webcam, call `setup_camera_support` to install support on demand.
 
@@ -35,9 +35,11 @@ The [catalogue audit](data/catalog-audit.json) checks the original 139-record se
 
 Exact ordering codes, board revisions, electrical limits, firmware compatibility, stock and prices need verification for each project. Photographs cannot establish hidden continuity, an unreadable marking or component health. Circuit examples and setup guides are not reports of physically tested assemblies.
 
+For a printed fit, Sunday checks the tightest and loosest tolerance combinations. It also checks modeled collisions, clearance, insertion paths, access and sight. Optical results cover the declared focus range and sampled rays. Print and measure the calibration coupon to characterize your printer. Only measuring the actual print against its mating part confirms the physical fit. [Fit and optics maths](references/fit-and-optics-maths.md)
+
 ## Install (one step, as a plugin)
 
-The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
+The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. Version 0.20.0 exposes 77 tools. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
 
 **Claude Code:**
 

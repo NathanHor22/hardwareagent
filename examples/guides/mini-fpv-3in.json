@@ -10,73 +10,25 @@
   {
    "id": "arm-a",
    "group": "frame",
-   "label": "Frame 3\" toothpick",
+   "label": "One-piece X frame",
    "qty": 1,
-   "shape": "box",
-   "size": [
-    150,
-    3,
-    9
-   ],
-   "rotation": [
-    0,
-    45,
-    0
-   ],
+   "shape": "model",
    "color": "#2b2b2b",
    "badges": [
     "3\"",
     "~130 mm"
-   ]
-  },
-  {
-   "id": "arm-b",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    150,
-    3,
-    9
    ],
-   "rotation": [
-    0,
-    -45,
-    0
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "plate",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    42,
-    3,
-    42
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "mount-M1",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    46,
-    0,
-    46
-   ],
-   "color": "#2b2b2b"
+   "family": "frame",
+   "params": {
+    "motor_spacing": 92,
+    "arm_width": 14,
+    "hub_width": 40,
+    "motor_diameter": 20,
+    "motor_pitch_x": 9,
+    "motor_pitch_z": 9,
+    "stack_pitch": 30,
+    "thickness": 3
+   }
   },
   {
    "id": "motor-M1",
@@ -126,24 +78,6 @@
    ]
   },
   {
-   "id": "mount-M2",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    46,
-    0,
-    -46
-   ],
-   "color": "#2b2b2b"
-  },
-  {
    "id": "motor-M2",
    "group": "motors",
    "label": "Motor",
@@ -191,24 +125,6 @@
    ]
   },
   {
-   "id": "mount-M3",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    -46,
-    0,
-    46
-   ],
-   "color": "#2b2b2b"
-  },
-  {
    "id": "motor-M3",
    "group": "motors",
    "label": "Motor",
@@ -254,24 +170,6 @@
    "badges": [
     "3\""
    ]
-  },
-  {
-   "id": "mount-M4",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    -46,
-    0,
-    -46
-   ],
-   "color": "#2b2b2b"
   },
   {
    "id": "motor-M4",
@@ -770,7 +668,7 @@
  ],
  "steps": [
   {
-   "title": "Put the frame together",
+   "title": "Set the X frame on the bench",
    "add": [
     "frame"
    ],
@@ -789,12 +687,12 @@
      "text": "▲ FRONT"
     }
    ],
-   "more": "Screw the frame together. Leave the top plate off until the electronics are tested.\nShapes are simplified. Pad positions differ between flight boards: check your board's wiring picture.",
+   "more": "Keep the top plate off until the electronics are tested.",
    "do": [
-    "Lay the two arms in a cross, **▲ FRONT** arrow pointing away from you.",
-    "Place the bottom plate on top.",
-    "Screw the plate to the arms with the short frame screws. Stop when the plate sits flat."
-   ]
+    "Set the one-piece X frame flat with two arms pointing forward.",
+    "Check the motor and stack hole patterns against your parts before installing them."
+   ],
+   "say": "Set the one-piece X frame on the bench. Check the motor and stack holes against your parts."
   },
   {
    "title": "Screw on the 4 motors",

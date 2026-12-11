@@ -14,11 +14,13 @@ Describe the goal, available parts and constraints in ordinary language. Useful 
 - “Identify this finished device, explain its existing functions and show the exact-model first-use path before changing its firmware.”
 - “Compare Chinese alternatives for the missing parts and keep source limitations visible.”
 
-For a build, the first result is a draft WebGL guide. It opens inline where supported or in your browser. The orchestrator sends parts, physics and modelling to three roles, reviews their work and returns a checked guide. The parts page shows what to gather. Each step shows the physical action, printed pin or connector, and orientation. Calculations, firmware details and expected measurements belong with the step that uses them.
+For a build or wiring request, the first result is a draft WebGL guide. It opens inline where supported or in your browser. The orchestrator dispatches all three roles and reviews their work. Chat gets one link. Open the guide for progress, questions and the parts to gather. Each step shows the physical action, printed pin or connector, and orientation.
 
 ## Coverage and evidence
 
-Sunday looks up exact parts, board pin maps, circuit blocks, device guides and part sheets. Run `stats` for current coverage. `require_part_sheet` gates part values against manufacturer sources. `infer_project_features` and `plan_physics_checks` determine which results must be logged to the project. `review_build` checks the spec, wording, parts, model detail, assembly and physics before the final guide. The concept remains available while evidence is missing.
+Sunday 0.20.0 exposes 77 MCP tools. `require_part_sheet` gates exact BOM parts. If a dimension has no production tolerances, the guide identifies the surfaces to measure with calipers. Sunday saves your readings to the project with `record_measurement`. `infer_project_features` and `plan_physics_checks` identify the checks to log. The concept stays available while `review_build` reports missing evidence.
+
+For a printed fit, print the calibration coupon using the intended settings, measure it and save the printer profile. The solver checks the tightest clearance and maximum play. Review also checks screw engagement, modeled assembly paths and sight lines, and focus and sampled rays for a display path. Confirm a physical fit by measuring the finished print against its mating part.
 
 Finished-device guides distinguish Cardputer original, v1.1 and ADV, alongside other documented boards and complete devices. They separate product/SKU, hardware revision, installed firmware, existing-app observation, programming and accessory compatibility. A finished-device record does not automatically add a GPIO allocation profile.
 
@@ -33,6 +35,7 @@ Use `search_finished_devices`, `get_device_guide`, the [catalogue index](referen
 | Guide | Purpose |
 |---|---|
 | [Guide spec](references/build-guide-spec.md) | Named ports, mates, wiring and step fields |
+| [Fit and optics maths](references/fit-and-optics-maths.md) | Tolerance chains, coupon calibration, focus bounds and sampled rays |
 | [Design dossier](references/design-dossier.md) | Counted BOM, verified connections and test evidence |
 | [Project engineering](references/project-engineering.md) | Architecture, counted dossiers and bring-up |
 | [Discrete circuits](references/discrete-circuit-design.md) | Support networks, transistor selection and external device counts |

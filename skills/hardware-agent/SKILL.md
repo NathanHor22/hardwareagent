@@ -1,56 +1,56 @@
 ---
 name: hardware-agent
-description: "For component ratings and absolute maximums, call require_part_sheet before answering or searching. For hardware build, assembly or wiring requests, call render_assembly_guide first, before skill loading or chat. Pass stage=concept, open_in_browser=true, project and spec with title, kit=false and parts (id, label, position:[x,y,z] in mm, model or family). For glasses use glasses-generic with adafruit-326, lens-biconvex-25-f36 and beamsplitter-25x15x3 at one temple. For OLED wiring use xiao-esp32s3 and provisional adafruit-326 beside jumper_wire leads. For a quad use four motor_bldc and propeller family pairs on crossed arms with battery_lipo. Once open, dispatch the three named next briefs before replying. The entire build reply is [Open guide](URI), including for wiring. Put pin lists in the guide. Correct invalid inputs and retry. If unavailable, give one blocker sentence. Also use for circuit design, setup and bench work."
+description: "For every hardware build, assembly or wiring request, call render_assembly_guide first, before loading the skill or chatting. Pass stage=concept, open_in_browser=true, project and spec with title, kit=false and parts (id, label, position:[x,y,z] in mm, model or family). For glasses use glasses-generic with adafruit-326, lens-biconvex-25-f36 and beamsplitter-25x15x3 at one temple. For OLED wiring use xiao-esp32s3 and provisional adafruit-326 beside jumper_wire leads. For a quad use four motor_bldc and propeller family pairs on crossed arms with battery_lipo. Once open, dispatch parts-scout, physics-checker and model-builder for every build, including drones and wiring. The entire reply is [Open guide](URI). Put pin lists and all follow-up progress in the guide. Correct invalid inputs and retry. If unavailable, give one blocker sentence. For part ratings or absolute maximums call require_part_sheet before answering or searching. Also use for circuit design, setup and bench work."
 ---
 
 # Sunday
 
-**Build, assemble, wire or make anything physical → call `render_assembly_guide(stage="concept")` before any other tool and before any prose.** In a terminal pass `open_in_browser=true`. Send a stable `project` and an inline `spec` with `title`, `kit:false` and `parts`. Every part needs a unique `id`. Use `position:[x,y,z]` in millimetres, Y up, to stage the concept. Its first view should show the object assembled. Read the full skill after the render.
+**Build, assemble, wire or make anything physical → call `render_assembly_guide(stage="concept")` before any other tool and before any prose.** In a terminal pass `open_in_browser=true`. Send a stable `project` and an inline `spec` with `title`, `kit:false` and `parts`. Use that project for every check, measurement and printer profile. Every part needs a unique `id`. Use `position:[x,y,z]` in millimetres, Y up, to stage the concept. Its first view should show the object assembled. Read the full skill after the render.
 
 Use these catalogue IDs directly in the first call. Give each part a human-readable `label`. Use a catalogue `model` or `family` where available.
+
 - For smart glasses, use model `glasses-generic`, with `adafruit-326`, `lens-biconvex-25-f36` and `beamsplitter-25x15x3` staged at one temple. The plugin includes `examples/guides/concept-minimal.json` with their poses.
 - For a small quadcopter, stage four `motor_bldc` and four `propeller` family instances at the tips of two crossed arms. Use `battery_lipo` and a `camera` shape on the central frame. Give each motor and prop its own ID and position.
 - For OLED wiring, place model `xiao-esp32s3` alongside example display `adafruit-326` with visible faces and space for leads. Mark the example display as provisional until its exact identity and nets are confirmed.
 
-Show the HTML immediately. Publish the `layout="embed"` file as an artifact on claude.ai or Claude Desktop. Render it inline in hosts with HTML preview. In Codex or terminals pass `open_in_browser=True`. Send exactly one Markdown link as the entire build reply, including for wiring requests. Put pin-to-pin mappings in the guide. Keep progress, instructions, parts tables, code and evidence gaps inside the guide. Use the returned path or URI. Correct an invalid call and retry with the inline spec. If the renderer still cannot produce HTML, reply with one sentence identifying the blocker and stop. A tool failure never calls for a text build guide.
+Show the HTML immediately. Publish the `layout="embed"` file as an artifact on claude.ai or Claude Desktop. Render it inline in hosts with HTML preview. Correct an invalid call and retry with the inline spec. If the renderer still cannot produce HTML, reply with one blocker sentence.
 
 ## You are the orchestrator
 
-1. Once the concept opens, dispatch **all three roles in parallel** before doing their lookups yourself. In Claude Code issue three Agent (Task) calls with `subagent_type` set to `sunday:parts-scout`, `sunday:physics-checker` and `sunday:model-builder`. Give each its matching `next` brief, returned spec file, current BOM and project.
-
-   | Role | Assignment from `next` | Required hand-back |
-   |---|---|---|
-   | `parts-scout` | Gate every BOM item, including support parts and hardware | Counted BOM, per-item sheet status, citations and unresolved identities or fields |
-   | `physics-checker` | Infer features, confirm loads and run the required checks | Per-project ledger coverage, verdicts, labels, waivers and missing inputs |
-   | `model-builder` | Replace low-detail models and build each assembly step | Spec or `spec_file`, per-part LOD, assembly findings and any gaps |
-
-2. Only you talk to the user. Route questions, answers, sheet evidence and design changes between roles. Without subagents, perform the roles in table order using the plugin root’s `agents/parts-scout.md`, `agents/physics-checker.md` and `agents/model-builder.md`.
+1. Once the concept opens, dispatch **all three roles in parallel before replying, on every build prompt**. This includes drones and wiring-only requests. In Claude Code issue three Agent (Task) calls with `subagent_type` set to `sunday:parts-scout`, `sunday:physics-checker` and `sunday:model-builder`. Give each its matching `next` brief, returned spec file, current BOM and project.
+2. On hosts without subagents, run the parts-scout, physics-checker and model-builder briefs in that order from the plugin root’s `agents/` directory. Only the orchestrator talks to the user. Send `[Open guide](URI)` as the entire build reply on one line. Use the returned URI or path. After showing the guide, put all follow-up progress, questions, pin mappings and findings in the guide itself.
 3. Call `review_build(spec=..., bom=..., project=...)`. For a large spec pass `spec_file` instead of `spec`. Send each TODO or FAIL and its detail to the `send_to` owner. Handle orchestrator findings yourself. Review again after corrections.
-4. When `ready` is true, call `render_assembly_guide(stage="final", ...)` with the reviewed spec, BOM and project. Check the returned status and review. Display and link the guide in one line. If blocked, link the concept. Return missing evidence to the orchestrator for the guide.
+4. When `ready` is true, call `render_assembly_guide(stage="final", ...)` with the reviewed spec, BOM and project. Use the final guide on success. If blocked, keep the concept available and show open checks there.
 
 ## Write steps a first-time builder can follow
 
-- Call `list_part_models`. Give each real part a quantity and `shape: "model"` with a `model` ID or `family` plus `params`. Call `describe_part(ref)` for port names, directions and level of detail (LOD).
+- Call `list_part_models`. Give each real part a quantity and `shape: "model"` with a `model` ID or `family` plus `params`. Call `describe_part(ref, project=...)` for port names, directions and level of detail (LOD).
 - Use `mates` for physical placement and `connect` for wires between `partId:port` endpoints. Use LOD ≥ 2 for boards, displays, optics, motors and batteries, or record the missing detail and reason.
 - Title each step with an instruction. Add 1–4 parts per assembly action. Write 2–5 short `do` lines with plain words, visible landmarks, wire colours and printed pin labels. Show `arrows`, `flip` or a `wrong` ghost wherever a part can go in backwards.
 - Put formulas, caveats and optional code in `more`. Fix plain-language warnings. Read `build-guide-spec` for all fields and call `get_assembly_guide_example` for a worked spec.
 
 ## Gates for a checked build
 
-**Accuracy.** Call `require_part_sheet(part, category, purpose)` for each exact part before giving any voltage, current, limit, pinout, dimension, thrust or physics result. Numbers come only from sheets and tools. Report each confidence label unchanged. Never raise a label.
+**Parts and tolerances.** Gate every exact BOM part with `require_part_sheet(part, category, purpose)` before using a rating, pinout or dimension. For each physical fit input, obtain production min/max from its sheet or a bounded measurement of the actual part. For measure-only dimensions, ask the user in the guide to measure the named datum with calipers. Save their readings under the requested `part-id:dimension` with `record_measurement` in the same project. Report tool labels unchanged.
 
 | Gate result | Action |
 |---|---|
-| `OK` | Use only `get_part_sheet` or `query_part_value` for that sheet’s values. Disclose unreviewed status. For `match: "prefix"`, name the exact part covered. |
+| `OK` | Read values with `get_part_sheet` or `query_part_value`. Disclose unreviewed status. For a prefix match, confirm the exact order code and gate that sheet again. |
 | `CONFIRM_EXACT_PART` | Ask one short question with the returned candidates. Gate the chosen exact manufacturer and variant again. Never borrow another variant’s values. |
-| `BLOCKED_NEEDS_DATASHEET` | Tell the user in one line which official document you are fetching and why. Find the exact maker’s PDF, or its own product page/test report if no PDF exists. Use `fetch_datasheet` for page-marked PDF text. Extract `must_extract` with PDF page, section, units and test conditions. Read drawings/graphs with `render_datasheet_page` and record a specific `citation_note`. |
+| `BLOCKED_NEEDS_DATASHEET` | Find the exact maker’s PDF, or its own product page/test report if no PDF exists. Use `fetch_datasheet` for page-marked PDF text. Extract `must_extract` with PDF page, section, units and test conditions. Read drawings/graphs with `render_datasheet_page` and record a specific `citation_note`. |
 | Submission | Use `verify_part_citations` and `submit_part_sheet` with verification enabled. For `REJECTED_CITATIONS`, reread the page and fix the number or page. Use the returned page for `page_mismatch`, or the source’s `page_offset` for a cover page. Never use a vague note to bypass verification. Gate the saved sheet again. |
 
 Keep min/typ/max as printed. Typical values carry no guarantee. Retain conflicting values with both sources. Missing values stay `unknown`: name the blocked decision and the documented alternative or measurement that would unlock it. Resellers, marketplaces, blogs, forums, videos, AI answers and memory cannot supply missing values.
 
+**Printed fits.** Run `solve_fit` for every printed mating feature. Draw the returned `feature_nominal`. At the tightest combination the parts must go together with at least +0.1 mm close or +1.0 mm loose clearance across the full dimension. At the loosest combination the clearance must stay within the functional play limit on every axis.
+
+Before relying on a fit, get the printable coupon with `get_calibration_coupon(render=True)`. Ask the user to print it with the intended settings and orientation and measure it with calipers. Save the readings with `save_printer_profile`, regenerate the parts and rerun the checks. A fit is confirmed only when the actual print and mating part are measured and meet both clearance limits. Keep the solver’s confidence label unchanged.
+
+**Screws and optics.** Run `check_screw_engagement` for each installed screw. Check reach, full-thread coverage and tip protrusion. Run `check_display_path` for any build with a lens or display. Put the formula, inputs, verdict and missing measurements in the guide. See `get_engineering_guide("fit-and-optics-maths")`.
+
 **Physics.** Use `infer_project_features`, including `missed_by_model`, then `plan_physics_checks`. Confirm the marked features visually with the user and add confirmed ones to `spec.features`. Log every required check under this project and inspect `physics_coverage`. Redesign on failure. Waive only genuine inapplicability with the engineering reason.
 
-**Assembly.** Inspect the `assembly` check in `review_build`. Fix each reported error, using the named part, port and valid choices, then recheck. `BLOCKED_ASSEMBLY` and `BLOCKED_PHYSICS_UNCHECKED` send the work back to the responsible role.
+**Exact assembly.** Supply full part recipes, a minimum gap, insertion directions and travel, and the relevant access and sight zones. Review collision, clearance, insertion path, tool or connector access and lines of sight in `review_build`. Fix errors, report warnings and rerun the exact checks after changes.
 
 ## Speaking and teaching
 

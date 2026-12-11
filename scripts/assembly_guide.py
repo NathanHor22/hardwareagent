@@ -21,6 +21,73 @@ SHAPES = {"box", "cylinder", "disc", "motor", "prop", "board", "sphere", "camera
 CHECK_ICONS = {"calc", "multimeter", "smoke", "eye", "props-off", "usb", "plug", "phone", "hover", "battery", "fire", "temp", "radio"}
 SPIN = {"cw", "ccw"}
 
+GEOMETRY_VALUES = {
+    "collision": "penetration_mm", "clearance_low": "clearance_mm",
+    "insertion_blocked": "offset_mm", "access_blocked": "distance_mm", "sight_blocked": "distance_mm",
+}
+
+
+def _check_inputs(inputs):
+    rows = []
+    for item in inputs:
+        row = dict(item)
+        if "inputs" in row:
+            row["inputs"] = _check_inputs(row["inputs"])
+        if "name" in row:
+            row.setdefault("label", "UNKNOWN")
+            row.setdefault("source", (row.get("model") or {}).get("source"))
+        rows.append(row)
+    return rows
+
+
+def checks_payload(*, fits=(), optics=None, problems=(), screws=(), measurements=(), warnings=(),
+                   bom_gates=(), physics=(), review_checks=()):
+    geometry = []
+    for problem in problems:
+        code = problem["code"]
+        if code not in GEOMETRY_VALUES:
+            continue
+        points = problem.get("closest_points") or ([problem["point"]] if problem.get("point") is not None else [])
+        geometry.append({"code": code, "step": problem.get("step"),
+                         "parts": [problem[k] for k in ("part", "other") if problem.get(k)],
+                         "value_mm": problem.get(GEOMETRY_VALUES[code]), "points": points,
+                         "level": problem["level"], "message": problem["message"], "zone": problem.get("zone")})
+    return {"schema": "sunday.guide-checks/v1", "fits": [{**row, "inputs": _check_inputs(row["inputs"])} for row in fits],
+            "optics": optics, "geometry": geometry,
+            "screw_engagement": [{**row, "inputs": _check_inputs(row["inputs"])} for row in screws],
+            "measurements_needed": list(measurements), "warnings": list(warnings), "bom_gates": list(bom_gates),
+            "physics": list(physics), "review_checks": list(review_checks)}
+
+
+def place_optical_rays(rays, frame, spec):
+    """Put optical polylines in the solved assembly frame at the last pose."""
+    import mates
+
+    if not isinstance(frame, dict) or "origin_mm" not in frame or "quaternion" not in frame:
+        raise ValueError("Declare display_path.frame with the nominal V1 origin and frame quaternion.")
+    origin, rotation = frame["origin_mm"], frame["quaternion"]
+    _vec(origin, "display_path.frame.origin_mm")
+    _vec(rotation, "display_path.frame.quaternion", 4)
+    if not any(rotation):
+        raise ValueError("display_path.frame.quaternion must be nonzero.")
+    normalized = mates._unit(rotation)
+    if "part" in frame:
+        anchor = frame["part"]
+        part = next((item for item in spec["parts"] if item["id"] == anchor), None)
+        if part is None:
+            raise ValueError(f"display_path.frame names unknown part {anchor!r}.")
+        pose = mates._pose(part)
+        for step in spec["steps"]:
+            if anchor in step.get("poses", {}):
+                pose = mates._pose(step["poses"][anchor])
+        if pose is None:
+            raise ValueError(f"Cannot place display rays using the pose of {anchor}.")
+        translation, quaternion = pose
+        origin = mates._add(translation, mates._rotate(quaternion, origin))
+        normalized = mates._multiply(quaternion, normalized)
+    return [{**ray, "points_mm": [list(mates._add(origin, mates._rotate(normalized, point)))
+                                  for point in ray["points_mm"]]} for ray in rays]
+
 
 def _vec(value, path, n=3):
     if (not isinstance(value, list) or len(value) != n
@@ -179,6 +246,8 @@ EMBED_CSS = (
 
 def render_html(spec, layout="page", height=560):
     summary = validate_spec(spec)
+    if "checks" not in spec:
+        spec = dict(spec, checks=checks_payload())
     if layout not in ("page", "embed"):
         raise ValueError("layout must be page or embed")
     if spec.get("kit", True) and not any(st.get("kit") for st in spec["steps"]):
@@ -231,7 +300,7 @@ TEMPLATE = r"""<!doctype html>
 #view{position:absolute;inset:var(--inset) var(--inset) var(--nav-space) calc(var(--sidebar-width) + 2 * var(--inset));pointer-events:none}
 #app:not(.kit) #view{background:#afc4dc18;border:1px solid #afc4dc30;border-radius:12px}
 #labels{position:absolute;inset:0;pointer-events:none;z-index:1}
-.callout{position:absolute;background:var(--panel);border:1.5px solid var(--accent);border-radius:9px;padding:2px 7px;font-weight:700;font-size:13px;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 2px 5px #0003}
+.callout{position:absolute;background:var(--panel);border:1.5px solid var(--accent);border-radius:9px;padding:2px 7px;font-weight:700;font-size:13px;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 2px 5px #0003;z-index:1}
 .leader{position:absolute;height:1px;background:var(--muted);opacity:.85;transform-origin:left center}
 .callout.red{border-color:#f06062}.callout.green{border-color:#34a865}.callout.black{border-color:var(--muted)}.callout.blue{border-color:#5698fc}.callout.yellow{border-color:#c99925}
 #sidebar{position:absolute;top:var(--inset);left:var(--inset);bottom:var(--nav-space);width:var(--sidebar-width);display:flex;flex-direction:column;gap:8px;z-index:2}
@@ -290,12 +359,47 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 #porttip,#portdots{pointer-events:none;z-index:2}
 #portdots{position:absolute;inset:0;overflow:hidden}
 #portdots span{position:absolute;width:8px;height:8px;border:1px solid #fff;background:#db2777;border-radius:50%;transform:translate(-50%,-50%)}
+#auditbtn{width:auto!important;padding:0 8px;font-size:12px!important}
+#app.inspect{--sidebar-width:min(43%, 430px)}
+#app.inspect #sidebar{width:var(--sidebar-width);right:auto;bottom:var(--nav-space);pointer-events:auto}
+#app.inspect #sidebar>:not(#inspection){display:none}
+#inspection{min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:13px;overflow:hidden}
+#inspection header{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-bottom:1px solid var(--line)}
+#inspection h2{font-size:16px;line-height:1.2;margin:0}
+#inspection button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:3px 7px}
+#inspection button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+#inspection button:focus-visible,#inspection summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#inspection-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 9px;border-bottom:1px solid var(--line)}
+#inspection-body{padding:0 10px 10px;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+#inspection p,#moretext .math p{margin:5px 0;white-space:normal}#inspection h3{font-size:14px;margin:9px 0 4px}#inspection ul,#inspection ol{padding-left:20px;margin:5px 0}
+.audit-row{padding:8px 0;border-bottom:1px solid var(--line)}.audit-row:last-child{border-bottom:0}
+.audit-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;font-weight:700}
+.audit-gate summary{cursor:pointer;font-weight:700}.audit-gate summary b{margin-left:4px}
+.evidence,.audit-muted{color:var(--muted)}.evidence{font-size:11px;font-weight:750;letter-spacing:.025em}
+.gate-PASS{color:var(--ok)}.gate-FAIL{color:var(--bad)}.gate-UNKNOWN,.gate-TODO{color:var(--ask)}
+.math{font-size:12px}.math summary{cursor:pointer;font-weight:700;color:var(--accent);margin:5px 0}
+.math code{font-size:11px;white-space:normal;overflow-wrap:anywhere}.math dt{font-weight:700}.math dd{margin:0 0 6px 10px;color:var(--muted)}
+.math-steps{padding-left:20px}.math-steps li{margin:5px 0 9px}.math-steps li>div{margin-top:2px;color:var(--muted)}
+.math-inputs{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}.math-inputs caption{text-align:left;font-weight:700;margin:7px 0 4px}
+.math-inputs th,.math-inputs td{text-align:left;vertical-align:top;border-top:1px solid var(--line);padding:4px;overflow-wrap:anywhere}.math-inputs th:first-child{width:38%}
+.fit-scale,.ray-diagram{display:block;width:100%;color:var(--muted)}.fit-scale{height:47px;margin-top:4px;font-size:13px;font-weight:700}
+.fit-ticks{display:flex;gap:6px 9px;flex-wrap:wrap;color:var(--muted);font-size:12px}.fit-ticks b{display:inline-block;color:var(--ink);margin-right:3px}
+.fit-item{position:relative}.fit-item[data-active=true]{box-shadow:inset 3px 0 var(--accent);padding-left:7px}
+.ray-diagram{background:var(--bg);border:1px solid var(--line);border-radius:8px;margin:7px 0}
+.ray-pass{color:#08767b}.ray-field{color:#565ab0}
+:root[data-guide-theme=dark] .ray-pass{color:#59dbdd}:root[data-guide-theme=dark] .ray-field{color:#b0bcff}
+.coupon-number{min-width:18px;text-align:center;padding:1px 4px;font-size:11px}.coupon-entry{margin-bottom:7px}
+#app.coupon #labels{z-index:3}#app.coupon #porttip{z-index:4}
+.inspection-launch{font:inherit;font-size:13px;font-weight:700;justify-self:start;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:4px 8px}
+#inspection-links{display:flex;gap:4px;flex-wrap:wrap}#inspection-links:empty{display:none}
+@container (min-width:521px){#app.kit.inspect #stage canvas{clip-path:inset(var(--inset) var(--inset) var(--nav-space) calc(var(--sidebar-width) + 2 * var(--inset)))}}
 @container (max-width:620px){
   #nav{gap:5px;padding:4px 6px}#nav>button,#nav>button.tool{width:34px;height:35px}
   #dots{gap:5px}.dot{width:12px;height:12px}
 }
 @container (max-width:520px){
   #sidebar{width:auto;right:var(--inset);bottom:auto;max-height:48%}
+  #app.inspect #sidebar{width:auto;right:var(--inset);bottom:auto;max-height:48%}
   #checks{max-height:68px}#view{left:var(--inset);top:var(--view-top,var(--inset))}
   #app:not(.kit) #stage canvas{clip-path:inset(var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset) round 12px)}
   #stepno{font-size:34px}#stepname{font-size:20px}#do{line-height:1.25}
@@ -311,10 +415,14 @@ __BASECSS__
 <div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><div id="draft" class="badge" hidden></div><ol id="do"></ol></div>
 <div id="partsbox"></div>
 <details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>
-</div><div id="checks"></div></aside>
+<div id="inspection-links"></div>
+</div><div id="checks"></div>
+<section id="inspection" aria-labelledby="inspection-title" hidden>
+<header><h2 id="inspection-title">Checks</h2><button id="inspection-close" aria-label="Close checks">Close</button></header>
+<div id="inspection-tabs" role="group" aria-label="Check views"></div><div id="inspection-body"></div></section></aside>
 <div id="kittools" hidden><details id="kitparts"><summary>Parts list</summary><div id="kitlist"></div></details>
 <details id="printmenu"><summary>Print files</summary><div id="printlist"></div></details></div>
-<nav id="nav" aria-label="Guide steps"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots" hidden></div><span id="stepcounter" aria-live="polite"></span><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button><button id="portbtn" class="tool" aria-pressed="false">Ports</button></nav></div>
+<nav id="nav" aria-label="Guide steps"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots" hidden></div><span id="stepcounter" aria-live="polite"></span><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button><button id="portbtn" class="tool" aria-pressed="false">Ports</button><button id="auditbtn" class="tool" aria-controls="inspection" aria-expanded="false" hidden>Checks</button></nav></div>
 <script type="module">
 __VIEWER__
 </script></body></html>

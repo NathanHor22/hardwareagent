@@ -4,7 +4,7 @@ Use `render_assembly_guide(stage="concept", spec=..., project=...)` as the first
 
 ## Document and parts
 
-A final spec is one JSON object with `title`, `parts` and a nonempty `steps` array. Use a stable `project` for concept, ledger, review and final render. Keep a large spec in a UTF-8 JSON file accessible to the server and pass its path as `spec_file` to review or render. Supply either `spec` or `spec_file`. Pass the counted `bom` separately as objects with `part`, `category` and `purpose`. Include the quantities in your project record.
+A final spec is one JSON object with `title`, `parts` and a nonempty `steps` array. Use a stable `project` for concept, measurements, printer profile, ledger, review and final render. Pass a large UTF-8 JSON spec by `spec_file`. Put the counted `bom` in the spec or pass it separately. Each line can include `id` for the occurrence, `sheet` for the exact sheet ID, `part`, `category`, `purpose` and `qty`.
 
 | Field | Use |
 |---|---|
@@ -13,6 +13,9 @@ A final spec is one JSON object with `title`, `parts` and a nonempty `steps` arr
 | `kit`, `start`, `text`, `lang` | The viewer adds the parts page automatically. Keep it for builds. `start` selects the starting step in an embed. `text` sets the initial visibility of the how-to lines. `lang` selects the voice-command language. |
 | `forceScale` | Display scale for force arrows. Supply the actual force separately in newtons for each arrow. |
 | `models`, `draft` | Renderer-supplied model recipes and concept badge. Use the render stage to set the draft state. |
+| `clearance_min`, `insert_travel` | Unrelated-part gap and default rigid insertion travel in mm. Zero turns off the gap warning. |
+| `access`, `sight` | Named approach and visibility zones. Give `start` and `end` as world points or `partId:port` and a `radius` or rectangular `size` for a tool or plug. Sight also takes XYZ polylines in `rays`. Use `ignore` for intended contact and `steps` for intermediate one-based checks. |
+| `fits`, `screw_engagement`, `display_path`, `measurement_needs` | Fit inputs, screw stacks, optical configuration and specimen measurements. |
 
 Call `list_part_models` for the current family list, parameter names, units, ranges and registered exact models. Standard family dimensions and citations live in `data/part-families.json`. Use `describe_part(ref)` on a model ID or `{"family":"oled_holder","params":{}}` to inspect the ports, bounding box, printable flag, LOD and provenance. `fetch_part_model(model_id=...)` describes and caches a registered model where applicable. A recipe’s `provenance.approximate` identifies assumptions.
 
@@ -49,6 +52,7 @@ The solver writes `poses` as a map from part ID to `{"position":[x,y,z],"quatern
 | `title`, `do` | Make the heading an instruction such as “Fit the screen into its holder”. Write 2–5 short actions as strings or `{"text":"Find the **GND** pad.","color":"#242424"}`. Name the landmark, printed pad and the action (screw, slide, solder, plug). The viewer numbers the lines. |
 | `add`, `remove`, `highlight` | Lists of part IDs or groups. Add at most four distinct parts per assembly action. Add/remove persist. Highlight draws attention for this step. |
 | `mates`, `connect`, `poses` | Port mates, port-to-port wires and solver output as above. Each endpoint refers to an existing part and port. |
+| `insert_dir`, `insert_travel` | Per-part maps for insertion direction toward the seat and distance in mm. They override the corresponding part fields. |
 | `explode`, `fade` | Approach vector for the entry animation and opacity for earlier, unhighlighted parts. These are presentation settings. |
 | `arrows` | List of `{at, dir, text, len?, color?}`. Point at a named port or landmark and identify its distinguishing end, notch or face. |
 | `flip`, `wrong` | A flip is `{part, from:[x,y,z]}` in Euler degrees. A wrong-way ghost is `{part, rotation, offset?, text?, right?}` with ✓/✗ captions. Show an orientation cue wherever a part could go in backwards. The corner gizmo shows FRONT and UP. |
@@ -63,21 +67,37 @@ The solver writes `poses` as a map from part ID to `{"position":[x,y,z],"quatern
 
 ## Review and display
 
-Use `review_build` on the full spec, counted BOM and current project. Its checks cover `diagram_first`, `spec_valid`, `plain_language`, `assembly`, `models_lod`, `parts_gated` and `physics`. Read each check’s `detail` and `send_to`. For assembly, correct unknown ports/parts, conflicting mates, collisions, floating or unused parts and reused pins. Review warnings for unconnected boards, low detail and empty or overloaded steps. Repeat after each correction.
+Use `review_build` on the full spec, counted BOM and current project. The review includes `diagram_first`, `spec_valid`, `plain_language`, `assembly`, `models_lod`, `print_clearance`, `parts_gated`, `fits`, `screw_engagement`, `optics` and `physics`. Read each check's `detail` and `send_to`. Exact review checks the physical recipes for interferences, small gaps, blocked insertion, tool approaches and sight lines. The review's `guide_checks` matches the viewer payload. See [Checks payload](../docs/design/build-engine.md#checks-payload).
 
 Fix jargon in headings and check chips. Use the exact pad text on the model and explain any unfamiliar term inside a `do` line. Only put numbers from sheets or tools on a callout. Report estimates with the tool’s label and state their assumptions in `more`. If physics is missing, run it. Reserve `allow_unchecked=True` for an explicitly requested unchecked draft with visible unchecked chips. Failed checks carry FAIL chips. Neither an unchecked render nor a waiver certifies a design.
 
 Render the checked final guide with `stage="final"` when review is ready. `layout="embed"` supplies an HTML block (optional `height`) for an artifact or preview. `layout="page"` fills a browser window. Use `open_in_browser=True` in Codex and terminals. The output is one HTML file loading three.js in the browser. The viewer’s Print files button exports each printable model as one watertight STL in millimetres. Check fit-critical measurements against the exact part sheet and record any unknowns before printing or machining.
 
+## BOM evidence
+
+Use `gate:"sheet"` for exact sourced parts. It is the default for existing entries. Use `gate:"measure"` for a specimen whose relevant dimensions come from inspection. Give the reason and list every datum the user must measure. A review TODO names the exact `record_measurement` key, and the BOM line passes as `MEASURED` when all its observations have been recorded for the project.
+
+```json
+{"id":"frame","part":"Your frame","qty":1,"gate":"measure","gate_reason":"The clamp fits the user's own frame.","measurements":[{"key":"frame:temple_width","what":"Temple width over the clamp footprint","tool":"padded calipers"}]}
+```
+
+For consumables used qualitatively, use `gate:"none"` and give `gate_reason`. Omit `sheet` for `measure` and `none`. A `none` line contributes no measurements. An installed consumable dimension that feeds a fit still requires bounded evidence at that fit, such as `{"measurement":"tether:finished_diameter"}`.
+
 ## Print clearances
 
-Every receiving feature in a printed part uses `print_fit`. For locating seats and pockets use `close`, which adds 0.1 mm to the full dimension. For adjustment travel and ribbon, wire or cable relief use `loose`, which adds 1.0 mm. Screw through-holes add the close allowance to the standard clearance-hole diameter. The part's `fit_close` and `fit_loose` parameters can increase either allowance. The Parts list shows nominal and drawn dimensions for each printed part.
+Use `solve_fit` to find a CAD size that meets the clearance floor for the largest part and smallest printed opening. Then compare the largest opening and smallest part with the maximum play. The full-dimension floors are 0.1 mm for close fits and 1.0 mm for loose fits. A recipe exposes its required `fit_features`, fit results and `dims` from the drawn geometry.
 
-The printable recipe records entries such as `{"feature":"lens seat diameter","mates_with":"lens rim","nominal_mm":25,"fit":"close","drawn_mm":25.1,"ports":["lens_seat"]}`. The optional `ports` field associates entries with named inside mates. `review_build` routes missing or undersized fits to the model builder under `print_clearance`. `describe_part` exposes the fit list and a `dims` block of quantities with `value`, `unit`, `label` and `why`. For example, the rail exposes `net_width`, `net_height`, `free_span`, `slot_length` and `hole_diameter`. The link exposes `net_width`, `net_height`, `span` and `hole_diameter`.
+Declare a plate slot in `fits` with the printed `part`, exact `feature` name, `kind:"slot-for-plate"`, `mating:{"sheet":"knight-optical-bae2507","path":"mechanical.thickness"}` and functional `play_limit`. Use published min/max or `{"measurement":"part-id:dimension"}`. Define a bench action in `measurement_needs` with `key`, `what` and `tool`, or put `what` and `tool` in the measurement reference. Record a dated reading and repeats in mm with the instrument resolution. The default profile gives an ESTIMATED warning and coupon action. Save the coupon readings for the same project.
+
+The play limit is the greatest allowable difference between the largest printed opening and smallest mating size, in mm. Supply it in the recipe's `fits[].play_limit` or `fits[].fit_args.play_limit`, or override a solved recipe in the spec with `{"part":"holder","feature":"plate jaw gap","play_limit":null}`. Replace `null` with the design's maximum gap. The allowable gap depends on how much each joint can move before losing function. Multi-axis pockets or seats can use a limit object keyed by dimension. See the meaning of each kind in the [build engine contract](../docs/design/build-engine.md#fit-play-limits).
+
+For each screw occurrence add a `screw_engagement` row with its `part`, under-head `screw_length`, `stack` to the nut near face, `nut_thickness`, `thread_start` and `thread_end` distances from the bearing face to full threads, and `max_tip_mm` beyond the nut.
+
+Declare `display_path.config` with optical dimensions and acceptance limits, and `display_path.frame` with nominal V1 `origin_mm` and `quaternion`. Add `part` to follow a solved optic pose. The resulting world-space rays feed the sight check. Use `sight_ignore` for intended emitting-surface contact. See the [fit and optics maths](fit-and-optics-maths.md).
 
 ## Replay physics
 
-Use `replay_physics(checks_file, project="")` to recompute a list of checks and log each run in the project's ledger. The tool argument takes precedence over the file's `project`, with `default` used when both are empty. Give each run the same `args` as its normal tool and omit the per-run project. Supported tools are `physics_check`, `beam_bending`, `analyze_multirotor`, `gyroscopic_bearing_check` and `waive_physics_check`. The response has the project and a `rows` table of check, verdicts, label and error. A failed run returns its error and replay continues with the next run.
+Use `replay_physics(checks_file, project="")` to recompute checks and log each run in the project's ledger. Project precedence is tool argument, file project, then `default`. Give each run the same `args` as its normal tool and omit the per-run project. Existing `sunday.physics-replay/v1` files keep their tool and input meanings. The allowlist includes `physics_check`, `beam_bending`, `analyze_multirotor`, `gyroscopic_bearing_check`, `waive_physics_check`, `solve_fit`, `check_screw_engagement`, `check_display_path`, `get_calibration_coupon`, `save_printer_profile`, `record_measurement` and `list_measurements`. Record/save entries update private state in replay order. A failed run reports its error and replay continues. New verdict rows give `check`, `verdict` and `pass` (`true`, `false` or `null` for UNKNOWN).
 
 ```json
 {
@@ -86,6 +106,7 @@ Use `replay_physics(checks_file, project="")` to recompute a list of checks and 
   "runs": [
     {
       "tool": "beam_bending",
+      "anchors": {"part":"rail","step":3,"support":"rail:left","tip":"rail:right","load":{"at":"rail:right","dir":[0,-1,0]}},
       "args": {
         "force": {"value": 1, "unit": "N", "label": "ESTIMATED"},
         "length": {"part": "mount-rail", "dim": "free_span"},
@@ -102,4 +123,6 @@ Use `replay_physics(checks_file, project="")` to recompute a list of checks and 
 }
 ```
 
-`sheet` references resolve through `query_part_value` with its original confidence label and evidence. Include `condition` when the sheet offers multiple values at the same path. `part` references use a registered model ID and resolve through `describe_part`. On the CLI, use `python scripts/hardware_agent.py call replay_physics --args-file replay-args.json` with `{"checks_file":"my-project.checks.json"}` in the arguments file.
+`sheet` references preserve confidence and evidence. Include `condition` when the sheet offers multiple values at the same path. Fit and screw sheet references require finite, explicit min/max. Optics and the legacy checks also accept `{"part":"registered-model-id","dim":"dimension-name"}`. Fit, screw and display tools resolve `{"measurement":"part-id:dimension"}` in the replay project. On the CLI, run `python scripts/hardware_agent.py call replay_physics --args-file replay-args.json` with `{"checks_file":"my-project.checks.json"}` in the arguments file.
+
+Optional cantilever `anchors` use the beam occurrence ID and resolved world points or `part:port` references for the support, tip and load. Give the original one-based `step` to show the case there. `load.dir` is a nonzero world direction. Replaying also saves the formulas, source-labelled inputs, results and margins for the guide's Physics tab.

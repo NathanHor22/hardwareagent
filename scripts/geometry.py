@@ -401,7 +401,14 @@ def _piece_triangles(p, tolerance):
     elif kind == "tube":
         yield from _tube(p["path"], p["r"], tolerance)
     elif kind == "thread":
-        yield from _thread(p, tolerance)
+        if p.get("collision_envelope"):
+            # Bound thread crests independently of angular phase. The matching
+            # nut bore is a major-diameter envelope, not a helically timed mesh.
+            r, h = p["d"] / 2, p["length"] / 2
+            n = _segments(r, tolerance, 48, 4)
+            yield from _revolve([(0, -h), (r, -h), (r, h), (0, h)], n)
+        else:
+            yield from _thread(p, tolerance)
     elif kind != "label":
         raise ValueError(f"Unknown piece {kind!r}")
 
@@ -1039,7 +1046,7 @@ def _interior_witness(a, b, t, u, contact):
     return None
 
 
-def overlap(a, b):
+def overlap(a, b, *, contact_allowance=0):
     """Detect interference and return a local penetration estimate and point."""
     if a.bounds is None or b.bounds is None or not _has_volume(a.bounds, b.bounds):
         return None
@@ -1064,7 +1071,11 @@ def overlap(a, b):
                         if hit is not None:
                             proper, point = hit
                             if proper:
-                                return _interior_witness(first, second, t, u, point) or Penetration(0., point)
+                                witness = _interior_witness(first, second, t, u, point)
+                                if not contact_allowance or not (first.closed and second.closed):
+                                    return witness or Penetration(0., point)
+                                if witness and witness.mm > contact_allowance:
+                                    return witness
                             weak_first.add(t)
                             weak_second.add(u)
             # When skins do not cross, containment still counts. Traverse
@@ -1078,7 +1089,9 @@ def overlap(a, b):
                     samples.update((v1, v2, v3, _mul(_add(_add(v1, v2), v3), 1 / 3)))
                 for point in sorted(samples):
                     if _inside(target, point):
-                        return Penetration(_point_shell(target, point), point)
+                        depth = _point_shell(target, point)
+                        if depth > contact_allowance:
+                            return Penetration(depth, point)
     return None
 
 

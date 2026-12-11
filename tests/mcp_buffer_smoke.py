@@ -115,6 +115,7 @@ async def run():
     from mcp.client import Client
     from mcp.client.stdio import StdioServerParameters
 
+    expected_tools = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))["mcp_tools"]
     scratch = Path.cwd() / "work" / "hardware-agent-tests"
     scratch.mkdir(parents=True, exist_ok=True)
     reports = []
@@ -134,7 +135,7 @@ async def run():
                 listing = await client.list_tools()
                 trace(mode, "tool listing received")
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 70, names
+                assert len(names) == expected_tools, (len(names), expected_tools)
                 assert {"start_camera_session", "inspect_camera_session", "stop_camera_session", "setup_camera_support",
                         "buffered_camera_status"}.issubset(names), names
                 initial = payload(await client.call_tool("buffered_camera_status"))

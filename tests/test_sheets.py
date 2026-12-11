@@ -11,6 +11,37 @@ from hardware_agent import HardwareAgent
 PN = 'onsemi-pn2222a'
 
 
+class MechanicalSheetCompletenessTests(unittest.TestCase):
+    def test_the_seven_sheet_submissions_have_category_rules(self):
+        store = sheets.SheetStore(ROOT)
+        cases = {
+            "optosigma-slb-25b-35p": "mechanical.diameter",
+            "knight-optical-bae2507": "mechanical.thickness",
+            "accu-hpn-m2-a2": "mechanical.thickness",
+            "accu-hpn-m3-a2": "mechanical.width_across_flats",
+            "accu-hpw-m3-a2-bl": "mechanical.inner_diameter",
+            "wuerth-960020010": "mechanical.length",
+        }
+        for ident, path in cases.items():
+            with self.subTest(sheet=ident):
+                sheet = store.require(ident)
+                completeness = store.completeness(sheet)
+                self.assertTrue(completeness["category_known"])
+                self.assertTrue(completeness["complete"])
+                datum = store.value(ident, path)
+                datum.update(min=datum.get("min", datum.get("typ", 1)), max=datum.get("max", datum.get("typ", 1)))
+                self.assertTrue(store.completeness(sheet)["complete"])
+                del datum["max"]
+                self.assertFalse(store.completeness(sheet)["complete"])
+        cord = store.require("sterling-an20040001")
+        completeness = store.completeness(cord)
+        self.assertTrue(completeness["complete"])
+        self.assertEqual(["mechanical.finished_diameter"], completeness["missing_recommended"])
+        self.assertFalse(sheets.has_explicit_bounds(store.value(cord["id"], "mechanical.diameter")))
+        del cord["mechanical"]["diameter"]
+        self.assertFalse(store.completeness(cord)["complete"])
+
+
 class QuantityTests(unittest.TestCase):
     def test_units_convert_and_dimensions_are_enforced(self):
         self.assertEqual((0.1, 0.1), Q.of(100, unit='mA').to('A'))

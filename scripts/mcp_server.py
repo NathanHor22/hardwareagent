@@ -288,6 +288,53 @@ def replay_physics(checks_file: str, project: str = "") -> dict:
 
 
 @server.tool()
+def solve_fit(mating: list | dict, kind: str, play_limit: float | dict | None = None,
+              floor: float | str | dict | None = None, project: str = "", part: str = "", feature: str = "") -> dict:
+    """Bound and size a printed fit from sheet or measurement references using the project printer profile."""
+    return agent.solve_fit(mating, kind, play_limit, floor, project, part, feature)
+
+
+@server.tool()
+def check_screw_engagement(screw_length: dict | list, stack: dict | list, nut_thickness: dict | list,
+                           project: str = "", part: str = "", thread_start: dict | list | None = None,
+                           thread_end: dict | list | None = None, max_tip_mm: float | None = None) -> dict:
+    """Check nut reach, full-thread distances from the bearing face, and longest tip protrusion."""
+    return agent.check_screw_engagement(screw_length, stack, nut_thickness, project, part,
+                                        thread_start, thread_end, max_tip_mm)
+
+
+@server.tool()
+def get_calibration_coupon(project: str = "", output_dir: str = "", open_in_browser: bool = False,
+                           render: bool = False) -> dict:
+    """Get the printable coupon recipe and measurement form. Render a 3D guide with STL export on request."""
+    return agent.get_calibration_coupon(project, output_dir, open_in_browser, render)
+
+
+@server.tool()
+def save_printer_profile(measured: dict, project: str = "") -> dict:
+    """Derive and save the project's MEASURED printer profile from coupon observations in private state."""
+    return agent.save_printer_profile(measured, project)
+
+
+@server.tool()
+def record_measurement(measurement: dict, project: str = "") -> dict:
+    """Record a dated part-id:dimension observation with tool, resolution and repeat readings in private state."""
+    return agent.record_measurement(measurement, project)
+
+
+@server.tool()
+def list_measurements(project: str = "") -> dict:
+    """List the project's private dimensional observations."""
+    return agent.list_measurements(project)
+
+
+@server.tool()
+def check_display_path(config: dict, project: str = "", part: str = "") -> dict:
+    """Calculate bounded display focus and trace display and scene rays from sourced quantities."""
+    return agent.check_display_path(config, project, part)
+
+
+@server.tool()
 def require_part_sheet(part: str, category: str, purpose: str = "") -> dict:
     """ACCURACY GATE. Call this FIRST for every part you will give numbers, wiring, limits or physics for.
 
@@ -324,9 +371,9 @@ def fetch_part_model(model_id: str) -> dict:
 
 
 @server.tool()
-def describe_part(ref: str | dict) -> dict:
+def describe_part(ref: str | dict, project: str = "") -> dict:
     """Describe a model ID or a {family, params} reference, including its named ports, LOD and provenance."""
-    return agent.describe_part(ref)
+    return agent.describe_part(ref, project)
 
 
 @server.tool()

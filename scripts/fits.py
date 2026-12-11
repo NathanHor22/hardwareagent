@@ -26,6 +26,7 @@ _KINDS = {
     "seat-for-disc": "hole",
     "sliding": "slot_x",
     "press/retention": "slot_x",
+    "positive-retention": "slot_x",
 }
 _DIMENSIONS = {
     "pocket-for-board": {"length": "slot_y", "width": "slot_x"},
@@ -280,6 +281,17 @@ def solve_fit(mating, printer, kind, play_limit=None, floor=None):
             result["label"] = weakest(result["label"], retention["label"])
             contact_status = retention["tight_ok"], retention["loose_ok"]
         result["tight_ok"], result["loose_ok"] = map(_all, zip(entry_status, contact_status))
+        result["verdict"] = _verdict(result["tight_ok"], result["loose_ok"])
+    elif kind == "positive-retention":
+        # A slip-in part can capture on a shoulder in a different direction without a press fit.
+        contact = options.get("retention") or {}
+        overlap = _chain(contact.get("overlap", [{"name": "retaining overlap"}]))
+        minimum = _number(contact.get("min_overlap_mm", .1), "minimum overlap", minimum=0)
+        capture_ok = None if overlap["min"] is None else _at_least(overlap["min"], minimum)
+        result["retention"] = {**overlap, "min_overlap_mm": minimum, "capture_ok": capture_ok}
+        result["missing"].extend(overlap["missing"])
+        result["label"] = weakest(result["label"], computed_label(overlap["label"]))
+        result["loose_ok"] = _all((result["loose_ok"], capture_ok))
         result["verdict"] = _verdict(result["tight_ok"], result["loose_ok"])
     return result
 

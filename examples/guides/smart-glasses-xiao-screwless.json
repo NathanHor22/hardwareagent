@@ -1,0 +1,1361 @@
+{
+  "title": "Smart glasses with screwless joinery",
+  "project": "smart-glasses-xiao-screwless",
+  "floor": -55,
+  "features": [
+    "holds_load",
+    "printed_or_wooden_parts",
+    "overhang_or_arm",
+    "carries_current"
+  ],
+  "parts": [
+    {
+      "id": "rail",
+      "label": "Screwless optical rail",
+      "shape": "model",
+      "model": "screwless-rail",
+      "position": [
+        -252.79983246643752,
+        48.5,
+        60
+      ]
+    },
+    {
+      "id": "coupon",
+      "label": "Five-joint proof coupon",
+      "shape": "model",
+      "model": "screwless-coupon",
+      "position": [
+        -60,
+        -48,
+        -20
+      ]
+    },
+    {
+      "id": "lens-housing",
+      "label": "Fixed lens housing",
+      "shape": "model",
+      "model": "screwless-lens"
+    },
+    {
+      "id": "lens",
+      "label": "OptoSigma SLB-25B-35P lens",
+      "shape": "model",
+      "model": "lens-biconvex-25-f36"
+    },
+    {
+      "id": "bezel",
+      "label": "Twist-on lens bezel",
+      "shape": "model",
+      "model": "screwless-bezel"
+    },
+    {
+      "id": "splitter-housing",
+      "label": "Fixed splitter edge channels",
+      "shape": "model",
+      "model": "screwless-splitter"
+    },
+    {
+      "id": "splitter",
+      "label": "Knight Optical BAE2507 splitter",
+      "shape": "model",
+      "model": "beamsplitter-25x15x3"
+    },
+    {
+      "id": "plate-gate",
+      "label": "Splitter sliding gate",
+      "shape": "model",
+      "model": "screwless-plate-gate"
+    },
+    {
+      "id": "lens-key",
+      "label": "Lens tusk key",
+      "shape": "model",
+      "model": "screwless-cross-key"
+    },
+    {
+      "id": "splitter-key",
+      "label": "Splitter tusk key",
+      "shape": "model",
+      "model": "screwless-cross-key"
+    },
+    {
+      "id": "arm-key",
+      "label": "Rail tusk key",
+      "shape": "model",
+      "model": "screwless-cross-key"
+    },
+    {
+      "id": "screen",
+      "label": "OLED dovetail carriage",
+      "shape": "model",
+      "model": "screwless-screen"
+    },
+    {
+      "id": "oled-left",
+      "label": "Left OLED ear clip",
+      "shape": "model",
+      "model": "screwless-oled-left"
+    },
+    {
+      "id": "oled-right",
+      "label": "Right OLED ear clip",
+      "shape": "model",
+      "model": "screwless-oled-right"
+    },
+    {
+      "id": "oled",
+      "label": "Adafruit 326 OLED",
+      "shape": "model",
+      "model": "adafruit-326"
+    },
+    {
+      "id": "focus-key",
+      "label": "Focus wedge",
+      "shape": "model",
+      "model": "screwless-focus-key"
+    },
+    {
+      "id": "focus-keeper",
+      "label": "Focus wedge keeper",
+      "shape": "model",
+      "model": "screwless-focus-keeper"
+    },
+    {
+      "id": "glasses",
+      "label": "Your glasses",
+      "qty": 1,
+      "shape": "model",
+      "position": [
+        0,
+        20,
+        40
+      ],
+      "family": "glasses",
+      "params": {
+        "eye_y": 0.02763819095477,
+        "eye_z": 30,
+        "clamp_z": 60
+      }
+    },
+    {
+      "id": "saddle",
+      "label": "Lined temple saddle and link",
+      "shape": "model",
+      "model": "screwless-saddle"
+    },
+    {
+      "id": "temple-gate",
+      "label": "Temple sliding gate",
+      "shape": "model",
+      "model": "screwless-temple-gate"
+    },
+    {
+      "id": "xiao-pocket",
+      "label": "XIAO bench pocket",
+      "shape": "model",
+      "model": "screwless-xiao",
+      "position": [
+        150,
+        5,
+        -70
+      ]
+    },
+    {
+      "id": "xiao-left",
+      "label": "Left XIAO edge tab",
+      "shape": "model",
+      "model": "screwless-xiao-left"
+    },
+    {
+      "id": "xiao-right",
+      "label": "Right XIAO edge tab",
+      "shape": "model",
+      "model": "screwless-xiao-right"
+    },
+    {
+      "id": "xiao",
+      "label": "Seeed XIAO ESP32-S3",
+      "shape": "model",
+      "model": "xiao-esp32s3"
+    },
+    {
+      "id": "usb",
+      "label": "USB-C data cable",
+      "shape": "model",
+      "model": "tensility-10-03675"
+    },
+    {
+      "id": "eye",
+      "label": "Right pupil datum",
+      "shape": "model",
+      "model": "sight-marker",
+      "qty": 0,
+      "category": "marker"
+    },
+    {
+      "id": "bezel-catch",
+      "label": "Sliding bezel catch",
+      "shape": "model",
+      "model": "screwless-bezel-catch"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Measure your printer and parts",
+      "do": [
+        "Print the calibration coupon and save the printer profile. Record the frame width and height at both ends of the saddle.",
+        "Measure compressed felt, OLED ears and holes, lens rim and bevel, splitter edges, XIAO edge and the dressed cord. The defaults are measure-before-printing placeholders."
+      ]
+    },
+    {
+      "title": "Print and prove the five joints",
+      "do": [
+        "Print the small coupon and the removable test pieces in the stated orientations. Test the dummy optics and the saddle on a spare frame.",
+        "Slide every gate and wedge. Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
+        "Measure release force and permanent set after repeated cycles and warm dwell. Reject damaged or loose samples."
+      ],
+      "add": [
+        "coupon"
+      ],
+      "more": "Print the coupon and XIAO pocket with the floor on the bed. Print the rail broad top down. Lay the temple link on its side so the tenon axis lies in the bed plane. Lay each cross-key and focus wedge on its broad face. Print the focus keeper on its side. Print the carriage on its long side, the lens housing on its screen-side face, and the splitter housing on a channel side. Print the bezel, temple and splitter gates, OLED clips and XIAO clips flat. Check that the slicer leaves continuous roads through every loaded key, root and lip. Use supports only where your coupon and preview show a bridge needs one, and keep support scars away from bearing surfaces and glass."
+    },
+    {
+      "title": "Set the XIAO in its pocket",
+      "do": [
+        "Set the XIAO on the four pads. Keep the socket and solder pads open. Lift the board to undo after removing the clips."
+      ],
+      "add": [
+        "xiao-pocket",
+        "xiao"
+      ],
+      "mates": [
+        {
+          "part": "xiao",
+          "port": "bottom",
+          "to": "xiao-pocket:board",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "title": "Fit the XIAO edge tabs",
+      "do": [
+        "Slide the tabs onto the bare edge lands. Pull the tabs back to lift the board."
+      ],
+      "insert_dir": {
+        "xiao-left": [
+          1,
+          0,
+          0
+        ],
+        "xiao-right": [
+          1,
+          0,
+          0
+        ]
+      },
+      "insert_travel": {
+        "xiao-left": 5,
+        "xiao-right": 5
+      },
+      "add": [
+        "xiao-left",
+        "xiao-right"
+      ],
+      "mates": [
+        {
+          "part": "xiao-left",
+          "port": "slide",
+          "to": "xiao-pocket:tab_left"
+        },
+        {
+          "part": "xiao-right",
+          "port": "slide",
+          "to": "xiao-pocket:tab_right"
+        }
+      ]
+    },
+    {
+      "title": "Fit the splitter channels",
+      "do": [
+        "Seat the second fixed tenon against its rail shoulder. Pull the key before lowering the channels."
+      ],
+      "insert_dir": {
+        "splitter-housing": [
+          0,
+          1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "splitter-housing": 19
+      },
+      "add": [
+        "rail",
+        "splitter-housing"
+      ],
+      "mates": [
+        {
+          "part": "splitter-housing",
+          "port": "shoulder",
+          "to": "rail:splitter_datum",
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Key the splitter housing",
+      "do": [
+        "Feed the narrow tip across the slot. Pull the thumb end back to remove the key."
+      ],
+      "insert_dir": {
+        "splitter-key": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "insert_travel": {
+        "splitter-key": 24
+      },
+      "add": [
+        "splitter-key"
+      ],
+      "mates": [
+        {
+          "part": "splitter-key",
+          "port": "slide",
+          "to": "splitter-housing:keyway",
+          "fit": "inside"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "splitter-key",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            0,
+            10,
+            20
+          ],
+          "text": "Lead with the thin tip."
+        }
+      ]
+    },
+    {
+      "title": "Slide the plate into the edge channels",
+      "do": [
+        "Check the S1 coating direction. Raise the plate by its edges to the fixed stop. Lower it after opening the gate."
+      ],
+      "insert_dir": {
+        "splitter": [
+          0,
+          1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "splitter": 23
+      },
+      "add": [
+        "splitter"
+      ],
+      "mates": [
+        {
+          "part": "splitter",
+          "port": "coated_face",
+          "to": "splitter-housing:optic",
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Close the splitter gate",
+      "do": [
+        "Slide the gate across the open ends. Its spring tongue takes up end play. Squeeze the tongue and slide back to release."
+      ],
+      "insert_dir": {
+        "plate-gate": [
+          0.70710678,
+          0,
+          -0.70710678
+        ]
+      },
+      "insert_travel": {
+        "plate-gate": 40
+      },
+      "add": [
+        "plate-gate"
+      ],
+      "mates": [
+        {
+          "part": "plate-gate",
+          "port": "slide",
+          "to": "splitter-housing:gate",
+          "fit": "inside"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "plate-gate",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            10,
+            -8,
+            -10
+          ],
+          "text": "The thumb end stays outside the channels."
+        }
+      ],
+      "more": "Use a clean sliver of removable felt on the non-optical edge if the dummy plate rattles. The gate must stop on the printed housing. Check that the thin dummy cannot escape on inversion and that the thick dummy slides without scraping."
+    },
+    {
+      "title": "Fit the fixed lens housing",
+      "do": [
+        "Push the tenon up until the shoulder seats under the rail. Withdraw it down after removing the key."
+      ],
+      "insert_dir": {
+        "lens-housing": [
+          0,
+          1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "lens-housing": 19
+      },
+      "add": [
+        "lens-housing"
+      ],
+      "mates": [
+        {
+          "part": "lens-housing",
+          "port": "shoulder",
+          "to": "rail:lens_datum",
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Key the lens housing",
+      "do": [
+        "Lead with the narrow tip. Slide the key across the tenon until it seats, then pull the thumb end back to release."
+      ],
+      "insert_dir": {
+        "lens-key": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "insert_travel": {
+        "lens-key": 24
+      },
+      "add": [
+        "lens-key"
+      ],
+      "mates": [
+        {
+          "part": "lens-key",
+          "port": "slide",
+          "to": "lens-housing:keyway",
+          "fit": "inside"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "lens-key",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            0,
+            10,
+            21
+          ],
+          "text": "The thick end cannot lead."
+        }
+      ]
+    },
+    {
+      "title": "Seat the lens by its rim",
+      "do": [
+        "Seat only the lens rim on the edge pads. Lift it by the rim after removing the bezel."
+      ],
+      "insert_dir": {
+        "lens": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "insert_travel": {
+        "lens": 16
+      },
+      "add": [
+        "lens"
+      ],
+      "mates": [
+        {
+          "part": "lens",
+          "port": "centre",
+          "to": "lens-housing:lens",
+          "twist": 0,
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Enter the bezel windows",
+      "do": [
+        "Align the two entry windows and push the bezel to its housing stops. The bezel contacts the housing around the rim."
+      ],
+      "insert_dir": {
+        "bezel": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "insert_travel": {
+        "bezel": 11
+      },
+      "add": [
+        "bezel"
+      ],
+      "mates": [
+        {
+          "part": "bezel",
+          "port": "bayonet",
+          "to": "lens-housing:twist_lock",
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Turn the bezel to its stop",
+      "do": [
+        "Turn the bezel so its shelves catch the lugs. Reverse the turn to align the windows before pulling the bezel off."
+      ],
+      "mates": [
+        {
+          "part": "bezel",
+          "port": "bayonet",
+          "to": "lens-housing:twist_lock",
+          "twist": 45,
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Lock the bezel turn",
+      "do": [
+        "Slide the short catch into the slot at the top of the ring. Its tooth blocks reverse rotation. Pull the catch before untwisting."
+      ],
+      "add": [
+        "bezel-catch"
+      ],
+      "mates": [
+        {
+          "part": "bezel-catch",
+          "port": "slide",
+          "to": "lens-housing:bezel_catch",
+          "fit": "inside"
+        }
+      ],
+      "insert_dir": {
+        "bezel-catch": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "insert_travel": {
+        "bezel-catch": 9
+      }
+    },
+    {
+      "title": "Slide in the empty carriage",
+      "do": [
+        "Slide the carriage onto the parallel dovetail from the open end. The flanks capture it vertically. Slide it off the same end to undo."
+      ],
+      "insert_dir": {
+        "screen": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "insert_travel": {
+        "screen": 40
+      },
+      "add": [
+        "screen"
+      ],
+      "mates": [
+        {
+          "part": "screen",
+          "port": "rail",
+          "to": "rail:focus_datum"
+        }
+      ]
+    },
+    {
+      "title": "Set the OLED on its posts",
+      "do": [
+        "Lower the PCB onto the four corner posts from the lens side. Leave the glass and ribbon clear. The ear clips remove first."
+      ],
+      "insert_dir": {
+        "oled": [
+          1,
+          0,
+          0
+        ]
+      },
+      "insert_travel": {
+        "oled": 12
+      },
+      "add": [
+        "oled"
+      ],
+      "mates": [
+        {
+          "part": "oled",
+          "port": "display",
+          "to": "screen:board",
+          "offset": -1.49,
+          "twist": -90,
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Capture the OLED mounting ears",
+      "do": [
+        "Slide each clip down its side guide. The tabs catch the bare PCB ears and stop outside the display glass. Squeeze each release and slide up to undo."
+      ],
+      "insert_dir": {
+        "oled-left": [
+          0,
+          -1,
+          0
+        ],
+        "oled-right": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "oled-left": 35,
+        "oled-right": 35
+      },
+      "add": [
+        "oled-left",
+        "oled-right"
+      ],
+      "mates": [
+        {
+          "part": "oled-left",
+          "port": "slide",
+          "to": "screen:clip_left",
+          "fit": "inside"
+        },
+        {
+          "part": "oled-right",
+          "port": "slide",
+          "to": "screen:clip_right",
+          "fit": "inside"
+        }
+      ]
+    },
+    {
+      "title": "Fit the focus wedge and keeper",
+      "do": [
+        "Slide the narrow end of the wedge through the carriage. Insert the keeper through the exterior loop so the wedge can move without falling out.",
+        "Pull the keeper to remove the wedge during bench service."
+      ],
+      "insert_dir": {
+        "focus-key": [
+          0,
+          0,
+          -1
+        ],
+        "focus-keeper": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "focus-key": 29,
+        "focus-keeper": 8
+      },
+      "add": [
+        "focus-key",
+        "focus-keeper"
+      ],
+      "mates": [
+        {
+          "part": "focus-key",
+          "port": "slide",
+          "to": "screen:focus_key",
+          "fit": "inside"
+        },
+        {
+          "part": "focus-keeper",
+          "port": "slide",
+          "to": "screen:keeper",
+          "fit": "inside"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "focus-key",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            0,
+            7,
+            21
+          ],
+          "text": "The captive loop faces outward."
+        }
+      ]
+    },
+    {
+      "title": "Line and seat the temple saddle",
+      "do": [
+        "Fold removable felt over the saddle contact faces and tuck the ends under the gate. Set the saddle over the measured temple with the hinge open.",
+        "Lift the saddle off after removing the gate and rail. Check the frame for marks and hinge freedom."
+      ],
+      "insert_dir": {
+        "saddle": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "saddle": 13
+      },
+      "add": [
+        "glasses",
+        "saddle"
+      ],
+      "mates": [
+        {
+          "part": "saddle",
+          "port": "temple",
+          "to": "glasses:right_temple_mid"
+        }
+      ]
+    },
+    {
+      "title": "Close the temple gate",
+      "do": [
+        "Slide the gate beneath the temple until its stop seats and the tip returns. Press the tip inwards and pull the tab back to undo."
+      ],
+      "insert_dir": {
+        "temple-gate": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "insert_travel": {
+        "temple-gate": 24
+      },
+      "add": [
+        "temple-gate"
+      ],
+      "mates": [
+        {
+          "part": "temple-gate",
+          "port": "slide",
+          "to": "saddle:gate",
+          "fit": "inside"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "temple-gate",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            10,
+            -6,
+            16
+          ],
+          "text": "The wide stop remains toward your hand."
+        }
+      ]
+    },
+    {
+      "title": "Seat the rail assembly",
+      "do": [
+        "Carry the rail assembly to the frame from above. Lower its open mortise onto the saddle shoulder.",
+        "Support the rail and lift it to remove it after pulling the key."
+      ],
+      "insert_dir": {
+        "rail": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "rail": 19
+      },
+      "mates": [
+        {
+          "part": "rail",
+          "port": "arm_datum",
+          "to": "saddle:shoulder"
+        }
+      ]
+    },
+    {
+      "title": "Key the complete rail",
+      "do": [
+        "Slide the thin tip through the outer slot. Pull the thumb end back while supporting the rail to release."
+      ],
+      "add": [
+        "arm-key"
+      ],
+      "mates": [
+        {
+          "part": "arm-key",
+          "port": "slide",
+          "to": "saddle:keyway",
+          "fit": "inside"
+        }
+      ],
+      "insert_dir": {
+        "arm-key": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "insert_travel": {
+        "arm-key": 24
+      },
+      "wrong": [
+        {
+          "part": "arm-key",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            0,
+            10,
+            20
+          ],
+          "text": "Lead with the thin tip."
+        }
+      ]
+    },
+    {
+      "title": "Tie the independent cord",
+      "do": [
+        "Pass the cord through the rail eye and tie it around a fixed frame feature. Keep slack for hinge travel and test the catch over padding.",
+        "Untie the cord to take the assembly off."
+      ],
+      "callouts": [
+        {
+          "at": "rail:cord_eye",
+          "text": "Independent cord eye"
+        }
+      ]
+    },
+    {
+      "title": "Wire and power the display",
+      "do": [
+        "Keep the XIAO bench supported. Connect GND, 3V3, SDA and SCL to GND, VIN, Data and Clk with slack across the focus travel.",
+        "Check the pin labels and shorts before connecting USB. Put a test word on the display."
+      ],
+      "connect": [
+        {
+          "from": "xiao:GND",
+          "to": "oled:GND",
+          "color": "#30343a"
+        },
+        {
+          "from": "xiao:3V3",
+          "to": "oled:VIN",
+          "color": "#d1242f"
+        },
+        {
+          "from": "xiao:D4",
+          "to": "oled:Data",
+          "color": "#2868aa"
+        },
+        {
+          "from": "xiao:D5",
+          "to": "oled:Clk",
+          "color": "#db9629"
+        }
+      ],
+      "add": [
+        "usb"
+      ],
+      "mates": [
+        {
+          "part": "usb",
+          "port": "end_1",
+          "to": "xiao:usb_c"
+        }
+      ]
+    },
+    {
+      "title": "Focus, lock, and recheck the view",
+      "do": [
+        "Pull the wedge to unlock. Slide only the display, focus the test word, then press the wedge home.",
+        "PLA can creep and relax. Re-seat the wedge if focus shifts. A fine index rack is a fallback after proving its teeth, backlash and optics.",
+        "Check the image, visible field, frame marks, hinge and slack on a padded bench before wear."
+      ],
+      "add": [
+        "eye"
+      ],
+      "mates": [
+        {
+          "part": "eye",
+          "port": "centre",
+          "to": "glasses:right_eye"
+        }
+      ],
+      "more": "The marked display-to-lens window is 31.5 to 35.0 mm. The fine rack option is an experimental process variant. Set focus_lock to rack for both the rail and carriage and leave out the wedge. The 0.24 mm pitch fits the provisional optical error budget for one tooth before play. The default printer envelope fails the rack fit. Prove the tooth, clearance and backlash on the selected process before using this option."
+    }
+  ],
+  "bom": [
+    {
+      "id": "rail",
+      "part": "Screwless optical rail",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "coupon",
+      "part": "Five-joint proof coupon",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "lens-housing",
+      "part": "Fixed lens housing",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "lens",
+      "part": "OptoSigma SLB-25B-35P lens",
+      "qty": 1,
+      "sheet": "optosigma-slb-25b-35p"
+    },
+    {
+      "id": "bezel",
+      "part": "Twist-on lens bezel",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "splitter-housing",
+      "part": "Fixed splitter edge channels",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "splitter",
+      "part": "Knight Optical BAE2507 splitter",
+      "qty": 1,
+      "sheet": "knight-optical-bae2507"
+    },
+    {
+      "id": "plate-gate",
+      "part": "Splitter sliding gate",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "lens-key",
+      "part": "Lens tusk key",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "splitter-key",
+      "part": "Splitter tusk key",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "arm-key",
+      "part": "Rail tusk key",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "screen",
+      "part": "OLED dovetail carriage",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "oled-left",
+      "part": "Left OLED ear clip",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "oled-right",
+      "part": "Right OLED ear clip",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "oled",
+      "part": "Adafruit 326 OLED",
+      "qty": 1,
+      "sheet": "adafruit-326-stemma-qt"
+    },
+    {
+      "id": "focus-key",
+      "part": "Focus wedge",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "focus-keeper",
+      "part": "Focus wedge keeper",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "glasses",
+      "part": "Your glasses",
+      "qty": 1
+    },
+    {
+      "id": "saddle",
+      "part": "Lined temple saddle and link",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "temple-gate",
+      "part": "Temple sliding gate",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "xiao-pocket",
+      "part": "XIAO bench pocket",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "xiao-left",
+      "part": "Left XIAO edge tab",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "xiao-right",
+      "part": "Right XIAO edge tab",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "xiao",
+      "part": "Seeed XIAO ESP32-S3",
+      "qty": 1,
+      "sheet": "seeed-xiao-esp32s3"
+    },
+    {
+      "id": "usb",
+      "part": "USB-C data cable",
+      "qty": 1,
+      "sheet": "tensility-10-03675"
+    },
+    {
+      "id": "liner",
+      "part": "Clean removable felt liner (measure-only, no adhesive)",
+      "qty": 1
+    },
+    {
+      "id": "tether",
+      "part": "Sterling AN20040001 cord",
+      "sheet": "sterling-an20040001",
+      "qty": 1
+    },
+    {
+      "id": "bezel-catch",
+      "part": "Printed sliding bezel catch",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    }
+  ],
+  "display_path": {
+    "config": {
+      "radius1_mm": {
+        "sheet": "optosigma-slb-25b-35p",
+        "path": "optical.surface_radius_magnitude"
+      },
+      "radius2_mm": {
+        "value": -36.33,
+        "label": "CALCULATED",
+        "source": {
+          "sheet": "optosigma-slb-25b-35p",
+          "path": "optical.surface_radius_magnitude",
+          "why": "Signed exit surface"
+        }
+      },
+      "center_thickness_mm": {
+        "value": 6.4,
+        "label": "ESTIMATED",
+        "source": "Catalogue nominal for the bench-calibrated unit. Use the stock travel check for catalogue bounds."
+      },
+      "lens_index": {
+        "sheet": "optosigma-slb-25b-35p",
+        "path": "optical.refractive_index"
+      },
+      "spacing_mm": {
+        "value": 33.260216,
+        "minus": 0.1,
+        "plus": 0.1,
+        "label": "ESTIMATED",
+        "source": "Indicated setting for a nominal calibrated unit. Bench-lock to within 0.10 mm."
+      },
+      "lens_seat_mm": {
+        "value": 0,
+        "minus": 0.05,
+        "plus": 0.05,
+        "label": "ESTIMATED",
+        "source": "Residual vertex datum after focus calibration."
+      },
+      "splitter_gap_mm": {
+        "value": 8.999784,
+        "minus": 0.15,
+        "plus": 0.15,
+        "label": "ESTIMATED",
+        "source": "Nominal solved back vertex to the S1 coating."
+      },
+      "eye_relief_mm": {
+        "value": 10.0,
+        "minus": 0.1,
+        "plus": 0.1,
+        "label": "ESTIMATED",
+        "source": "Assumed pupil plane placement. Measure this on the empty frame."
+      },
+      "active_width_mm": {
+        "value": 22.044,
+        "label": "CALCULATED",
+        "source": {
+          "sheet": "adafruit-326-stemma-qt",
+          "path": "panel_reference.dimensions.active_width"
+        }
+      },
+      "active_height_mm": {
+        "value": 11.164,
+        "label": "CALCULATED",
+        "source": {
+          "sheet": "adafruit-326-stemma-qt",
+          "path": "panel_reference.dimensions.active_height"
+        }
+      },
+      "lens_clear_diameter_mm": 22.41,
+      "splitter_clear_width_mm": 22.23,
+      "splitter_clear_height_mm": 13.23,
+      "plate_thickness_mm": {
+        "sheet": "knight-optical-bae2507",
+        "path": "mechanical.thickness"
+      },
+      "plate_index": 1.52,
+      "pupil_z_mm": 0,
+      "pupil_y_mm": 0,
+      "pupil_diameter_mm": 2.5,
+      "eyebox_width_mm": 0,
+      "eyebox_height_mm": 0,
+      "eyebox_depth_mm": 0,
+      "target_distance_mm": 2000,
+      "acceptance_min_d": 0.25,
+      "acceptance_max_d": 0.75,
+      "rail_min_mm": 31.5,
+      "rail_max_mm": 35
+    },
+    "frame": {
+      "part": "rail",
+      "origin_mm": [
+        3.2,
+        -28.4723567839196,
+        0
+      ],
+      "quaternion": [
+        0,
+        -0.7071067811865475,
+        0,
+        0.7071067811865475
+      ]
+    },
+    "sight_ignore": [
+      "oled"
+    ],
+    "adjustment_basis": {
+      "center_thickness_mm": {
+        "sheet": "optosigma-slb-25b-35p",
+        "path": "mechanical.center_thickness"
+      },
+      "focal_length_mm": {
+        "sheet": "optosigma-slb-25b-35p",
+        "path": "optical.effective_focal_length"
+      },
+      "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit."
+    }
+  },
+  "clearance_min": 0.02,
+  "sight": [
+    {
+      "name": "Straight right-eye line",
+      "start": [
+        35,
+        20.027643216080403,
+        13
+      ],
+      "end": "glasses:right_eye",
+      "ignore": []
+    }
+  ],
+  "access": [
+    {
+      "name": "Lens key fingers",
+      "start": [
+        47.2,
+        51,
+        91
+      ],
+      "end": "lens-key:thumb",
+      "radius": 3,
+      "ignore": [
+        "lens-key"
+      ]
+    },
+    {
+      "name": "Rail key fingers",
+      "start": [
+        110.2,
+        51,
+        105
+      ],
+      "end": "arm-key:thumb",
+      "radius": 3,
+      "ignore": [
+        "arm-key"
+      ]
+    },
+    {
+      "name": "Focus wedge fingers",
+      "start": [
+        85.15,
+        37.4,
+        90
+      ],
+      "end": "focus-key:thumb",
+      "radius": 3,
+      "ignore": [
+        "focus-key"
+      ]
+    },
+    {
+      "name": "USB-C moulding",
+      "start": [
+        194.4,
+        6.58,
+        -70
+      ],
+      "end": "xiao:usb_c",
+      "size": [
+        12.5,
+        7.5
+      ],
+      "ignore": [
+        "usb"
+      ]
+    },
+    {
+      "name": "Splitter key fingers",
+      "start": [
+        35,
+        51.1,
+        95
+      ],
+      "end": "splitter-key:thumb",
+      "radius": 3,
+      "ignore": [
+        "splitter-key"
+      ]
+    },
+    {
+      "name": "Splitter gate fingers",
+      "start": [
+        8,
+        6.8,
+        86
+      ],
+      "end": "plate-gate:thumb",
+      "radius": 3,
+      "ignore": [
+        "plate-gate"
+      ]
+    },
+    {
+      "name": "Temple gate underside grip",
+      "start": [
+        65.5,
+        16,
+        132
+      ],
+      "end": [
+        65.5,
+        22.5,
+        112.7
+      ],
+      "radius": 2.7,
+      "ignore": [
+        "temple-gate"
+      ]
+    },
+    {
+      "name": "Bezel catch fingers",
+      "start": [
+        67,
+        38.9,
+        60
+      ],
+      "end": "bezel-catch:thumb",
+      "radius": 2.5,
+      "ignore": [
+        "bezel-catch"
+      ]
+    }
+  ]
+}

@@ -287,16 +287,43 @@ function threadGeometry({d, pitch, length}) {
 }
 function solidFaceTriangles(face, points, u, v, area) {
   const key = (a, b) => a < b ? a + ":" + b : b + ":" + a;
-  const boundary = new Set();
+  const boundary = new Set(), splits = [];
   let start = 0;
-  for (const loop of face) {
+  const simplified = face.map(loop => {
     loop.forEach((_, i) => boundary.add(key(start + i, start + (i + 1) % loop.length)));
+    const indices = loop.map((_, i) => i);
+    // A flat ear has no area, but the adjoining wall still needs its boundary vertices.
+    let keep = indices.filter(i => {
+      const p = loop[(i + loop.length - 1) % loop.length], q = loop[i], r = loop[(i + 1) % loop.length];
+      const between = (q[u] - p[u]) * (q[u] - r[u]) + (q[v] - p[v]) * (q[v] - r[v]) < 0;
+      return !between || Math.abs(area(p, q, r)) >= 1e-8;
+    });
+    if (keep.length < 3) keep = indices;
+    for (const [i, from] of keep.entries()) {
+      const to = keep[(i + 1) % keep.length];
+      const chain = [start + from];
+      for (let j = (from + 1) % loop.length; j !== to; j = (j + 1) % loop.length) chain.push(start + j);
+      if (chain.length > 1) splits.push([...chain, start + to]);
+    }
+    const result = keep.map(i => start + i);
     start += loop.length;
-  }
+    return result;
+  });
+  const indices = simplified.flat();
   // Earcut can skip boundary vertices when its horizontal hole bridge follows an edge.
   for (const tilt of [0, .371, -.371, .127, -.681, 1.07]) {
-    const loops = face.map(loop => loop.map(p => new THREE.Vector2(p[u] + tilt * p[v], p[v] - tilt * p[u])));
-    const triangles = THREE.ShapeUtils.triangulateShape(loops[0], loops.slice(1));
+    const loops = simplified.map(loop => loop.map(i => {
+      const p = points[i];
+      return new THREE.Vector2(p[u] + tilt * p[v], p[v] - tilt * p[u]);
+    }));
+    const triangles = THREE.ShapeUtils.triangulateShape(loops[0], loops.slice(1)).map(t => t.map(i => indices[i]));
+    for (const chain of splits) {
+      const a = chain[0], b = chain.at(-1);
+      const index = triangles.findIndex(t => t.includes(a) && t.includes(b));
+      if (index === -1) break;
+      const tip = triangles[index].find(i => i !== a && i !== b);
+      triangles.splice(index, 1, ...chain.slice(1).map((vertex, i) => [chain[i], vertex, tip]));
+    }
     if (triangles.some(triangle => Math.abs(area(...triangle.map(i => points[i]))) < 1e-8)) continue;
     const uses = new Map();
     for (const [a, b, c] of triangles) {
@@ -479,6 +506,24 @@ const resolvePt = p => typeof p === "string" ? anchorWorld(p, true).toArray() : 
 const parts = Object.create(null), groups = Object.create(null);
 for (const p of SPEC.parts) { parts[p.id] = {spec:p, obj:build(p)}; if (p.group) (groups[p.group] ||= []).push(p.id); }
 const expand = refs => (refs||[]).flatMap(r => groups[r] || [r]);
+const isCouponPreview = st => !st.add?.length && /\bcalibration (?:coupon|piece)\b/i.test(st.title || "");
+let couponPreview;
+if (SPEC.steps.some(isCouponPreview)) {
+  const recipe = Object.entries(SPEC.models || {}).find(([, model]) => model.family === "calibration_coupon" && model.measurement_form?.measurements?.length);
+  if (recipe) {
+    const [model, coupon] = recipe;
+    couponPreview = SPEC.parts.find(p => modelFor(p) === coupon)?.id;
+    if (!couponPreview) {
+      couponPreview = model;
+      while (parts[couponPreview]) couponPreview += "-preview";
+      const spec = {id:couponPreview, model, label:coupon.label, shape:"model", qty:0};
+      parts[couponPreview] = {spec, obj:build(spec)};
+    }
+  }
+}
+const addedParts = st => couponPreview && isCouponPreview(st) ? [couponPreview] : expand(st.add);
+const couponFor = st => addedParts(st).map(id => ({id, form:modelFor(parts[id].spec)?.measurement_form}))
+  .find(p => p.form?.measurements?.length);
 const faded = opacity => Math.max(theme.fade, opacity);
 function setOpacity(obj, opacity) {
   obj.traverse(o => {
@@ -617,6 +662,7 @@ function updateNavigation() {
 function stepState(i) {
   const shown = new Set();
   for (let k = 0; k <= i; k++) { for (const id of expand(SPEC.steps[k].add)) shown.add(id); for (const id of expand(SPEC.steps[k].remove)) shown.delete(id); }
+  if (couponPreview && isCouponPreview(SPEC.steps[i])) shown.add(couponPreview);
   return shown;
 }
 // Kit coordinates are screen pixels, with a dedicated row under each mesh for its caption.
@@ -682,11 +728,14 @@ function buildKit() {
   return entries;
 }
 function layoutKit(w, h) {
-  const left = 15, right = w - left, head = document.getElementById("head");
+  const inspecting = app.classList.contains("inspect"), inset = 15;
+  const left = inspecting && w > 520 ? sidebar.offsetLeft + sidebar.offsetWidth + inset : inset;
+  const right = w - inset, head = document.getElementById("head");
   const kitTools = document.getElementById("kittools");
   const closedTools = [...kitTools.querySelectorAll(":scope > details:not([hidden]) > summary")]
     .reduce((height, summary) => height + summary.offsetHeight + 14, 0);
-  const top = Math.max(sidebar.offsetTop + head.offsetHeight, kitTools.offsetTop + closedTools) + 5;
+  const headBottom = sidebar.offsetTop + (inspecting && w <= 520 ? sidebar.offsetHeight : head.offsetHeight);
+  const top = Math.max(headBottom, kitTools.offsetTop + closedTools) + 5;
   const bottom = nav.offsetTop - 8;
   const width = right - left, height = Math.max(1, bottom - top);
   const quiet = document.body.classList.contains("quiet"), caption = quiet ? 15 : 29;
@@ -736,20 +785,24 @@ function speak() {
 
 function go(i) {
   const fromKit = SPEC.steps[step]?.kit;
-  step = Math.max(0, Math.min(SPEC.steps.length - 1, i));
+  const next = Math.max(0, Math.min(SPEC.steps.length - 1, i));
+  if (step !== next) raysVisible = accessVisible = false;
+  step = next;
   const st = SPEC.steps[step];
+  pinnedFit = hoveredFit = null;
+  bendVisible = false;
   app.classList.toggle("kit", !!st.kit);
   grid.visible = floor.visible = bench.visible = contacts.visible = !st.kit;
   gizmo.hidden = !!st.kit;
   controls.enabled = !st.kit;
   selectedPort = null; pinnedPort = false;
-  const printOnly = !SPEC.steps.some(s => s.kit) && printable.size > 0;
+  const printOnly = printable.size > 0 && (!!couponFor(st) || !SPEC.steps.some(s => s.kit));
   const kitTools = document.getElementById("kittools");
   kitTools.hidden = !st.kit && !printOnly;
   kitTools.classList.toggle("print-only", printOnly);
   document.getElementById("kitparts").hidden = !st.kit;
   if (st.kit) { goKit(st); return; }
-  const shown = stepState(step), fresh = new Set(expand(st.add)), hi = new Set([...fresh, ...expand(st.highlight)]);
+  const shown = stepState(step), fresh = new Set(addedParts(st)), hi = new Set([...fresh, ...expand(st.highlight)]);
   const poses = Object.assign(Object.create(null), ...SPEC.steps.slice(0, step + 1).map(s => s.poses || {}));
   const now = performance.now();
   anim = [];
@@ -843,7 +896,7 @@ function go(i) {
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
   focus = stepFocus(st, shown, hi, poses);
-  prepareCallouts(st);
+  refreshInspection(st, false);
   resize(true, go.started);
   go.started = true;
   if (!EMBED) location.hash = "step-" + (step + 1);
@@ -868,6 +921,7 @@ function goKit(st) {
   document.getElementById("do").innerHTML = ""; document.getElementById("partsbox").hidden = true;
   document.getElementById("checks").innerHTML = ""; showMore(st);
   updateNavigation();
+  refreshInspection(st, false);
   resize(true);
   go.started = true;
   if (!EMBED) location.hash = "step-" + (step + 1);
@@ -889,7 +943,26 @@ function showMore(st) {
       for (const [real, like] of w.mapping) for (const [tag, t] of [["b", real], ["i", "→"], ["span", like]]) { const e = document.createElement(tag); e.textContent = t; g.appendChild(e); }
       body.appendChild(g); }
   }]);
-  if (st.more) views.push(["Details", () => { body.textContent = st.more; }]);
+  const structural = structuralChecks(st), calculations = structuralRecords(st);
+  if (st.more && !structural.length && !calculations.length) views.push(["Details", () => { body.textContent = st.more; }]);
+  if (structural.length || calculations.length) views.push(["Maths", () => {
+    body.innerHTML = `<div class="math">${calculations.length ? calculations.map(structuralCard).join("") :
+      structural.map(c => `<p>${escape(c)}</p>`).join("")}</div>`;
+    if (st.more) body.append(document.createTextNode(st.more));
+    if (beamCases(st).length) {
+      const button = document.createElement("button");
+      button.className = "inspection-launch";
+      button.textContent = `Show bending (${BEND_SCALE}×)`;
+      button.setAttribute("aria-pressed", bendVisible);
+      button.onclick = () => {
+        bendVisible = !bendVisible;
+        button.setAttribute("aria-pressed", bendVisible);
+        drawInspection(st);
+        resize(true, true);
+      };
+      body.prepend(button);
+    }
+  }]);
   tabs.innerHTML = "";
   views.forEach(([name, fill], k) => { const b = document.createElement("button"); b.textContent = name;
     b.onclick = e => { e.preventDefault(); [...tabs.children].forEach(x => x.classList.remove("on")); b.classList.add("on"); fill(); };
@@ -897,6 +970,693 @@ function showMore(st) {
   tabs.style.display = views.length > 1 ? "" : "none";
   document.getElementById("moresum").textContent = w.plain ? "Why?" : "Read more";
   more.style.display = views.length ? "" : "none"; more.open = false;
+}
+
+const {fits:fitRows = [], screw_engagement:screwRows = [], optics, geometry:findings = [],
+  measurements_needed:measurements = [], warnings = [], review_checks:reviewChecks = [],
+  bom_gates:bomGates = [], physics:physicsRecords = []} = SPEC.checks || {};
+const inspection = document.getElementById("inspection"), auditBtn = document.getElementById("auditbtn");
+const inspectionTabs = document.getElementById("inspection-tabs"), inspectionBody = document.getElementById("inspection-body");
+const inspectionLinks = document.getElementById("inspection-links");
+const inspectionTitle = document.getElementById("inspection-title");
+const mm = (value, unit="mm") => value == null ? "—" : Array.isArray(value)
+  ? `${value.map(v => mm(v, "")).join(" to ")}${unit ? ` ${unit}` : ""}`
+  : `${Number.isFinite(value) ? Number(value.toPrecision(5)) : value}${unit ? ` ${unit}` : ""}`;
+const words = name => String(name ?? "").replaceAll("_", " ");
+const partName = id => parts[id]?.spec.label || id;
+const evidence = label => label ? `<span class="evidence">${escape(label)}</span>` : "";
+const verdict = status => status ? `<b class="gate-${escape(status)}">${escape(status)}</b>` : "";
+const datum = (name, value, unit) => value == null ? "" : `<dt>${escape(name)}</dt><dd>${escape(mm(value, unit))}</dd>`;
+const missing = names => names?.length ? `<p>Needed: ${names.map(escape).join(", ")}</p>` : "";
+const structuralPattern = /\b(?:bend(?:ing)?|strength margin|pull margin|shear margin|deflection)\b/i;
+const structuralChecks = st => (st.checks || []).filter(c => c.icon === "calc" && structuralPattern.test(c.expect)).map(c => c.expect);
+
+function renderSource(source) {
+  if (source == null) return "Source unavailable";
+  if (typeof source !== "object") return escape(source);
+  return Object.entries(source).map(([key, value]) => `${Array.isArray(source) ? "" : `${escape(words(key))}: `}${renderSource(value)}`).join(" · ");
+}
+function quantityText(input) {
+  const unit = input.unit ?? "";
+  if (input.min != null && input.max != null && input.min !== input.max) return mm([input.min, input.max], unit);
+  return mm(input.nominal ?? input.min ?? input.value, unit);
+}
+function inputRows(inputs = []) {
+  if (!inputs.length) return "";
+  if (inputs[0].dimension) return inputs.map(input => `<h4>${escape(words(input.dimension))}</h4>${inputRows(input.inputs)}`).join("");
+  return `<table class="math-inputs"><caption>Inputs and sources</caption><thead><tr><th scope="col">Input</th><th scope="col">Value and evidence</th></tr></thead><tbody>${inputs.map(input => {
+    const {name, label, source, model, nominal, minus, plus, coefficient, unit = "mm"} = input;
+    let value = quantityText(input);
+    if (nominal != null && minus != null && plus != null) value = `${n(nominal)} ${minus === plus ? `± ${n(plus)}` :
+      `−${n(minus)} / +${n(plus)}`} ${unit}`;
+    if (value && coefficient != null && coefficient !== 1) value += ` × ${coefficient}`;
+    const limits = [["Clearance floor", input.gap_min], ["CAD floor", input.CAD_floor], ["Minimum CAD size", input.draw_min], ["Play limit", input.play_limit],
+      ["Minimum interference", input.min_interference_mm], ["Maximum interference", input.max_interference_mm]];
+    const printer = model ? `<dl>${datum("Scale", model.scale, "")}${datum("Offset", model.offset_mm)}${datum("Lower error", model.minus_mm)}${datum("Upper error", model.plus_mm)}${datum("Scale drift per mm", model.drift_per_mm, "")}${datum("Calibrated range", model.range_mm)}</dl>${evidence(model.label)} ${JSON.stringify(source) === JSON.stringify(model.source) ? "" : renderSource(model.source)}` : "";
+    return `<tr><th scope="row">${escape(words(name || input.reference || "Input"))}</th><td>${value === "—" ? "" : `${escape(value)} `}${evidence(label)}<div>${renderSource(source)}</div>${printer}${limits.some(([, v]) => v != null) ? `<dl>${limits.map(([k, v]) => datum(k, v)).join("")}</dl>` : ""}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+const n = value => mm(value, "");
+function mathsSteps(steps, label) {
+  if (!steps.length) return "";
+  return `<ol class="math-steps">${steps.map(([name, formula, numbers, value, unit, resultLabel]) => `<li><strong>${escape(name)}</strong>
+    <div>${escape(formula)}</div>${numbers ? `<div>${escape(numbers)}</div>` : ""}
+    ${value == null ? "" : `<div><b>${escape(mm(value, unit))}</b> ${evidence(resultLabel || label)}</div>`}</li>`).join("")}</ol>`;
+}
+function maths(steps, inputs, details = "") {
+  return steps || inputs?.length || details ? `<details class="math"><summary>Show the maths</summary>${steps}${inputRows(inputs)}${details}</details>` : "";
+}
+function fitDimensions(fit) {
+  const fields = ["clearance_min", "clearance_max", "floor", "play_limit", "drawn_mm", "feature_nominal"];
+  const axes = [...new Set(fields.flatMap(key => Object.keys(fit[key] ?? {})))];
+  return (axes.length ? axes : [""]).map(name => ({name, ...Object.fromEntries(fields.map(key =>
+    [key, typeof fit[key] === "object" && fit[key] !== null ? fit[key][name] : fit[key]]))}));
+}
+function clearanceBar({name, clearance_min:min, clearance_max:max, floor, play_limit:play}, status) {
+  const axis = name ? `<p><b>${escape(words(name))}</b></p>` : "";
+  const legend = [`${mm(min, "")} to ${mm(max)}`, "0 mm", floor == null ? "" : `Floor ${mm(floor)}`,
+    `Play limit ${play == null ? "needed" : mm(play)}`].filter(Boolean);
+  const marks = [[0, "currentColor", "", "1", "Zero 0 mm"], [floor, "var(--ask)", "2 2", "2", `Floor ${mm(floor)}`],
+    [play, "var(--accent)", "4 2", "3", `Play limit ${mm(play)}`]].filter(([v]) => Number.isFinite(v));
+  const limitText = `<p class="fit-ticks">${marks.map(([, , , key, title]) => `<span><b>${key}</b> ${escape(title)}</span>`).join("")}${play == null ? "<span>Play limit needed</span>" : ""}</p>`;
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return `${axis}<p>Clearance unknown</p>${limitText}`;
+  const values = [0, min, max, floor, play].filter(Number.isFinite);
+  const left = Math.min(...values), span = Math.max(...values) - left || 1;
+  const x = value => 9 + 262 * (value - left) / span;
+  let lastLabel = -20;
+  const ticks = marks.sort(([a], [b]) => a - b).map(([v, color, dash, key], i) => {
+    const at = x(v), ceiling = 272 - 14 * (marks.length - i - 1);
+    const labelAt = Math.min(ceiling, Math.max(at, lastLabel + 14));
+    lastLabel = labelAt;
+    return `<path d="M ${at} 5 V 20 L ${labelAt} 26" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="${dash}"/><text x="${labelAt}" y="39" text-anchor="middle" fill="${color}">${key}</text>`;
+  }).join("");
+  return `${axis}<svg class="fit-scale" viewBox="0 0 280 47" preserveAspectRatio="none" role="img" aria-label="${escape(legend.join(", "))}">
+    <path d="M 3 13 H 277" stroke="var(--line)" stroke-width="2"/>
+    ${ticks}<path d="M ${x(min)} 9 V 17 M ${x(min)} 13 H ${x(max)} M ${x(max)} 9 V 17" fill="none" stroke="${status === "FAIL" ? "var(--bad)" : status === "PASS" ? "var(--ok)" : "var(--ask)"}" stroke-width="3"/>
+    </svg><p><b>${escape(legend[0])}</b> clearance</p>${limitText}`;
+}
+function fitMath(fit) {
+  const steps = fitDimensions(fit).map(d => {
+    const inputs = d.name ? fit.inputs.find(input => input.dimension === d.name)?.inputs : fit.inputs;
+    const model = inputs?.find(input => input.model)?.model;
+    const limits = inputs?.find(input => input.gap_min != null);
+    const mating = fit.mating_bounds?.[d.name || "size"] || {min:fit.mating_min, max:fit.mating_max, nominal:fit.mating_nominal};
+    const draw = d.drawn_mm ?? d.feature_nominal;
+    if (!model || !limits || !Number.isFinite(draw) || mating.min == null || d.clearance_min == null) return "";
+    const {scale, drift_per_mm:drift = 0, offset_mm:offset, minus_mm:minus, plus_mm:plus} = model;
+    const low = (scale - drift) * draw + offset - minus, high = (scale + drift) * draw + offset + plus;
+    const needed = (mating.max + limits.gap_min - offset + minus) / (scale - drift);
+    const minima = [needed, limits.CAD_floor == null ? null : mating.nominal + limits.CAD_floor, limits.draw_min].filter(v => v != null);
+    return `${d.name ? `<h4>${escape(words(d.name))}</h4>` : ""}${mathsSteps([
+      ["Choose a size to draw", "Use the largest of the calculated minimum and any CAD size limits",
+        `(${n(mating.max)} + ${n(limits.gap_min)} − (${n(offset)}) + ${n(minus)}) ÷ (${n(scale)} − ${n(drift)}) = ${n(needed)}. Max(${minima.map(n).join(", ")})`, d.feature_nominal, "mm"],
+      ["Smallest printed opening", "(scale − drift) × drawn size + offset − lower error", `(${n(scale)} − ${n(drift)}) × ${n(draw)} + (${n(offset)}) − ${n(minus)}`, low, "mm"],
+      ["Largest printed opening", "(scale + drift) × drawn size + offset + upper error", `(${n(scale)} + ${n(drift)}) × ${n(draw)} + (${n(offset)}) + ${n(plus)}`, high, "mm"],
+      ["Clearance in the tightest case", "Smallest opening − largest mating part", `${n(low)} − ${n(mating.max)}`, d.clearance_min, "mm"],
+      ["Clearance in the loosest case", "Largest opening − smallest mating part", `${n(high)} − ${n(mating.min)}`, d.clearance_max, "mm"],
+    ], fit.label)}`;
+  }).join("");
+  return maths(steps, fit.inputs, missing(fit.missing));
+}
+function screwCard(screw) {
+  const margins = [["Reach margin, worst", screw.margin_min_mm], ["Reach margin, best", screw.margin_max_mm],
+    ["Full-thread start margin", screw.thread_start_margin_mm], ["Full-thread end margin", screw.thread_end_margin_mm], ["Tip clearance", screw.tip_clearance_mm]];
+  const b = screw.bounds || {};
+  const steps = mathsSteps([
+    ["Shortest screw reaches the far face", "Shortest screw − thickest stack − thickest nut", [b.screw?.[0], b.stack?.[1], b.nut?.[1]], screw.margin_min_mm],
+    ["Longest screw protrudes beyond the far face", "Longest screw − thinnest stack − thinnest nut", [b.screw?.[1], b.stack?.[0], b.nut?.[0]], screw.margin_max_mm],
+    ["Full threads start before the nut", "Thinnest stack − latest first full thread", [b.stack?.[0], b.thread_start?.[1]], screw.thread_start_margin_mm],
+    ["Full threads reach through the nut", "Earliest last full thread − thickest stack − thickest nut", [b.thread_end?.[0], b.stack?.[1], b.nut?.[1]], screw.thread_end_margin_mm],
+    ["Room left for the tip", "Allowed protrusion − longest protrusion", [b.max_tip_mm, screw.margin_max_mm], screw.tip_clearance_mm],
+  ].filter(([, , , value]) => value != null).map(([name, formula, values, value]) =>
+    [name, formula, values.every(Number.isFinite) ? values.map(n).join(" − ") : "", value, "mm"]), screw.label);
+  return `<article class="audit-row"><div class="audit-title">${escape(partName(screw.part))} ${verdict(screw.verdict)} ${evidence(screw.label)}</div>
+    ${screw.error ? `<p>${escape(screw.error)}</p>` : ""}${margins.some(([, v]) => v != null) ? `<dl class="math">${margins.map(([k, v]) => datum(k, v)).join("")}</dl>` : ""}${maths(steps, screw.inputs, missing(screw.missing))}</article>`;
+}
+
+function structuralRecords(st) {
+  const number = SPEC.steps.indexOf(st) + 1 - kitOffset;
+  return physicsRecords.filter(row => row.anchors?.step != null ? row.anchors.step === number :
+    structuralChecks(st).length && ["cantilever", "fastener_joint", "simply_supported_beam"].includes(row.check));
+}
+
+function structuralMath(row) {
+  const q = Object.fromEntries(row.inputs.map(input => [input.name, input]));
+  const r = row.result;
+  const shown = value => value ? `(${quantityText(value)})` : "—";
+  const F = shown(q.force), L = shown(q.length), E = shown(q.youngs_modulus), I = shown(r.second_moment_of_area);
+  const width = shown(q["section.width"]), height = shown(q["section.height"]);
+  const outer = shown(q["section.outer"] || q["section.diameter"]), inner = shown(q["section.inner"]);
+  const c = q["section.c"] ? shown(q["section.c"]) : `${q["section.width"] ? height : outer} ÷ 2`;
+  const inertia = {rect:`${width} × ${height}³ ÷ 12`, round:`π × ${outer}⁴ ÷ 64`,
+    tube:`π × (${outer}⁴ − ${inner}⁴) ÷ 64`, given:shown(q["section.I"])}[q["section.type"]?.value];
+  const defs = row.check === "cantilever" ? [
+    ["Bending moment at the support", "bending_moment", `${F} × ${L}`],
+    ["Section’s resistance to bending", "second_moment_of_area", inertia],
+    ["Peak bending stress", "max_bending_stress", `${shown(r.bending_moment)} × (${c}) ÷ ${I}`],
+    ["Movement at the free end", "tip_deflection", `${F} × ${L}³ ÷ (3 × ${E} × ${I})`],
+    ["Strength divided by bending stress", "safety_factor", `${shown(q.strength)} ÷ ${shown(r.max_bending_stress)}`],
+  ] : row.check === "fastener_joint" ? [
+    ...(q.tension ? [["Pull on each fastener", "tension_per_fastener", `${shown(q.tension)} ÷ ${shown(q.count)}`],
+      ["Safety factor against pull", "tension_safety_factor", `${shown(q.stress_area)} × ${shown(q.proof_strength)} ÷ ${shown(r.tension_per_fastener)}`]] : []),
+    ...(q.shear ? [["Shear across each fastener", "shear_per_fastener", `${shown(q.shear)} ÷ (${shown(q.count)} × ${q.shear_planes?.value ?? 1})`],
+      ["Safety factor against shear", "shear_safety_factor", `${shown(q.stress_area)} × ${shown(q.shear_strength)} ÷ ${shown(r.shear_per_fastener)}`]] : []),
+  ] : [];
+  if (defs.length) return mathsSteps(defs.map(([name, key, numbers], i) => {
+    const result = r[key];
+    return [name, row.formulas[i], numbers, result?.value, result?.unit, result?.label];
+  }), row.label);
+  if (row.check === "simply_supported_beam") {
+    const span = shown(q.span), position = q.position ? shown(q.position) : `${span} ÷ 2`;
+    const b = `${span} − (${position})`, P = shown(q.point_load), w = shown(q.udl);
+    const pointMoment = `${P} × (${position}) × (${b}) ÷ ${span}`;
+    const pointBend = `${P} × near support distance × (span² − near support distance²)¹·⁵ ÷ (9√3 × ${E} × ${I} × ${span})`;
+    const combine = (point, uniform) => [q.point_load && point, q.udl && uniform].filter(Boolean).join(" + ");
+    const steps = [
+      ["Section’s resistance to bending", row.formulas.at(-3), inertia, r.second_moment_of_area],
+      ["Largest bending moment", "Add the moments from the point and distributed loads",
+        combine(pointMoment, `${w} × ${span}² ÷ 8`), r.max_moment],
+      ["Greatest bending deflection", "Add the deflections from both load types",
+        combine(pointBend, `5 × ${w} × ${span}⁴ ÷ (384 × ${E} × ${I})`), r.max_deflection],
+      ["Peak bending stress", row.formulas.at(-2), `${shown(r.max_moment)} × (${c}) ÷ ${I}`, r.max_stress],
+      ["Strength divided by bending stress", row.formulas.at(-1), `${shown(q.strength)} ÷ ${shown(r.max_stress)}`, r.safety_factor],
+    ];
+    return mathsSteps(steps.map(([name, formula, numbers, result]) => [name, formula, numbers, result.value, result.unit, result.label]));
+  }
+  const results = row.check === "planar_equilibrium" ? r.reactions.map(item => [`${item.support} · ${item.reaction}`, item]) :
+    Object.entries(r).filter(([, value]) => value && typeof value === "object" && "value" in value);
+  const balance = ["Horizontal forces balance", "Vertical forces balance", "Moments about the origin balance"];
+  return mathsSteps(row.formulas.map((formula, i) => [row.check === "planar_equilibrium" ? balance[i] : `Calculation ${i + 1}`, formula]), row.label) +
+    `<dl>${results.map(([key, value]) => `<dt>${escape(words(key))}</dt><dd>${escape(quantityText(value))} ${evidence(value.label)}</dd>`).join("")}</dl>`;
+}
+
+function structuralCard(row) {
+  const title = {cantilever:"Cantilever bending", fastener_joint:"Fastener joint", simply_supported_beam:"Two-support beam"};
+  return `<article class="audit-row"><div class="audit-title">${escape(title[row.check] || words(row.check))}${row.part ? ` · ${escape(partName(row.part))}` : ""}
+    ${verdict(row.pass === true ? "PASS" : row.pass === false ? "FAIL" : "UNKNOWN")} ${evidence(row.label)}</div>
+    ${maths(structuralMath(row), row.inputs)}</article>`;
+}
+
+let inspectionView = "", pinnedFit = null, hoveredFit = null;
+let raysVisible = false, accessVisible = false, bendVisible = false;
+const BEND_SCALE = 6;
+const findingNames = {collision:"Collision", clearance_low:"Clearance too small", insertion_blocked:"Insertion blocked",
+  access_blocked:"Access blocked", sight_blocked:"Sight blocked"};
+const viewNames = {summary:"Checks", fits:"Fits", optics:"Optics", geometry:"Geometry", screws:"Fasteners", physics:"Physics", coupon:"Coupon"};
+
+function stepEvidence(st) {
+  const added = expand(st.add), number = step + 1 - kitOffset;
+  const coupon = couponFor(st);
+  const geometry = findings.filter(f => !st.kit && (f.step === number || f.step == null && step === SPEC.steps.length - 1));
+  const zones = (SPEC.access || []).filter(zone => !st.kit && (findings.some(f => geometry.includes(f) && f.zone === zone.name) ||
+    step === SPEC.steps.length - 1 || zone.steps?.includes(number)));
+  const activeFits = fitRows.filter(f => f.parts?.some(id => added.includes(id)) || fitMates(f, st.mates || []).some(m =>
+    added.includes(m.part) || added.includes(m.to.split(":")[0])));
+  return {fits:activeFits, geometry, zones, coupon,
+    screws:screwRows.filter(s => added.includes(s.part)), paths:insertionPaths(st)};
+}
+function closeInspection(restoreFocus = false) {
+  inspectionView = "";
+  pinnedFit = hoveredFit = null;
+  refreshInspection(SPEC.steps[step]);
+  if (restoreFocus) auditBtn.focus();
+}
+function openInspection(view, focus = true) {
+  inspectionView = view;
+  pinnedFit = hoveredFit = null;
+  refreshInspection(SPEC.steps[step]);
+  if (focus) inspectionTabs.querySelector('[aria-pressed="true"]')?.focus();
+}
+function refreshInspection(st, reframe = true) {
+  const data = stepEvidence(st);
+  app.classList.toggle("coupon", !!data.coupon);
+  const haveSummary = reviewChecks.length || measurements.length || warnings.length;
+  const tabs = [haveSummary && "summary", data.fits.length && "fits", optics && !st.kit && "optics",
+    (data.geometry.length || data.zones.length || data.paths.length) && "geometry", data.screws.length && "screws",
+    physicsRecords.length && "physics", data.coupon && "coupon"].filter(Boolean);
+  if (inspectionView && !tabs.includes(inspectionView)) inspectionView = tabs[0] || "";
+  inspection.hidden = !inspectionView;
+  app.classList.toggle("inspect", !!inspectionView);
+  auditBtn.hidden = !tabs.length;
+  auditBtn.setAttribute("aria-expanded", !!inspectionView);
+  auditBtn.classList.toggle("on", !!inspectionView);
+  inspectionLinks.replaceChildren();
+  for (const [view, label] of [["fits", `Fits (${data.fits.length})`], ["geometry", data.geometry.length ? `Geometry (${data.geometry.length})` : "Insertion & access"], ["coupon", "Coupon measurements"]]) {
+    if (!tabs.includes(view)) continue;
+    const btn = document.createElement("button");
+    btn.className = "inspection-launch";
+    btn.dataset.view = view;
+    btn.textContent = label;
+    btn.onclick = () => openInspection(view);
+    inspectionLinks.append(btn);
+  }
+  if (inspectionView) {
+    inspectionTitle.textContent = viewNames[inspectionView];
+    inspectionTabs.innerHTML = tabs.map(view => `<button type="button" data-view="${view}" aria-pressed="${view === inspectionView}">${view === "summary" ? "Summary" : viewNames[view]}</button>`).join("");
+    inspectionTabs.onclick = e => { if (e.target.dataset.view) openInspection(e.target.dataset.view); };
+    inspectionBody.innerHTML = inspectionContent(inspectionView, data);
+    inspectionBody.scrollTop = 0;
+    wireInspection(data);
+  }
+  drawInspection(st, data);
+  fitNavigation();
+  if (reframe) resize(true);
+}
+
+auditBtn.onclick = () => {
+  if (inspectionView === "summary" || inspectionView && !inspectionTabs.querySelector('[data-view="summary"]')) closeInspection(true);
+  else openInspection("summary");
+};
+document.getElementById("inspection-close").onclick = () => closeInspection(true);
+inspection.onkeydown = e => { if (e.key === "Escape") closeInspection(true); };
+
+const gateNames = {diagram_first:"Concept diagram", spec_valid:"Guide spec", plain_language:"Plain language",
+  assembly:"Assembly geometry", models_lod:"Model detail", print_clearance:"Printed clearances",
+  parts_gated:"Parts gated", fits:"Fits", screw_engagement:"Screw engagement", optics:"Optics", physics:"Physics"};
+
+function summaryContent() {
+  return reviewChecks.map(({id, status, detail, send_to}) => {
+    const partsList = id === "parts_gated" && bomGates.length ? `<ul>${bomGates.map(row =>
+      `<li>${escape(row.part)} ${verdict(row.status)} ${row.label !== "UNKNOWN" ? evidence(row.label) : ""}${row.reason ? `<p>${escape(row.reason)}</p>` : ""}</li>`).join("")}</ul>` : "";
+    return `<details class="audit-row audit-gate" data-gate="${escape(id)}"><summary>${escape(gateNames[id] || words(id))} ${verdict(status)}</summary><p>${escape(detail)}</p>${status === "PASS" ? "" : `<p class="audit-muted">Send to ${escape(send_to)}</p>`}${partsList}</details>`;
+  }).join("") +
+    (measurements.length ? `<h3>Measurements to take</h3>${measurements.map(row => `<div class="audit-row"><div class="audit-title">${escape(row.what)} ${verdict(row.status)}</div><p>Use ${escape(row.tool)}</p><p class="audit-muted">Record as <code>${escape(row.key)}</code></p></div>`).join("")}` : "") +
+    (warnings.length ? `<details class="math"><summary>Review notes (${warnings.length})</summary><ul>${warnings.map(w => `<li>${escape(w)}</li>`).join("")}</ul></details>` : "");
+}
+const hasRayPath = ray => ray.points_mm?.length > 1;
+const pupilRay = ray => ray.branch === "display" && ray.sampling === "pupil_target";
+
+function sideRayDiagram(rays, results) {
+  const required = rays.filter(pupilRay);
+  const chief = required.find(r => r.sample === "chief" && r.field_mm?.every(v => v === 0) && r.points_mm.length === 5);
+  if (!chief) return "";
+  const eye = required.filter(r => r.eye_center_mm?.every((v, i) => v === chief.eye_center_mm[i]));
+  const byField = [...eye].sort((a, b) => a.field_mm[0] - b.field_mm[0]);
+  const fields = [chief.field_mm, byField[0]?.field_mm, byField.at(-1)?.field_mm].filter(Boolean);
+  const [display, lens, back, splitter, pupil] = chief.points_mm.map(p => new THREE.Vector3(...p));
+  const outgoing = splitter.clone().sub(back).normalize(), fold = pupil.clone().sub(splitter).normalize();
+  const transverse = fold.clone().addScaledVector(outgoing, -fold.dot(outgoing)).normalize();
+  const paths = eye.filter(r => r.points_mm.length === 5 && ["left", "chief", "right"].includes(r.sample) &&
+    fields.some(field => field.every((v, i) => v === r.field_mm[i])));
+  const xs = [28, 89, 100, 164, 244], origins = [display, lens, back, splitter, pupil];
+  const offsets = paths.map(ray => ray.points_mm.map((point, i) => {
+    const axis = i === 4 ? outgoing : transverse;
+    return new THREE.Vector3(...point).sub(origins[i]).dot(axis);
+  }));
+  const scale = 25 / Math.max(1, ...offsets.flat().map(Math.abs));
+  const axisY = 73, dimY = 112;
+  const labels = [[28, "Display"], [94, "Lens"], [164, "Splitter"], [244, "Eye"]];
+  const inputs = results.inputs || {};
+  const lengths = [[28, 94, inputs.spacing_mm?.value, "Spacing"], [94, 164, inputs.splitter_gap_mm?.value, "Lens gap"],
+    [164, 244, inputs.eye_relief_mm?.value, "Eye relief"]];
+  return `<svg class="ray-diagram" viewBox="0 0 272 145" role="img" aria-label="Unfolded ray schematic. Distances are not to scale." font-size="11" fill="currentColor">
+    ${results.image_kind === "virtual" ? '<path d="M90 19 H22 l5 -4 m-5 4 l5 4" fill="none" stroke="currentColor"/><text x="98" y="22">Toward virtual image</text>' : ""}
+    ${labels.map(([x, name]) => `<text x="${x}" y="40" text-anchor="middle">${name}</text>`).join("")}
+    <g fill="none" stroke="currentColor"><path d="M11 ${axisY} H260" stroke-dasharray="4 3" opacity=".58"/>
+    <path d="M28 45 V101 M153 84 L175 62" stroke-width="2"/>
+    <path d="M94 45 Q78 73 94 101 Q111 73 94 45 Z" fill="var(--panel)"/>
+    <path d="M232 73 Q244 61 256 73 Q244 85 232 73 Z M244 67 V79" fill="var(--panel)"/></g>
+    ${paths.map((ray, i) => `<polyline points="${offsets[i].map((dy, j) => `${xs[j]},${(axisY - scale * dy).toFixed(2)}`).join(" ")}" class="${ray === chief ? "ray-pass" : "ray-field"}"
+      fill="none" stroke="currentColor" stroke-width="${ray.sample === "chief" ? 1.35 : .85}" stroke-dasharray="${ray.sample === "chief" ? "" : "3 2"}" opacity="${ray.sample === "chief" ? 1 : .72}"/>`).join("")}
+    ${lengths.map(([a, b, value, name]) => `<path d="M${a} ${dimY - 4} v8 M${a} ${dimY} H${b} M${b} ${dimY - 4} v8" fill="none" stroke="currentColor" opacity=".68"/>
+      <text x="${(a + b) / 2}" y="126" text-anchor="middle">${name}<tspan x="${(a + b) / 2}" dy="12">${value == null ? "" : escape(mm(value))}</tspan></text>`).join("")}
+  </svg><p class="audit-muted">Unfolded view. The splitter turns the path 90°. Solid lines are chief rays through the pupil centre. Dashed lines go to its edges.</p>`;
+}
+
+const opticsNames = {efl_mm:"Effective focal length", bfl_mm:"Back focal length", radius1_mm:"Front lens radius",
+  radius2_mm:"Rear lens radius", lens_index:"Lens refractive index", center_thickness_mm:"Lens centre thickness",
+  h1_from_v1_mm:"Front principal plane", v2_minus_h2_mm:"Rear principal plane",
+  s_mm:"Display distance from the front principal plane", e_mm:"Path from the rear principal plane to the eye",
+  eye_demand_d:"Focus required at the eye", lens_demand_d:"Focus required at the lens", image_from_eye_mm:"Signed image distance from the eye",
+  eye_demand_bounds_d:"Focus range at the eye", vignetting_fraction:"Fraction of eye-targeted rays blocked", plate_shift_mm:"See-through image shift"};
+const opticsUnit = key => key.endsWith("_mm") ? "mm" : key.endsWith("_d") ? "D" : key.endsWith("_deg") ? "°" : "";
+function opticalMath(formulas, r, rays) {
+  const inputs = r.inputs || {};
+  const name = key => opticsNames[key] || words(key.replace(/_(mm|d|deg)$/, ""));
+  const v = key => inputs[key]?.value ?? r[key];
+  const x = key => n(v(key));
+  const substitutions = {
+    efl_mm: () => r.model === "thin" ? x("focal_length_mm") :
+      `n = ${x("lens_index")}, R₁ = ${x("radius1_mm")} mm, R₂ = ${x("radius2_mm")} mm, t = ${x("center_thickness_mm")} mm`,
+    s_mm: () => `${x("spacing_mm")} + (${x("lens_seat_mm")}) + (${x("h1_from_v1_mm")})`,
+    e_mm: () => `${x("splitter_gap_mm")} − (${x("lens_seat_mm")}) + (${x("v2_minus_h2_mm")}) + ${x("eye_relief_mm")}`,
+    lens_demand_d: () => `1000 × (${x("efl_mm")} − ${x("s_mm")}) ÷ (${x("s_mm")} × ${x("efl_mm")})`,
+    eye_demand_d: () => `${x("lens_demand_d")} ÷ (1 + ${x("e_mm")} × ${x("lens_demand_d")} ÷ 1000)`,
+    image_from_eye_mm: () => `1000 ÷ (${x("eye_vergence_d")})`,
+    required_rail_travel_mm: () => `${n(r.required_rail_settings_mm?.[1])} − ${n(r.required_rail_settings_mm?.[0])}`,
+  };
+  const required = rays.filter(pupilRay), failed = required.filter(ray => ray.verdict === "FAIL").length;
+  const steps = formulas.filter(f => f.name !== "rays" && !f.name.startsWith("lens_stop_")).map(f => {
+    const numbers = f.name.startsWith("vignetting_") ? `${failed} blocked ÷ ${required.length} eye-targeted samples` :
+      substitutions[f.name]?.() || f.inputs.filter(key => v(key) != null).map(key =>
+        `${name(key)} = ${mm(v(key), opticsUnit(key))}`).join(" · ");
+    return [name(f.name), f.expression, numbers, f.value, f.unit, f.label];
+  });
+  return maths(mathsSteps(steps), Object.entries(inputs).map(([key, input]) => ({...input, name:name(key), unit:opticsUnit(key)})));
+}
+function opticalContent() {
+  const {results:r = {}, rays = [], formulas = []} = optics, inputs = r.inputs || {};
+  const required = rays.filter(pupilRay);
+  const passing = required.filter(ray => ray.verdict === "PASS");
+  const missed = required.filter(ray => ray.verdict === "FAIL");
+  const clips = group => [...new Set(group.map(ray => ray.clipped_at).filter(Boolean))].map(c => escape(words(c))).join(", ");
+  const exploratory = rays.filter(ray => ray.sampling === "lens_stop" && ray.clipped_at);
+  const clearances = passing.flatMap(ray => Object.entries(ray.margins_mm || {})
+    .filter(([surface, margin]) => surface !== "pupil" && Number.isFinite(margin)).map(([, margin]) => margin));
+  const window = [inputs.acceptance_min_d?.max, inputs.acceptance_max_d?.min];
+  const travel = r.allowed_spacing_mm?.every(Number.isFinite) ? r.allowed_spacing_mm[1] - r.allowed_spacing_mm[0] : null;
+  const focus = [datum("Display to lens spacing", inputs.spacing_mm?.value),
+    datum(r.image_kind === "virtual" ? "Virtual image distance from eye" : "Image distance from eye", Number.isFinite(r.image_from_eye_mm) ? Math.abs(r.image_from_eye_mm) : r.image_from_eye_mm),
+    datum("Eye demand band", r.eye_demand_bounds_d, "D"), datum("Acceptance window", window.every(Number.isFinite) ? window : null, "D"),
+    datum("Allowed spacing", r.allowed_spacing_mm), datum("Allowed travel across that window", travel), datum("Required rail travel", r.required_rail_travel_mm)].join("");
+  return `<div class="audit-row"><div class="audit-title">${verdict(optics.verdict)} ${evidence(optics.label)}</div>${missing(optics.missing_inputs)}
+    ${r.issues?.map(i => `<p>${escape(i)}</p>`).join("") || ""}
+    ${required.length ? `<p><b>${passing.length === required.length ? `All ${required.length} rays aimed at the eye reach it` :
+      `${passing.length} of ${required.length} rays aimed at the eye reach it`}.</b>${missed.length ? ` ${missed.length} blocked${clips(missed) ? ` at ${clips(missed)}` : ""}.` : ""}
+      ${clearances.length ? `${passing.length === required.length ? "Smallest clearance" : "Smallest clearance on the passing rays"} at the lens or splitter is ${escape(mm(Math.min(...clearances)))}.` : ""}</p>` : ""}
+    ${rays.some(ray => hasRayPath(ray) && (pupilRay(ray) || ray.branch === "see_through")) ? `<p><button id="ray-toggle" aria-pressed="${raysVisible}">Show rays in 3D</button></p>` : ""}
+    ${sideRayDiagram(rays, r)}
+    ${focus ? `<dl class="math">${focus}</dl>` : ""}
+    ${opticalMath(formulas, r, rays)}
+    ${exploratory.length ? `<details class="math"><summary>Exploratory rays through the lens opening</summary><p>These rays test the lens opening. They are aimed at points on the lens, so some miss the eye by design. ${exploratory.length} stopped at ${clips(exploratory)}.</p></details>` : ""}</div>`;
+}
+
+function inspectionContent(view, data) {
+  switch (view) {
+    case "summary": return summaryContent();
+    case "fits": return data.fits.map((fit, i) => {
+      const dims = fitDimensions(fit);
+      const status = fit.verdict === "FAIL" ? "FAIL" : dims.some(d => d.play_limit == null) ? "TODO" : fit.verdict;
+      return `<article class="audit-row fit-item" data-fit="${i}">
+      <div class="audit-title">${escape(fit.feature)} ${verdict(status)} ${evidence(fit.label)}</div>
+      <p>${escape(fit.parts?.map(partName).join(" + "))}</p>
+      ${dims.map(d => clearanceBar(d, status)).join("")}${fit.error ? `<p>${escape(fit.error)}</p>` : ""}
+      ${fit.retention ? `<p><b>Retention surface</b> ${verdict(fit.retention.verdict)} ${evidence(fit.retention.label)}</p>${clearanceBar({...fit.retention, floor:fit.retention.floor_mm}, fit.retention.verdict)}${fitMath(fit.retention)}` : ""}
+      ${fitMath(fit)}<button type="button" class="fit-highlight" aria-label="Highlight mating features for ${escape(fit.feature)}" aria-pressed="false">Highlight mating features</button></article>`;
+    }).join("");
+    case "optics": return opticalContent();
+    case "geometry": return `<div class="audit-row">
+      ${data.paths.length ? '<button id="insertion-play">Play insertion path</button> ' : ""}
+      ${data.zones.length ? `<button id="access-toggle" aria-pressed="${accessVisible}">Show access volumes</button>` : ""}
+      ${accessVisible && data.zones.length ? `<p>${data.zones.map(z => escape(z.name)).join(" · ")}</p>` : ""}
+      ${data.geometry.map(f => `<article class="audit-row"><div class="audit-title">${escape(findingNames[f.code])} ${verdict(f.level === "error" ? "FAIL" : "TODO")}</div>
+        ${f.zone ? `<p>${escape(f.zone)}</p>` : ""}<p>${escape(f.message)}</p>${f.value_mm == null ? "" : `<p class="audit-muted">${escape(mm(f.value_mm))}</p>`}</article>`).join("")}</div>`;
+    case "screws": return data.screws.map(screwCard).join("");
+    case "physics": return physicsRecords.map(structuralCard).join("");
+    case "coupon": {
+      const {form} = data.coupon;
+      return `<p>${(form.instructions || []).map(escape).join(" ")}</p><ol>${form.measurements.map(m => `<li class="coupon-entry"><b>${escape(words(m.feature))} · ${escape(mm(m.nominal_mm))}</b><p>${escape(m.instruction)}</p><code>${escape(m.id)}</code></li>`).join("")}</ol>`;
+    }
+  }
+}
+
+function wireInspection(data) {
+  const st = SPEC.steps[step];
+  const ray = document.getElementById("ray-toggle"), access = document.getElementById("access-toggle");
+  if (ray) ray.onclick = () => {
+    raysVisible = !raysVisible;
+    ray.setAttribute("aria-pressed", raysVisible);
+    drawInspection(st, data);
+    resize(true, true);
+  };
+  if (access) access.onclick = () => {
+    accessVisible = !accessVisible;
+    openInspection("geometry");
+    document.getElementById("access-toggle")?.focus();
+  };
+  document.getElementById("insertion-play")?.addEventListener("click", () => playInsertion(data.paths));
+  for (const item of inspectionBody.querySelectorAll("[data-fit]")) {
+    const fit = data.fits[Number(item.dataset.fit)], button = item.querySelector(".fit-highlight");
+    item.onpointerenter = e => { if (e.pointerType !== "touch") { hoveredFit = fit; updateFitHighlight(); } };
+    item.onpointerleave = () => { hoveredFit = null; updateFitHighlight(); };
+    button.onfocus = () => { hoveredFit = fit; updateFitHighlight(); };
+    button.onblur = () => { hoveredFit = null; updateFitHighlight(); };
+    button.onclick = () => { pinnedFit = pinnedFit === fit ? null : fit; hoveredFit = null; updateFitHighlight(); };
+    item.onclick = e => { if (!e.target.closest("button, details, a")) button.click(); };
+  }
+}
+
+const auditLayer = new THREE.Group(), fitLayer = new THREE.Group();
+scene.add(auditLayer, fitLayer);
+let inspectionPoints = [], auditCallouts = [], fitUpdates = [];
+const markerColors = ["#e83b89", "#04a8bf"];
+function clearLayer(layer) {
+  for (const obj of layer.children) {
+    obj.geometry.dispose();
+    obj.material.dispose();
+  }
+  layer.clear();
+}
+function segments(layer, vectors, color, opacity = 1) {
+  if (!vectors.length) return;
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(vectors),
+    new THREE.LineBasicMaterial({color, opacity, transparent:opacity < 1, depthTest:false, toneMapped:false}));
+  lines.renderOrder = 102;
+  layer.add(lines);
+}
+function marker(layer, position, color, radius, ring = false) {
+  const geometry = ring ? new THREE.TorusGeometry(radius, radius * .15, 8, 24) : new THREE.SphereGeometry(radius, 12, 8);
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({color, depthTest:false, toneMapped:false}));
+  mesh.position.copy(position);
+  mesh.renderOrder = 103;
+  layer.add(mesh);
+  return mesh;
+}
+function activeMates() { return SPEC.steps.slice(0, step + 1).flatMap(st => st.mates || []); }
+function fitPorts(fit) {
+  const owner = parts[fit.parts?.[0]];
+  return owner && modelFor(owner.spec)?.fits?.find(f => f.feature === fit.feature)?.ports || [];
+}
+function fitMates(fit, mates) {
+  const [owner, ...others] = fit.parts || [], ports = fitPorts(fit);
+  return mates.filter(mate => {
+    if (typeof mate.to !== "string" || !mate.to.includes(":")) return false;
+    const [target, port] = mate.to.split(":");
+    const matches = (seat, other) => ports.includes(seat) || !ports.length && (seat === fit.feature || others.includes(other));
+    return target === owner && matches(port, mate.part) || mate.part === owner && matches(mate.port, target);
+  });
+}
+function updateFitHighlight() {
+  clearLayer(fitLayer);
+  fitUpdates = [];
+  const fit = hoveredFit || pinnedFit;
+  const current = stepEvidence(SPEC.steps[step]).fits;
+  for (const item of inspectionBody.querySelectorAll("[data-fit]")) {
+    const row = current[Number(item.dataset.fit)];
+    item.dataset.active = !!fit && fit === row;
+    item.querySelector(".fit-highlight").setAttribute("aria-pressed", !!pinnedFit && pinnedFit === row);
+  }
+  if (fit?.parts?.length) {
+    const [owner] = fit.parts, part = parts[owner];
+    const featurePorts = fitPorts(fit);
+    const anchors = new Set();
+    for (const mate of fitMates(fit, activeMates())) {
+      anchors.add(`${mate.part}:${mate.port}`);
+      anchors.add(mate.to);
+    }
+    if (![...anchors].some(a => a.startsWith(`${owner}:`))) for (const port of featurePorts) anchors.add(`${owner}:${port}`);
+    if (!anchors.size && part && portInfo(part, fit.feature)) anchors.add(`${owner}:${fit.feature}`);
+    const exact = new Set();
+    for (const ref of anchors) {
+      const [id, port] = ref.split(":"), p = parts[id];
+      if (!p?.obj.visible || !portInfo(p, port)) continue;
+      exact.add(id);
+      const color = markerColors[Number(id !== owner)];
+      const ring = marker(fitLayer, anchorWorld(ref), color, id === owner ? 2 : 3, true);
+      const update = () => {
+        ring.position.copy(anchorWorld(ref)).addScaledVector(portDirection(ref), .14);
+        ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), portDirection(ref));
+      };
+      update(); fitUpdates.push(update);
+    }
+    for (const id of fit.parts.filter(id => !exact.has(id))) {
+      const obj = parts[id]?.obj;
+      if (!obj?.visible) continue;
+      const box = new THREE.BoxHelper(obj, markerColors[Number(id !== owner)]);
+      box.material.depthTest = false;
+      box.material.toneMapped = false;
+      box.renderOrder = 102;
+      fitLayer.add(box);
+      fitUpdates.push(() => box.update());
+    }
+  }
+  labelsDirty = true;
+}
+function insertionPaths(st) {
+  const explicit = st.insert_dir || {};
+  const ids = new Set([...expand(st.add), ...Object.keys(explicit)]);
+  const paths = [];
+  for (const id of ids) {
+    const part = parts[id];
+    if (!part?.obj.visible || !part.spec) continue;
+    const target = st.mates?.find(m => m.part === id)?.to;
+    const raw = explicit[id] || part.spec.insert_dir;
+    let direction;
+    if (Array.isArray(raw)) direction = new THREE.Vector3(...raw);
+    else if (typeof target === "string" && target.includes(":")) {
+      const [id, name] = target.split(":"), p = parts[id];
+      const normal = p && portInfo(p, name)?.dir;
+      if (normal) {
+        const q = anim.find(a => a.obj === p.obj)?.qTo || p.obj.quaternion;
+        direction = new THREE.Vector3(...normal).applyQuaternion(q).negate();
+      }
+    }
+    if (!direction?.lengthSq()) continue;
+    const travel = st.insert_travel?.[id] ?? part.spec.insert_travel ?? SPEC.insert_travel ?? 10;
+    if (Number.isFinite(travel) && travel > 0) paths.push({obj:part.obj, offset:direction.normalize().multiplyScalar(-travel)});
+  }
+  return paths;
+}
+function playInsertion(paths) {
+  const previous = anim;
+  for (const a of previous) {
+    a.obj.position.copy(a.to);
+    a.obj.quaternion.copy(a.qTo);
+    setOpacity(a.obj, faded(a.opacity));
+  }
+  anim = paths.map(({obj, offset}) => {
+    const to = obj.position.clone(), qTo = obj.quaternion.clone();
+    return {obj, from:to.clone().add(offset), to, qFrom:qTo, qTo, t0:performance.now(), dur:1100};
+  });
+  labelsDirty = true;
+}
+function drawAccessVolume(zone) {
+  const endpoint = ref => {
+    if (Array.isArray(ref)) return new THREE.Vector3(...ref);
+    if (typeof ref !== "string") return null;
+    const [id, port] = ref.split(":"), part = parts[id];
+    if (!part || !portInfo(part, port)) return null;
+    const a = anim.find(a => a.obj === part.obj);
+    return a ? new THREE.Vector3(...portInfo(part, port).at).applyQuaternion(a.qTo).add(a.to) : anchorWorld(ref);
+  };
+  const start = endpoint(zone.start), end = endpoint(zone.end);
+  if (!start || !end || !start.distanceToSquared(end)) return;
+  const length = start.distanceTo(end);
+  if (!zone.size && !zone.radius) return;
+  const geo = zone.size ? new THREE.BoxGeometry(zone.size[0], length, zone.size[1]) :
+    new THREE.CylinderGeometry(zone.end_radius ?? zone.radius, zone.radius, length, 26);
+  const normal = end.clone().sub(start).normalize();
+  const up = new THREE.Vector3(0, 1, 0), axis = up.clone().cross(normal).normalize();
+  if (!axis.lengthSq()) axis.x = 1;
+  const spin = new THREE.Quaternion().setFromAxisAngle(up, (zone.roll || 0) * D2R);
+  const orient = new THREE.Quaternion().setFromAxisAngle(axis, up.angleTo(normal)).multiply(spin);
+  const ghost = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:"#087a9f", transparent:true, opacity:.28, depthWrite:false, side:THREE.DoubleSide}));
+  ghost.position.copy(start).lerp(end, .5);
+  ghost.quaternion.copy(orient);
+  auditLayer.add(ghost);
+  ghost.updateMatrixWorld();
+  inspectionPoints.push(...corners(new THREE.Box3().setFromObject(ghost)));
+  auditCallouts.push({at:ghost.position.toArray(), text:zone.name, color:"blue"});
+}
+function beamCases(st) {
+  const declared = structuralRecords(st).filter(row => row.check === "cantilever" && row.anchors);
+  const point = value => {
+    if (Array.isArray(value)) return new THREE.Vector3(...value);
+    const [id, port] = value.split(":"), part = parts[id];
+    return part && (portInfo(part, port) || part.spec.anchors?.[port]) ? anchorWorld(value, true) : null;
+  };
+  const cases = declared.flatMap(({anchors:a, result}) => {
+    const part = parts[a.part], start = point(a.support), tip = point(a.tip), loadAt = point(a.load.at);
+    const bend = result.tip_deflection;
+    if (!part?.obj.visible || !start || !tip || !loadAt || !Number.isFinite(bend?.max)) return [];
+    return [{part, start, tip, loadAt, dir:new THREE.Vector3(...a.load.dir).normalize(),
+      deflection:bend.max, label:bend.label, name:partName(a.part)}];
+  });
+  // Authored step chips carry the displayed deflection range on older guides.
+  for (const text of structuralChecks(st)) {
+    const match = text.match(/^(.+?) (?:bend|deflection) ([\d.]+)(?:\s*[–−-]\s*([\d.]+))? mm\s*\(([A-Z]+)\)$/i);
+    if (!match) continue;
+    const [, name, lo, hi, label] = match;
+    const hasName = value => String(value || "").toLowerCase().split(/[^a-z0-9]+/).includes(name.toLowerCase());
+    const part = expand(st.highlight).map(id => parts[id]).find(p => p &&
+      [p.spec.id, p.spec.label, modelFor(p.spec)?.label].some(hasName));
+    if (!part || declared.some(row => row.anchors.part === part.spec.id)) continue;
+    const mates = activeMates();
+    const root = mates.findLast(m => m.part === part.spec.id)?.port;
+    const support = portInfo(part, root)?.at;
+    if (!support) continue;
+    const child = mates.findLast(m => m.to?.startsWith(`${part.spec.id}:`) && parts[m.part]?.obj.visible &&
+      (st.forces || []).some(f => String(f.label || "").includes(partName(m.part)) || String(f.label || "").toLowerCase().startsWith(m.part)));
+    const load = (st.forces || []).find(f => hasName(f.label) || f.at?.startsWith?.(`${part.spec.id}:`)) ||
+      (child && st.forces.find(f => String(f.label || "").toLowerCase().startsWith(child.part)));
+    if (!load || typeof load.at !== "string" && !Array.isArray(load.at) || !Array.isArray(load.dir)) continue;
+    const tip = child ? anchorWorld(child.to) : new THREE.Vector3(...resolvePt(load.at));
+    cases.push({part, start:part.obj.localToWorld(new THREE.Vector3(...support)), tip, dir:new THREE.Vector3(...load.dir).normalize(),
+      deflection:Number(hi || lo), label, name});
+  }
+  return cases;
+}
+function drawBends(st) {
+  for (const {part, start, tip, loadAt, dir, deflection, name, label} of beamCases(st)) {
+    const axis = tip.clone().sub(start), lengthSq = axis.lengthSq();
+    if (!lengthSq) continue;
+    const displacement = t => deflection * BEND_SCALE * t * t * (3 - t) / 2;
+    const curve = [];
+    for (let i = 0; i < 24; i++) for (const t of [i / 24, (i + 1) / 24]) {
+      curve.push(start.clone().addScaledVector(axis, t).addScaledVector(dir, displacement(t)));
+    }
+    segments(auditLayer, curve, "#d23183");
+    part.obj.traverse(mesh => {
+      if (!mesh.isMesh || mesh.userData.decal) return;
+      const geo = new THREE.EdgesGeometry(mesh.geometry);
+      const vertices = geo.attributes.position;
+      for (let i = 0; i < vertices.count; i++) {
+        const p = new THREE.Vector3().fromBufferAttribute(vertices, i).applyMatrix4(mesh.matrixWorld);
+        const t = THREE.MathUtils.clamp(p.clone().sub(start).dot(axis) / lengthSq, 0, 1);
+        p.addScaledVector(dir, displacement(t));
+        vertices.setXYZ(i, p.x, p.y, p.z);
+      }
+      auditLayer.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({color:"#d23183", transparent:true,
+        opacity:.55, depthWrite:false, depthTest:false, toneMapped:false})));
+    });
+    const end = curve.at(-1);
+    inspectionPoints.push(start, end);
+    if (loadAt) marker(auditLayer, loadAt, "#d23183", .8);
+    auditCallouts.push({at:end.toArray(), text:`${name} ${mm(deflection)} ${label} · shown at ${BEND_SCALE}×`, color:"red"});
+  }
+}
+function drawInspection(st, data = stepEvidence(st)) {
+  clearLayer(auditLayer);
+  inspectionPoints = [];
+  auditCallouts = [];
+  updateFitHighlight();
+  if (st.kit) return;
+  for (const finding of data.geometry) {
+    const points = (finding.points || []).map(p => new THREE.Vector3(...p));
+    const color = finding.level === "error" ? "#e73955" : "#db6e0d";
+    points.forEach(p => marker(auditLayer, p, color, 1.25));
+    if (points.length === 2) segments(auditLayer, points, color);
+    if (points.length) {
+      inspectionPoints.push(...points);
+      auditCallouts.push({at:points[0].toArray(), text:findingNames[finding.code] || words(finding.code), color:"red"});
+    }
+  }
+  if (accessVisible && inspectionView === "geometry") data.zones.forEach(drawAccessVolume);
+  if (bendVisible) drawBends(st);
+  if (raysVisible && optics) {
+    const bundles = new Map();
+    const stops = new Map();
+    for (const ray of (optics.rays || []).filter(r => hasRayPath(r) && (pupilRay(r) || r.branch === "see_through"))) {
+      const key = ray.clipped_at ? "clipped" : ray.branch === "see_through" ? "scene" : "display";
+      const representative = ray.sample === "chief" || ray.branch === "see_through";
+      const group = `${key}:${representative}`;
+      if (!bundles.has(group)) bundles.set(group, []);
+      const points = ray.points_mm.map(p => new THREE.Vector3(...p));
+      if (ray.clipped_at && (representative || !stops.has(ray.clipped_at))) stops.set(ray.clipped_at, points.at(-1));
+      inspectionPoints.push(...points);
+      for (let i = 1; i < points.length; i++) bundles.get(group).push(points[i - 1], points[i]);
+    }
+    const colors = {display:"#0aa3a7", clipped:"#f48720", scene:"#6974f1"};
+    for (const [group, points] of bundles) {
+      const [key, representative] = group.split(":");
+      segments(auditLayer, points, colors[key], representative === "true" ? .94 : .25);
+    }
+    for (const point of stops.values()) marker(auditLayer, point, colors.clipped, .65);
+  }
+  if (data.coupon) data.coupon.form.measurements.forEach((m, i) => {
+    if (portInfo(parts[data.coupon.id], m.id)) auditCallouts.push({at:`${data.coupon.id}:${m.id}`, text:String(i + 1), color:"coupon-number"});
+  });
+  prepareCallouts(st);
 }
 let camFrom, camTo, camT0 = 0;
 document.getElementById("prev").onclick = () => go(step-1); document.getElementById("next").onclick = () => go(step+1);
@@ -981,7 +1741,7 @@ function stepFocus(st, shown, highlighted, poses) {
   return {points, normals};
 }
 function chooseView(st) {
-  const {points, normals} = focus;
+  const {normals} = focus, points = [...focus.points, ...inspectionPoints];
   const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
   const target = new THREE.Vector3(...(st.target || SPEC.target || (st.camera ? [0,0,0] : center.toArray())));
   const direction = st.camera
@@ -1079,7 +1839,7 @@ function widgetBounds(el) {
 }
 function prepareCallouts(st) {
   labels.replaceChildren();
-  callouts = [...(st.callouts || []), ...(st._forceLabels || [])].map(c => {
+  callouts = [...(st.callouts || []), ...(st._forceLabels || []), ...auditCallouts].map(c => {
     const leader = document.createElement("div"), label = document.createElement("div");
     leader.className = "leader";
     label.className = "callout " + (c.color || "");
@@ -1371,6 +2131,7 @@ function tick(now) {
   if (!labelsDirty) return;
   camera.updateMatrixWorld();
   scene.updateMatrixWorld(true);
+  for (const update of fitUpdates) update();
   updatePortUI();
   if (onKit) renderer.render(scene, kitCamera);
   else if (area) {

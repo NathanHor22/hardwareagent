@@ -2,7 +2,21 @@
 
 ## Fits and tolerances
 
-<!-- Reserved for the fits workstream. -->
+An opening has to fit the largest mating part even when the print comes out at its smallest. It also has to hold the smallest mating part without too much play when the print comes out at its largest. The minimum clearance is the smallest finished opening minus the largest part. The maximum clearance uses the largest opening and the smallest part. Both are full-dimension gaps. A centred part has half that amount on each side.
+
+`solve_fit` keeps each contributing minimum and maximum and carries its confidence label. Add material or stack thicknesses, subtract seat offsets, and give a shared error one signed contribution so it cancels where appropriate. Acceptance uses worst-case bounds. A published nominal needs actual min/max or a project measurement before it can gate a fit. The calibration coupon supplies a model for how a drawn opening prints. The measured profile describes the coupon. Its residual bounds for future prints are estimates.
+
+Save the following as `fit-args.json` and run `python scripts/hardware_agent.py call solve_fit --args-file fit-args.json` with the default printer profile.
+
+```json
+{
+  "mating": {"sheet":"knight-optical-bae2507","path":"mechanical.thickness"},
+  "kind": "slot-for-plate",
+  "play_limit": 0.8
+}
+```
+
+The sheet bounds the plate at 2.75–3.25 mm. The tool draws a 4.07035 mm slot and predicts 0.10000–1.64070 mm finished clearance. The tight end passes its 0.1 mm floor. The loose end exceeds the illustrative 0.8 mm play limit, so the result is **FAIL, ESTIMATED**. Print and measure the coupon in the same orientation and process, then rerun the calculation with the saved project profile.
 
 ## Follow the light
 

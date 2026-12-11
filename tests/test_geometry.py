@@ -39,6 +39,17 @@ class GeometryTests(unittest.TestCase):
         oversize = mesh({"t": "cyl", "r": 1.7, "h": 4}, position=(0, 1.5, 0))
         self.assertGreater(g.overlap(plate, oversize).mm, .01)
 
+    def test_chord_allowance_preserves_large_interference_after_touch(self):
+        plate = mesh(box())
+        contact = box(at=(1.995, 0, 0))
+        thin = mesh(contact)
+        self.assertIsNotNone(g.overlap(plate, thin))
+        self.assertIsNone(g.overlap(plate, thin, contact_allowance=g.CHORD_TOLERANCE))
+        deeper = mesh(contact, box(at=(0, 1.9, 0)))
+        hit = g.overlap(plate, deeper, contact_allowance=g.CHORD_TOLERANCE)
+        self.assertIsNotNone(hit)
+        self.assertGreater(hit.mm, g.CHORD_TOLERANCE)
+
     def test_triangles_include_coplanar_contact_and_edge_to_edge_distance(self):
         a = ((0, 0, 0), (4, 0, 0), (2, 2, 0))
         b = ((0, 1, 0), (4, 1, 0), (2, -1, 0))

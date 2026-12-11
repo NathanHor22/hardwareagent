@@ -75,6 +75,8 @@ Use `hardware_library_stats` for current coverage and `get_engineering_guide("li
 |---|---|
 | Build orchestration and models | `render_assembly_guide`, `review_build`, `list_part_models`, `describe_part`, `fetch_part_model`, `get_assembly_guide_example` |
 | Part gates and physics | `require_part_sheet`, `fetch_datasheet`, `render_datasheet_page`, `verify_part_citations`, `submit_part_sheet`, `infer_project_features`, `plan_physics_checks`, `physics_check`, `physics_coverage` |
+| Fit, fasteners and optics | `solve_fit`, `check_screw_engagement`, `check_display_path`, `replay_physics` |
+| Calibration and specimen measurements | `get_calibration_coupon`, `save_printer_profile`, `record_measurement`, `list_measurements` |
 | Parts and research | `search_components`, `get_component`, `compare_components`, `find_sources`, `research_component`, `hardware_library_stats` |
 | Completed devices and evidence | `search_finished_devices`, `get_device_guide`, `get_catalog_audit` |
 | Circuits | `find_connection_patterns`, `find_build_recipes`, `find_circuit_blocks`, `get_circuit_block`, `instantiate_circuit_block`, `calculate_design`, `check_logic_connection`, `check_i2c_pullups` |
@@ -85,6 +87,8 @@ Use `hardware_library_stats` for current coverage and `get_engineering_guide("li
 | Buffered camera | `start_camera_session`, `inspect_camera_session`, `buffered_camera_status`, `stop_camera_session` |
 
 `research_component` prepares queries and source candidates; the host must actually browse for fresh research. Calculation helpers test supplied inputs and assumptions, not a complete circuit. Search ranking is lexical relevance, not engineering suitability or visual identity.
+
+Use the same project ID for fit solving, the printer profile, specimen measurements and replay. `get_calibration_coupon(render=True)` writes a printable 3D guide with STL export. `save_printer_profile` takes the coupon form readings and records a MEASURED profile for that project. Raw coupon readings, dimensional records and the ledger live under the private state directory. Guides carry calculated bounds and evidence references. See the [guide spec](build-guide-spec.md) and [fit and optics maths](fit-and-optics-maths.md).
 
 ## Verification
 

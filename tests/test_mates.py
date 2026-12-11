@@ -230,6 +230,17 @@ class MateTests(unittest.TestCase):
         self.assertEqual(len(hit["point"]), 3)
         self.assertFalse(problems(mates.resolve(spec, self.models, exact=False)[1], "collision"))
 
+    def test_chord_allowance_applies_to_declared_contact_only(self):
+        self.models["base_model"]["pieces"] = [box()]
+        self.models["block"]["pieces"] = [box()]
+        spec = self.guide(mates=[mate(offset=-.005)])
+        self.assertFalse(problems(mates.resolve(spec, self.models)[1], "collision"))
+        spec["steps"][0]["mates"][0]["offset"] = -.08
+        self.assertTrue(problems(mates.resolve(spec, self.models)[1], "collision"))
+        spec["steps"][0]["mates"] = []
+        spec["parts"][1]["position"] = [0, -9.005, 0]
+        self.assertTrue(problems(mates.resolve(spec, self.models)[1], "collision"))
+
     def test_clearance_reports_world_points_and_configured_minimum(self):
         self.models["base_model"]["pieces"] = [box()]
         self.models["block"]["pieces"] = [box()]

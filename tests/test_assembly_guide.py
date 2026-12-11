@@ -35,6 +35,35 @@ class AssemblyGuideTests(unittest.TestCase):
         page, _ = assembly_guide.render_html(spec)
         self.assertNotIn('</script><b>', page)
 
+    def test_viewer_inlines_check_evidence_without_rewriting_it(self):
+        payload = assembly_guide.checks_payload(
+            fits=[{"feature": "Lens seat", "parts": ["ring"], "clearance_min": {"diameter": 0.1},
+                   "clearance_max": {"diameter": 0.4}, "verdict": "PASS", "label": "ESTIMATED", "inputs": []}],
+            optics={"verdict": "UNKNOWN", "rays": [{"points_mm": [[1, 2, 3]]}]},
+            problems=[{"code": "clearance_low", "step": 1, "part": "ring", "level": "warn",
+                       "closest_points": [[0, 0, 0], [0, 0, 0.05]], "message": "Move the ring."}],
+            measurements=[{"key": "ring:depth", "what": "Seat depth", "tool": "Depth gauge", "status": "TODO"}],
+        )
+        spec = {"title": "Check the ring", "parts": [{"id": "ring", "shape": "box"}],
+                "steps": [{"add": ["ring"]}], "checks": payload}
+        page, _ = assembly_guide.render_html(spec, layout="embed")
+        wire_spec = json.loads(re.search(r"^const SPEC = (.*);$", page, re.M)[1])
+        self.assertEqual(wire_spec["checks"], payload)
+        self.assertTrue(wire_spec["steps"][0]["kit"])
+        self.assertEqual(wire_spec["checks"]["geometry"][0]["step"], 1)
+        self.assertIn('id="auditbtn"', page)
+
+    def test_viewer_handles_missing_or_empty_check_evidence(self):
+        spec = {"title": "Concept", "parts": [{"id": "a", "shape": "box"}], "steps": [{"add": ["a"]}]}
+        for supplied in ({}, {"checks": {}}, {"checks": None}):
+            with self.subTest(supplied=supplied):
+                page, _ = assembly_guide.render_html(spec | supplied)
+                wire_spec = json.loads(re.search(r"^const SPEC = (.*);$", page, re.M)[1])
+                self.assertEqual(wire_spec["checks"], supplied.get("checks", assembly_guide.checks_payload()))
+                self.assertIn('aria-expanded="false" hidden>Checks</button>', page)
+                self.assertIn('aria-labelledby="inspection-title" hidden', page)
+                self.assertIn('= SPEC.checks || {};', page)
+
     def test_navigation_falls_back_to_a_numbered_counter_when_dots_overflow(self):
         page, _ = assembly_guide.render_html(EXAMPLE, layout="embed")
         self.assertIn('id="dots" hidden', page)
@@ -71,7 +100,8 @@ class AssemblyGuideTests(unittest.TestCase):
             guide = Path(result["path"])
             self.assertTrue(guide.is_file())
             self.assertEqual(Path(out), guide.parent)
-            self.assertEqual(32, result["parts"])
+            self.assertEqual(len(EXAMPLE["parts"]), result["parts"])
+            self.assertIn('"schema": "sunday.guide-checks/v1"', guide.read_text(encoding="utf-8"))
 
     def test_family_pose_ports_draft_and_print_controls_inline(self):
         from scripts.parts3d import build

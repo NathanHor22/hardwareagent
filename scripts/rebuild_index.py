@@ -50,7 +50,7 @@ def write_manifest():
             continue
         files.append({'path': name, 'sha256': hashlib.sha256(payload).hexdigest(), 'bytes': len(payload)})
     # The manifest omits its own digest.
-    write_json(ROOT / 'manifest.json', {'release': VERSION, 'hashing': 'repository (git index) content, LF line endings',
+    write_json(ROOT / 'manifest.json', {'release': VERSION, 'hashing': 'working tree content, LF line endings for text',
                                         'files': files})
 
 

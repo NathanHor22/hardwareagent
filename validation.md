@@ -1,5 +1,12 @@
 # Sunday verification
 
+## v0.20.0 (11 December 2026)
+
+- Catalogue validation passed for 149 components. Claude plugin validation found all three build roles and passed with the existing warning about loading the root `CLAUDE.md`.
+- The saved-image and buffered MCP smoke scripts passed on Python 3.12.12 in both `2026-07-28` and `legacy` modes. Each discovered the 77 tools declared in `release.json`. The saved-image test checked JPEG and crop evidence. The buffered test delivered three synthetic JPEGs per mode and rejected inspection after camera off.
+- The build review checks tolerance chains, screw reach and thread coverage, display focus and sampled rays, and exact assembly geometry. A default printer profile can yield a passing estimate. Measuring a coupon characterizes that printer setup. Physical fit confirmation still requires measurements of the finished print and its mating part.
+- The build briefs require dispatch on drone and wiring requests and a single guide link in chat. Live host behavior following these instruction edits is unverified. The image smoke tests used synthetic frames. Physical fit, optical performance and webcam behavior were outside these runs.
+
 ## v0.19.0 (10 December 2026)
 
 - The concept guide saves a private spec for each of the three build briefs. Parts-scout briefs include sheet categories and purposes. Physics briefs use the same feature inference as the final gate.

@@ -34,13 +34,14 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 70 and 'replay_physics' in names, names
+                assert len(names) == 77 and 'replay_physics' in names, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session','setup_camera_support',
-                        'describe_part','review_build'} <= names
+                        'describe_part','review_build','solve_fit','check_screw_engagement','get_calibration_coupon',
+                        'save_printer_profile','record_measurement','list_measurements','check_display_path'} <= names
                 stats = payload(await client.call_tool("hardware_library_stats"))
-                assert stats["version"] == "0.19.0"
+                assert stats["version"] == "0.20.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))
@@ -94,6 +95,27 @@ async def run():
                         'reason':'The smoke fixture is a solid block without wiring.'}}]}), encoding='utf-8')
                 replay = payload(await client.call_tool('replay_physics',{'checks_file':str(replay_file)}))
                 assert replay['rows'] == [{'check':'wire_drop','verdicts':[],'label':'WAIVED','error':None}], replay
+                project = args['project']
+                coupon = payload(await client.call_tool('get_calibration_coupon', {'project':project}))
+                assert coupon['recipe']['printable'] and coupon['measurement_form']['measurements'], coupon
+                readings = {row['id']:[row['nominal_mm']] for row in coupon['measurement_form']['measurements']}
+                profile = payload(await client.call_tool('save_printer_profile', {'project':project, 'measured':{
+                    'tool':'caliper','resolution_mm':.01,'layer_height_mm':.2,'nozzle_mm':.4,'readings':readings}}))
+                assert profile['label'] == 'MEASURED', profile
+                key = 'splitter:thickness'
+                measurement = {'key':key,'value_mm':3,'tool':'caliper','resolution_mm':.01,'repeats':[3.01],'date':'2026-12-11'}
+                stored = payload(await client.call_tool('record_measurement', {'measurement':measurement,'project':project}))
+                assert stored['contributor']['label'] == 'MEASURED', stored
+                measured = payload(await client.call_tool('list_measurements', {'project':project}))
+                assert measured['measurements'] == [measurement], measured
+                fit = payload(await client.call_tool('solve_fit', {'mating':{'measurement':key},'kind':'slot-for-plate',
+                                                                 'play_limit':1,'project':project}))
+                assert fit['verdict'] == 'PASS' and fit['printer_profile_label'] == 'MEASURED', fit
+                engaged = payload(await client.call_tool('check_screw_engagement', {'project':project,
+                    'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}))
+                assert engaged['reaches_far_face'], engaged
+                display = payload(await client.call_tool('check_display_path', {'project':project,'config':{}}))
+                assert display['verdict'] == 'UNKNOWN' and display['ledger']['pass'] is None, display
                 waived = payload(await client.call_tool('waive_physics_check',{'check':'fastener_joint','reason':'shelf rests on cleats, no bolts carry load'}))
                 cov = payload(await client.call_tool('physics_coverage',{'features':['holds_load']}))
                 assert 'simply_supported_beam' in cov['done'] and cov['missing'] == ['planar_equilibrium'], cov
@@ -142,6 +164,7 @@ async def run():
                 assert not paused['session']['camera_required']
                 reports.append({"mode":mode,"tools":len(names),"components":stats["components"],
                                 "checks":["tool discovery","concept and final build flow","part recipe descriptions",
+                                          "printed fit, screw engagement, coupon, project measurements and optics",
                                           "part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
     print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
 

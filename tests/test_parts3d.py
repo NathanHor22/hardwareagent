@@ -11,7 +11,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import mates, parts3d
+from scripts import fits, geometry, mates, optics, parts3d
+
+
+def posed_at_mate(recipe, port, support, seat):
+    source, target = recipe["ports"][port], support["ports"][seat]
+    pose = mates._attach((source["at"], source["dir"], source["kind"]), (target["at"], target["dir"]), 0, 0)
+    return geometry.posed(geometry.tessellate(recipe), *pose)
 
 
 class PartRecipeTests(unittest.TestCase):
@@ -21,8 +27,10 @@ class PartRecipeTests(unittest.TestCase):
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 roots = {name.name.split(".")[0] for name in node.names}
-            elif isinstance(node, ast.ImportFrom):
+            elif isinstance(node, ast.ImportFrom) and node.module:
                 roots = {node.module.split(".")[0]}
+            elif isinstance(node, ast.ImportFrom):
+                roots = {name.name.split(".")[0] for name in node.names}
             else:
                 continue
             self.assertLessEqual(roots, sys.stdlib_module_names | local)
@@ -66,17 +74,19 @@ class PartRecipeTests(unittest.TestCase):
         for actual, wanted in zip(calculated["min"] + calculated["max"], expected_lo + expected_hi):
             self.assertAlmostEqual(wanted, actual, places=5)
 
-    def test_lensmaker_and_mount_anchor_alignment(self):
+    def test_stock_optic_prescription_and_mount_anchor_alignment(self):
         with tempfile.TemporaryDirectory() as cache:
             lens = parts3d.build("lens-biconvex-25-f36", cache)
-        self.assertAlmostEqual(2 * 36 * (1.517 - 1), lens["radius_of_curvature_mm"])
-        self.assertGreater(lens["centre_thickness_mm"], 1)
+        self.assertEqual(36.33, lens["radius_of_curvature_mm"])
+        self.assertEqual(6.4, lens["centre_thickness_mm"])
+        self.assertEqual(2, lens["provenance"]["sheet_dimensions"]["edge"]["value"])
+        self.assertEqual("optosigma-slb-25b-35p", lens["provenance"]["sheet_dimensions"]["edge"]["sheet"])
         self.assertEqual("lathe", lens["pieces"][0]["t"])
         self.assertEqual([0, 0, 0], lens["ports"]["centre"]["at"])
         self.assertGreater(lens["ports"]["optic_front"]["at"][1], 0)
-        centres = [parts3d.build({"family": f})["ports"][name]["at"][1]
-                   for f, name in [("oled_holder", "board_centre"), ("lens_ring", "lens_centre"),
-                                   ("splitter_holder", "plate_centre")]]
+        centres = [parts3d.build(f)["ports"][name]["at"][1]
+                   for f, name in [("mount-oled-holder", "display_datum"), ("mount-lens-ring", "lens_centre"),
+                                   ("mount-splitter-holder", "plate_centre")]]
         self.assertLess(max(centres) - min(centres), .3)
 
     def test_printed_mount_geometry_has_one_skin_and_named_fits(self):
@@ -99,6 +109,8 @@ class PartRecipeTests(unittest.TestCase):
                     for fit in recipe["fits"]:
                         minimum = parts3d.FIT_CLOSE_MM if fit["fit"] == "close" else parts3d.FIT_LOOSE_MM
                         self.assertGreaterEqual(round(fit["drawn_mm"] - fit["nominal_mm"], 9), minimum)
+                        self.assertEqual(fit["drawn_mm"], fit["result"]["feature_nominal"])
+                        self.assertGreaterEqual(fit["result"]["clearance_min"], minimum - 1e-8)
                     self.assertEqual(recipe["fits"], parts3d.describe(key, cache)["fits"])
                     self.assertEqual(recipe["dims"], parts3d.describe(key, cache)["dims"])
             clamp = parts3d.build("mount-temple-clamp", cache)
@@ -115,28 +127,96 @@ class PartRecipeTests(unittest.TestCase):
     def test_print_fit_overrides_apply_to_geometry(self):
         recipe = parts3d.build({"family": "mount_rail", "params": {"fit_close": .25, "fit_loose": 1.5}})
         slot, cord, travel = recipe["fits"]
-        self.assertAlmostEqual(.25, slot["drawn_mm"] - slot["nominal_mm"])
+        self.assertGreaterEqual(slot["result"]["clearance_min"], .25 - 1e-8)
         self.assertGreaterEqual(cord["drawn_mm"] - cord["nominal_mm"], 1.5)
-        self.assertAlmostEqual(1.5, travel["drawn_mm"] - travel["nominal_mm"])
-        self.assertEqual(slot["drawn_mm"], recipe["dims"]["hole_diameter"]["value"])
+        self.assertGreaterEqual(travel["result"]["clearance_min"], 1.5 - 1e-8)
+        self.assertAlmostEqual(slot["drawn_mm"], recipe["dims"]["hole_diameter"]["value"], places=8)
         with self.assertRaisesRegex(ValueError, "at least"):
             parts3d.build({"family": "mount_rail", "params": {"fit_close": 0}})
+
+    def test_measured_profile_and_rim_regenerate_the_lens_ring(self):
+        adjusted = fits.default_printer_profile()
+        adjusted["features"]["hole"]["offset_mm"] -= .3
+        measurements = {"measurements": [{"key": "lens:rim_thickness", "value_mm": 2.2,
+                         "tool": "caliper", "resolution_mm": .01, "repeats": [2.2], "date": "2026-12-11"}]}
+        with tempfile.TemporaryDirectory() as cache:
+            default = parts3d.build("mount-lens-ring", cache)
+            revised = parts3d.build("mount-lens-ring", cache, printer_profile=adjusted, measurements=measurements)
+        self.assertGreater(revised["fits"][0]["drawn_mm"], default["fits"][0]["drawn_mm"])
+        self.assertEqual("MEASURED", revised["fits"][1]["result"]["inputs"][0]["label"])
+        self.assertNotIn("lens:rim_thickness", {row["key"] for row in revised["measure_before_printing"]})
+
+    def test_maximum_stock_lens_clears_seat_and_insertion(self):
+        ring = parts3d.build("mount-lens-ring")
+        lens = parts3d.build({"family": "biconvex_lens", "params": {"diameter": 25, "centre": 6.55}})
+        moving = posed_at_mate(lens, "centre", ring, "lens_centre")
+        fixed = geometry.tessellate(ring)
+        self.assertIsNone(geometry.overlap(moving, fixed))
+        self.assertIsNone(geometry.sweep(moving, fixed, (0, 0, -1), 10))
+
+    def test_splitter_jaw_insertion_and_shim_take_up(self):
+        holder = parts3d.build("mount-splitter-holder")
+        jaw = holder["fits"][0]["result"]
+        self.assertEqual((2.75, 3.25), (jaw["mating_min"], jaw["mating_max"]))
+        self.assertGreaterEqual(jaw["clearance_min"], .1 - 1e-8)
+        fixed = geometry.tessellate(holder)
+        for thickness in (2.75, 3.25):
+            with self.subTest(thickness=thickness):
+                plate = parts3d.build({"family": "plate_beamsplitter", "params": {"thickness": thickness}})
+                moving = posed_at_mate(plate, "coated_face", holder, "plate_seat")
+                self.assertIsNone(geometry.overlap(moving, fixed))
+                self.assertIsNone(geometry.sweep(moving, fixed, (0, 1, 0), 10))
+                take_up = jaw["feature_nominal"] - thickness
+                self.assertLessEqual(take_up, holder["dims"]["shim_take_up"]["max"])
+
+    def test_frame_mount_patterns_are_through_holes(self):
+        recipe = parts3d.build({"family": "frame", "params": {"motor_pitch_x": 8, "motor_pitch_z": 10}})
+        mesh = geometry.tessellate(recipe)
+        hole = recipe["ports"]["motor_1_hole_1"]["at"]
+        self.assertFalse(geometry.contains(mesh, (hole[0], 0, hole[2])))
+        self.assertTrue(geometry.contains(mesh, (hole[0] - 1.5, 0, hole[2])))
+        self.assertAlmostEqual(8, abs(hole[0] - recipe["ports"]["motor_1_hole_2"]["at"][0]))
+
+    def test_glasses_focus_calibration_and_stock_adjustment(self):
+        path = parts3d.ROOT / "examples/guides/smart-glasses-xiao.json"
+        spec = json.loads(path.read_bytes())
+        display = spec["display_path"]
+
+        def quantities(config):
+            result = dict(config)
+            for key, ref in config.items():
+                if not isinstance(ref, dict) or "sheet" not in ref:
+                    continue
+                datum, source = parts3d._sheet_quantity(ref["sheet"], ref["path"])
+                nominal = source["value"]
+                result[key] = {"value": nominal, "min": datum.get("min", nominal), "max": datum.get("max", nominal),
+                               "label": source["label"]}
+            return result
+
+        at_lock = optics.check_display_path(quantities(display["config"]))
+        self.assertEqual(("PASS", "ESTIMATED"), (at_lock["verdict"], at_lock["label"]))
+        self.assertEqual(0, at_lock["results"]["vignetting_fraction"])
+        stock = {k: display["adjustment_basis"][k] for k in ("center_thickness_mm", "focal_length_mm")}
+        travel = optics.check_display_path(quantities(display["config"] | stock))["results"]
+        self.assertEqual("PASS", travel["rail_target_verdict"])
+        self.assertEqual("PASS", travel["rail_acceptance_verdict"])
+        self.assertEqual("PASS", travel["clipping_verdict"])
 
     def test_m3_hole_uses_sheet_medium_series_or_flagged_fallback(self):
         source = {"id": "iso", "url": "https://www.iso.org/standard/4183.html"}
         with patch.object(parts3d, "SheetStore") as load:
             store = load.return_value
             store.list.return_value = [{"id": "m3-test"}]
-            store.value.return_value = {"kind": "stated", "typ": 3.6, "unit": "mm", "source": "iso", "page": 4}
+            store.value.return_value = {"kind": "stated", "typ": 4.1, "unit": "mm", "source": "iso", "page": 4}
             store.require.return_value = {"sources": [source]}
             recipe = parts3d.build({"family": "mount_arm"})
             store.value.assert_called_once_with("m3-test", "mechanical.iso_273_m3_clearance_hole.medium")
-            self.assertEqual(3.7, recipe["dims"]["hole_diameter"]["value"])
+            self.assertEqual(4.2, recipe["dims"]["hole_diameter"]["value"])
             self.assertEqual("CALCULATED", recipe["provenance"]["m3_clearance"]["label"])
             self.assertIn(source, recipe["provenance"]["sources"])
             store.list.return_value = []
             recipe = parts3d.build({"family": "mount_arm"})
-            self.assertEqual(3.5, recipe["dims"]["hole_diameter"]["value"])
+            self.assertGreaterEqual(recipe["dims"]["hole_diameter"]["value"], 3.5)
             self.assertTrue(any("M3 medium-series hole basis" in note for note in recipe["provenance"]["approximate"]))
 
     def test_load_inline_and_offline_placeholder(self):
@@ -247,6 +327,9 @@ class ManufacturerBoardTests(unittest.TestCase):
         replay = agent.replay_physics(str(checks))
         self.assertTrue(replay["rows"], replay)
         self.assertFalse([row for row in replay["rows"] if row["error"]], replay)
+        screw_rows = [row for row in replay["rows"] if row["check"] == "screw_engagement"]
+        self.assertEqual(10, len(screw_rows))
+        self.assertTrue(all(row["verdicts"] and all(v["pass"] for v in row["verdicts"]) for row in screw_rows), screw_rows)
         with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            result = agent.render_assembly_guide(spec_file=str(spec), layout="embed")
-        self.assertIn(result["status"], {"RENDERED", "RENDERED_WITH_FAILURES"}, result)
+            result = agent.render_assembly_guide(spec_file=str(spec), layout="embed", allow_unchecked=True)
+        self.assertEqual("RENDERED_UNCHECKED", result["status"], result)

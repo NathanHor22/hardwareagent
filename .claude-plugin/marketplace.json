@@ -10,7 +10,7 @@
       "name": "sunday",
       "source": "./",
       "description": "Sunday hardware engineering agent: sourced part sheets, worst-case electrical rules, circuit and GPIO planning, project memory, webcam bench sessions and visual LEGO-style teaching.",
-      "version": "0.19.0"
+      "version": "0.20.0"
     }
   ]
 }

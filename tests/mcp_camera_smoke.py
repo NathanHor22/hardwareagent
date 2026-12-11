@@ -20,6 +20,7 @@ import cv2
 
 
 async def run():
+    expected_tools = json.loads((ROOT / 'release.json').read_text(encoding='utf-8'))['mcp_tools']
     scratch = Path.cwd() / 'work' / 'hardware-agent-tests'
     scratch.mkdir(parents=True, exist_ok=True)
     reports = []
@@ -42,7 +43,8 @@ async def run():
                 env=dict(os.environ, HARDWARE_AGENT_STATE=state, HARDWARE_AGENT_CAMERA_ENABLED='0'))
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 names = {tool.name for tool in (await client.list_tools()).tools}
-                assert len(names) == 70 and 'setup_camera_support' in names, names
+                assert len(names) == expected_tools, (len(names), expected_tools)
+                assert {'setup_camera_support', 'get_bench_capture', 'crop_bench'} <= names, names
                 result = await client.call_tool('get_bench_capture', {'capture_id':fixture['capture_id']})
                 wire = result.model_dump(mode='json', by_alias=True)
                 assert not wire.get('isError'), wire
