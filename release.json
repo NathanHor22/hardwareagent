@@ -1,8 +1,8 @@
 {
-  "release": "0.18.0",
+  "release": "0.20.0",
   "research_date": "2026-12-09",
   "stats": {
-    "version": "0.18.0",
+    "version": "0.20.0",
     "display_name": "Sunday",
     "components": 149,
     "connection_patterns": 24,
@@ -155,11 +155,11 @@
       "physical_gpio_profile_entries": 77
     },
     "part_sheets": {
-      "sheets": 22,
-      "fingerprint": "6caacecf960ab15c",
+      "sheets": 39,
+      "fingerprint": "828f5b595fffc953",
       "rules": 6,
-      "values": 383,
-      "unknown_values": 4
+      "values": 668,
+      "unknown_values": 32
     },
     "validation_errors": [],
     "finished_device_guides": 10,
@@ -204,10 +204,10 @@
     "EasyEDA control"
   ],
   "voice": "Host supplies voice and vision. Legacy snapshots and spoken inspection were tested on the development Windows setup; the new buffer, sound and physical release still need a consented live test.",
-  "mcp_tools": 66,
+  "mcp_tools": 77,
   "software_verification": {
-    "unit_tests": 204,
-    "unit_test_seconds": 28.4,
+    "unit_tests": 334,
+    "unit_test_seconds": 171.785,
     "unit_test_result": "passed",
     "catalogue_validation": "passed",
     "mcp_modes": [
@@ -215,15 +215,21 @@
       "legacy"
     ],
     "mcp_smoke": "passed",
-    "mcp_camera_smoke": "passed",
-    "mcp_buffer_smoke": "passed",
+    "mcp_camera_smoke": "not_run",
+    "mcp_buffer_smoke": "not_run",
     "buffered_selected_images_per_mode": 3,
-    "physical_buffer_camera_test": "not_run_camera_off",
+    "physical_buffer_camera_test": "not_run_synthetic_fixture_only",
     "capture_cue_test": "not_run",
     "legacy_physical_snapshots_and_voice": "observed_success_on_development_windows_setup",
-    "unit_tests_skipped": 0,
-    "python": "3.12.13",
-    "plugin_validation": "passed",
-    "plugin_install_from_github": "connected"
+    "unit_tests_skipped": 3,
+    "python": "3.11.9",
+    "plugin_validation": "passed_with_warnings",
+    "plugin_install_from_github": "not_run",
+    "mcp_python": "3.12.12",
+    "buffer_integration_with_mcp": {
+      "tests": 16,
+      "seconds": 3.099,
+      "result": "passed"
+    }
   }
 }

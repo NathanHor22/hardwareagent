@@ -1,0 +1,187 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "knight-optical-bae2507",
+ "category": "plate_beamsplitter",
+ "identity": {
+  "manufacturer": "Knight Optical",
+  "part_number": "BAE2507",
+  "type": "Standard visible dielectric plate beamsplitter, 50/50"
+ },
+ "mechanical": {
+  "length": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Rectangular white float glass, sides ≤100 mm; dimensions before mounting.",
+   "unit": "mm",
+   "min": 24.7,
+   "typ": 25,
+   "max": 25.3,
+   "citation_note": "Limits expanded from 25 ±0.3 mm."
+  },
+  "width": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Rectangular white float glass, sides ≤100 mm; dimensions before mounting.",
+   "unit": "mm",
+   "min": 14.7,
+   "typ": 15,
+   "max": 15.3,
+   "citation_note": "Limits expanded from 15 ±0.3 mm."
+  },
+  "thickness": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Rectangular white float glass, sides ≤100 mm; dimensions before mounting.",
+   "unit": "mm",
+   "min": 2.75,
+   "typ": 3,
+   "max": 3.25,
+   "citation_note": "Limits expanded from 3 ±0.25 mm."
+  },
+  "chamfer": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Peripheral edges.",
+   "note": "Protective chamfer."
+  },
+  "chamfer_size": {
+   "kind": "unknown",
+   "note": "Width and angle of the protective chamfer are unspecified. Inspect if the jaw bears on it.",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "Standard range specification, Chamfer",
+   "condition": "Protective chamfer at the jaw contact edge."
+  }
+ },
+ "sources": [
+  {
+   "id": "knightweb",
+   "publisher": "Knight Optical",
+   "title": "BAE2507 product and standard range specification",
+   "revision": "Undated exact-item web specification, consulted 2026-12-11",
+   "type": "manufacturer_page",
+   "url": "https://www.knightoptical.com/stock/plate-beamsplitter-standard-range-50-50-visible-420-680nm-25x15x3mmthk-bae2507",
+   "retrieved": "2026-12-11",
+   "page_numbering": "Unpaginated HTML; section names identify the tables"
+  },
+  {
+   "id": "knight",
+   "publisher": "Knight Optical",
+   "title": "Optical Components Catalogue, Standard Range Beam-Splitters",
+   "revision": "2020 catalogue, printed pp. 136–137",
+   "type": "reference_manual",
+   "url": "https://catalogue.knightoptical.com/KO_Catalogue_2020.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "bv1",
+   "publisher": "Knight Optical",
+   "title": "Plate beamsplitter coating 50% (Visible), BV1",
+   "revision": "BV1, undated sheet, copyright 2011–2015",
+   "type": "datasheet",
+   "url": "https://knightoptical.com/wp-content/uploads/2020/02/Coating-BS-50-50-450-700nm-VIS-BV1.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "optical": {
+  "coating": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Orient S1 toward the incident beam.",
+   "note": "S1 multilayer dielectric splitter; S2 broadband antireflection coating. Physical side marking unspecified."
+  },
+  "reflectance": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Listed visible 50/50 coating on S1 at 45° incidence across 420–680 nm. Confirm the applicable coating revision for band endpoints.",
+   "unit": "%",
+   "min": 46.0,
+   "typ": 50,
+   "max": 54.0,
+   "citation_note": "Limits expanded from 50 ±4 %."
+  },
+  "transmittance": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Listed visible 50/50 coating on S1 at 45° incidence across 420–680 nm. Confirm the applicable coating revision for band endpoints.",
+   "unit": "%",
+   "min": 46.0,
+   "typ": 50,
+   "max": 54.0,
+   "citation_note": "Limits expanded from 50 ±4 %."
+  },
+  "angle_of_incidence": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Specified operating incidence of the S1 coating.",
+   "unit": "°",
+   "typ": 45
+  },
+  "clear_aperture_percent": {
+   "kind": "stated",
+   "source": "knightweb",
+   "page": "HTML",
+   "section": "More Information, BAE2507 and specification table",
+   "condition": "Maker lists 90% clear aperture without a separate centration or linear border tolerance.",
+   "unit": "%",
+   "typ": 90
+  },
+  "legacy_coating_band": {
+   "kind": "stated",
+   "source": "bv1",
+   "page": 1,
+   "section": "BV1, material / specification",
+   "condition": "Older linked BV1 coating sheet, 50/50 ±4% at 45°. Do not extend the current listed band with this range.",
+   "unit": "nm",
+   "min": 450,
+   "max": 700
+  }
+ },
+ "catalogue_reference": {
+  "nominal_thickness": {
+   "kind": "stated",
+   "source": "knight",
+   "page": 69,
+   "section": "Printed pp. 136–137, BAE2507 row",
+   "condition": "Same order code and 25 × 15 × 3 mm nominal envelope. The older catalogue gives ±0.2 mm thickness; the exact-item web table gives ±0.25 mm.",
+   "unit": "mm",
+   "typ": 3
+  }
+ },
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 2,
+   "counts": {
+    "no_pdf": 7,
+    "verified": 2
+   },
+   "pdf_sha256": {
+    "knight": "6e1f2ed05c1e03b8a6d5a41fc8118933df5ac0f951bae6a415c67c8de4f28c62",
+    "bv1": "edad04e61edfd0afd6bbd97dc36348fdfeb82501d6bd5b0d62ce97f47fc34917"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

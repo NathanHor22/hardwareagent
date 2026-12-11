@@ -1,8 +1,12 @@
 {
   "mcpServers": {
     "hardware-agent": {
-      "command": "C:/REPLACE/WITH/sunday/.venv/Scripts/python.exe",
-      "args": ["C:/REPLACE/WITH/sunday/scripts/mcp_server.py"],
+      "command": "uv",
+      "args": [
+        "run", "--no-project", "--quiet", "--python", "3.12",
+        "--with-requirements", "C:/REPLACE/WITH/sunday/requirements-mcp.txt",
+        "python", "C:/REPLACE/WITH/sunday/scripts/mcp_server.py"
+      ],
       "env": {
         "HARDWARE_AGENT_STATE": "C:/REPLACE/WITH/private-sunday-state",
         "HARDWARE_AGENT_CAMERA_ENABLED": "0"

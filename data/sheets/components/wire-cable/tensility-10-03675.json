@@ -1,0 +1,238 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "tensility-10-03675",
+ "category": "wire_cable",
+ "identity": {
+  "manufacturer": "Tensility International Corporation",
+  "part_number": "10-03675",
+  "type": "USB 3.1 Gen 1 cable assembly, USB-A male to USB-C male"
+ },
+ "mechanical": {
+  "plug_width": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Type-C end elevation and side view",
+   "condition": "Type-C end, plug 50-00477 with overmould 24-00113. Long transverse dimension.",
+   "unit": "mm",
+   "min": 11.5,
+   "typ": 12,
+   "max": 12.5,
+   "citation_note": "Limits expanded from 12 ±0.5 mm."
+  },
+  "plug_height": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Type-C end elevation and side view",
+   "condition": "Type-C end, plug 50-00477 with overmould 24-00113. Short transverse dimension.",
+   "unit": "mm",
+   "min": 6.5,
+   "typ": 7,
+   "max": 7.5,
+   "citation_note": "Limits expanded from 7 ±0.5 mm."
+  },
+  "plug_length": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Type-C end elevation and side view",
+   "condition": "Type-C end, plug 50-00477 with overmould 24-00113. Front face of mould to cable exit at end of strain relief.",
+   "unit": "mm",
+   "min": 23.5,
+   "typ": 24.5,
+   "max": 25.5,
+   "citation_note": "Limits expanded from 24.5 ±1 mm."
+  },
+  "shell_protrusion": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Type-C end elevation and side view",
+   "condition": "Type-C end, plug 50-00477 with overmould 24-00113. Shell tip to mould front face.",
+   "unit": "mm",
+   "min": 6.45,
+   "typ": 6.65,
+   "max": 6.85,
+   "citation_note": "Limits expanded from 6.65 ±0.2 mm."
+  },
+  "length": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Top dimension line",
+   "condition": "Distance between the two mould front faces, excluding the projecting shells.",
+   "unit": "mm",
+   "min": 1000.0,
+   "typ": 1000,
+   "max": 1050.0,
+   "citation_note": "Limits expanded from 1000 +50/−0 mm."
+  },
+  "outer_diameter": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Cable side view",
+   "condition": "Parenthesised reference diameter for the jacket. No finished OD tolerance.",
+   "unit": "mm",
+   "typ": 4.2
+  },
+  "bend_radius": {
+   "kind": "stated",
+   "source": "cableweb",
+   "page": "HTML",
+   "section": "Specifications",
+   "condition": "Manufacturer-listed cable bend radius; test conditions unspecified.",
+   "unit": "mm",
+   "typ": 25.2
+  }
+ },
+ "sources": [
+  {
+   "id": "cable",
+   "publisher": "Tensility International Corporation",
+   "title": "10-03675 cable assembly and wiring diagram",
+   "revision": "A, 2020-06-23",
+   "type": "datasheet",
+   "url": "https://tensility.s3-us-west-2.amazonaws.com/uploads/product_doc/document/4438/10-03675.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "cableweb",
+   "publisher": "Tensility International Corporation",
+   "title": "10-03675 product specifications",
+   "revision": "Undated maker listing, consulted 2026-12-11",
+   "type": "manufacturer_page",
+   "url": "https://www.tensility.com/products/10-03675",
+   "retrieved": "2026-12-11",
+   "page_numbering": "Unpaginated HTML"
+  },
+  {
+   "id": "src-3",
+   "title": "Copper Wire Tables, NBS Handbook 100",
+   "publisher": "US National Bureau of Standards",
+   "revision": "Handbook 100, 1966",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/HB/nbshandbook100.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "usb-if",
+   "publisher": "USB 3.0 Promoter Group / USB-IF",
+   "title": "Universal Serial Bus Type-C Cable and Connector Specification",
+   "revision": "Release 2.5, March 2026",
+   "type": "standard",
+   "url": "https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "electrical": {
+  "insulation_voltage": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Bill of materials, item 3",
+   "condition": "30-01382 wire rating inside this assembly; complete assembly electrical rating is lower.",
+   "unit": "V",
+   "max": 30
+  },
+  "assembly_voltage": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Notes",
+   "condition": "Complete 10-03675 cable assembly.",
+   "unit": "V",
+   "max": 20
+  },
+  "ampacity": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Notes",
+   "condition": "Complete 10-03675 cable assembly, maximum.",
+   "unit": "A",
+   "max": 3
+  },
+  "conductor_material": {
+   "kind": "stated",
+   "source": "cableweb",
+   "page": "HTML",
+   "section": "Specifications",
+   "condition": "Complete product, Conductor material 1.",
+   "note": "Maker material designation TS."
+  },
+  "cross_section": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 30,
+   "section": "Table 11, 26 AWG",
+   "condition": "Nominal 26 AWG-equivalent area of the VBUS conductor; cable wiring diagram p. 1 identifies red and black as 26 AWG. The data conductors are smaller.",
+   "unit": "mm²",
+   "typ": 0.128,
+   "evidence": [
+    {
+     "source": "cable",
+     "page": 1,
+     "section": "Wiring diagram, VBUS and GND"
+    }
+   ]
+  }
+ },
+ "thermal": {
+  "max_temperature": {
+   "kind": "stated",
+   "source": "cable",
+   "page": 1,
+   "section": "Bill of materials, item 3",
+   "condition": "30-01382 wire temperature rating, no assembly temperature qualification stated here.",
+   "unit": "°C",
+   "max": 60
+  }
+ },
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 13,
+   "counts": {
+    "explained": 7,
+    "verified": 6,
+    "no_pdf": 1
+   },
+   "pdf_sha256": {
+    "cable": "8b9af2342862212ffd7ab198a35542df407a05a20ddeb3a2ebac1943199ab8c8",
+    "src-3": "3128aaa9fac5688c4e2c4ea9e1b0bb9e20aead7c71039772790859c7fa571af0",
+    "usb-if": "6636cd61387a2f78b0fa96c8ea86ccc0f39ec59f98821cdb57b206d31445a328"
+   },
+   "tool": "scripts/citations.py"
+  }
+ },
+ "standard_reference": {
+  "overmould_width": {
+   "kind": "stated",
+   "source": "usb-if",
+   "page": 54,
+   "section": "Fig. 3-3, section A–A",
+   "condition": "USB-IF full-featured plug maximum. Fig. 3-12 on p. 66 repeats this for USB 2.0. For this particular cable also allow the maker envelope.",
+   "unit": "mm",
+   "max": 12.85,
+   "citation_note": "Drawing label 12.85 MAX in section A–A."
+  },
+  "overmould_height": {
+   "kind": "stated",
+   "source": "usb-if",
+   "page": 54,
+   "section": "Fig. 3-3, section C–C",
+   "condition": "USB-IF full-featured plug maximum. Fig. 3-12 on p. 66 repeats this for USB 2.0. For this particular cable also allow the maker envelope.",
+   "unit": "mm",
+   "max": 7.0,
+   "citation_note": "Drawing label 7.0 MAX in section C–C."
+  }
+ }
+}

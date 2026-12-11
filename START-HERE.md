@@ -1,4 +1,4 @@
-# Sunday v0.11
+# Start with Sunday
 
 Sunday is a reusable hardware engineering agent toolkit. Your chat host supplies its model, web research, image understanding and spoken conversation. The package supplies sourced retrieval, calculations, project memory and optional local camera tools. It does not train a new model or require a separate model API key for this native MCP path.
 
@@ -8,16 +8,19 @@ Invoke `$hardware-agent` where the skill is installed, or connect its local MCP 
 
 Describe the goal, available parts and constraints in ordinary language. Useful requests include:
 
+- “How do I build smart glasses?”
 - “Design a Pico-controlled 12 V solenoid. Count every added part, explain each role, assign actual header pins and give a bring-up procedure.”
 - “Compare a larger MCU, GPIO expanders and PWM boards for twelve inputs and eight timed outputs.”
 - “Identify this finished device, explain its existing functions and show the exact-model first-use path before changing its firmware.”
 - “Compare Chinese alternatives for the missing parts and keep source limitations visible.”
 
-A concrete design should include requirements and assumptions, functional blocks, a counted BOM, named connections, calculations, firmware behavior, mechanical integration and expected measurements. Purchased assemblies and parts to add are counted separately. Conditional support parts remain visible until resolved.
+For a build or wiring request, the first result is a draft WebGL guide. It opens inline where supported or in your browser. The orchestrator dispatches all three roles and reviews their work. Chat gets one link. Open the guide for progress, questions and the parts to gather. Each step shows the physical action, printed pin or connector, and orientation.
 
 ## Coverage and evidence
 
-The v0.14 seed contains **149 component/family/module/board records**, **10 finished-device guides**, **24 conditional connection patterns**, **12 build architectures**, **14 circuit blocks**, **3 exact GPIO profiles**, **12 engineering checklists** and **7 scoped calculation helpers**, plus **sourced part sheets** with a worst-case rule engine (6 rules), a transistor-switch designer and a power-sequence planner. Build answers lead with an interactive, wordless **3D step-by-step assembly guide** (`render_assembly_guide`). Guides teach the physics too: equilibrium, beam bending and gyroscopic and bearing loads, drawn as force arrows (`analyze_multirotor`, `beam_bending`, `gyroscopic_bearing_check`). An **accuracy gate** (`require_part_sheet` / `submit_part_sheet`) blocks numbers for any part without a complete, manufacturer-sourced sheet, and tells the AI exactly what to fetch. For **any** physical project, `plan_physics_checks` picks the required checks from what the project does, and `physics_check` runs them (equilibrium, beams, buckling, torsion, bolts, motor sizing, rotational dynamics, bearings, wiring, battery). The gate covers 31 part types, and the verified library holds **22 manufacturer-sourced part sheets** (MOSFETs, diodes, regulators, motor drivers, sensors, boards, ESP32 modules, filaments, pine, a NEMA 17 stepper), every number checked against its official PDF page. A **physics gate** then works out what the build does from its 3D spec and parts list (`infer_project_features`), logs every check per project (`physics_coverage`, `waive_physics_check`), and refuses to render the guide until every required check has run. Every cited datasheet number is **checked by code against its PDF page** (`fetch_datasheet`, `render_datasheet_page`, `verify_part_citations`), and every check, rule and concept has a **why-card** with a plain reason and an everyday metaphor (`explain_why`), shown in the guide's Why? panel. The MCP server exposes **64 tools**. Install everything as the `sunday` plugin. Run `stats` for current coverage.
+Sunday 0.20.0 exposes 77 MCP tools. `require_part_sheet` gates exact BOM parts. If a dimension has no production tolerances, the guide identifies the surfaces to measure with calipers. Sunday saves your readings to the project with `record_measurement`. `infer_project_features` and `plan_physics_checks` identify the checks to log. The concept stays available while `review_build` reports missing evidence.
+
+For a printed fit, print the calibration coupon using the intended settings, measure it and save the printer profile. The solver checks the tightest clearance and maximum play. Review also checks screw engagement, modeled assembly paths and sight lines, and focus and sampled rays for a display path. Confirm a physical fit by measuring the finished print against its mating part.
 
 Finished-device guides distinguish Cardputer original, v1.1 and ADV, alongside other documented boards and complete devices. They separate product/SKU, hardware revision, installed firmware, existing-app observation, programming and accessory compatibility. A finished-device record does not automatically add a GPIO allocation profile.
 
@@ -31,6 +34,9 @@ Use `search_finished_devices`, `get_device_guide`, the [catalogue index](referen
 
 | Guide | Purpose |
 |---|---|
+| [Guide spec](references/build-guide-spec.md) | Named ports, mates, wiring and step fields |
+| [Fit and optics maths](references/fit-and-optics-maths.md) | Tolerance chains, coupon calibration, focus bounds and sampled rays |
+| [Design dossier](references/design-dossier.md) | Counted BOM, verified connections and test evidence |
 | [Project engineering](references/project-engineering.md) | Architecture, counted dossiers and bring-up |
 | [Discrete circuits](references/discrete-circuit-design.md) | Support networks, transistor selection and external device counts |
 | [GPIO and expansion](references/gpio-and-expansion.md) | Exact profiles, peripheral limits and expansion choices |
@@ -51,7 +57,9 @@ python scripts/hardware_agent.py search "Cardputer"
 python scripts/hardware_agent.py component m5stack-cardputer-k132
 ```
 
-For native MCP, create a Python virtual environment and install `requirements-mcp.txt`; add `requirements-camera.txt` for webcam/image operations. Use portable configuration examples with your own absolute paths and a private state directory outside the repository. See [runtime.md](references/runtime.md). The stdio server is not a website or remote webcam URL. Host tool approvals remain separate from camera consent.
+For a plugin install, follow the [README](README.md). For a manual MCP setup, use Python 3.11 in a virtual environment and install `requirements-mcp.txt`. Its direct requirements are `mcp`, `pypdf` and `pypdfium2`. The browser draws the parts without a CAD installation.
+
+Connect the local stdio server using absolute paths and a private state directory outside the repository. If you need a camera, make uv available and call `setup_camera_support()` through the host. It installs optional camera support into the private state directory. Camera consent still starts off. [Runtime setup](references/runtime.md)
 
 ## Speak at the bench
 

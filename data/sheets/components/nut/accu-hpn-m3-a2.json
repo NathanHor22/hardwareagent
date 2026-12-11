@@ -1,0 +1,91 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "accu-hpn-m3-a2",
+ "category": "nut",
+ "identity": {
+  "manufacturer": "Accu",
+  "part_number": "HPN-M3-A2",
+  "type": "M3 DIN 934 A2 stainless steel hex nut, natural finish"
+ },
+ "mechanical": {
+  "width_across_flats": {
+   "kind": "stated",
+   "source": "nut3",
+   "page": 1,
+   "section": "Technical Data Sheet, HPN-M3-A2",
+   "condition": "DIN 934, natural finish. Drive Size, opposite flats.",
+   "unit": "mm",
+   "min": 5.32,
+   "typ": 5.5,
+   "max": 5.5,
+   "citation_note": "Limits expanded from 5.5 +0/−0.18 mm."
+  },
+  "thickness": {
+   "kind": "stated",
+   "source": "nut3",
+   "page": 1,
+   "section": "Technical Data Sheet, HPN-M3-A2",
+   "condition": "DIN 934, natural finish. Nut Length, axial.",
+   "unit": "mm",
+   "min": 2.15,
+   "typ": 2.4,
+   "max": 2.4,
+   "citation_note": "Limits expanded from 2.4 +0/−0.25 mm."
+  },
+  "thread": {
+   "kind": "stated",
+   "source": "nut3",
+   "page": 1,
+   "section": "Technical Data Sheet, HPN-M3-A2",
+   "condition": "Nominal internal thread diameter.",
+   "unit": "mm",
+   "typ": 3
+  },
+  "thread_pitch": {
+   "kind": "stated",
+   "source": "nut3",
+   "page": 1,
+   "section": "Technical Data Sheet, HPN-M3-A2",
+   "condition": "Coarse pitch.",
+   "unit": "mm",
+   "typ": 0.5
+  },
+  "across_corners": {
+   "kind": "unknown",
+   "note": "No finished corner-to-corner maximum given on the SKU sheet. Use a trial nut to check insertion and tool sweep.",
+   "source": "nut3",
+   "page": 1,
+   "section": "Technical Data Sheet, drive size and nut length",
+   "condition": "Finished nut including corners and edge finish."
+  }
+ },
+ "sources": [
+  {
+   "id": "nut3",
+   "publisher": "Accu Limited",
+   "title": "Technical Data Sheet, HPN-M3-A2",
+   "revision": "Undated exact-SKU PDF, retrieved 2026-12-11",
+   "type": "datasheet",
+   "url": "https://www.accu.co.uk/api/product-datasheet?id=7888",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 4,
+   "counts": {
+    "explained": 2,
+    "verified": 2
+   },
+   "pdf_sha256": {
+    "nut3": "a70a88c2c026bdbe793f6f65b41f0bae45516e34790374d5ad012d18b2025e69"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

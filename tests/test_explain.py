@@ -54,7 +54,8 @@ class ExplainTests(unittest.TestCase):
         spec = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
         filled, missing = self.ex.fill_steps(spec)
         self.assertEqual([], missing)
-        self.assertIn('diving board', filled['steps'][13]['why']['metaphor'])
+        step = next(step for step in filled['steps'] if step.get('why_topic') == 'cantilever')
+        self.assertIn('diving board', step['why']['metaphor'])
         spec['steps'][0]['why_topic'] = 'quantum gravity'
         self.assertEqual(1, self.ex.fill_steps(spec)[1][0]['step'])
 

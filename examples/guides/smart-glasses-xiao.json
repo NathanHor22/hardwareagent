@@ -1,5 +1,5 @@
 {
- "title": "Smart glasses (XIAO ESP32-S3 + Adafruit OLED)",
+ "title": "Build the Sunday smart glasses mount",
  "project": "smart-glasses-xiao",
  "floor": -1,
  "forceScale": 40,
@@ -12,495 +12,622 @@
   {
    "id": "xiao",
    "label": "Seeed XIAO ESP32-S3",
+   "qty": 1,
    "shape": "model",
    "model": "xiao-esp32s3",
    "position": [
-    0,
-    0,
-    40
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 1
+    144,
+    32,
+    -70
+   ]
+  },
+  {
+   "id": "row-a",
+   "label": "Würth 61300711121 seven-pin header",
+   "qty": 1,
+   "shape": "model",
+   "model": "wuerth-61300711121"
+  },
+  {
+   "id": "row-b",
+   "label": "Würth 61300711121 seven-pin header",
+   "qty": 1,
+   "shape": "model",
+   "model": "wuerth-61300711121"
   },
   {
    "id": "oled",
-   "label": "Adafruit 0.96\" OLED (ID 326)",
+   "label": "Adafruit 326 rev 040 with supplied eight-pin strip",
+   "qty": 1,
    "shape": "model",
    "model": "adafruit-326",
    "position": [
-    0,
+    45,
     10.5,
     -20
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 1
-  },
-  {
-   "id": "headers",
-   "label": "Header pins for the XIAO",
-   "qty": 2,
-   "shape": "box",
-   "size": [
-    18,
-    6,
-    2.5
-   ],
-   "position": [
-    -45,
-    3,
-    40
-   ],
-   "color": "#c9a227"
+   ]
   },
   {
    "id": "jumpers",
-   "label": "Female-female jumper wires",
+   "label": "Schmartboard 920-0112-50 female jumper",
    "qty": 4,
-   "shape": "box",
-   "size": [
-    3,
-    2,
-    60
-   ],
+   "shape": "model",
    "position": [
-    45,
+    -60,
     1,
-    0
+    -10
    ],
-   "color": "#8c959f"
+   "model": "schmartboard-920-0112-50"
   },
   {
    "id": "usb",
-   "label": "USB-C data cable",
-   "shape": "cylinder",
-   "size": [
-    3,
-    50,
-    3
-   ],
-   "position": [
-    -40,
-    2,
-    40
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "color": "#30363d",
-   "qty": 1
+   "label": "Tensility 10-03675 USB-A to USB-C data cable",
+   "qty": 1,
+   "shape": "model",
+   "model": "tensility-10-03675"
   },
   {
    "id": "rail",
-   "label": "Printed rail (Sunday mount v0)",
+   "label": "Slotted rail (Sunday mount v1)",
+   "qty": 1,
    "shape": "model",
    "model": "mount-rail",
    "position": [
     0,
-    -0.4,
-    -120
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 1
+    1.5,
+    -60
+   ]
   },
   {
-   "id": "oled-holder",
-   "label": "Printed OLED holder (Sunday mount v0)",
+   "id": "screen-holder",
+   "label": "Screen holder (Sunday mount v1)",
+   "qty": 1,
    "shape": "model",
-   "model": "mount-oled-holder",
-   "position": [
-    20,
-    2.1,
-    -120
-   ],
-   "rotation": [
-    0,
-    90,
-    0
-   ],
-   "qty": 1
-  },
-  {
-   "id": "oled-b",
-   "label": "Adafruit 0.96\" OLED (ID 326)",
-   "shape": "model",
-   "model": "adafruit-326",
-   "position": [
-    21.5,
-    21.98,
-    -120
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "qty": 0
+   "model": "mount-oled-holder"
   },
   {
    "id": "lens-ring",
-   "label": "Printed lens ring (Sunday mount v0)",
+   "label": "Lens ring (Sunday mount v1)",
+   "qty": 1,
    "shape": "model",
-   "model": "mount-lens-ring",
-   "position": [
-    -16,
-    2.1,
-    -120
-   ],
-   "rotation": [
-    0,
-    90,
-    0
-   ],
-   "qty": 1
+   "model": "mount-lens-ring"
   },
   {
-   "id": "lens",
-   "label": "Biconvex lens 25 mm, f ≈ 36 mm",
+   "id": "plate-holder",
+   "label": "Angled plate holder (Sunday mount v1)",
+   "qty": 1,
    "shape": "model",
-   "model": "lens-biconvex-25-f36",
-   "position": [
-    -16,
-    22.1,
-    -120
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "qty": 1
-  },
-  {
-   "id": "splitter-holder",
-   "label": "Printed beam-splitter holder (Sunday mount v0)",
-   "shape": "model",
-   "model": "mount-splitter-holder",
-   "position": [
-    -30,
-    2.1,
-    -120
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 1
-  },
-  {
-   "id": "splitter",
-   "label": "Beam splitter 25 × 15 × 3 mm, 50:50",
-   "shape": "model",
-   "model": "beamsplitter-25x15x3",
-   "position": [
-    -30,
-    22.0,
-    -120
-   ],
-   "rotation": [
-    0,
-    45,
-    0
-   ],
-   "qty": 1
-  },
-  {
-   "id": "eye-b",
-   "label": "Your eye",
-   "qty": 0,
-   "shape": "sphere",
-   "size": [
-    7,
-    7,
-    7
-   ],
-   "position": [
-    -30,
-    22,
-    -85
-   ],
-   "color": "#f3f4f6"
-  },
-  {
-   "id": "screws",
-   "label": "M3 screws (6 and 10 mm) + washers",
-   "qty": 6,
-   "shape": "screw",
-   "size": [
-    2.8,
-    10,
-    2.8
-   ],
-   "position": [
-    70,
-    5,
-    -60
-   ],
-   "color": "#9aa0a6"
+   "model": "mount-splitter-holder"
   },
   {
    "id": "clamp",
-   "label": "Printed temple clamp (Sunday mount v0)",
+   "label": "Glasses arm clamp (Sunday mount v1)",
+   "qty": 1,
    "shape": "model",
    "model": "mount-temple-clamp",
    "position": [
-    -70,
-    4,
-    -60
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 1
+    65.5,
+    6.95,
+    10
+   ]
   },
   {
-   "id": "tether",
-   "label": "Retention tether",
-   "shape": "box",
-   "size": [
-    2,
-    2,
-    70
-   ],
-   "position": [
-    75,
-    1,
-    10
-   ],
-   "color": "#e6edf3",
-   "qty": 1
+   "id": "arm",
+   "label": "Printed link between clamp and rail (Sunday mount v1)",
+   "qty": 1,
+   "shape": "model",
+   "model": "mount-link"
+  },
+  {
+   "id": "lens",
+   "label": "OptoSigma SLB-25B-35P biconvex lens",
+   "qty": 1,
+   "shape": "model",
+   "model": "lens-biconvex-25-f36"
+  },
+  {
+   "id": "splitter",
+   "label": "Knight Optical BAE2507 plate splitter",
+   "qty": 1,
+   "shape": "model",
+   "model": "beamsplitter-25x15x3"
   },
   {
    "id": "glasses",
    "label": "Your glasses",
+   "qty": 1,
    "shape": "model",
-   "model": "glasses-generic",
    "position": [
     0,
     20,
-    130
+    40
    ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 1
+   "family": "glasses",
+   "params": {
+    "eye_y": 0.02763819095477,
+    "eye_z": 30,
+    "clamp_z": 60
+   }
   },
   {
-   "id": "m-rail",
-   "label": "Printed rail (Sunday mount v0)",
+   "id": "eye",
+   "label": "Right eye position",
+   "qty": 0,
    "shape": "model",
-   "model": "mount-rail",
+   "model": "sight-marker"
+  },
+  {
+   "id": "tether",
+   "label": "Sterling AN20040001 2 mm accessory cord",
+   "qty": 1,
+   "shape": "model",
+   "model": "retention-cord",
+   "position": [
+    125,
+    0,
+    100
+   ]
+  },
+  {
+   "id": "screen-screws",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    55,
+    -1,
+    -60
+   ],
+   "model": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacers",
+   "label": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "shape": "model",
    "position": [
     65,
-    -0.4,
-    118
+    -1,
+    -60
    ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 0
+   "model": "wuerth-960020010"
   },
   {
-   "id": "m-holder",
-   "label": "Printed OLED holder (Sunday mount v0)",
-   "shape": "model",
-   "model": "mount-oled-holder",
-   "position": [
-    85,
-    2.1,
-    118
-   ],
-   "rotation": [
-    0,
-    90,
-    0
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-oled",
-   "label": "Adafruit 0.96\" OLED (ID 326)",
-   "shape": "model",
-   "model": "adafruit-326",
-   "position": [
-    86.5,
-    21.98,
-    118
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-ring",
-   "label": "Printed lens ring (Sunday mount v0)",
-   "shape": "model",
-   "model": "mount-lens-ring",
-   "position": [
-    49,
-    2.1,
-    118
-   ],
-   "rotation": [
-    0,
-    90,
-    0
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-lens",
-   "label": "Biconvex lens 25 mm, f ≈ 36 mm",
-   "shape": "model",
-   "model": "lens-biconvex-25-f36",
-   "position": [
-    49,
-    22.1,
-    118
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-sholder",
-   "label": "Printed beam-splitter holder (Sunday mount v0)",
-   "shape": "model",
-   "model": "mount-splitter-holder",
-   "position": [
-    35,
-    2.1,
-    118
-   ],
-   "rotation": [
-    0,
-    0,
-    0
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-splitter",
-   "label": "Beam splitter 25 × 15 × 3 mm, 50:50",
-   "shape": "model",
-   "model": "beamsplitter-25x15x3",
-   "position": [
-    35,
-    22.0,
-    118
-   ],
-   "rotation": [
-    0,
-    45,
-    0
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-clamp",
-   "label": "Printed temple clamp (Sunday mount v0)",
-   "shape": "model",
-   "model": "mount-temple-clamp",
-   "position": [
-    65.5,
-    30,
-    140
-   ],
-   "rotation": [
-    0,
-    0,
-    180
-   ],
-   "qty": 0
-  },
-  {
-   "id": "m-arm",
-   "label": "Printed arm (Sunday mount v0)",
+   "id": "screen-nuts",
+   "label": "Accu HPN-M2-A2 nut",
    "qty": 1,
-   "shape": "box",
-   "size": [
-    8,
-    4,
-    26.1
-   ],
+   "shape": "model",
    "position": [
-    65.5,
-    11.55,
-    131
+    75,
+    -1,
+    -60
    ],
-   "rotation": [
-    -46.4,
-    0,
-    0
-   ],
-   "color": "#e5534b"
+   "model": "accu-hpn-m2-a2"
   },
   {
-   "id": "m-eye",
-   "label": "Your eye",
-   "qty": 0,
-   "shape": "sphere",
-   "size": [
-    7,
-    7,
-    7
-   ],
+   "id": "rail-screen-screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "model": "unbrako-400509"
+  },
+  {
+   "id": "rail-screen-washer",
+   "label": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "rail-screen-nut",
+   "label": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "rail-lens-screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "model": "unbrako-400509"
+  },
+  {
+   "id": "rail-lens-washer",
+   "label": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "rail-lens-nut",
+   "label": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "rail-plate-screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "model": "unbrako-400509"
+  },
+  {
+   "id": "rail-plate-washer",
+   "label": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "rail-plate-nut",
+   "label": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "link-rail-screw",
+   "label": "Unbrako 120870 M3 × 12 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "model": "unbrako-120870"
+  },
+  {
+   "id": "link-rail-washer",
+   "label": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "link-rail-nut",
+   "label": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "clamp-nut",
+   "label": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "clamp-washer",
+   "label": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "shape": "model",
+   "model": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "clamp-screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "model": "unbrako-400509"
+  },
+  {
+   "id": "spare-m3-screw",
+   "label": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "shape": "model",
    "position": [
-    35,
-    20,
-    148
+    -80,
+    -1,
+    -100
    ],
-   "color": "#f3f4f6"
+   "model": "unbrako-400509"
+  },
+  {
+   "id": "spare-m3-washer",
+   "label": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    -90,
+    -1,
+    -100
+   ],
+   "model": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "spare-m3-nut",
+   "label": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    -70,
+    -1,
+    -100
+   ],
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "screen-screw-2",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    55,
+    -1,
+    -60
+   ],
+   "model": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacer-2",
+   "label": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    65,
+    -1,
+    -60
+   ],
+   "model": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nut-2",
+   "label": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    75,
+    -1,
+    -60
+   ],
+   "model": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "screen-screw-3",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    55,
+    -1,
+    -60
+   ],
+   "model": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacer-3",
+   "label": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    65,
+    -1,
+    -60
+   ],
+   "model": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nut-3",
+   "label": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    75,
+    -1,
+    -60
+   ],
+   "model": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "screen-screw-4",
+   "label": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    55,
+    -1,
+    -60
+   ],
+   "model": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacer-4",
+   "label": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    65,
+    -1,
+    -60
+   ],
+   "model": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nut-4",
+   "label": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "shape": "model",
+   "position": [
+    75,
+    -1,
+    -60
+   ],
+   "model": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "lens-cap",
+   "label": "Two-screw lens rim cap",
+   "shape": "model",
+   "model": "mount-lens-cap"
+  },
+  {
+   "id": "plate-gate",
+   "label": "Splitter end gate",
+   "shape": "model",
+   "model": "screwless-plate-gate"
+  },
+  {
+   "id": "xiao-pocket",
+   "label": "Vented XIAO cradle",
+   "shape": "model",
+   "model": "mount-xiao-pocket",
+   "position": [
+    144,
+    32,
+    -70
+   ]
+  },
+  {
+   "id": "xiao-left",
+   "label": "XIAO left edge tab",
+   "shape": "model",
+   "model": "mount-xiao-left"
+  },
+  {
+   "id": "xiao-right",
+   "label": "XIAO right edge tab",
+   "shape": "model",
+   "model": "mount-xiao-right"
+  },
+  {
+   "id": "lens-cap-screw-1",
+   "label": "M3 × 12 lens cap screw",
+   "shape": "model",
+   "model": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-1",
+   "label": "M3 lens cap nut",
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "lens-cap-screw-2",
+   "label": "M3 × 12 lens cap screw",
+   "shape": "model",
+   "model": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-2",
+   "label": "M3 lens cap nut",
+   "shape": "model",
+   "model": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "coupon",
+   "model": "screwless-coupon",
+   "shape": "model",
+   "label": "Locking joint proof coupon",
+   "position": [
+    0,
+    2,
+    0
+   ]
   }
  ],
  "steps": [
   {
-   "title": "Solder the header pins",
+   "title": "Print and measure the calibration piece",
+   "do": [
+    "Print the Sunday calibration coupon in the same material and settings as the mount.",
+    "Measure the marked holes, slots and bars after cooling. Enter the repeated readings in the project printer profile.",
+    "Print the locking joint coupon and try the splitter and cradle tabs. Check each hook returns after release."
+   ],
+   "add": [
+    "coupon"
+   ]
+  },
+  {
+   "title": "Measure these parts",
+   "do": [
+    "Use padded calipers at each end and the middle of the temple. Record glasses:temple_width and glasses:temple_height.",
+    "Gauge the screen holes, flex and lit centre and height at the fixing axes. Record the OLED readings in the project measurements.",
+    "Measure lens:rim_thickness and lens:rim_bearing_height at the lip before printing.",
+    "Lay out the rail feet at full size. Mark the focus travel and measure across the outer edges of the end screws at their farthest positions.",
+    "Open Checks for the complete list of measurements, instruments and record keys."
+   ],
+   "remove": [
+    "coupon"
+   ]
+  },
+  {
+   "title": "Measure the cable and find the eye position",
+   "do": [
+    "Gauge the sealed cord and measure each seated wire housing. Enter the tether and jumper measurements.",
+    "Use an empty frame and a scaled photo to locate your pupil. Confirm the plate-to-pupil distance before mounting the optic.",
+    "Check both header strips in the delivered board before soldering."
+   ]
+  },
+  {
+   "title": "Solder the two pin strips to the XIAO",
    "add": [
     "xiao",
-    "oled",
-    "headers"
+    "row-a",
+    "row-b"
    ],
    "camera": [
-    80,
+    100,
     90,
-    100
+    80
    ],
    "target": [
-    0,
-    5,
-    10
+    65,
+    3,
+    -20
+   ],
+   "mates": [
+    {
+     "part": "row-a",
+     "port": "seat",
+     "to": "xiao:D3@back"
+    },
+    {
+     "part": "row-b",
+     "port": "seat",
+     "to": "xiao:D10@back"
+    }
    ],
    "do": [
-    "XIAO: push the short pin ends up through the board from underneath; solder on the top (shield) side.",
-    "Screen: its pins already come out of the back, next to the white connectors. Solder them on the glass side.",
-    "One quick touch per pin; no blobs joining pins."
+    "With USB unplugged, trial-fit both strips from the flat back of the board.",
+    "Seat the plastic bars flat and leave the long pins facing up. Solder the short ends on the shield side.",
+    "Inspect the joints for bridges before connecting power."
+   ],
+   "arrows": [
+    {
+     "at": "row-a:pin_4",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "text": "Long ends above the shield"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Both rows stand straight with gaps between joints"
+    }
+   ],
+   "more": "The XIAO pin names are on its reverse. The middle holes of the two rows locate the strips in the drawing."
+  },
+  {
+   "title": "Solder the screen’s pin strip",
+   "add": [
+    "oled"
+   ],
+   "camera": [
+    100,
+    90,
+    80
+   ],
+   "target": [
+    65,
+    3,
+    -20
+   ],
+   "do": [
+    "Find the row of holes beside **VIN** on the glass side. Feed the short ends of the supplied strip through from the back, beside the white sockets.",
+    "Hold the black bar flat against the back. Solder the short ends on the glass side. If the strip arrived soldered, inspect those joints."
    ],
    "arrows": [
     {
@@ -510,20 +637,16 @@
       1,
       0
      ],
-     "len": 16,
-     "text": "Glass side up"
-    },
-    {
-     "at": "xiao:D0",
-     "dir": [
-      1,
-      0,
-      0
-     ],
-     "len": 16,
-     "text": "USB-C end"
+     "text": "Solder on the glass side"
     }
    ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The long pins project beside the white sockets"
+    }
+   ],
+   "more": "This guide uses the Adafruit 326 revision with two white STEMMA QT sockets and its factory I²C configuration. The screen and the supplied strip are one kit on the parts page. https://www.adafruit.com/product/326",
    "flip": [
     {
      "part": "oled",
@@ -533,20 +656,10 @@
       0
      ]
     }
-   ],
-   "checks": [
-    {
-     "icon": "temp",
-     "expect": "Iron 330–350 °C, flux"
-    },
-    {
-     "icon": "eye",
-     "expect": "No solder bridges between pins"
-    }
    ]
   },
   {
-   "title": "Connect the screen with 4 wires",
+   "title": "Plug in the four screen wires",
    "add": [
     "jumpers"
    ],
@@ -555,112 +668,88 @@
     "oled"
    ],
    "camera": [
-    70,
-    60,
-    90
+    100,
+    90,
+    80
    ],
    "target": [
-    0,
-    5,
-    10
+    65,
+    3,
+    -20
    ],
    "do": [
     {
-     "text": "Screen **VIN** → XIAO **3V3**",
+     "text": "Red wire. Push one socket onto screen **VIN** and the other onto XIAO **3V3**.",
      "color": "#d1242f"
     },
     {
-     "text": "Screen **GND** → XIAO **GND**",
+     "text": "Black wire. Push one socket onto screen **GND** and the other onto XIAO **GND**.",
      "color": "#1f2328"
     },
     {
-     "text": "Screen **Data** → XIAO **D4**",
+     "text": "Blue wire. Push one socket onto screen **Data** and the other onto XIAO **D4**.",
      "color": "#1f6feb"
     },
     {
-     "text": "Screen **Clk** → XIAO **D5**",
-     "color": "#bf8700"
-    },
-    "Leave the other screen pins empty. Go by the printed labels, not the pin order."
-   ],
-   "wires": [
-    {
-     "points": [
-      "xiao:3V3_OUT",
-      [
-       -6,
-       14,
-       12
-      ],
-      "oled:VIN"
-     ],
-     "color": "#d1242f"
-    },
-    {
-     "points": [
-      "xiao:GND",
-      [
-       -2,
-       12,
-       12
-      ],
-      "oled:GND"
-     ],
-     "color": "#1f2328"
-    },
-    {
-     "points": [
-      "xiao:D4",
-      [
-       3,
-       12,
-       12
-      ],
-      "oled:Data"
-     ],
-     "color": "#1f6feb"
-    },
-    {
-     "points": [
-      "xiao:D5",
-      [
-       8,
-       14,
-       12
-      ],
-      "oled:Clk"
-     ],
+     "text": "Yellow wire. Push one socket onto screen **Clk** and the other onto XIAO **D5**.",
      "color": "#bf8700"
     }
    ],
+   "connect": [
+    {
+     "from": "oled:VIN",
+     "to": "xiao:3V3",
+     "color": "#d1242f",
+     "label": "Red"
+    },
+    {
+     "from": "oled:GND",
+     "to": "xiao:GND",
+     "color": "#1f2328",
+     "label": "Black"
+    },
+    {
+     "from": "oled:Data",
+     "to": "xiao:D4",
+     "color": "#1f6feb",
+     "label": "Blue"
+    },
+    {
+     "from": "oled:Clk",
+     "to": "xiao:D5",
+     "color": "#bf8700",
+     "label": "Yellow"
+    }
+   ],
+   "arrows": [
+    {
+     "at": "oled:VIN@front",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "text": "Read the label, follow the pin through"
+    }
+   ],
    "callouts": [
-    {
-     "at": "xiao:3V3_OUT",
-     "text": "3V3",
-     "color": "red"
-    },
-    {
-     "at": "xiao:GND",
-     "text": "GND",
-     "color": "black"
-    },
-    {
-     "at": "xiao:D4",
-     "text": "D4",
-     "color": "blue"
-    },
-    {
-     "at": "xiao:D5",
-     "text": "D5",
-     "color": "yellow"
-    },
     {
      "at": "oled:VIN@front",
      "text": "VIN",
      "color": "red"
     },
     {
+     "at": "xiao:3V3",
+     "text": "3V3",
+     "color": "red"
+    },
+    {
      "at": "oled:GND@front",
+     "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": "xiao:GND",
      "text": "GND",
      "color": "black"
     },
@@ -670,42 +759,61 @@
      "color": "blue"
     },
     {
+     "at": "xiao:D4",
+     "text": "D4",
+     "color": "blue"
+    },
+    {
      "at": "oled:Clk@front",
      "text": "Clk",
+     "color": "yellow"
+    },
+    {
+     "at": "xiao:D5",
+     "text": "D5",
      "color": "yellow"
     }
    ],
    "checks": [
     {
      "icon": "eye",
-     "expect": "VIN goes to 3V3, not 5V"
+     "expect": "Red wire joins VIN to 3V3"
     }
    ],
-   "why_topic": "common_ground"
+   "why_topic": "common_ground",
+   "more": "Keep USB disconnected. Choose leads that reach both bench positions and the fitted frame with slack. The loose jumper is a parts sample. The coloured paths represent the four installed wires."
   },
   {
-   "title": "Test for shorts",
+   "title": "Check for a short with power off",
+   "remove": [
+    "jumpers"
+   ],
    "highlight": [
     "xiao"
    ],
    "camera": [
-    50,
-    70,
-    90
+    100,
+    90,
+    80
    ],
    "target": [
-    0,
-    2,
-    40
+    65,
+    3,
+    -20
    ],
    "do": [
-    "Multimeter on the beep setting. Touch **3V3** and **GND** on the XIAO: it must NOT beep.",
-    "Plug in the USB-C cable. Measure 3V3 to GND: about 3.3 V.",
-    "Reads 0 V? Unplug and recheck the wires."
+    "Leave the USB cable out. Set the multimeter to its beep setting and touch the probes together to check the sound.",
+    "Hold the probes on XIAO **3V3** and **GND**. If the sound stays on, inspect the solder and wiring before connecting USB."
+   ],
+   "checks": [
+    {
+     "icon": "multimeter",
+     "expect": "No steady beep between 3V3 and GND"
+    }
    ],
    "callouts": [
     {
-     "at": "xiao:3V3_OUT",
+     "at": "xiao:3V3",
      "text": "3V3",
      "color": "red"
     },
@@ -714,122 +822,520 @@
      "text": "GND",
      "color": "black"
     }
+   ]
+  },
+  {
+   "title": "Set the wired XIAO in its cradle",
+   "add": [
+    "xiao-pocket"
    ],
-   "checks": [
+   "mates": [
     {
-     "icon": "multimeter",
-     "expect": "3V3 to GND: no beep"
-    },
+     "part": "xiao",
+     "port": "bottom",
+     "to": "xiao-pocket:board",
+     "offset": 0
+    }
+   ],
+   "do": [
+    "Lower the board so the two header rows enter the open wells.",
+    "The four corner pads support the board. Lead the four wires out through the open front, under the USB end."
+   ],
+   "insert_dir": {
+    "xiao": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "insert_travel": {
+    "xiao": 13
+   },
+   "wrong": [
     {
-     "icon": "multimeter",
-     "expect": "About 3.3 V with USB in"
+     "part": "xiao",
+     "rotation": [
+      0,
+      180,
+      0
+     ],
+     "offset": [
+      0,
+      13,
+      0
+     ],
+     "text": "The USB port faces the open end."
     }
    ]
   },
   {
-   "title": "Load the test program",
+   "title": "Lock the XIAO corner tabs",
+   "add": [
+    "xiao-left",
+    "xiao-right"
+   ],
+   "mates": [
+    {
+     "part": "xiao-left",
+     "port": "slide",
+     "to": "xiao-pocket:tab_left",
+     "fit": "inside"
+    },
+    {
+     "part": "xiao-right",
+     "port": "slide",
+     "to": "xiao-pocket:tab_right",
+     "fit": "inside"
+    }
+   ],
+   "insert_dir": {
+    "xiao-left": [
+     1,
+     0,
+     0
+    ],
+    "xiao-right": [
+     1,
+     0,
+     0
+    ]
+   },
+   "insert_travel": {
+    "xiao-left": 5,
+    "xiao-right": 5
+   },
+   "do": [
+    "Flex the two outer hooks away from the cradle. Insert the tabs over the bare board edges and let both hooks return.",
+    "Fit edge pads and check less than 0.12 mm of board travel. Flex the hooks outward to undo the tabs."
+   ],
+   "wrong": [
+    {
+     "part": "xiao-left",
+     "rotation": [
+      0,
+      180,
+      0
+     ],
+     "offset": [
+      -10,
+      5,
+      0
+     ],
+     "text": "The hooks point toward the board edge."
+    }
+   ]
+  },
+  {
+   "title": "Plug the XIAO into the computer",
    "add": [
     "usb"
    ],
    "highlight": [
-    "oled"
+    "xiao"
    ],
    "camera": [
-    40,
+    100,
     90,
     80
    ],
    "target": [
-    0,
-    5,
-    0
+    65,
+    3,
+    -20
+   ],
+   "mates": [
+    {
+     "part": "usb",
+     "port": "end_1",
+     "to": "xiao:usb_c"
+    }
    ],
    "do": [
-    "Plug the XIAO into your computer with the USB-C data cable.",
-    "Arduino IDE: board **XIAO_ESP32S3**, then pick its COM port.",
-    "Install the Adafruit SSD1306 library, paste Sunday's test program, press Upload.",
-    "The screen shows your message. Blank? Check the 4 wires first."
+    "Push the USB-C plug straight into the socket on the end of the XIAO.",
+    "Plug the other end of the data cable into your computer."
+   ],
+   "arrows": [
+    {
+     "at": "xiao:usb_c",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "text": "USB-C socket"
+    }
    ],
    "checks": [
     {
      "icon": "usb",
-     "expect": "Data cable, not charge-only"
+     "expect": "Both plugs are fully seated"
     }
-   ],
-   "more": "Test program (starter, not yet tested on your board): I²C on GPIO5 (D4) / GPIO6 (D5), address 0x3C, 128 × 64 SSD1306. Type a message in Serial Monitor at 115200 baud with Newline and it appears on the screen. Ask Sunday for the full sketch."
+   ]
   },
   {
-   "title": "Print the mount parts",
-   "add": [
-    "rail",
-    "oled-holder",
-    "lens-ring",
-    "splitter-holder",
-    "clamp"
+   "title": "Measure the voltage at the screen",
+   "highlight": [
+    "oled"
    ],
    "camera": [
-    60,
-    120,
-    10
+    100,
+    90,
+    80
    ],
    "target": [
-    -15,
-    5,
-    -100
+    65,
+    3,
+    -20
    ],
    "do": [
-    "Print the temple clamp first and try it on your glasses arm (it is sized for a 3 × 4.5 mm arm: measure yours).",
-    "Then print the rail, OLED holder, lens ring and splitter holder. Sunday gives you the STL files.",
-    "PLA, 0.12 mm layers, 4 walls. Keep support out of the slot and holes."
+    "Switch the meter to DC volts and plug its black lead into COM.",
+    "Touch the black probe to screen **GND** and the red probe to **VIN**. Keep the tips on separate joints.",
+    "If the reading is near zero or has a minus sign, unplug USB and trace both wires before continuing."
+   ],
+   "arrows": [
+    {
+     "at": "oled:VIN@front",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "text": "Red probe here"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "multimeter",
+     "expect": "About 3.3 V at the screen"
+    }
+   ]
+  },
+  {
+   "title": "Put a test message on the screen",
+   "highlight": [
+    "xiao",
+    "oled"
+   ],
+   "camera": [
+    100,
+    90,
+    80
+   ],
+   "target": [
+    65,
+    3,
+    -20
+   ],
+   "do": [
+    "In Arduino IDE choose the board XIAO_ESP32S3 and the port for this USB cable.",
+    "In Library Manager install Adafruit SSD1306 with its dependencies. Open a new sketch and paste the program from Details.",
+    "Choose Upload. Leave the word TEST on screen for the focus check."
    ],
    "checks": [
     {
      "icon": "eye",
-     "expect": "Clamp fits before printing the rest"
+     "expect": "TEST appears on the bare screen"
     }
    ],
-   "why_topic": "cantilever"
+   "more": "For the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}"
   },
   {
-   "title": "Mount the screen and lens on the rail",
+   "title": "Print the clamp and link and trial the screw",
    "add": [
-    "oled-b",
-    "lens"
-   ],
-   "highlight": [
-    "oled-holder",
-    "lens-ring",
-    "oled-b",
-    "lens"
+    "glasses",
+    "clamp",
+    "clamp-nut"
    ],
    "camera": [
-    25,
-    95,
-    -15
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "do": [
+    "Print the clamp and link together. Clear the screw and lacing holes.",
+    "Hold the clamp off the frame with the side boss up. Slide the nut into the hex pocket.",
+    "Fit the actual link, washer and M3 × 14 clamp screw. Check full thread reach and tip clearance through the hinge sweep.",
+    "Hold the nut with a fitted shim or driver. Remove the link after the trial."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The slot is open from end to end"
+    }
+   ],
+   "more": "This untested v1 clamp assumes a 3 × 4.5 mm arm. Check the grip on your own frame. The raised boss has a through hole and the hex pocket captures the nut. Keep the glasses off your face during fitting and check that the screw clears the frame.",
+   "arrows": [
+    {
+     "at": "clamp:temple_slot",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "text": "Match this opening to your frame"
+    }
+   ],
+   "mates": [
+    {
+     "part": "clamp-nut",
+     "port": "bore_top",
+     "to": "clamp:nut_pocket",
+     "fit": "inside"
+    }
+   ],
+   "insert_dir": {
+    "clamp-nut": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "title": "Seat the clamp on the right temple",
+   "camera": [
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "mates": [
+    {
+     "part": "clamp",
+     "port": "temple_slot",
+     "to": "glasses:right_temple_mid"
+    }
+   ],
+   "do": [
+    "Set the open glasses on the bench. Lower the saddle onto the measured straight section.",
+    "Thread the lacing through the four side holes and under the temple. Pull it snug and check for slip.",
+    "Fit soft pads to the measured space at the sides and roof. Lace the clamp closed and check for movement on the bench."
+   ],
+   "arrows": [
+    {
+     "at": "clamp:rail_boss",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "text": "Screw boss up"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Clamp grips without bending the glasses arm"
+    }
+   ],
+   "more": "Lace the clamp once after the off-frame nut, washer and link trial. Fit pads to stop movement through the hinge sweep.",
+   "highlight": [
+    "clamp",
+    "glasses"
+   ],
+   "insert_dir": {
+    "clamp": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "insert_travel": {
+    "clamp": 12
+   }
+  },
+  {
+   "title": "Print the rail and its fittings",
+   "add": [
+    "rail",
+    "spare-m3-screw",
+    "spare-m3-washer",
+    "spare-m3-nut"
+   ],
+   "camera": [
+    45,
+    82,
+    40
    ],
    "target": [
     0,
-    15,
-    -120
+    13,
+    -60
    ],
    "do": [
-    "Screw the screen to its holder with its **glass facing the lens**; the pins point away.",
-    "Drop the lens into its ring so it sits flat behind the lip.",
-    "Set the screen about **36 mm** from the lens to start."
+    "Print the rail, screen holder, lens ring and angled plate holder. The clamp and link are already printed.",
+    "Print the pieces and clear support from the slot, holes and optical openings.",
+    "Clear each screw hole. At the angled holder, make sure the screw head sits below the surface that supports the glass."
    ],
-   "callouts": [
+   "checks": [
     {
-     "at": [
-      2,
-      36,
-      -120
-     ],
-     "text": "≈ 36 mm"
+     "icon": "eye",
+     "expect": "Rail slot and holes are open end to end"
     }
    ],
+   "more": "Use the orientations listed for each part in Print files. Check the frame clearance and keep the optics over a padded bench."
+  },
+  {
+   "title": "Fasten the screen holder to the rail",
+   "add": [
+    "screen-holder",
+    "rail-screen-screw",
+    "rail-screen-washer",
+    "rail-screen-nut"
+   ],
+   "camera": [
+    45,
+    82,
+    40
+   ],
+   "target": [
+    0,
+    13,
+    -60
+   ],
+   "mates": [
+    {
+     "part": "screen-holder",
+     "port": "foot",
+     "to": "rail:screen_datum",
+     "twist": 90
+    },
+    {
+     "part": "rail-screen-screw",
+     "port": "under_head",
+     "to": "screen-holder:hole_1_top"
+    },
+    {
+     "part": "rail-screen-washer",
+     "port": "bore_bottom",
+     "to": "rail:screen_screw_bottom"
+    },
+    {
+     "part": "rail-screen-nut",
+     "port": "bore_bottom",
+     "to": "rail-screen-washer:bore_top"
+    },
+    {
+     "part": "rail-screen-washer",
+     "port": "bore_top",
+     "to": "rail-screen-screw:tip_inward",
+     "fit": "inside",
+     "offset": 5.95
+    },
+    {
+     "part": "rail-screen-nut",
+     "port": "bore_top",
+     "to": "rail-screen-screw:tip_inward",
+     "fit": "inside",
+     "offset": 3.55
+    }
+   ],
+   "do": [
+    "Lay the rail flat. Stand the windowed holder near the end shown, with its window facing along the slot.",
+    "Line up the hole in the foot with the slot. Put a screw through the foot and rail, with a washer spanning the slot and a nut on the other side.",
+    "Leave the nut just loose enough for the holder to slide when you focus."
+   ],
+   "arrows": [
+    {
+     "at": "screen-holder:board_seat",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "text": "Screen goes on this side"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The foot slides along the slot without rocking"
+    }
+   ],
+   "more": "The drawing shows trial M3 lengths for each joint and includes a spare. Measure the actual stack and select a screw that engages the whole nut and clears the optics and frame.",
+   "remove": [
+    "spare-m3-screw",
+    "spare-m3-washer",
+    "spare-m3-nut"
+   ]
+  },
+  {
+   "title": "Set the four screen spacers",
+   "add": [
+    "screen-spacers",
+    "screen-spacer-2",
+    "screen-spacer-3",
+    "screen-spacer-4"
+   ],
+   "highlight": [
+    "oled",
+    "screen-holder"
+   ],
+   "camera": [
+    45,
+    82,
+    40
+   ],
+   "target": [
+    0,
+    13,
+    -60
+   ],
+   "mates": [
+    {
+     "part": "screen-spacers",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_1_back"
+    },
+    {
+     "part": "screen-spacer-2",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_2_back"
+    },
+    {
+     "part": "screen-spacer-3",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_3_back"
+    },
+    {
+     "part": "screen-spacer-4",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_4_back"
+    }
+   ],
+   "do": [
+    "Place a spacer in each round seat on the back of the holder."
+   ],
+   "arrows": [
+    {
+     "at": "oled:display",
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "text": "Lit face toward the lens"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The entire lit word is visible through the window"
+    }
+   ],
+   "more": "The board has 2.5 mm mounting holes. This trial uses smaller M2 screws and 2 mm spacers to clear the raised glass and solder tails. Verify the entire lit area and the fit on your actual print before tightening. M3 mount screws belong on the rail. The holder window is enlarged because Adafruit’s lit area is offset from the centre of the four holes.",
    "wrong": [
     {
-     "part": "oled-b",
+     "part": "oled",
      "rotation": [
       0,
       0,
@@ -840,300 +1346,4162 @@
       0,
       45
      ],
-     "text": "glass facing away",
-     "right": "glass faces the lens"
+     "text": "Pins toward the lens",
+     "right": "Glass toward the lens"
     }
    ],
-   "wires": [
+   "remove": [
+    "oled"
+   ]
+  },
+  {
+   "title": "Seat the screen on the spacers",
+   "add": [
+    "oled"
+   ],
+   "mates": [
     {
-     "points": [
-      [
-       20,
-       22,
-       -120
-      ],
-      [
-       -16,
-       22,
-       -120
-      ]
-     ],
-     "color": "#f5d90a"
+     "part": "oled",
+     "port": "hole_1",
+     "to": "screen-holder:hole_1_back",
+     "twist": 90,
+     "offset": 2
+    },
+    {
+     "part": "oled",
+     "port": "hole_1",
+     "to": "screen-spacers:bore_top",
+     "fit": "inside",
+     "offset": 0.0
+    },
+    {
+     "part": "oled",
+     "port": "hole_3",
+     "to": "screen-spacer-2:bore_top",
+     "fit": "inside",
+     "offset": -0.0
+    },
+    {
+     "part": "oled",
+     "port": "hole_2",
+     "to": "screen-spacer-3:bore_top",
+     "fit": "inside",
+     "offset": 0.0
+    },
+    {
+     "part": "oled",
+     "port": "hole_4",
+     "to": "screen-spacer-4:bore_top",
+     "fit": "inside",
+     "offset": -0.0
+    }
+   ],
+   "do": [
+    "Hold the screen flat on all four spacers with its glass facing the window."
+   ]
+  },
+  {
+   "title": "Slide in the four screen screws",
+   "add": [
+    "screen-screws",
+    "screen-screw-2",
+    "screen-screw-3",
+    "screen-screw-4"
+   ],
+   "mates": [
+    {
+     "part": "screen-screws",
+     "port": "under_head",
+     "to": "oled:hole_1_back"
+    },
+    {
+     "part": "screen-screw-2",
+     "port": "under_head",
+     "to": "oled:hole_3_back"
+    },
+    {
+     "part": "screen-screw-3",
+     "port": "under_head",
+     "to": "oled:hole_2_back"
+    },
+    {
+     "part": "screen-screw-4",
+     "port": "under_head",
+     "to": "oled:hole_4_back"
+    },
+    {
+     "part": "screen-screws",
+     "port": "tip_inward",
+     "to": "screen-spacers:bore_bottom",
+     "fit": "inside",
+     "offset": 6.4
+    },
+    {
+     "part": "screen-screw-2",
+     "port": "tip_inward",
+     "to": "screen-spacer-2:bore_bottom",
+     "fit": "inside",
+     "offset": 6.4
+    },
+    {
+     "part": "screen-screw-3",
+     "port": "tip_inward",
+     "to": "screen-spacer-3:bore_bottom",
+     "fit": "inside",
+     "offset": 6.4
+    },
+    {
+     "part": "screen-screw-4",
+     "port": "tip_inward",
+     "to": "screen-spacer-4:bore_bottom",
+     "fit": "inside",
+     "offset": 6.4
+    }
+   ],
+   "do": [
+    "Pass each screw from behind the screen, through the board, spacer and holder."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Each screw passes through the board without touching the glass or ribbon"
     }
    ]
   },
   {
-   "title": "Fit the beam splitter at 45°",
+   "title": "Fit and tighten the four screen nuts",
    "add": [
-    "splitter",
-    "eye-b",
-    "screws"
+    "screen-nuts",
+    "screen-nut-2",
+    "screen-nut-3",
+    "screen-nut-4"
    ],
-   "highlight": [
-    "splitter",
-    "splitter-holder"
-   ],
-   "camera": [
-    10,
-    100,
-    -10
-   ],
-   "target": [
-    -5,
-    15,
-    -118
+   "mates": [
+    {
+     "part": "screen-nuts",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_1"
+    },
+    {
+     "part": "screen-nut-2",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_2"
+    },
+    {
+     "part": "screen-nut-3",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_3"
+    },
+    {
+     "part": "screen-nut-4",
+     "port": "bore_bottom",
+     "to": "screen-holder:hole_4"
+    },
+    {
+     "part": "screen-nuts",
+     "port": "bore_top",
+     "to": "screen-screws:tip_inward",
+     "fit": "inside",
+     "offset": 3.15
+    },
+    {
+     "part": "screen-nut-2",
+     "port": "bore_top",
+     "to": "screen-screw-2:tip_inward",
+     "fit": "inside",
+     "offset": 3.15
+    },
+    {
+     "part": "screen-nut-3",
+     "port": "bore_top",
+     "to": "screen-screw-3:tip_inward",
+     "fit": "inside",
+     "offset": 3.15
+    },
+    {
+     "part": "screen-nut-4",
+     "port": "bore_top",
+     "to": "screen-screw-4:tip_inward",
+     "fit": "inside",
+     "offset": 3.15
+    }
    ],
    "do": [
-    "Slide the splitter into its holder, **coated face (purple, arrow tab) toward the lens**.",
-    "It stands at **45°**, so the screen's light turns toward your eye.",
-    "Screw the holders to the rail with M3 screws, just snug."
+    "Fit the four nuts on the front of the holder. Tighten them evenly while holding the screw heads.",
+    "Centre each nut around its hole before tightening. Check that every flat sits on the printed face."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The entire lit word is visible through the window"
+    }
+   ]
+  },
+  {
+   "title": "Fasten the lens ring to the rail",
+   "add": [
+    "lens-ring",
+    "rail-lens-screw",
+    "rail-lens-washer",
+    "rail-lens-nut"
+   ],
+   "highlight": [
+    "rail",
+    "oled"
+   ],
+   "camera": [
+    45,
+    82,
+    40
+   ],
+   "target": [
+    0,
+    13,
+    -60
+   ],
+   "mates": [
+    {
+     "part": "lens-ring",
+     "port": "foot",
+     "to": "rail:lens_datum",
+     "twist": 90
+    },
+    {
+     "part": "rail-lens-screw",
+     "port": "under_head",
+     "to": "lens-ring:hole_1_top"
+    },
+    {
+     "part": "rail-lens-washer",
+     "port": "bore_bottom",
+     "to": "rail:lens_screw_bottom"
+    },
+    {
+     "part": "rail-lens-nut",
+     "port": "bore_bottom",
+     "to": "rail-lens-washer:bore_top"
+    },
+    {
+     "part": "rail-lens-washer",
+     "port": "bore_top",
+     "to": "rail-lens-screw:tip_inward",
+     "fit": "inside",
+     "offset": 5.45
+    },
+    {
+     "part": "rail-lens-nut",
+     "port": "bore_top",
+     "to": "rail-lens-screw:tip_inward",
+     "fit": "inside",
+     "offset": 3.05
+    }
+   ],
+   "do": [
+    "Stand the ring over the middle of the slot. Face its opening toward the screen and its retaining lip toward the empty end.",
+    "Pass a mount screw through the ring foot and rail. Fit the washer and nut and snug them so the ring stays upright."
+   ],
+   "arrows": [
+    {
+     "at": "lens-ring:lens_centre",
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "text": "Screen side of the ring"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "You can see the screen through the ring"
+    }
+   ]
+  },
+  {
+   "title": "Seat the curved lens",
+   "add": [
+    "lens"
+   ],
+   "highlight": [
+    "lens-ring"
+   ],
+   "camera": [
+    45,
+    82,
+    40
+   ],
+   "target": [
+    0,
+    13,
+    -60
+   ],
+   "mates": [
+    {
+     "part": "lens",
+     "port": "centre",
+     "to": "lens-ring:lens_centre",
+     "fit": "inside"
+    }
+   ],
+   "do": [
+    "Slide the lens in by the rim and centre it with equal soft pads.",
+    "Keep the clear aperture clean. Check that the lens sits evenly against the fixed lip."
+   ],
+   "arrows": [
+    {
+     "at": "lens-ring:lens_seat",
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "text": "Retaining lip"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The rim stays against the lip when the rail tilts"
+    }
+   ]
+  },
+  {
+   "title": "Fasten the lens rim cap",
+   "add": [
+    "lens-cap"
+   ],
+   "mates": [
+    {
+     "part": "lens-cap",
+     "port": "lock",
+     "to": "lens-ring:lock"
+    }
+   ],
+   "do": [
+    "Fit the soft rim backing and seat the cap flat on both ears."
+   ],
+   "wrong": [
+    {
+     "part": "lens-cap",
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "offset": [
+      -10,
+      2,
+      0
+     ],
+     "text": "The cap goes flat against both ears."
+    }
+   ],
+   "insert_dir": {
+    "lens-cap": [
+     1,
+     0,
+     0
+    ]
+   },
+   "insert_travel": {
+    "lens-cap": 12
+   }
+  },
+  {
+   "title": "Lock the lens cap with both screws",
+   "add": [
+    "lens-cap-screw-1",
+    "lens-cap-nut-1",
+    "lens-cap-screw-2",
+    "lens-cap-nut-2"
+   ],
+   "mates": [
+    {
+     "part": "lens-cap-screw-1",
+     "port": "under_head",
+     "to": "lens-cap:cap_screw_1",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-1",
+     "port": "bore_top",
+     "to": "lens-ring:cap_nut_1",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-1",
+     "port": "bore_bottom",
+     "to": "lens-cap-screw-1:tip_inward",
+     "fit": "inside",
+     "offset_range": [
+      0,
+      6
+     ]
+    },
+    {
+     "part": "lens-cap-screw-2",
+     "port": "under_head",
+     "to": "lens-cap:cap_screw_2",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-2",
+     "port": "bore_top",
+     "to": "lens-ring:cap_nut_2",
+     "fit": "inside"
+    },
+    {
+     "part": "lens-cap-nut-2",
+     "port": "bore_bottom",
+     "to": "lens-cap-screw-2:tip_inward",
+     "fit": "inside",
+     "offset_range": [
+      0,
+      6
+     ]
+    }
+   ],
+   "do": [
+    "Gauge the chamfers. Start both screws and nuts by hand. Snug the cap on the ears.",
+    "Loosen both screws to release the cap."
+   ]
+  },
+  {
+   "title": "Fasten the angled plate holder",
+   "add": [
+    "plate-holder",
+    "rail-plate-screw",
+    "rail-plate-washer",
+    "rail-plate-nut"
+   ],
+   "highlight": [
+    "rail"
+   ],
+   "camera": [
+    45,
+    82,
+    40
+   ],
+   "target": [
+    0,
+    13,
+    -60
+   ],
+   "mates": [
+    {
+     "part": "plate-holder",
+     "port": "foot",
+     "to": "rail:plate_datum",
+     "twist": 90
+    },
+    {
+     "part": "rail-plate-screw",
+     "port": "under_head",
+     "to": "plate-holder:counterbore_seat"
+    },
+    {
+     "part": "rail-plate-washer",
+     "port": "bore_bottom",
+     "to": "rail:plate_screw_bottom"
+    },
+    {
+     "part": "rail-plate-nut",
+     "port": "bore_bottom",
+     "to": "rail-plate-washer:bore_top"
+    },
+    {
+     "part": "rail-plate-washer",
+     "port": "bore_top",
+     "to": "rail-plate-screw:tip_inward",
+     "fit": "inside",
+     "offset_range": [
+      0,
+      13.7
+     ]
+    },
+    {
+     "part": "rail-plate-nut",
+     "port": "bore_top",
+     "to": "rail-plate-screw:tip_inward",
+     "fit": "inside",
+     "offset_range": [
+      0,
+      13.7
+     ]
+    }
+   ],
+   "do": [
+    "Put the holder at the free end of the rail, with its diagonal jaws crossing the line from the screen through the lens.",
+    "Pass the mount screw through the recessed seat in the foot and down through the rail. Fit the washer and nut underneath. Run a straightedge across the glass seat to check that the screw head sits below it."
+   ],
+   "arrows": [
+    {
+     "at": "plate-holder:plate_seat",
+     "dir": [
+      1,
+      0,
+      -1
+     ],
+     "text": "Coated side faces this way"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The plate slot is clear down to its seat"
+    }
+   ],
+   "more": "The v1 holder recess is sized for an M3 socket-head screw. Verify the head sits below the glass seat with a straightedge before inserting the plate. The print is untested for fit.",
+   "insert_dir": {
+    "plate-holder": [
+     1,
+     -0.6,
+     0
+    ]
+   },
+   "insert_travel": {
+    "plate-holder": 20
+   }
+  },
+  {
+   "title": "Slide the splitter into its edge channels",
+   "add": [
+    "splitter"
+   ],
+   "highlight": [
+    "plate-holder",
+    "lens"
+   ],
+   "camera": [
+    45,
+    82,
+    40
+   ],
+   "target": [
+    0,
+    13,
+    -60
+   ],
+   "mates": [
+    {
+     "part": "splitter",
+     "port": "coated_face",
+     "to": "plate-holder:plate_seat",
+     "fit": "inside"
+    }
+   ],
+   "do": [
+    "Point the S1 coating toward the lens. Slide the plate by its edges into both channels.",
+    "Fit soft pads outside the marked clear area. Leave the coating dry and uncovered."
    ],
    "arrows": [
     {
      "at": "splitter:coated_face",
      "dir": [
-      0.707,
+      1,
       0,
-      0.707
+      -1
      ],
-     "len": 16,
-     "text": "Coated face"
-    }
-   ],
-   "callouts": [
-    {
-     "at": "splitter",
-     "text": "45°",
-     "lift": 14
-    }
-   ],
-   "wires": [
-    {
-     "points": [
-      [
-       20,
-       22,
-       -120
-      ],
-      [
-       -16,
-       22,
-       -120
-      ],
-      [
-       -30,
-       22,
-       -120
-      ],
-      [
-       -30,
-       22,
-       -92
-      ]
-     ],
-     "color": "#f5d90a"
+     "text": "Coating toward lens"
     }
    ],
    "checks": [
     {
      "icon": "eye",
-     "expect": "Text backwards? Turn on the mirror setting"
+     "expect": "Plate stands at 45° and stays in its seat"
     }
-   ]
+   ],
+   "more": "The purple face and arrow are diagram markings. The actual coating may have no visible colour. Follow the supplier’s coating mark.",
+   "insert_dir": {
+    "splitter": [
+     0,
+     -1,
+     0
+    ]
+   }
   },
   {
-   "title": "Focus it",
-   "highlight": [
-    "oled-b",
-    "lens"
-   ],
-   "camera": [
-    -10,
-    80,
-    0
-   ],
-   "target": [
-    -5,
-    18,
-    -120
-   ],
-   "do": [
-    "Power on and show a short message.",
-    "Look into the splitter from the eye side. Slide the screen closer or further until the text is sharp.",
-    "Turn the splitter a little until the text sits where you can read it.",
-    "Tighten the screws gently."
-   ],
-   "wires": [
-    {
-     "points": [
-      [
-       20,
-       22,
-       -120
-      ],
-      [
-       -16,
-       22,
-       -120
-      ],
-      [
-       -30,
-       22,
-       -120
-      ],
-      [
-       -30,
-       22,
-       -92
-      ]
-     ],
-     "color": "#f5d90a"
-    }
-   ]
-  },
-  {
-   "title": "Clip it onto your glasses",
-   "remove": [
-    "rail",
-    "oled-holder",
-    "oled-b",
-    "lens-ring",
-    "lens",
-    "splitter-holder",
-    "splitter",
-    "eye-b",
-    "clamp",
-    "xiao",
-    "oled",
-    "headers",
-    "jumpers",
-    "usb",
-    "screws"
-   ],
+   "title": "Close the splitter end gate",
    "add": [
-    "glasses",
-    "m-rail",
-    "m-holder",
-    "m-oled",
-    "m-ring",
-    "m-lens",
-    "m-sholder",
-    "m-splitter",
-    "m-clamp",
-    "m-arm",
-    "m-eye",
-    "tether"
+    "plate-gate"
    ],
-   "highlight": [
-    "m-clamp",
-    "m-arm",
-    "m-rail",
-    "m-splitter"
+   "mates": [
+    {
+     "part": "plate-gate",
+     "port": "slide",
+     "to": "plate-holder:gate",
+     "fit": "inside",
+     "twist": 180
+    }
    ],
-   "camera": [
-    200,
-    110,
-    20
-   ],
-   "target": [
-    50,
-    18,
-    125
-   ],
-   "explode": [
-    40,
-    20,
-    0
-   ],
+   "insert_travel": {
+    "plate-gate": 40
+   },
    "do": [
-    "Clamp onto the right arm of your glasses, close to the hinge.",
-    "The arm joins the clamp to the rail, so the splitter sits in front of your right lens.",
-    "Tie the tether from the mount to the glasses.",
-    "Run the wires along the arm; keep the XIAO and cable off the frame."
+    "Flex the long outer spring away from the channel. Slide the bar across the open ends and release the hook.",
+    "Fit soft edge pads. Flex the spring again and slide the gate out to undo."
    ],
-   "wires": [
+   "wrong": [
     {
-     "points": [
-      [
-       85,
-       22,
-       118
-      ],
-      [
-       35,
-       22,
-       118
-      ],
-      [
-       35,
-       21,
-       146
-      ]
+     "part": "plate-gate",
+     "rotation": [
+      0,
+      180,
+      0
      ],
-     "color": "#f5d90a"
+     "offset": [
+      10,
+      -8,
+      -10
+     ],
+     "text": "Keep the thumb grip outside the channels."
     }
    ],
-   "checks": [
-    {
-     "icon": "eye",
-     "expect": "Seated testing only, not while walking",
-     "bad": true
-    }
-   ]
+   "insert_dir": {
+    "plate-gate": [
+     0.70710678,
+     0,
+     0.70710678
+    ]
+   }
   },
   {
-   "title": "Check: will the rail hold?",
-   "physics": true,
+   "title": "Focus the test word on the bench",
    "highlight": [
-    "m-rail",
-    "m-oled",
-    "m-arm"
+    "oled",
+    "lens",
+    "splitter"
    ],
    "camera": [
-    200,
-    80,
+    45,
+    82,
     40
    ],
    "target": [
-    70,
-    15,
-    120
+    0,
+    13,
+    -60
    ],
-   "forces": [
+   "do": [
+    "Put a camera at the pupil position. Lock its focus on a target two metres away.",
+    "Slide the screen until a test pattern looks sharp from centre to corners. Tighten the holder and repeat the test."
+   ],
+   "arrows": [
     {
+     "at": "oled:display",
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "len": 36,
+     "text": "Screen to lens"
+    },
+    {
+     "at": "splitter:coated_face",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "text": "Look from this side"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Start about 36 mm apart"
+    },
+    {
+     "icon": "eye",
+     "expect": "Letter edges stay sharp after tightening"
+    }
+   ],
+   "more": "The lens focal length gives a starting gap. Readability determines the final position. A single reflection can reverse the writing. Use a horizontally mirrored test image in the program if needed."
+  },
+  {
+   "title": "Attach the link to the clamp",
+   "add": [
+    "arm",
+    "clamp-washer",
+    "clamp-screw"
+   ],
+   "highlight": [
+    "clamp",
+    "glasses"
+   ],
+   "camera": [
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "mates": [
+    {
+     "part": "arm",
+     "port": "clamp_end",
+     "to": "clamp:rail_boss",
+     "twist": 52.778787848505296
+    },
+    {
+     "part": "clamp-washer",
+     "port": "bore_bottom",
+     "to": "arm:hole_1_top"
+    },
+    {
+     "part": "clamp-screw",
+     "port": "under_head",
+     "to": "clamp-washer:bore_top"
+    },
+    {
+     "part": "clamp-screw",
+     "port": "tip_inward",
+     "to": "clamp-nut:bore_bottom",
+     "fit": "inside",
+     "offset": 3.35
+    }
+   ],
+   "do": [
+    "With the glasses on the bench, lay one end hole of the link over the raised boss on the clamp. Swing the free end forward and slightly inward, clear of the hinge.",
+    "Pass the screw through the washer and link into the clamp’s captive nut. Snug it and open and close the glasses arm to check hinge clearance."
+   ],
+   "arrows": [
+    {
+     "at": "arm:rail_end",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "text": "Free end in front of the frame"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Link stays put and the hinge moves freely"
+    }
+   ],
+   "more": "Refit the same link, washer and M3 × 14 screw that passed the off-frame clamp trial."
+  },
+  {
+   "title": "Fasten the finished rail to the link",
+   "highlight": [
+    "rail",
+    "arm",
+    "glasses",
+    "splitter"
+   ],
+   "camera": [
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "mates": [
+    {
+     "part": "rail",
+     "port": "link_datum",
+     "to": "arm:rail_end"
+    },
+    {
+     "part": "link-rail-screw",
+     "port": "under_head",
+     "to": "arm:hole_2_bottom"
+    },
+    {
+     "part": "link-rail-washer",
+     "port": "bore_bottom",
+     "to": "rail:link_screw_bottom"
+    },
+    {
+     "part": "link-rail-nut",
+     "port": "bore_bottom",
+     "to": "link-rail-washer:bore_top"
+    },
+    {
+     "part": "link-rail-washer",
+     "port": "bore_top",
+     "to": "link-rail-screw:tip_inward",
+     "fit": "inside",
+     "offset": 4.95
+    },
+    {
+     "part": "link-rail-nut",
+     "port": "bore_top",
+     "to": "link-rail-screw:tip_inward",
+     "fit": "inside",
+     "offset": 2.55
+    }
+   ],
+   "do": [
+    "Support the whole rail and turn it over. Set the slot onto the free end of the link so the holders hang down and the plate sits in front of the right glasses lens.",
+    "Pass the mount screw up through the free link hole and the rail slot. Fit the washer and nut above the rail and snug them while holding the rail.",
+    "Keep the XIAO on the bench. Leave slack in the four screen wires so the sockets carry no pull."
+   ],
+   "arrows": [
+    {
+     "at": "glasses:right_lens_centre",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "text": "Reflecting plate on this side"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Plate clears the glasses and faces the right eye"
+    }
+   ],
+   "more": "Keep this prototype off your face until the glass, screws, wiring and clamp have been checked over a padded bench. If the lens or plate shifts when the rail turns over, secure it before continuing.",
+   "add": [
+    "link-rail-screw",
+    "link-rail-washer",
+    "link-rail-nut"
+   ],
+   "insert_dir": {
+    "rail": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  {
+   "title": "Check the view from the right eye",
+   "add": [
+    "eye"
+   ],
+   "highlight": [
+    "splitter",
+    "lens",
+    "glasses"
+   ],
+   "camera": [
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "mates": [
+    {
+     "part": "eye",
+     "port": "centre",
+     "to": "glasses:right_eye"
+    }
+   ],
+   "do": [
+    "Hold the glasses open over the bench and look through the right lens from the eye marker’s side.",
+    "Look for the reflected word and the scene beyond the plate. If the word is clipped, reposition the rail on the link over the bench and recheck its fixing."
+   ],
+   "arrows": [
+    {
+     "at": "splitter:coated_face",
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "len": 16,
+     "text": "Reflected light toward eye"
+    },
+    {
+     "at": "glasses:right_eye",
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "text": "Look forward from here"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Word visible with the scene still in view"
+    }
+   ],
+   "more": "Keep brightness low. The eye is a viewing marker and is excluded from the parts count. Eye position, frame dimensions and clearances vary by wearer."
+  },
+  {
+   "title": "Check how much the rail bends",
+   "physics": true,
+   "highlight": [
+    "rail",
+    "oled",
+    "arm"
+   ],
+   "camera": [
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "forceScale": 40,
+   "do": [
+    "Support the glasses over the bench. Apply the upper trial force shown in Checks at the screen end of the rail.",
+    "Look at the clamp and screw joints while the rail carries the optics. Stop if a joint slips or the print cracks."
+   ],
+   "checks": [
+    {
+     "icon": "calc",
+     "expect": "Steel screw pull margin 74–357× (ESTIMATED)"
+    },
+    {
+     "icon": "calc",
+     "expect": "Wire loss at typical screen current 0.0017 V (CALCULATED)"
+    }
+   ],
+   "why_topic": "cantilever",
+   "more": "Load case (ESTIMATED). The XIAO and USB cable stay on the bench. The checks show the current load envelope for each joint. The hanging parts are treated as solid PLA at the sheet density. The model includes the three holders, rail, link and nominal screen mass. The optics, fixings and carried leads have trial mass allowances. Weigh the complete rail and link. The assumed load ranges from their weight to three times their weight during handling. A drop or a taut cord needs a separate test.\n\nBending (ESTIMATED). For the rail and link, the weakest section is the material left beside the slot or screw hole. The PLA sheet gives typical tensile modulus and strength across the printed layers for solid coupons. F = m × g × load factor. The fixed support balances force and moment (ΣF = 0, ΣM = 0). Weight beyond each member’s end adds a moment. For a conservative end-bend estimate use F_eq = F + 1.5 × M_end/L, I = b × h³/12, root stress = F_eq × L × h/(2I), and end bend = F_eq × L³/(3EI). The strength margin is layer strength divided by root stress. Measure bending and twisting on the actual print.\n\nSteel screw (ESTIMATED). Each mount joint has one screw and one shear plane. The rail-to-link joint uses one M3 × 12 screw. The clamp joint uses one M3 × 14 screw. A screw pulling against a contact land gives T = F + M/d. The assumed minimum contact lever d is 2 mm. The sideways clamp reaction bounds shear V. Pull margin = stress area × proof strength / T. Shear margin = stress area × shear strength / V. The tool evaluates the two modes separately. The Unbrako US Product Guide, pp. 17 and 19, lists class 12.9 parts 120870 (12 mm) and 400509 (14 mm). Its M3 table gives no 18 mm part number. The replay uses the current mass for the 12 mm rail-to-link screw and the 14 mm clamp screw.\n\nOpen bench tests. Over a padded bench, proof-load the fitted mount off the face. Record the applied load and direction, rail and link movement, clamp slip or twist, plastic crushing around each hole, and nut or head pull-through. Check engagement, joint opening and residual movement after unloading. Verify the longer screws and their mating hardware. Label the observations MEASURED only after the test.\n\nScreen wires (CALCULATED). R = ρ × 2L/A, voltage drop = I × R, and wire heating = I² × R. This uses the 20 °C conductor-resistance limit, nominal XIAO supply and the OLED maker’s typical current. Lit pixels change the current. Measure the voltage at both ends and the current at the brightest intended setting to include connector losses.\n\nTwo-support beam check (WAIVED). The glasses arm clip is the only frame support. The link carries the rail at its free end. The screen window, lens ring and angled plate holder each hang from one rail screw. The OLED is a plate secured on four corner spacers, the lens bears on a ring, and the reflecting plate sits in a jaw. None is a beam spanning two independent supports. The slack retention cord only catches a detached mount."
+  },
+  {
+   "title": "Tie the safety cord",
+   "add": [
+    "tether"
+   ],
+   "highlight": [
+    "rail",
+    "glasses"
+   ],
+   "camera": [
+    170,
+    105,
+    -80
+   ],
+   "target": [
+    56,
+    24,
+    28
+   ],
+   "mates": [
+    {
+     "part": "tether",
+     "port": "loop",
+     "to": "rail:tether_slot",
+     "fit": "inside"
+    }
+   ],
+   "do": [
+    "Thread a slack safety cord through the separate rail eyelet and tie it to a fixed point on the glasses.",
+    "Pull the cord away from the display and check that it clears the hinge through the full sweep."
+   ],
+   "arrows": [
+    {
+     "at": "rail:slot_3",
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "text": "Thread the free slot"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Both knots hold and the glasses arm still folds"
+    }
+   ],
+   "more": "Choose a frame with a fixed lug that will capture the second loop. If the cord can slip off or jam the hinge, change the frame attachment before wearing the prototype. Use a short equipment tether between mount and glasses. Keep it clear of your neck. Try the display seated, with the controller and USB cable supported separately. Never test while walking or driving.",
+   "insert_dir": {
+    "tether": [
+     0,
+     1,
+     0
+    ]
+   },
+   "insert_travel": {
+    "tether": 1.0
+   }
+  }
+ ],
+ "models": {
+  "sight-marker": {
+   "schema": "sunday.part-recipe/v1",
+   "id": "sight-marker",
+   "label": "Eye position",
+   "family": "marker",
+   "lod": 0,
+   "pieces": [
+    {
+     "t": "sphere",
+     "mat": "plastic_white",
      "at": [
-      86.5,
-      22,
-      118
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "r": 3
+    }
+   ],
+   "ports": {
+    "centre": {
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "axis",
+     "label": "Eye position"
+    },
+    "top": {
+     "at": [
+      0,
+      3,
+      0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "kind": "face",
+     "label": "top"
+    },
+    "bottom": {
+     "at": [
+      0,
+      -3,
+      0
      ],
      "dir": [
       0,
       -1,
       0
      ],
-     "newtons": 0.75,
-     "color": "#dc2626",
-     "label": "0.15–0.75 N"
+     "kind": "face",
+     "label": "bottom"
+    },
+    "left": {
+     "at": [
+      -3,
+      0,
+      0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "kind": "face",
+     "label": "left"
+    },
+    "right": {
+     "at": [
+      3,
+      0,
+      0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "kind": "face",
+     "label": "right"
+    },
+    "front": {
+     "at": [
+      0,
+      0,
+      -3
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "face",
+     "label": "front"
+    },
+    "back": {
+     "at": [
+      0,
+      0,
+      3
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "kind": "face",
+     "label": "back"
+    }
+   },
+   "bbox": {
+    "min": [
+     -3,
+     -3,
+     -3
+    ],
+    "max": [
+     3,
+     3,
+     3
+    ]
+   },
+   "printable": false,
+   "provenance": {
+    "type": "generated",
+    "licence": "MIT",
+    "attribution": "Sunday",
+    "approximate": [
+     "Diagram marker only. Its size is exaggerated for visibility."
+    ],
+    "url": null,
+    "sha256": "9839e4379e57599a65fb399f3216abbc7dec3dedcddb55e231d9317cbd802c0c"
+   },
+   "textures": {},
+   "orientation": {}
+  },
+  "retention-cord": {
+   "schema": "sunday.part-recipe/v1",
+   "id": "retention-cord",
+   "label": "Sterling AN20040001, dressed loop",
+   "family": "retention_cord",
+   "lod": 2,
+   "pieces": [
+    {
+     "t": "tube",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mat": "rubber",
+     "path": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       5.0,
+       0.0
+      ],
+      [
+       4.0,
+       7.0,
+       0.0
+      ],
+      [
+       6.0,
+       4.0,
+       0.0
+      ],
+      [
+       6.0,
+       -3.0,
+       0.0
+      ],
+      [
+       4.0,
+       -5.0,
+       5.0
+      ],
+      [
+       0.0,
+       -7.0,
+       11.0
+      ],
+      [
+       -12.765458990848913,
+       -8.0,
+       14.0
+      ],
+      [
+       -33.76545899084891,
+       -10.0,
+       9.0
+      ],
+      [
+       -43.76545899084891,
+       -7.428643216080403,
+       0.0
+      ],
+      [
+       -47.26545899084891,
+       -8.428643216080403,
+       -2.0
+      ],
+      [
+       -51.26545899084891,
+       -10.428643216080403,
+       -2.0
+      ],
+      [
+       -51.26545899084891,
+       -16.428643216080403,
+       -2.0
+      ],
+      [
+       -47.26545899084891,
+       -17.928643216080403,
+       -2.0
+      ],
+      [
+       -42.76545899084891,
+       -17.428643216080403,
+       -2.0
+      ],
+      [
+       -40.76545899084891,
+       -11.428643216080403,
+       1.0
+      ],
+      [
+       -32.76545899084891,
+       2.0,
+       10.0
+      ],
+      [
+       -12.765458990848913,
+       7.0,
+       10.0
+      ],
+      [
+       -2.0,
+       8.0,
+       6.0
+      ],
+      [
+       0.0,
+       5.0,
+       3.0
+      ],
+      [
+       0.0,
+       3.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "r": 1.0
     }
    ],
-   "forceScale": 40,
-   "checks": [
+   "ports": {
+    "loop": {
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "kind": "seat",
+     "label": "Through the eyelet"
+    },
+    "top": {
+     "at": [
+      -22.6327295,
+      9.0,
+      6.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "kind": "face",
+     "label": "Top"
+    },
+    "bottom": {
+     "at": [
+      -22.6327295,
+      -18.928643,
+      6.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "face",
+     "label": "Bottom"
+    },
+    "left": {
+     "at": [
+      -52.265459,
+      -4.9643215000000005,
+      6.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "kind": "face",
+     "label": "Left"
+    },
+    "right": {
+     "at": [
+      7.0,
+      -4.9643215000000005,
+      6.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "kind": "face",
+     "label": "Right"
+    },
+    "front": {
+     "at": [
+      -22.6327295,
+      -4.9643215000000005,
+      -3.0
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "kind": "face",
+     "label": "Front"
+    },
+    "back": {
+     "at": [
+      -22.6327295,
+      -4.9643215000000005,
+      15.0
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "kind": "face",
+     "label": "Back"
+    }
+   },
+   "bbox": {
+    "min": [
+     -52.265459,
+     -18.928643,
+     -3.0
+    ],
+    "max": [
+     7.0,
+     9.0,
+     15.0
+    ]
+   },
+   "printable": false,
+   "textures": {},
+   "aliases": {},
+   "orientation": {},
+   "provenance": {
+    "type": "family",
+    "approximate": [
+     "ESTIMATED example cord path. Check the full hinge sweep on the delivered frame."
+    ]
+   }
+  }
+ },
+ "display_path": {
+  "config": {
+   "radius1_mm": {
+    "sheet": "optosigma-slb-25b-35p",
+    "path": "optical.surface_radius_magnitude"
+   },
+   "radius2_mm": {
+    "value": -36.33,
+    "label": "CALCULATED",
+    "source": {
+     "sheet": "optosigma-slb-25b-35p",
+     "path": "optical.surface_radius_magnitude",
+     "why": "Signed exit surface"
+    }
+   },
+   "center_thickness_mm": {
+    "value": 6.4,
+    "label": "ESTIMATED",
+    "source": "Catalogue nominal for the bench-calibrated unit. Use the stock travel check for catalogue bounds."
+   },
+   "lens_index": {
+    "sheet": "optosigma-slb-25b-35p",
+    "path": "optical.refractive_index"
+   },
+   "spacing_mm": {
+    "value": 33.260216,
+    "minus": 0.1,
+    "plus": 0.1,
+    "label": "ESTIMATED",
+    "source": "Indicated setting for a nominal calibrated unit. Bench-lock to within 0.10 mm."
+   },
+   "lens_seat_mm": {
+    "value": 0,
+    "minus": 0.05,
+    "plus": 0.05,
+    "label": "ESTIMATED",
+    "source": "Residual vertex datum after focus calibration."
+   },
+   "splitter_gap_mm": {
+    "value": 8.999784,
+    "minus": 0.15,
+    "plus": 0.15,
+    "label": "ESTIMATED",
+    "source": "Nominal solved back vertex to the S1 coating."
+   },
+   "eye_relief_mm": {
+    "value": 10.0,
+    "minus": 0.1,
+    "plus": 0.1,
+    "label": "ESTIMATED",
+    "source": "Assumed pupil plane placement. Measure this on the empty frame."
+   },
+   "active_width_mm": {
+    "value": 22.044,
+    "label": "CALCULATED",
+    "source": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "panel_reference.dimensions.active_width"
+    }
+   },
+   "active_height_mm": {
+    "value": 11.164,
+    "label": "CALCULATED",
+    "source": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "panel_reference.dimensions.active_height"
+    }
+   },
+   "lens_clear_diameter_mm": 22.41,
+   "splitter_clear_width_mm": 22.23,
+   "splitter_clear_height_mm": 13.23,
+   "plate_thickness_mm": {
+    "sheet": "knight-optical-bae2507",
+    "path": "mechanical.thickness"
+   },
+   "plate_index": 1.52,
+   "pupil_z_mm": 0,
+   "pupil_y_mm": 0,
+   "pupil_diameter_mm": 2.5,
+   "eyebox_width_mm": 0,
+   "eyebox_height_mm": 0,
+   "eyebox_depth_mm": 0,
+   "target_distance_mm": 2000,
+   "acceptance_min_d": 0.25,
+   "acceptance_max_d": 0.75,
+   "rail_min_mm": 31.5,
+   "rail_max_mm": 35
+  },
+  "frame": {
+   "part": "lens",
+   "origin_mm": [
+    0,
+    3.2,
+    0
+   ],
+   "quaternion": [
+    -0.49999999999999994,
+    -0.49999999999999994,
+    0.5,
+    -0.5000000000000001
+   ]
+  },
+  "sight_ignore": [
+   "oled",
+   "glasses"
+  ],
+  "adjustment_basis": {
+   "center_thickness_mm": {
+    "sheet": "optosigma-slb-25b-35p",
+    "path": "mechanical.center_thickness"
+   },
+   "focal_length_mm": {
+    "sheet": "optosigma-slb-25b-35p",
+    "path": "optical.effective_focal_length"
+   },
+   "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit."
+  },
+  "stop_measurements": {
+   "rail_min_mm": "focus:usable_min",
+   "rail_max_mm": "focus:usable_max"
+  },
+  "individual_lens": {
+   "measurement": "lens:back_focal_length",
+   "what": "delivered lens back focal distance",
+   "tool": "collimated target and scale"
+  },
+  "individual_eye_relief": {
+   "measurement": "glasses:pupil_offset",
+   "what": "pupil plane from the coating on the reflected axis",
+   "tool": "scaled photographs"
+  },
+  "tolerance_sweep": {
+   "lens_xy_mm": [
     {
-     "icon": "calc",
-     "expect": "Rail: 40.6–203× stronger than needed"
+     "measurement": "alignment:lens_xy_x",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.04
     },
     {
-     "icon": "calc",
-     "expect": "Bends 0.0328–0.164 mm"
-    },
-    {
-     "icon": "eye",
-     "expect": "Weights are estimates",
-     "bad": true
+     "measurement": "alignment:lens_xy_y",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.04
     }
    ],
-   "why_topic": "cantilever",
-   "more": "The rail is a cantilever held by the clamp arm, loaded at the far end by the screen, lens and splitter.\nLoad 15–25 g of parts, ×3 for bumps = 0.15–0.75 N (ESTIMATED until weighed).\nRail 60 mm effective, section 12 × 5 mm, printed PLA Pro across layers: E 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6).\nSafety factor 40.6–203, tip deflection 0.033–0.164 mm. The weak points are the screw threads in plastic and the clamp grip, not the rail."
+   "display_xy_mm": [
+    {
+     "measurement": "alignment:display_xy_x",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.035
+    },
+    {
+     "measurement": "alignment:display_xy_y",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.035
+    }
+   ],
+   "splitter_shift_mm": [
+    {
+     "measurement": "alignment:splitter_shift_x",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.025
+    },
+    {
+     "measurement": "alignment:splitter_shift_y",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.025
+    },
+    {
+     "measurement": "alignment:splitter_shift_z",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.025
+    }
+   ],
+   "splitter_tilt_deg": [
+    {
+     "measurement": "alignment:splitter_tilt_x",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.016,
+     "lever_mm": 10
+    },
+    {
+     "measurement": "alignment:splitter_tilt_y",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.016,
+     "lever_mm": 10
+    },
+    {
+     "measurement": "alignment:splitter_tilt_z",
+     "what": "Maximum absolute installed error from the centred, locked datum.",
+     "tool": "dial indicator or optical comparator",
+     "limit_mm": 0.016,
+     "lever_mm": 10
+    }
+   ]
+  }
+ },
+ "sight": [
+  {
+   "name": "Sampled display corners",
+   "ignore": [
+    "oled"
+   ],
+   "rays": [
+    [
+     [
+      83.66038353356248,
+      20.027643216080403,
+      60.00000000000001
+     ],
+     [
+      50.40016753356248,
+      20.027643216080403,
+      60.0
+     ],
+     [
+      44.00016753356248,
+      20.027643216080403,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      20.027643216080403,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      20.027643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      20.027643216080403,
+      60.00000000000001
+     ],
+     [
+      50.381561441148726,
+      20.027643216080403,
+      58.83742850193687
+     ],
+     [
+      44.02130520230121,
+      20.027643216080403,
+      58.760880873557404
+     ],
+     [
+      36.243951671443426,
+      20.027643216080403,
+      58.75643186211905
+     ],
+     [
+      36.25038352040784,
+      20.027643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      20.027643216080403,
+      60.00000000000001
+     ],
+     [
+      50.38156144114429,
+      20.027643216080403,
+      61.16257149820147
+     ],
+     [
+      44.02130520230623,
+      20.027643216080403,
+      61.23911912658987
+     ],
+     [
+      33.755391822439165,
+      20.027643216080403,
+      61.244991711123305
+     ],
+     [
+      33.75038354656883,
+      20.027643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      20.027643216080403,
+      60.00000000000001
+     ],
+     [
+      50.381561441148726,
+      18.865071718017273,
+      60.0
+     ],
+     [
+      44.02130520230121,
+      18.788524089637807,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      18.78336369882756,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      18.77764322923505,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      20.027643216080403,
+      60.00000000000001
+     ],
+     [
+      50.38156144114429,
+      21.190214714281872,
+      60.0
+     ],
+     [
+      44.02130520230623,
+      21.266762342670273,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      21.271922733481002,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      21.27764320307405,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      48.97800000000001
+     ],
+     [
+      49.43737002657999,
+      16.273855804257423,
+      52.58791743942802
+     ],
+     [
+      44.79908197635916,
+      16.604318365315848,
+      53.24043595393643
+     ],
+     [
+      40.18444241384914,
+      17.402219820166756,
+      54.81594111971334
+     ],
+     [
+      35.00038353356244,
+      20.027643216080417,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      48.97800000000001
+     ],
+     [
+      49.10805434250585,
+      16.208695817055265,
+      51.18915278039896
+     ],
+     [
+      45.13995581938285,
+      16.48868134319206,
+      51.6937584688707
+     ],
+     [
+      42.31785356192216,
+      16.984586228797667,
+      52.68252997164032
+     ],
+     [
+      36.2503835335624,
+      20.027643216080424,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      48.97800000000001
+     ],
+     [
+      49.69299355832228,
+      16.31841969505912,
+      53.90698540287334
+     ],
+     [
+      44.5444018243913,
+      16.688080494388604,
+      54.699510075833146
+     ],
+     [
+      38.16156307413679,
+      17.778741086556675,
+      56.8388204594257
+     ],
+     [
+      33.750383479422176,
+      20.027643249529334,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      48.97800000000001
+     ],
+     [
+      49.26233379235457,
+      14.981497567804578,
+      52.52224979623399
+     ],
+     [
+      44.98093320152074,
+      15.232993076882204,
+      53.12163811790275
+     ],
+     [
+      40.250164710962395,
+      16.072255232690846,
+      54.75021882260008
+     ],
+     [
+      35.00038353356242,
+      18.777643216080442,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      48.97800000000001
+     ],
+     [
+      49.55751050007225,
+      17.535089852050238,
+      52.63083675681072
+     ],
+     [
+      44.68053231706513,
+      17.94322075774021,
+      53.31961139260305
+     ],
+     [
+      40.139238802351116,
+      18.71265554463932,
+      54.86114473121137
+     ],
+     [
+      35.000383533562456,
+      21.277643216080406,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      48.97800000000001
+     ],
+     [
+      49.437370026579984,
+      23.7814306279034,
+      52.587917439428
+     ],
+     [
+      44.79908197635916,
+      23.45096806684498,
+      53.24043595393641
+     ],
+     [
+      40.18444241384916,
+      22.65306661199407,
+      54.815941119713315
+     ],
+     [
+      35.00038353356244,
+      20.027643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      48.97800000000001
+     ],
+     [
+      49.108054342505845,
+      23.846590615105562,
+      51.189152780398935
+     ],
+     [
+      45.13995581938286,
+      23.56660508896877,
+      51.69375846887067
+     ],
+     [
+      42.31785356192219,
+      23.07070020336317,
+      52.68252997164028
+     ],
+     [
+      36.25038353356243,
+      20.027643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      48.97800000000001
+     ],
+     [
+      49.692993558292734,
+      23.736866737262417,
+      53.90698540279845
+     ],
+     [
+      44.54440182442049,
+      23.3672059379454,
+      54.69951007574519
+     ],
+     [
+      38.161563074249386,
+      22.27654534578834,
+      56.83882045931309
+     ],
+     [
+      33.75038347949021,
+      20.027643182789756,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      48.97800000000001
+     ],
+     [
+      49.55751050007224,
+      22.52019658011057,
+      52.630836756810716
+     ],
+     [
+      44.68053231706513,
+      22.1120656744206,
+      53.31961139260304
+     ],
+     [
+      40.139238802351116,
+      21.34263088752149,
+      54.86114473121136
+     ],
+     [
+      35.000383533562456,
+      18.777643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      48.97800000000001
+     ],
+     [
+      49.26233379235456,
+      25.073788864356274,
+      52.52224979623397
+     ],
+     [
+      44.980933201520756,
+      24.82229335527865,
+      53.12163811790273
+     ],
+     [
+      40.25016471096242,
+      23.983031199470012,
+      54.75021882260005
+     ],
+     [
+      35.000383533562434,
+      21.277643216080406,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      71.022
+     ],
+     [
+      49.43737002657997,
+      16.2738558042574,
+      67.41208256057207
+     ],
+     [
+      44.799081976359176,
+      16.604318365315823,
+      66.75956404606367
+     ],
+     [
+      32.455200448298925,
+      18.738656463953657,
+      62.54518308526356
+     ],
+     [
+      35.00038353356245,
+      20.027643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      71.022
+     ],
+     [
+      49.692993558235386,
+      16.318419694934803,
+      66.093014597559
+     ],
+     [
+      44.54440182447596,
+      16.688080494245398,
+      65.30048992464823
+     ],
+     [
+      33.42630229600074,
+      18.587873594155493,
+      61.574081237561735
+     ],
+     [
+      36.25038358728787,
+      20.02764324941766,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      71.022
+     ],
+     [
+      49.10805434250581,
+      16.20869581705523,
+      68.81084721960119
+     ],
+     [
+      45.13995581938289,
+      16.488681343192017,
+      68.30624153112947
+     ],
+     [
+      31.480103489252766,
+      18.88901516853605,
+      63.52028004430971
+     ],
+     [
+      33.75038353356242,
+      20.0276432160804,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      71.022
+     ],
+     [
+      49.26233379235454,
+      14.981497567804539,
+      67.47775020376612
+     ],
+     [
+      44.98093320152077,
+      15.23299307688216,
+      66.87836188209737
+     ],
+     [
+      32.4394599945432,
+      17.45791358645925,
+      62.56092353901927
+     ],
+     [
+      35.00038353356244,
+      18.777643216080406,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      14.445643216080402,
+      71.022
+     ],
+     [
+      49.55751050007223,
+      17.53508985205023,
+      67.36916324318932
+     ],
+     [
+      44.680532317065136,
+      17.943220757740203,
+      66.680388607397
+     ],
+     [
+      32.46614513457473,
+      20.01271359461854,
+      62.534238398987746
+     ],
+     [
+      35.000383533562456,
+      21.277643216080403,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      71.022
+     ],
+     [
+      49.43737002657996,
+      23.78143062790342,
+      67.41208256057209
+     ],
+     [
+      44.79908197635918,
+      23.450968066845,
+      66.75956404606367
+     ],
+     [
+      32.45520044829891,
+      21.316629968207167,
+      62.54518308526356
+     ],
+     [
+      35.000383533562434,
+      20.02764321608042,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      71.022
+     ],
+     [
+      49.69299355820593,
+      23.7368667373863,
+      66.09301459763363
+     ],
+     [
+      44.544401824505066,
+      23.367205938088134,
+      65.30048992473588
+     ],
+     [
+      33.42630229594671,
+      21.467412838158204,
+      61.57408123761577
+     ],
+     [
+      36.25038358722007,
+      20.027643182901002,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      71.022
+     ],
+     [
+      49.108054342505795,
+      23.846590615105598,
+      68.81084721960121
+     ],
+     [
+      45.1399558193829,
+      23.566605088968814,
+      68.3062415311295
+     ],
+     [
+      31.48010348925275,
+      21.16627126362477,
+      63.52028004430972
+     ],
+     [
+      33.750383533562406,
+      20.027643216080424,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      71.022
+     ],
+     [
+      49.55751050007223,
+      22.52019658011058,
+      67.36916324318933
+     ],
+     [
+      44.68053231706514,
+      22.112065674420606,
+      66.680388607397
+     ],
+     [
+      32.466145134574724,
+      20.042572837542266,
+      62.53423839898775
+     ],
+     [
+      35.000383533562456,
+      18.777643216080406,
+      70.0
+     ]
+    ],
+    [
+     [
+      83.66038353356248,
+      25.609643216080404,
+      71.022
+     ],
+     [
+      49.262333792354525,
+      25.073788864356313,
+      67.47775020376613
+     ],
+     [
+      44.980933201520784,
+      24.822293355278696,
+      66.8783618820974
+     ],
+     [
+      32.43945999454319,
+      22.597372845701596,
+      62.56092353901929
+     ],
+     [
+      35.00038353356242,
+      21.277643216080442,
+      70.0
+     ]
+    ],
+    [
+     [
+      33.99388123186458,
+      20.027643216080403,
+      46.763861614578616
+     ],
+     [
+      33.99388123186458,
+      20.027643216080403,
+      56.763861614578616
+     ],
+     [
+      35.00038353356248,
+      20.027643216080403,
+      60.0
+     ],
+     [
+      35.00038353356248,
+      20.027643216080403,
+      70.0
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Wearer's forward view",
+   "start": "glasses:right_eye",
+   "end": [
+    35.0,
+    20.02763819095477,
+    5.0
+   ]
+  }
+ ],
+ "access": [
+  {
+   "name": "Hex key for screen-screws",
+   "start": {
+    "port": "screen-screws:head",
+    "offset_mm": 14
+   },
+   "end": "screen-screws:head",
+   "radius": 0.9860254037844387
+  },
+  {
+   "name": "Hex key for rail-screen-screw",
+   "start": {
+    "port": "rail-screen-screw:head",
+    "offset_mm": 14
+   },
+   "end": "rail-screen-screw:head",
+   "radius": 1.5633756729740647
+  },
+  {
+   "name": "Hex key for rail-lens-screw",
+   "start": {
+    "port": "rail-lens-screw:head",
+    "offset_mm": 14
+   },
+   "end": "rail-lens-screw:head",
+   "radius": 1.5633756729740647
+  },
+  {
+   "name": "Hex key for rail-plate-screw",
+   "start": {
+    "port": "rail-plate-screw:head",
+    "offset_mm": 14
+   },
+   "end": "rail-plate-screw:head",
+   "radius": 1.5633756729740647
+  },
+  {
+   "name": "Hex key for link-rail-screw",
+   "start": {
+    "port": "link-rail-screw:head",
+    "offset_mm": 14
+   },
+   "end": "link-rail-screw:head",
+   "radius": 1.5633756729740647
+  },
+  {
+   "name": "Hex key for clamp-screw",
+   "start": {
+    "port": "clamp-screw:head",
+    "offset_mm": 14
+   },
+   "end": "clamp-screw:head",
+   "radius": 1.5633756729740647
+  },
+  {
+   "name": "Hex key for screen-screw-2",
+   "start": {
+    "port": "screen-screw-2:head",
+    "offset_mm": 14
+   },
+   "end": "screen-screw-2:head",
+   "radius": 0.9860254037844387
+  },
+  {
+   "name": "Hex key for screen-screw-3",
+   "start": {
+    "port": "screen-screw-3:head",
+    "offset_mm": 14
+   },
+   "end": "screen-screw-3:head",
+   "radius": 0.9860254037844387
+  },
+  {
+   "name": "Hex key for screen-screw-4",
+   "start": {
+    "port": "screen-screw-4:head",
+    "offset_mm": 14
+   },
+   "end": "screen-screw-4:head",
+   "radius": 0.9860254037844387
+  },
+  {
+   "name": "Tensility USB-C plug and overmould",
+   "start": {
+    "port": "xiao:usb_c",
+    "offset_mm": 34
+   },
+   "end": "xiao:usb_c",
+   "size": [
+    12.5,
+    7.5
+   ],
+   "steps": [
+    10
+   ],
+   "ignore": [
+    "usb"
+   ]
+  },
+  {
+   "name": "Hex key for lens cap screw 1",
+   "start": {
+    "port": "lens-cap-screw-1:head",
+    "offset_mm": 12
+   },
+   "end": "lens-cap-screw-1:head",
+   "radius": 1.5634
+  },
+  {
+   "name": "Hex key for lens cap screw 2",
+   "start": {
+    "port": "lens-cap-screw-2:head",
+    "offset_mm": 12
+   },
+   "end": "lens-cap-screw-2:head",
+   "radius": 1.5634
+  },
+  {
+   "name": "Splitter gate fingers",
+   "start": {
+    "port": "plate-gate:thumb",
+    "offset_mm": 18
+   },
+   "end": "plate-gate:thumb",
+   "radius": 2.3,
+   "end_radius": 1.35,
+   "ignore": [
+    "plate-gate"
+   ]
+  }
+ ],
+ "bom": [
+  {
+   "id": "xiao",
+   "part": "Seeed XIAO ESP32-S3",
+   "qty": 1,
+   "sheet": "seeed-xiao-esp32s3"
+  },
+  {
+   "id": "row-a",
+   "part": "Würth 61300711121 seven-pin header",
+   "qty": 1,
+   "sheet": "wuerth-61300711121"
+  },
+  {
+   "id": "row-b",
+   "part": "Würth 61300711121 seven-pin header",
+   "qty": 1,
+   "sheet": "wuerth-61300711121"
+  },
+  {
+   "id": "oled",
+   "part": "Adafruit 326 rev 040 with supplied eight-pin strip",
+   "qty": 1,
+   "sheet": "adafruit-326-stemma-qt"
+  },
+  {
+   "id": "jumpers",
+   "part": "Schmartboard 920-0112-50 female jumper",
+   "qty": 4,
+   "sheet": "schmartboard-920-0112-50"
+  },
+  {
+   "id": "usb",
+   "part": "Tensility 10-03675 USB-A to USB-C data cable",
+   "qty": 1,
+   "sheet": "tensility-10-03675"
+  },
+  {
+   "id": "rail",
+   "part": "Slotted rail (Sunday mount v1)",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "screen-holder",
+   "part": "Screen holder (Sunday mount v1)",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "lens-ring",
+   "part": "Lens ring (Sunday mount v1)",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "plate-holder",
+   "part": "Angled plate holder (Sunday mount v1)",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "clamp",
+   "part": "Glasses arm clamp (Sunday mount v1)",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "arm",
+   "part": "Printed link between clamp and rail (Sunday mount v1)",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "lens",
+   "part": "OptoSigma SLB-25B-35P biconvex lens",
+   "qty": 1,
+   "sheet": "optosigma-slb-25b-35p"
+  },
+  {
+   "id": "splitter",
+   "part": "Knight Optical BAE2507 plate splitter",
+   "qty": 1,
+   "sheet": "knight-optical-bae2507"
+  },
+  {
+   "id": "glasses",
+   "part": "Your glasses",
+   "qty": 1,
+   "gate": "measure",
+   "gate_reason": "The clamp and eye datums depend on the owner's frame.",
+   "measurements": [
+    {
+     "key": "glasses:temple_width",
+     "what": "temple width at the start, centre and end of the clamp footprint",
+     "tool": "zeroed padded calipers"
+    },
+    {
+     "key": "glasses:temple_height",
+     "what": "temple height at the start, centre and end of the clamp footprint",
+     "tool": "zeroed padded calipers"
+    },
+    {
+     "key": "glasses:temple_profile",
+     "what": "temple contour, taper and twist across the clamp",
+     "tool": "contour gauge and angle gauge"
+    },
+    {
+     "key": "glasses:hinge_sweep",
+     "what": "hinge axis and clearance through its sweep",
+     "tool": "scaled photographs and angle gauge"
+    },
+    {
+     "key": "glasses:rim_offset",
+     "what": "rim and fixed tether lug relative to the temple clamp datum",
+     "tool": "scaled photographs and ruler"
+    },
+    {
+     "key": "glasses:pupil_offset",
+     "what": "pupil position relative to the clamp on the worn frame",
+     "tool": "scaled front and side photographs"
+    }
+   ]
+  },
+  {
+   "id": "tether",
+   "part": "Sterling AN20040001 2 mm accessory cord",
+   "qty": 1,
+   "gate": "none",
+   "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
+  },
+  {
+   "id": "screen-screws",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacers",
+   "part": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "sheet": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nuts",
+   "part": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "rail-screen-screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-400509"
+  },
+  {
+   "id": "rail-screen-washer",
+   "part": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "sheet": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "rail-screen-nut",
+   "part": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "rail-lens-screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-400509"
+  },
+  {
+   "id": "rail-lens-washer",
+   "part": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "sheet": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "rail-lens-nut",
+   "part": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "rail-plate-screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-400509"
+  },
+  {
+   "id": "rail-plate-washer",
+   "part": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "sheet": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "rail-plate-nut",
+   "part": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "link-rail-screw",
+   "part": "Unbrako 120870 M3 × 12 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-120870"
+  },
+  {
+   "id": "link-rail-washer",
+   "part": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "sheet": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "link-rail-nut",
+   "part": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "clamp-nut",
+   "part": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "clamp-washer",
+   "part": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "sheet": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "clamp-screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-400509"
+  },
+  {
+   "id": "spare-m3-screw",
+   "part": "Unbrako 400509 M3 × 14 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-400509"
+  },
+  {
+   "id": "spare-m3-washer",
+   "part": "Accu HPW-M3-A2-BL washer",
+   "qty": 1,
+   "sheet": "accu-hpw-m3-a2-bl"
+  },
+  {
+   "id": "spare-m3-nut",
+   "part": "Accu HPN-M3-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "screen-screw-2",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacer-2",
+   "part": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "sheet": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nut-2",
+   "part": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "screen-screw-3",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacer-3",
+   "part": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "sheet": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nut-3",
+   "part": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "screen-screw-4",
+   "part": "Unbrako 104159 M2 × 10 socket screw",
+   "qty": 1,
+   "sheet": "unbrako-104159"
+  },
+  {
+   "id": "screen-spacer-4",
+   "part": "Würth 960020010 insulating spacer",
+   "qty": 1,
+   "sheet": "wuerth-960020010"
+  },
+  {
+   "id": "screen-nut-4",
+   "part": "Accu HPN-M2-A2 nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m2-a2"
+  },
+  {
+   "id": "clamp-lace",
+   "part": "Sterling AN20040001 clamp lacing, cut from the same cord",
+   "qty": 1,
+   "gate": "none",
+   "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
+  },
+  {
+   "id": "fit-shims",
+   "qty": 1,
+   "part": "Removable backing and edge shim stock",
+   "gate": "none",
+   "gate_reason": "Cut to the delivered joint gaps and check the grip on dummy optics and the unloaded frame. No stock shim dimension is assumed."
+  },
+  {
+   "id": "lens-cap",
+   "part": "Two-screw lens rim cap",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "plate-gate",
+   "part": "Splitter end gate",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "xiao-pocket",
+   "part": "Vented XIAO cradle",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "xiao-left",
+   "part": "XIAO left edge tab",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "xiao-right",
+   "part": "XIAO right edge tab",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "lens-cap-screw-1",
+   "part": "M3 × 12 lens cap screw",
+   "qty": 1,
+   "sheet": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-1",
+   "part": "M3 lens cap nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "lens-cap-screw-2",
+   "part": "M3 × 12 lens cap screw",
+   "qty": 1,
+   "sheet": "unbrako-120870"
+  },
+  {
+   "id": "lens-cap-nut-2",
+   "part": "M3 lens cap nut",
+   "qty": 1,
+   "sheet": "accu-hpn-m3-a2"
+  },
+  {
+   "id": "coupon",
+   "part": "Locking joint proof coupon",
+   "qty": 1,
+   "sheet": "polymaker-polylite-pla-pro"
+  },
+  {
+   "id": "edge-pads",
+   "part": "Soft rim, glass-edge and board pads",
+   "qty": 1,
+   "gate": "none",
+   "gate_reason": "Trim pads to take up the measured free play. The printed shoulders carry the retention loads."
+  }
+ ],
+ "screw_engagement": [
+  {
+   "part": "screen-screws",
+   "screw_length": {
+    "sheet": "unbrako-104159",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "screen-holder board_plate_thickness",
+     "nominal": 1.65,
+     "minus": 0.50825,
+     "plus": 0.7082499999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "sheet": "wuerth-960020010",
+     "path": "mechanical.length"
+    },
+    {
+     "measurement": "oled:pcb_thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m2-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "screen-screws:thread_start",
+    "what": "start of the complete threads from the under-head face of screen-screws",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "screen-screws:thread_end",
+    "what": "end of the complete threads from the under-head face of screen-screws",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "screen-screws:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at screen-screws through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "screen-screw-2",
+   "screw_length": {
+    "sheet": "unbrako-104159",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "screen-holder board_plate_thickness",
+     "nominal": 1.65,
+     "minus": 0.50825,
+     "plus": 0.7082499999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "sheet": "wuerth-960020010",
+     "path": "mechanical.length"
+    },
+    {
+     "measurement": "oled:pcb_thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m2-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "screen-screw-2:thread_start",
+    "what": "start of the complete threads from the under-head face of screen-screw-2",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "screen-screw-2:thread_end",
+    "what": "end of the complete threads from the under-head face of screen-screw-2",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "screen-screw-2:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at screen-screw-2 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "screen-screw-3",
+   "screw_length": {
+    "sheet": "unbrako-104159",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "screen-holder board_plate_thickness",
+     "nominal": 1.65,
+     "minus": 0.50825,
+     "plus": 0.7082499999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "sheet": "wuerth-960020010",
+     "path": "mechanical.length"
+    },
+    {
+     "measurement": "oled:pcb_thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m2-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "screen-screw-3:thread_start",
+    "what": "start of the complete threads from the under-head face of screen-screw-3",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "screen-screw-3:thread_end",
+    "what": "end of the complete threads from the under-head face of screen-screw-3",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "screen-screw-3:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at screen-screw-3 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "screen-screw-4",
+   "screw_length": {
+    "sheet": "unbrako-104159",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "screen-holder board_plate_thickness",
+     "nominal": 1.65,
+     "minus": 0.50825,
+     "plus": 0.7082499999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "sheet": "wuerth-960020010",
+     "path": "mechanical.length"
+    },
+    {
+     "measurement": "oled:pcb_thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m2-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "screen-screw-4:thread_start",
+    "what": "start of the complete threads from the under-head face of screen-screw-4",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "screen-screw-4:thread_end",
+    "what": "end of the complete threads from the under-head face of screen-screw-4",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "screen-screw-4:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at screen-screw-4 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "rail-screen-screw",
+   "screw_length": {
+    "sheet": "unbrako-400509",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "screen-holder:foot_thickness"
+    },
+    {
+     "measurement": "rail:bearing_thickness"
+    },
+    {
+     "sheet": "accu-hpw-m3-a2-bl",
+     "path": "mechanical.thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "rail-screen-screw:thread_start",
+    "what": "start of the complete threads from the under-head face of rail-screen-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "rail-screen-screw:thread_end",
+    "what": "end of the complete threads from the under-head face of rail-screen-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "rail-screen-screw:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at rail-screen-screw through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "rail-lens-screw",
+   "screw_length": {
+    "sheet": "unbrako-400509",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "lens-ring foot_thickness",
+     "nominal": 4.5,
+     "minus": 0.5225,
+     "plus": 0.7224999999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "measurement": "rail:bearing_thickness"
+    },
+    {
+     "sheet": "accu-hpw-m3-a2-bl",
+     "path": "mechanical.thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "rail-lens-screw:thread_start",
+    "what": "start of the complete threads from the under-head face of rail-lens-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "rail-lens-screw:thread_end",
+    "what": "end of the complete threads from the under-head face of rail-lens-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "rail-lens-screw:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at rail-lens-screw through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "spare-m3-screw",
+   "screw_length": {
+    "sheet": "unbrako-400509",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "lens-ring foot_thickness",
+     "nominal": 4.5,
+     "minus": 0.5225,
+     "plus": 0.7224999999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "measurement": "rail:bearing_thickness"
+    },
+    {
+     "sheet": "accu-hpw-m3-a2-bl",
+     "path": "mechanical.thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "spare-m3-screw:thread_start",
+    "what": "start of the complete threads from the under-head face of spare-m3-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "spare-m3-screw:thread_end",
+    "what": "end of the complete threads from the under-head face of spare-m3-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "spare-m3-screw:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at spare-m3-screw through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "rail-plate-screw",
+   "screw_length": {
+    "sheet": "unbrako-400509",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "name": "plate-holder foot_thickness",
+     "nominal": 5.181909548,
+     "minus": 0.52590954774,
+     "plus": 0.7259095477399999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "measurement": "rail:bearing_thickness"
+    },
+    {
+     "sheet": "accu-hpw-m3-a2-bl",
+     "path": "mechanical.thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "rail-plate-screw:thread_start",
+    "what": "start of the complete threads from the under-head face of rail-plate-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "rail-plate-screw:thread_end",
+    "what": "end of the complete threads from the under-head face of rail-plate-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "rail-plate-screw:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at rail-plate-screw through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "link-rail-screw",
+   "screw_length": {
+    "sheet": "unbrako-120870",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "arm:link_thickness"
+    },
+    {
+     "measurement": "rail:bearing_thickness"
+    },
+    {
+     "sheet": "accu-hpw-m3-a2-bl",
+     "path": "mechanical.thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "link-rail-screw:thread_start",
+    "what": "start of the complete threads from the under-head face of link-rail-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "link-rail-screw:thread_end",
+    "what": "end of the complete threads from the under-head face of link-rail-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "link-rail-screw:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at link-rail-screw through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "clamp-screw",
+   "screw_length": {
+    "sheet": "unbrako-400509",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "arm:link_thickness"
+    },
+    {
+     "name": "clamp boss_grip",
+     "nominal": 4.7,
+     "minus": 0.5235,
+     "plus": 0.7234999999999999,
+     "label": "ESTIMATED",
+     "source": {
+      "assumed": "Default outer-Z printer envelope. Rerun with the measured bearing stack."
+     }
+    },
+    {
+     "sheet": "accu-hpw-m3-a2-bl",
+     "path": "mechanical.thickness"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "clamp-screw:thread_start",
+    "what": "start of the complete threads from the under-head face of clamp-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "clamp-screw:thread_end",
+    "what": "end of the complete threads from the under-head face of clamp-screw",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "clamp-screw:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at clamp-screw through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "lens-cap-screw-1",
+   "screw_length": {
+    "sheet": "unbrako-120870",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "lens-cap:bearing_stack"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "lens-cap-screw-1:thread_start",
+    "what": "start of the complete threads from the under-head face of lens-cap-screw-1",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "lens-cap-screw-1:thread_end",
+    "what": "end of the complete threads from the under-head face of lens-cap-screw-1",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "lens-cap-screw-1:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at lens-cap-screw-1 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  },
+  {
+   "part": "lens-cap-screw-2",
+   "screw_length": {
+    "sheet": "unbrako-120870",
+    "path": "mechanical.length"
+   },
+   "stack": [
+    {
+     "measurement": "lens-cap:bearing_stack"
+    }
+   ],
+   "nut_thickness": {
+    "sheet": "accu-hpn-m3-a2",
+    "path": "mechanical.thickness"
+   },
+   "thread_start": {
+    "measurement": "lens-cap-screw-2:thread_start",
+    "what": "start of the complete threads from the under-head face of lens-cap-screw-2",
+    "tool": "depth gauge and mating nut"
+   },
+   "thread_end": {
+    "measurement": "lens-cap-screw-2:thread_end",
+    "what": "end of the complete threads from the under-head face of lens-cap-screw-2",
+    "tool": "depth gauge and mating nut"
+   },
+   "max_tip_mm": {
+    "measurement": "lens-cap-screw-2:tip_free_space",
+    "what": "smallest free axial depth from the far nut face at lens-cap-screw-2 through full travel and hinge sweep",
+    "tool": "depth gauge",
+    "reserve_mm": 0.2
+   }
+  }
+ ],
+ "measurement_needs": [
+  {
+   "key": "tether:finished_diameter",
+   "what": "braid, sealed tip and doubled cord envelope under light contact force",
+   "tool": "low-force thickness gauge"
+  },
+  {
+   "key": "lens:rim_thickness",
+   "what": "lens rim thickness around the bearing edge",
+   "tool": "low-force thickness gauge"
+  },
+  {
+   "key": "lens:rim_bearing_height",
+   "what": "height from the lens midplane to the bearing face at the lip radius",
+   "tool": "optical comparator"
+  },
+  {
+   "key": "rail:hardware_span",
+   "what": "outside span of the two outermost screw shanks at the ends of their intended travel on a full-size trial layout",
+   "tool": "calipers"
+  },
+  {
+   "key": "oled:flex_width",
+   "what": "greatest folded flex width at the intended exit",
+   "tool": "calipers"
+  },
+  {
+   "key": "lens-cap:bearing_stack",
+   "what": "Measure screw bearing face to nut bearing land across both ears. The complete M2 thread and tip reserve set the allowed stack.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "xiao:bare_pcb_thickness",
+   "what": "Measure the bare XIAO edge used by the cradle tabs.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "xiao:locked_length_play",
+   "what": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "xiao:locked_width_play",
+   "what": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB.",
+   "tool": "depth gauge or calipers"
+  },
+  {
+   "key": "lens-cap:head_relief",
+   "what": "smallest and largest finished chamfer mouth on the cap ears",
+   "tool": "3.60 mm transition gauge and calipers"
+  }
+ ],
+ "fits": [
+  {
+   "part": "rail",
+   "feature": "adjustment slot width",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. Use the ISO 273 medium CAD basis and locate on the clamped faces. A 2.87 mm minimum shank and 1.5 mm full float put the furthest edge 2.94 mm from the shank axis, inside the washer minimum radius of 3.32 mm. The remaining bearing land is 0.38 mm in the worst eccentric position, close to one nominal extrusion width.",
+   "finished_measurements": {
+    "size": "rail:slot_width"
+   }
+  },
+  {
+   "part": "rail",
+   "feature": "tether cable path",
+   "play_limit": 2.8,
+   "play_limit_basis": "ESTIMATED. The installed stopper knot must gauge at least 6 mm across. A 2.2 mm cord envelope plus 2.8 mm gap gives a 5.0 mm opening, leaving 1 mm of diametral capture. Pass the actual seal through and pull the actual knot against the eye."
+  },
+  {
+   "part": "rail",
+   "feature": "adjustment slot length",
+   "play_limit": 3.5,
+   "play_limit_basis": "ESTIMATED. A 100 mm trial hardware span plus 3.5 mm total end float remains inside the 114 mm rail when the tether opening, 0.75 mm separating land and at least 1 mm outside web are reserved. Mark the separate 31.5 to 35 mm focus window and clamp in it.",
+   "finished_measurements": {
+    "size": "rail:slot_length"
+   }
+  },
+  {
+   "part": "screen-holder",
+   "feature": "board window width",
+   "play_limit": 3.0,
+   "play_limit_basis": "ESTIMATED. Allow up to 1.5 mm per side of the 24.044 mm maximum viewing-window width for registration. The window is a light opening. The mounting spacers and clamped screws locate the board. Verify an illuminated board against the four fixed corners.",
+   "finished_measurements": {
+    "size": "screen-holder:window"
+   }
+  },
+  {
+   "part": "screen-holder",
+   "feature": "board window height",
+   "play_limit": 2.5,
+   "play_limit_basis": "ESTIMATED. At window height up to 15.664 mm the 26.67 mm corner pitch leaves 5.503 mm on each side of a centred window for the mounting land and measured vertical registration error. Check the actual off-centre lit area before locking the four screws."
+  },
+  {
+   "part": "screen-holder",
+   "feature": "ribbon relief width",
+   "play_limit": 3.0,
+   "play_limit_basis": "ESTIMATED. Limit each side of the 15.6 mm folded flex to 1.5 mm free space. At an 18.6 mm opening the 24.13 mm corner pitch leaves 2.765 mm from each notch edge to the screw centre, preserving the bore and a wall at the actual flex offset. Strain-relieve the cable before closing the mount.",
+   "finished_measurements": {
+    "size": "screen-holder:flex_relief"
+   }
+  },
+  {
+   "part": "screen-holder",
+   "feature": "board screw holes",
+   "play_limit": 1.3,
+   "play_limit_basis": "ESTIMATED. The nut minimum across flats is 3.82 mm. A 1.886 mm shank and 1.3 mm total gap allow a 3.186 mm bore. Centre the hardware within 0.15 mm to leave about 0.167 mm minimum bearing on the narrow side of each flat. The heads bear on the PCB. Start all screws loosely, centre them and align the lit window before fastening.",
+   "finished_measurements": {
+    "size": "screen-holder:mounting_bore"
+   },
+   "calibrate_before_release": true
+  },
+  {
+   "part": "screen-holder",
+   "feature": "foot screw hole",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. ISO 273 medium sets the entry basis. A 2.874 mm shank and 1.5 mm full gap give a 4.374 mm bore. Set the 5.32 mm minimum head within 0.2 mm of bore centre to retain over 0.27 mm of radial bearing on the narrow side. Use the washer under the rail."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "lens seat diameter",
+   "play_limit": 1.65,
+   "play_limit_basis": "Raw entry clearance is taken up by opposed rim pads. Use the alignment gauges after locking. The optics gate retraces the fitted decentre at the bounded registration limits.",
+   "finished_measurements": {
+    "size": "lens-ring:seat_bore"
+   }
+  },
+  {
+   "part": "lens-ring",
+   "feature": "locked lens stop spacing",
+   "play_limit": 1.8,
+   "play_limit_basis": "Solve for twice the bounded face height at the retaining radius, then take up the free gap with soft edge pads. Locked motion must meet the optical inspection limits.",
+   "finished_measurements": {
+    "size": "lens-ring:seat_depth"
+   }
+  },
+  {
+   "part": "lens-ring",
+   "feature": "foot screw hole",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. ISO 273 medium sets the entry basis. A 2.874 mm shank and 1.5 mm full gap give a 4.374 mm bore. Set the 5.32 mm minimum head within 0.2 mm of bore centre to retain over 0.27 mm of radial bearing on the narrow side. Use the washer under the rail."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "plate jaw gap",
+   "play_limit": 1.8,
+   "play_limit_basis": "Seat the coating at the datum with opposed fitted pads. The optics gate checks the measured shift and tilt through the 10 mm comparator baseline.",
+   "finished_measurements": {
+    "size": "plate-holder:jaw_gap"
+   },
+   "calibrate_before_release": true
+  },
+  {
+   "part": "plate-holder",
+   "feature": "counterbore diameter",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. A 1.5 mm diametral entry gap lets the M3 head shift at most 0.75 mm before tightening. At the 12 mm driver offset, even the swept 6.9 mm head envelope leaves over 7 mm to the coating centre. The head bears on the fixed shoulder.",
+   "finished_measurements": {
+    "size": "plate-holder:pocket"
+   },
+   "calibrate_before_release": true
+  },
+  {
+   "part": "plate-holder",
+   "feature": "counterbore depth",
+   "play_limit": 1.6,
+   "play_limit_basis": "ESTIMATED. Preserve the minimum 0.1 mm below-flush clearance. At worst 1.6 mm above the head plus the 3 mm head leaves about 4.2 mm of holder base from the 8.8 mm total. The actual thread margins control the bearing stack."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "through hole",
+   "play_limit": 1.4,
+   "play_limit_basis": "ESTIMATED. The ISO 273 medium basis controls the CAD entry. For a 2.874 mm shank, a 1.4 mm full gap uses a 4.274 mm bore. With the head centred within 0.25 mm, the 5.32 mm minimum head retains at least 0.27 mm radial bearing on the narrow side. Check the head seats squarely before tightening.",
+   "calibrate_before_release": true
+  },
+  {
+   "part": "clamp",
+   "feature": "temple slot width",
+   "play_limit": 1.6,
+   "play_limit_basis": "ESTIMATED. Fit opposed soft pads up to 0.8 mm per side to close lateral slack. The laced saddle must hold its trial alignment through the hinge sweep without marking the frame. Measure the closed gap and check for movement under the trial load.",
+   "finished_measurements": {
+    "size": "clamp:temple_slot"
+   }
+  },
+  {
+   "part": "clamp",
+   "feature": "temple slot height",
+   "play_limit": 1.6,
+   "play_limit_basis": "ESTIMATED. Fit up to 1.6 mm of soft backing at the roof. Close the lacing against that fixed datum and check the temple cannot pivot on the padded roof. Keep the screw tip clear throughout hinge motion."
+  },
+  {
+   "part": "clamp",
+   "feature": "hex pocket across flats",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. Allow a removable fitted anti-turn shim up to 0.75 mm per flat. Hold the nut against opposing flats with that shim or a driver while starting the screw. The hex pocket alone can allow rotation at the default loose bound.",
+   "finished_measurements": {
+    "size": "clamp:nut_pocket"
+   },
+   "calibrate_before_release": true
+  },
+  {
+   "part": "clamp",
+   "feature": "hex pocket depth",
+   "play_limit": 1.7,
+   "play_limit_basis": "ESTIMATED. The nut seats upward against the hard roof of the recess, leaving its lower side open for a starting tool. A 1.7 mm recess above the minimum 2.15 mm nut leaves the driver within 3.85 mm of entry. Check reach with the actual nut and tool and use the separate thread and intrusion checks."
+  },
+  {
+   "part": "clamp",
+   "feature": "clamp lacing bores",
+   "play_limit": 2.8,
+   "play_limit_basis": "ESTIMATED. The installed stopper knot must gauge at least 6 mm across. A 2.2 mm cord envelope plus 2.8 mm gap gives a 5.0 mm opening, leaving 1 mm of diametral capture. Pass the actual seal through and pull the actual knot against the eye."
+  },
+  {
+   "part": "clamp",
+   "feature": "boss screw hole",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. Use the ISO 273 medium CAD basis and locate on the clamped faces. A 2.87 mm minimum shank and 1.5 mm full float put the furthest edge 2.94 mm from the shank axis, inside the washer minimum radius of 3.32 mm. The remaining bearing land is 0.38 mm in the worst eccentric position, close to one nominal extrusion width."
+  },
+  {
+   "part": "arm",
+   "feature": "link screw holes",
+   "play_limit": 1.5,
+   "play_limit_basis": "ESTIMATED. Use the ISO 273 medium CAD basis and locate on the clamped faces. A 2.87 mm minimum shank and 1.5 mm full float put the furthest edge 2.94 mm from the shank axis, inside the washer minimum radius of 3.32 mm. The remaining bearing land is 0.38 mm in the worst eccentric position, close to one nominal extrusion width."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "under-head transition relief",
+   "play_limit_basis": "Use the 3.60 mm ISO 4762 da maximum as a gauge. Leave a 0.30 mm flat bearing ring per side under the 5.32 mm minimum M3 head.",
+   "calibrate_before_release": true
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon splitter thickness",
+   "calibrate_before_release": true,
+   "play_limit_basis": "Same as the production splitter throat. Fit at most 0.9 mm of soft material on each non-optical side of the trial plate."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "lens seat depth",
+   "play_limit_basis": "Use the bore depth as the fixed-lip datum. The separately checked hard stop spacing controls free play between the cap and the lip."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "retainer screw bore",
+   "play_limit_basis": "With a 5.32 mm minimum M3 head and 4.374 mm maximum entry bore, centring within 0.20 mm leaves more than 0.27 mm of radial bearing."
+  },
+  {
+   "part": "lens-ring",
+   "feature": "clear aperture opening",
+   "play_limit_basis": "Allow 1.60 mm full clearance on the 90% clear diameter. The resulting maximum opening keeps material over the minimum glass rim. Confirm the pad centres the lens and check the swept overlap."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter edge span",
+   "play_limit_basis": "The 2.85 mm rear lips and the three front lands overlap the plate edges. Deduct the full side play and print allowance from the mesh section. Fit edge pads and gauge the locked optical alignment."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter end capture",
+   "play_limit_basis": "ESTIMATED. Seat the plate at the hard end and use up to 2.0 mm of fitted backing at the gate. A 2.0 mm free gap would defeat the optical alignment. Confirm the fitted plate stays on the hard end when inverted."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter gate rail width",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "plate-holder",
+   "feature": "splitter gate rail height",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "lens-cap",
+   "feature": "retainer screw bore",
+   "play_limit_basis": "With a 5.32 mm minimum M3 head and 4.374 mm maximum entry bore, centring within 0.20 mm leaves more than 0.27 mm of radial bearing."
+  },
+  {
+   "part": "lens-cap",
+   "feature": "clear aperture opening",
+   "play_limit_basis": "Allow 1.60 mm full clearance on the 90% clear diameter. The resulting maximum opening keeps material over the minimum glass rim. Confirm the pad centres the lens and check the swept overlap."
+  },
+  {
+   "part": "plate-gate",
+   "feature": "splitter gate counterpart rail width",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "plate-gate",
+   "feature": "splitter gate counterpart rail height",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO side pocket",
+   "play_limit_basis": "ESTIMATED. Use the removable clips with thin fitted edge pads to centre the board. Limit free entry gap to 1.6 mm so a centred board shifts at most 0.8 mm per side before compression. Verify USB alignment and no strain at the mounted plug."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO end pocket",
+   "play_limit_basis": "ESTIMATED. Hold the board at its hard rear stop with the edge clips. Allow 1.7 mm along the open entry face and route slack so the cable is not the end stop. Try the published 15 mm straight USB approach."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO tab clearance",
+   "play_limit_basis": "ESTIMATED. Use fitted pads up to 1.6 mm at the bare edges so the removable tabs seat the board on all four supports. Verify the board stays put when the plug is pulled."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO edge clip counterpart opening",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "xiao-pocket",
+   "feature": "XIAO tab track height",
+   "play_limit_basis": "The 2.45 mm tab needs entry clearance and headroom for pad adjustment. At the loose end the track roof and the recess retain the tab. Gauge locked board motion separately."
+  },
+  {
+   "part": "xiao-left",
+   "feature": "edge clip counterpart opening",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "xiao-right",
+   "feature": "edge clip counterpart opening",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "coupon",
+   "feature": "tapered keyway height",
+   "play_limit_basis": "The 0.16 ramp and 1.7 mm travel to the rigid head take up 0.27 mm. Fit a hard shim under the taper to take up the remaining entry clearance and confirm both shoulder contacts."
+  },
+  {
+   "part": "coupon",
+   "feature": "keyway width",
+   "play_limit_basis": "A 3.7 mm key leaves 3.3 mm in the 7 mm tenon before clearance and printing allowance. Keep both cheeks intact and check tenon shear separately."
+  },
+  {
+   "part": "coupon",
+   "feature": "mortise width",
+   "play_limit_basis": "ESTIMATED. The 12 mm shoulder is the depth datum. Independent default outer-width minima and the maximum finished 7 mm tongue leave a 2.4 mm clearance allowance while retaining about 0.75 mm centred shoulder ledge per side. Centre the tongue with fitted side strips and verify all four bearing edges."
+  },
+  {
+   "part": "coupon",
+   "feature": "dovetail flank-normal gap",
+   "play_limit_basis": "ESTIMATED. On a 0.8 rise/run flank, 2.4 mm full normal float projects to 1.54 mm sideways to one edge. Verify that the independent bearing-overlap check still leaves lip capture. A loaded gib takes up lateral shift at the locked setting."
+  },
+  {
+   "part": "coupon",
+   "feature": "dovetail cavity height",
+   "play_limit_basis": "ESTIMATED. A fitted backing up to 2.2 mm under the pressure point plus approximately 0.2 mm of keeper-limited ramp adjustment brings the carriage against the fixed dovetail flanks. With the wedge seated, the 2 m optical band leaves about 0.32 mm one-sided axial error. Limit measured lock drift to 0.08 mm."
+  },
+  {
+   "part": "coupon",
+   "feature": "bayonet skirt bore",
+   "play_limit_basis": "ESTIMATED. Positive capture uses the separate lug shelf and stop. Half a 2.9 mm clearance allows 1.45 mm radial float. Use three equal removable side shims and prove shelf overlap at every lug after seating the catch."
+  },
+  {
+   "part": "coupon",
+   "feature": "bayonet lug race bore",
+   "play_limit_basis": "The race permits turning. After turning, three fitted shims restrain the bezel skirt. Gauge radial travel and prove the shelf overlaps both lugs with the dummy optic inverted."
+  },
+  {
+   "part": "coupon",
+   "feature": "bayonet track axial gap",
+   "play_limit_basis": "ESTIMATED. The bayonet captures the bezel behind the lug and the lens against the fixed lip via a fitted rim pad. Up to 2.3 mm of recess and pad travel are allowed. Check that the catch cannot turn back with the bezel lifted to the loose bound."
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon tab lane",
+   "play_limit_basis": "ESTIMATED. The pass-through lane provides clip entry. The external hook and spring stop retain the clip. Fit out lateral play with a trapped edge pad and inspect both return to the stop and hook engagement on the measured board or dummy coupon."
+  },
+  {
+   "part": "coupon",
+   "feature": "splitter gate witness rail width",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "coupon",
+   "feature": "splitter gate witness rail height",
+   "play_limit_basis": "ESTIMATED. The gate slides in its paired tracks and stops on the fixed face. Leave the blade captured with both tracks engaged. Fit a non-optical backing if needed and prove the latched gate still overlaps the entrance at the loose bound."
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon keeper socket",
+   "play_limit_basis": "Use the 2.60 mm keeper blade in the trial socket. Check it clears during insertion and the hooked spring still takes hold of the cheek."
+  },
+  {
+   "part": "coupon",
+   "feature": "coupon XIAO tab track",
+   "play_limit_basis": "Trial the 2.45 mm tab through the available gap. Its return hook must drop behind the rigid shoulder after insertion."
+  },
+  {
+   "part": "lens-cap",
+   "feature": "cap head transition relief",
+   "calibrate_before_release": true,
+   "finished_measurements": {
+    "size": "lens-cap:head_relief"
+   },
+   "play_limit_basis": "Clear the ISO 4762 3.60 mm maximum transition. Keep 0.30 mm of flat bearing on each side beneath the minimum M3 screw head."
+  }
+ ],
+ "alternative_guide": {
+  "label": "Screwless mount",
+  "slug": "smart-glasses-with-screwless-joinery"
+ },
+ "measurement_limits": {
+  "glasses:hinge_sweep": {
+   "basis": "Maximum excursion into the 1 mm hinge keep-out reserved during the dry fit.",
+   "min_mm": 0,
+   "max_mm": 1.0
+  },
+  "glasses:pupil_offset": {
+   "basis": "Locate the fitted coating and pupil plane at the ray-traced 10 mm standoff, within the alignment budget.",
+   "min_mm": 9.85,
+   "max_mm": 10.15
+  },
+  "glasses:rim_offset": {
+   "basis": "The tether attachment must stay in the 6 mm centred adjustment region about the 22 mm marked frame datum.",
+   "min_mm": 19.0,
+   "max_mm": 25.0
+  },
+  "glasses:temple_height": {
+   "basis": "Keep both contact faces seated within the 4.5 mm saddle datum and the one-mm per-side pad budget.",
+   "min_mm": 3.5,
+   "max_mm": 5.5
+  },
+  "glasses:temple_profile": {
+   "basis": "The contour step must compress within the remaining 0.30 mm pad take-up at the grip.",
+   "min_mm": 0,
+   "max_mm": 0.3
+  },
+  "glasses:temple_width": {
+   "basis": "Check the glasses against the lined saddle trial envelope and preserve overlap at both gate tracks.",
+   "min_mm": 2.4,
+   "max_mm": 4.2
+  },
+  "lens:back_focal_length": {
+   "basis": "Once recentered, the measured lens must have a usable focus setting inside the travel stops.",
+   "min_mm": 32.6,
+   "max_mm": 34.5
+  },
+  "lens:rim_bearing_height": {
+   "basis": "The bearing plane must stay between the holder lip and the back-shim compression region.",
+   "min_mm": 1.3,
+   "max_mm": 1.8
+  },
+  "lens:rim_thickness": {
+   "basis": "The 2 mm nominal spherical edge must remain within the backing and bevel capture depth.",
+   "min_mm": 1.65,
+   "max_mm": 2.35
+  },
+  "oled:active_registration": {
+   "basis": "Keep the lit centre over the midpoint of the 24.13 mm mounting pitch.",
+   "min_mm": 11.9,
+   "max_mm": 12.23
+  },
+  "oled:flex_width": {
+   "basis": "The folded ribbon must pass between the inside edges of the two standoff lands.",
+   "min_mm": 14.7,
+   "max_mm": 16.2
+  },
+  "oled:glass_height": {
+   "basis": "The lit plane must lie within the supported [1.35, 1.55] mm panel thickness and 0.10 mm datum setup allowance.",
+   "min_mm": 1.3,
+   "max_mm": 1.65
+  },
+  "oled:glass_x": {
+   "basis": "Registration of the lit centre to the 24.13 mm hole-pair midpoint.",
+   "min_mm": 11.9,
+   "max_mm": 12.23
+  },
+  "oled:glass_y": {
+   "basis": "The focus aperture retains its field margin within the height budget about the 3.526 mm lit position.",
+   "min_mm": 3.4,
+   "max_mm": 3.65
+  },
+  "oled:header_envelope": {
+   "basis": "The mated header and housing must leave the 11 mm rear lead passage open.",
+   "min_mm": 0,
+   "max_mm": 11
+  },
+  "oled:mounting_bore": {
+   "basis": "The purchased bore must pass the M2 screw and leave load-bearing PCB under the spacer.",
+   "min_mm": 2.19,
+   "max_mm": 2.95
+  },
+  "oled:mounting_pitch_x": {
+   "basis": "The 24.13 mm tooling datum leaves 0.15 mm per pair for fixed pin registration.",
+   "min_mm": 23.98,
+   "max_mm": 24.28
+  },
+  "oled:mounting_pitch_y": {
+   "basis": "The 26.67 mm tooling datum leaves 0.15 mm per pair for fixed pin registration.",
+   "min_mm": 26.52,
+   "max_mm": 26.82
+  },
+  "oled:mounting_diagonal": {
+   "basis": "Check racking against the diagonal derived from the two 0.15 mm pitch allowances.",
+   "min_mm": 35.745897736606,
+   "max_mm": 36.185897736605995
+  },
+  "oled:pcb_ear_span": {
+   "basis": "The clips and/or spacers must seat on the exposed ear lands within the locator envelope.",
+   "min_mm": 28.95,
+   "max_mm": 29.47
+  },
+  "oled:pcb_thickness": {
+   "basis": "The board must retain bearing under the mounts and fit the ear or spacer stack.",
+   "min_mm": 1.4,
+   "max_mm": 1.8
+  },
+  "oled:socket_height": {
+   "basis": "Keep the socket out of the rear standoff and lead routing envelope.",
+   "min_mm": 0,
+   "max_mm": 4.4
+  },
+  "tether:finished_diameter": {
+   "basis": "The gauge must include the seal and dressed cord and leave 1 mm running clearance to the eye below the 6 mm stopper.",
+   "min_mm": 1.35,
+   "max_mm": 2.5
+  },
+  "xiao:bare_pcb_thickness": {
+   "min_mm": 1.5,
+   "max_mm": 1.7,
+   "basis": "Measure the bare XIAO edge used by the cradle tabs."
+  },
+  "xiao:finished_hole_diameter": {
+   "basis": "The solder connection must fit the plated through hole and leave copper around the header footprint.",
+   "min_mm": 0.72,
+   "max_mm": 1.2
+  },
+  "xiao:solder_protrusion": {
+   "basis": "Leave at least 0.2 mm to the 1.4 mm lower support cavity.",
+   "min_mm": 0,
+   "max_mm": 1.2
+  },
+  "xiao:usb_mouth_height": {
+   "basis": "Centre the USB mouth in the holder clearance while retaining the straight plug approach.",
+   "min_mm": 2.9,
+   "max_mm": 3.45
+  },
+  "jumpers:housing_width": {
+   "basis": "Adjacent jumper sockets must clear the 2.54 mm header pitch.",
+   "min_mm": 0,
+   "max_mm": 2.54
+  },
+  "jumpers:housing_height": {
+   "basis": "The socket body must fit the header lane without fouling a neighbouring pad.",
+   "min_mm": 0,
+   "max_mm": 2.54
+  },
+  "jumpers:housing_length": {
+   "basis": "The socket shell must cover the seated pin without hitting the grip or cable turn.",
+   "min_mm": 4.8,
+   "max_mm": 16.0
+  },
+  "jumpers:insertion_depth": {
+   "basis": "The socket must engage the straight pin and clear the plastic shoulder.",
+   "min_mm": 4.2,
+   "max_mm": 5.5
+  },
+  "jumpers:routed_slack": {
+   "basis": "Cover the full 3.5 mm focus stroke and leave 8.5 mm free for cable bend and release.",
+   "min_mm": 12.0
+  },
+  "arm:hinge_displacement": {
+   "basis": "The loaded hinge cannot enter the 0.30 mm reserved residual clearance at the link.",
+   "max_mm": 0.3
+  },
+  "arm:hole_spacing": {
+   "basis": "A 50.232 mm bolt span must land inside each clamped screw centre's 0.25 mm registration budget.",
+   "min_mm": 50.0,
+   "max_mm": 50.48
+  },
+  "arm:link_thickness": {
+   "basis": "The link must leave at least the solved minimum section and retain full thread reach at the clamp.",
+   "min_mm": 2.52,
+   "max_mm": 3.6
+  },
+  "clamp:tip_clearance": {
+   "basis": "Measure residual screw-tip clearance throughout the full sweep. Preserve at least one 0.4 mm process feature plus observation error.",
+   "min_mm": 0.4
+  },
+  "lens-ring:focus_travel": {
+   "basis": "The unimpeded measured stroke must cover the computed stock optical travel.",
+   "min_mm": 1.0
+  },
+  "plate-holder:jaw_rise": {
+   "basis": "Both jaws have a 0.55 mm edge lip. Maintain contact above one 0.4 mm bead and below the clear-height budget.",
+   "min_mm": 0.48,
+   "max_mm": 0.62
+  },
+  "rail:bearing_thickness": {
+   "basis": "Require the calculated minimum load-bearing rail section and keep the screws inside their full-thread stack.",
+   "min_mm": 2.98,
+   "max_mm": 4.0
+  },
+  "rail:flatness": {
+   "basis": "The plate and lens share a bearing datum. Reject a gap exceeding the 0.20 mm rail warp budget.",
+   "min_mm": 0,
+   "max_mm": 0.2
+  },
+  "rail:hardware_span": {
+   "basis": "The measured hardware layout must stay in the working slot interval about the 100 mm span.",
+   "min_mm": 99.5,
+   "max_mm": 100.5
+  },
+  "rail:washer_overlap": {
+   "basis": "The actual washer bearing edge must cover at least one nozzle width at its worst slot position.",
+   "min_mm": 0.4
+  },
+  "screen-holder:foot_thickness": {
+   "basis": "Keep the minimum fastened foot section and the maximum full-thread stack.",
+   "min_mm": 3.48,
+   "max_mm": 4.55
+  },
+  "focus:usable_min": {
+   "basis": "Measure the fixed rail stop from the nominal lens vertex with the display installed.",
+   "min_mm": 30,
+   "max_mm": 36
+  },
+  "focus:usable_max": {
+   "basis": "Measure the fixed rail stop from the nominal lens vertex with the display installed.",
+   "min_mm": 30,
+   "max_mm": 36
+  },
+  "alignment:lens_xy_x": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.04
+  },
+  "alignment:lens_xy_y": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.04
+  },
+  "alignment:display_xy_x": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.035
+  },
+  "alignment:display_xy_y": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.035
+  },
+  "alignment:splitter_shift_x": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.025
+  },
+  "alignment:splitter_shift_y": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.025
+  },
+  "alignment:splitter_shift_z": {
+   "basis": "Maximum absolute installed error from the centred, locked datum.",
+   "min_mm": 0,
+   "max_mm": 0.025
+  },
+  "alignment:splitter_tilt_x": {
+   "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
+   "min_mm": 0,
+   "max_mm": 0.016
+  },
+  "alignment:splitter_tilt_y": {
+   "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
+   "min_mm": 0,
+   "max_mm": 0.016
+  },
+  "alignment:splitter_tilt_z": {
+   "basis": "Maximum absolute indicator deflection across a 10 mm baseline after splitter lock.",
+   "min_mm": 0,
+   "max_mm": 0.016
+  },
+  "lens-cap:bearing_stack": {
+   "min_mm": 6.6,
+   "max_mm": 7.9,
+   "basis": "Measure screw bearing face to nut bearing land across both ears. The complete M2 thread and tip reserve set the allowed stack."
+  },
+  "xiao:locked_length_play": {
+   "min_mm": 0.005,
+   "max_mm": 0.12,
+   "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
+  },
+  "xiao:locked_width_play": {
+   "min_mm": 0.005,
+   "max_mm": 0.12,
+   "basis": "Measure the full XIAO movement with the pads and tabs installed. Gauge both directions before plugging in USB."
+  }
+ },
+ "retention": [
+  {
+   "part": "lens",
+   "against": [
+    "lens-ring",
+    "lens-cap"
+   ],
+   "stock_min_scale": [
+    0.996,
+    0.977,
+    0.996
+   ],
+   "frame": "lens-ring",
+   "installed_play_mm": [
+    0.04,
+    0.04,
+    0.05
+   ]
+  },
+  {
+   "part": "splitter",
+   "against": [
+    "plate-holder",
+    "plate-gate"
+   ],
+   "stock_min_scale": [
+    0.976,
+    0.98,
+    0.917
+   ],
+   "frame": "splitter",
+   "installed_play_mm": [
+    0.025,
+    0.025,
+    0.025
+   ],
+   "installed_tilt_deg": 0.16
+  },
+  {
+   "part": "oled",
+   "against": [
+    "screen-holder",
+    "screen-nuts",
+    "screen-nut-2",
+    "screen-nut-3",
+    "screen-nut-4",
+    "screen-screws",
+    "screen-screw-2",
+    "screen-screw-3",
+    "screen-screw-4"
+   ],
+   "stock_min_scale": [
+    0.99,
+    0.99,
+    0.99
+   ],
+   "installed_play_mm": [
+    0.035,
+    0.035,
+    0.1
+   ]
+  },
+  {
+   "part": "xiao",
+   "against": [
+    "xiao-pocket",
+    "xiao-left",
+    "xiao-right"
+   ],
+   "stock_min_scale": [
+    0.995,
+    0.96,
+    0.994
+   ],
+   "installed_play_mm": [
+    0.12,
+    0,
+    0.12
+   ]
+  },
+  {
+   "part": "lens-cap",
+   "against": [
+    "lens-ring",
+    "lens-cap-screw-1",
+    "lens-cap-screw-2"
+   ]
+  },
+  {
+   "part": "plate-gate",
+   "against": [
+    "plate-holder"
+   ],
+   "frame": "splitter"
+  },
+  {
+   "part": "xiao-left",
+   "against": [
+    "xiao-pocket",
+    "xiao"
+   ]
+  },
+  {
+   "part": "xiao-right",
+   "against": [
+    "xiao-pocket",
+    "xiao"
+   ]
   }
  ]
 }

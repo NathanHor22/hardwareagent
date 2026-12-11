@@ -4,6 +4,12 @@ The component files are a reviewed seed plus a validated import path. Extend the
 
 ## Evidence that changes a decision
 
+Ask for missing facts only when they change the design, such as a device variant, available parts or buying region. Derive required functions and electrical/mechanical constraints first. Compare sourcing, integration effort, documentation, firmware/toolchain support, power, package and cost. Include less common Chinese parts where they meet the need.
+
+Start with `search_components`, read full records with `get_component`, then compare candidates with `compare_components`. `research_component` returns cached candidates and bilingual search queries. Use the host’s browsing tools to read the actual current documents, or identify which claims remain unverified. Check stock, price, lifecycle, firmware support and new products at decision time. Preserve document revisions, URLs and conflicts. Import useful reviewed findings through the validated catalogue workflow.
+
+Use `catalogue-index` to find coverage, then the relevant domain guide (`processors`, `power-interfaces`, `sensors-modules` or `specialty`). For a complete programmable device use `search_finished_devices` and `get_device_guide` for exact identity, first use, programming, firmware and projects. Use `get_catalog_audit` and the record’s evidence summary to distinguish independent checks, source access and provisional entries. Search scores express lexical relevance, not visual identity. For CLI retrieval without MCP, read `runtime`.
+
 Keep silicon, packaged module, carrier/breakout board, development kit and complete product distinct. Preserve full ordering suffixes, package, hardware/firmware revisions, supplier SKU and the date of the document or listing. An electrical characteristic needs its conditions; a typical value is not a guaranteed worst case. A manufacturer's product selector may establish discovery-level properties without establishing physical pin mapping.
 
 Use these sources for their proper roles:

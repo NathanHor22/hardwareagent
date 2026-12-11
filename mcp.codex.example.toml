@@ -1,13 +1,16 @@
 # Replace all placeholder paths with absolute paths on your own computer.
 # Merge this entry into existing configuration; keep unrelated settings.
 [mcp_servers.hardware-agent]
-command = 'C:/REPLACE/WITH/sunday/.venv/Scripts/python.exe'
-args = ['C:/REPLACE/WITH/sunday/scripts/mcp_server.py']
+command = 'uv'
+args = ['run', '--no-project', '--quiet', '--python', '3.12',
+        '--with-requirements', 'C:/REPLACE/WITH/sunday/requirements-mcp.txt',
+        'python', 'C:/REPLACE/WITH/sunday/scripts/mcp_server.py']
 startup_timeout_sec = 20
 tool_timeout_sec = 40
 
 [mcp_servers.hardware-agent.env]
 # Keep runtime state outside the public repository.
 HARDWARE_AGENT_STATE = 'C:/REPLACE/WITH/private-sunday-state'
-# 1 makes the adapter available; explicit per-session Camera on is still required.
+# Set to 1 to enable the adapter, then call setup_camera_support to install its dependency.
+# An explicit Camera on command is still required for each session.
 HARDWARE_AGENT_CAMERA_ENABLED = '0'

@@ -12,6 +12,11 @@ import re
 
 
 GUIDES = {
+    "build-guide-spec": "build-guide-spec.md",
+    "fit-and-optics-maths": "fit-and-optics-maths.md",
+    "design-dossier": "design-dossier.md",
+    "connection-verification": "connection-verification.md",
+    "bench-observation": "bench-observation.md",
     "project-engineering": "project-engineering.md",
     "mechanical-integration": "mechanical-integration.md",
     "discrete-circuit-design": "discrete-circuit-design.md",

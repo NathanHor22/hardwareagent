@@ -1,0 +1,57 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "sterling-an20040001",
+ "category": "cord",
+ "identity": {
+  "manufacturer": "Sterling Rope",
+  "part_number": "AN20040001",
+  "type": "Black 2 mm accessory cord supplied by the metre"
+ },
+ "mechanical": {
+  "diameter": {
+   "kind": "stated",
+   "source": "cord",
+   "page": 1,
+   "section": "2 mm accessory cord, AN20040001",
+   "condition": "Nominal braid diameter; no measurement load or diameter tolerance is given.",
+   "unit": "mm",
+   "typ": 2
+  },
+  "finished_diameter": {
+   "kind": "unknown",
+   "note": "Bound the installed cord and sealed end on the delivered length under a documented light contact force, including doubled sections.",
+   "source": "cord",
+   "page": 1,
+   "section": "AN20040001, black accessory cord",
+   "condition": "Maximum transverse envelope including sealed or doubled portions."
+  }
+ },
+ "sources": [
+  {
+   "id": "cord",
+   "publisher": "Sterling Rope Company",
+   "title": "Accessory Cord Color Chart",
+   "revision": "2018 chart, undated page",
+   "type": "reference_manual",
+   "url": "https://sterlingrope.com/content/legacy/Accessory-Cord-Color-Chart-2018.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 1,
+   "counts": {
+    "verified": 1
+   },
+   "pdf_sha256": {
+    "cord": "e1c98ae9a71bb3e0909c2d32011a057c30c47e8e3a77aae5df918795fb5bcb18"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

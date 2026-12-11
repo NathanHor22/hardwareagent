@@ -1,0 +1,1430 @@
+{
+  "schema": "sunday.physics-replay/v1",
+  "project": "smart-glasses-xiao-screwless",
+  "basis": {
+    "load_case": "Estimated intact static handling. Tether catch, frame grip, PLA fatigue and hot creep need physical tests.",
+    "joint_strength": "Bearing and shear limit is the explicit ESTIMATED 6 MPa screening input. The PLA Pro sheet provides tensile modulus/strength only.",
+    "latch_acceptance": {
+      "label": "UNKNOWN",
+      "permissible_strain": null,
+      "decision": "Printed latch recovery, cycling, temperature and breakaway tests are open."
+    },
+    "wedge_static_friction": {
+      "value": 0.25,
+      "label": "ESTIMATED",
+      "test": "Measure incipient slide on the actual printed surface, dry and after cycling."
+    },
+    "parts": "Use the printed specimen and the saved printer profile before applying loads to the frame.",
+    "rail_worst_force": {
+      "value": 1.85,
+      "unit": "N",
+      "label": "ESTIMATED",
+      "why": "Upper rail handling trial including the widened rail."
+    },
+    "saddle_payload": {
+      "value": 1.8,
+      "unit": "N",
+      "label": "ESTIMATED",
+      "why": "Upper trial payload."
+    },
+    "saddle_cable_pull": {
+      "value": 0.6,
+      "unit": "N",
+      "label": "ESTIMATED",
+      "why": "Cable force can act in either sense."
+    },
+    "saddle_force": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "saddle_payload"
+        },
+        {
+          "basis": "saddle_cable_pull"
+        }
+      ],
+      "unit": "N"
+    },
+    "rail_moment": {
+      "calculation": "product",
+      "operands": [
+        {
+          "basis": "rail_worst_force"
+        },
+        {
+          "part": "screwless-rail",
+          "dim": "beam_span"
+        }
+      ],
+      "unit": "N·mm"
+    },
+    "saddle_moment": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "basis": "saddle_payload"
+            },
+            {
+              "value": 83,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Payload trial lever."
+            }
+          ],
+          "unit": "N·mm"
+        },
+        {
+          "calculation": "product",
+          "operands": [
+            {
+              "basis": "saddle_cable_pull"
+            },
+            {
+              "value": 46,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Cable lever."
+            }
+          ],
+          "unit": "N·mm"
+        }
+      ],
+      "unit": "N·mm"
+    },
+    "couple_lever": {
+      "part": "screwless-saddle",
+      "dim": "couple_lever_floor"
+    },
+    "joint_reaction": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "saddle_force"
+        },
+        {
+          "calculation": "quotient",
+          "operands": [
+            {
+              "basis": "saddle_moment"
+            },
+            {
+              "basis": "couple_lever"
+            }
+          ],
+          "unit": "N"
+        }
+      ],
+      "unit": "N"
+    },
+    "rail_joint_reaction": {
+      "calculation": "sum",
+      "operands": [
+        {
+          "basis": "rail_worst_force"
+        },
+        {
+          "calculation": "quotient",
+          "operands": [
+            {
+              "basis": "rail_moment"
+            },
+            {
+              "basis": "couple_lever"
+            }
+          ],
+          "unit": "N"
+        }
+      ],
+      "unit": "N"
+    }
+  },
+  "runs": [
+    {
+      "tool": "physics_check",
+      "note": "Use weighed payload and worst lever arm before qualifying the frame or tether.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "saddle load",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                83,
+                0
+              ],
+              "dir": [
+                0,
+                -1
+              ],
+              "magnitude": {
+                "value": 1.8,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Provisional screwless geometry or handling load."
+              },
+              "name": "provisional mounted payload"
+            },
+            {
+              "at": [
+                46,
+                0
+              ],
+              "dir": [
+                0,
+                -1
+              ],
+              "magnitude": {
+                "min": -0.6,
+                "max": 0.6,
+                "unit": "N",
+                "label": "ESTIMATED"
+              },
+              "name": "slack cable handling"
+            }
+          ],
+          "supports": [
+            {
+              "type": "fixed",
+              "name": "temple saddle",
+              "at": [
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Lower-bound printed section with the active profile and upper representative handling load. Check printed roots, grip and handling separately.",
+      "args": {
+        "check": "cantilever",
+        "part": "saddle",
+        "inputs": {
+          "force": {
+            "basis": "saddle_force"
+          },
+          "length": {
+            "part": "screwless-saddle",
+            "dim": "link_span"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "part": "screwless-saddle",
+              "dim": "link_width_floor"
+            },
+            "height": {
+              "part": "screwless-saddle",
+              "dim": "link_height_floor"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Lower-bound printed section with the active profile and upper representative handling load. Check printed roots, grip and handling separately.",
+      "args": {
+        "check": "cantilever",
+        "part": "rail",
+        "inputs": {
+          "force": {
+            "value": 1.85,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "1.8 N trial handling force plus 0.05 N to cover the wider solid rail under the same handling case."
+          },
+          "length": {
+            "part": "screwless-rail",
+            "dim": "beam_span"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "part": "screwless-rail",
+              "dim": "beam_width_floor"
+            },
+            "height": {
+              "part": "screwless-rail",
+              "dim": "beam_height_floor"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Uniform strip approximation. Gate latches and liner grip require a physical coupon.",
+      "args": {
+        "check": "simply_supported_beam",
+        "part": "saddle gate",
+        "inputs": {
+          "span": {
+            "part": "screwless-saddle",
+            "dim": "temple_cavity_width"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "value": 18,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional screwless geometry or handling load."
+            },
+            "height": {
+              "value": 1.5,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional screwless geometry or handling load."
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          },
+          "point_load": {
+            "value": 2,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "shoulder bearing",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "basis": "joint_reaction"
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-saddle",
+            "dim": "shoulder_bearing_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "tenon cheek shear",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "basis": "joint_reaction"
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-saddle",
+            "dim": "tenon_shear_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "tenon net ligament",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "basis": "joint_reaction"
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-saddle",
+            "dim": "tenon_net_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "tusk key shear",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "basis": "joint_reaction"
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-cross-key",
+            "dim": "shear_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "tusk key crushing",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "basis": "joint_reaction"
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-saddle",
+            "dim": "key_bearing_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The shoulder and key receive the bounding saddle moment and direct load. Use the minimum printed contact section.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "tusk relish tear-out",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "basis": "joint_reaction"
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-saddle",
+            "dim": "relish_shear_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Assume one lug carries the pull. Do not use this to rate the glass or bezel catch. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "bezel lug bearing",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "value": 3,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-lens",
+            "dim": "lug_bearing_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Keeper arrests outward wedge motion after taking up the free stroke. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "focus keeper",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "value": 2,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "part": "screwless-focus-keeper",
+            "dim": "shear_area"
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Single effective lip section. Check peel and full play after printing. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "dovetail lip",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "value": 2,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "value": 15,
+            "unit": "mm²",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "One edge carrying the full handling force. Check coating and compliant tongue through both bounds. The generic F/A check uses one effective area. The 6 MPa screening cap is ESTIMATED.",
+      "args": {
+        "check": "fastener_joint",
+        "part": "splitter gate",
+        "inputs": {
+          "count": 1,
+          "shear": {
+            "value": 2,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "shear_planes": 1,
+          "stress_area": {
+            "value": 3,
+            "unit": "mm²",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "proof_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          },
+          "shear_strength": {
+            "value": 6,
+            "unit": "MPa",
+            "label": "ESTIMATED",
+            "why": "Assumed screening stress cap, below sheet XY ultimate tensile strength. No PLA Pro shear/bearing allowable is published."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The frictional self-lock screen is tan(alpha) < assumed mu = 0.25. Positive difference is provisional, not holding-force evidence.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "tusk wedge",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "dir": [
+                1,
+                0
+              ],
+              "magnitude": {
+                "calculation": "product",
+                "operands": [
+                  {
+                    "part": "screwless-cross-key",
+                    "dim": "taper_tangent"
+                  },
+                  {
+                    "value": 1,
+                    "unit": "N",
+                    "label": "ESTIMATED",
+                    "why": "Unit normal load."
+                  }
+                ],
+                "unit": "N"
+              },
+              "name": "N sin(alpha) / cos(alpha)"
+            },
+            {
+              "at": [
+                0,
+                0
+              ],
+              "dir": [
+                -1,
+                0
+              ],
+              "magnitude": {
+                "value": 0.25,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Explicit assumed static friction coefficient of .25; no sourced PLA Pro mating value."
+              },
+              "name": "mu N cos(alpha) / cos(alpha)"
+            }
+          ],
+          "supports": [
+            {
+              "type": "fixed",
+              "name": "unit-load reference",
+              "at": [
+                0,
+                0
+              ]
+            }
+          ],
+          "release_direction": [
+            1,
+            0
+          ],
+          "preload": {
+            "value": 0.08,
+            "unit": "mm",
+            "label": "ESTIMATED",
+            "why": "Installed shim screen. The coupon must prove positive preload."
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "The frictional self-lock screen is tan(alpha) < assumed mu = 0.25. Positive difference is provisional, not holding-force evidence.",
+      "args": {
+        "check": "planar_equilibrium",
+        "part": "focus wedge",
+        "inputs": {
+          "forces": [
+            {
+              "at": [
+                0,
+                0
+              ],
+              "dir": [
+                1,
+                0
+              ],
+              "magnitude": {
+                "calculation": "product",
+                "operands": [
+                  {
+                    "part": "screwless-focus-key",
+                    "dim": "taper_tangent"
+                  },
+                  {
+                    "value": 1,
+                    "unit": "N",
+                    "label": "ESTIMATED",
+                    "why": "Unit normal load."
+                  }
+                ],
+                "unit": "N"
+              },
+              "name": "N sin(alpha) / cos(alpha)"
+            },
+            {
+              "at": [
+                0,
+                0
+              ],
+              "dir": [
+                -1,
+                0
+              ],
+              "magnitude": {
+                "value": 0.25,
+                "unit": "N",
+                "label": "ESTIMATED",
+                "why": "Explicit assumed static friction coefficient of .25; no sourced PLA Pro mating value."
+              },
+              "name": "mu N cos(alpha) / cos(alpha)"
+            }
+          ],
+          "supports": [
+            {
+              "type": "fixed",
+              "name": "unit-load reference",
+              "at": [
+                0,
+                0
+              ]
+            }
+          ],
+          "release_direction": [
+            1,
+            0
+          ],
+          "preload": {
+            "part": "screwless-screen",
+            "dim": "focus_gib_lift"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Nominal outer-fibre strain 1.5*h*y/L^2 = 0.00474 at 0.45 mm.",
+      "args": {
+        "check": "cantilever",
+        "part": "splitter retainer",
+        "inputs": {
+          "force": {
+            "value": 0.22830535206141991,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Linear Euler-Bernoulli force at the provisional excursion."
+          },
+          "length": {
+            "value": 11,
+            "unit": "mm",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "value": 1.5,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional screwless geometry or handling load."
+            },
+            "height": {
+              "value": 0.85,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional screwless geometry or handling load."
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Nominal outer-fibre strain 1.5*h*y/L^2 = 0.00478 at 0.08 mm.",
+      "args": {
+        "check": "cantilever",
+        "part": "XIAO edge clips",
+        "inputs": {
+          "force": {
+            "value": 1.565311531978863,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Linear Euler-Bernoulli force at the provisional excursion."
+          },
+          "length": {
+            "value": 5.6,
+            "unit": "mm",
+            "label": "ESTIMATED",
+            "why": "Provisional screwless geometry or handling load."
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "value": 2.4,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional screwless geometry or handling load."
+            },
+            "height": {
+              "value": 1.25,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional screwless geometry or handling load."
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Euler-Bernoulli outer-fibre strain 0.00300 at 0.11 mm lift. Recoverable strain allowance UNKNOWN.",
+      "args": {
+        "check": "cantilever",
+        "part": "focus gib",
+        "inputs": {
+          "force": {
+            "value": 0.8095193373862546,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Provisional small-deflection gib screen."
+          },
+          "length": {
+            "part": "screwless-screen",
+            "dim": "focus_gib_beam_length"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "value": 11.6,
+              "unit": "mm",
+              "label": "ESTIMATED",
+              "why": "Provisional small-deflection gib screen."
+            },
+            "height": {
+              "part": "screwless-screen",
+              "dim": "focus_gib_beam_thickness_floor"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Screen VIN and ground jumpers at 20 °C. The OLED sheet gives only an approximate typical current. This is a conductor-only drop at that current, excluding pins and crimps.",
+      "args": {
+        "check": "wire_drop",
+        "part": "jumpers",
+        "inputs": {
+          "current": {
+            "sheet": "adafruit-326-stemma-qt",
+            "path": "consumption.vin_current"
+          },
+          "length_one_way": {
+            "sheet": "schmartboard-920-0112-50",
+            "path": "mechanical.length_one_way"
+          },
+          "cross_section": {
+            "sheet": "schmartboard-920-0112-50",
+            "path": "electrical.cross_section"
+          },
+          "resistivity": {
+            "min": 0.0192156,
+            "max": 0.0192156,
+            "unit": "Ω·mm²/m",
+            "label": "CALCULATED",
+            "why": "Effective value at the published upper conductor resistance: Schmartboard 920-0112-50 electrical.resistance_per_length (239 Ω/km at 20 °C) × electrical.cross_section (0.0804 mm²) / 1000. Use with that same nominal area."
+          },
+          "supply_voltage": {
+            "sheet": "seeed-xiao-esp32s3",
+            "path": "power_outputs.rail_3v3"
+          }
+        }
+      }
+    },
+    {
+      "tool": "check_display_path",
+      "note": "Nominal clamped focus. Run the stock adjustment separately.",
+      "args": {
+        "config": {
+          "radius1_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.surface_radius_magnitude"
+          },
+          "radius2_mm": {
+            "value": -36.33,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "optosigma-slb-25b-35p",
+              "path": "optical.surface_radius_magnitude",
+              "why": "Signed exit surface"
+            }
+          },
+          "center_thickness_mm": {
+            "value": 6.4,
+            "label": "ESTIMATED",
+            "source": "Catalogue nominal for the bench-calibrated unit. Use the stock travel check for catalogue bounds."
+          },
+          "lens_index": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.refractive_index"
+          },
+          "spacing_mm": {
+            "value": 33.260216,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Indicated setting for a nominal calibrated unit. Bench-lock to within 0.10 mm."
+          },
+          "lens_seat_mm": {
+            "value": 0,
+            "minus": 0.05,
+            "plus": 0.05,
+            "label": "ESTIMATED",
+            "source": "Residual vertex datum after focus calibration."
+          },
+          "splitter_gap_mm": {
+            "value": 9.899784,
+            "minus": 0.15,
+            "plus": 0.15,
+            "label": "ESTIMATED",
+            "source": "Nominal solved back vertex to the S1 coating."
+          },
+          "eye_relief_mm": {
+            "value": 10.0,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Assumed pupil plane placement. Measure this on the empty frame."
+          },
+          "active_width_mm": {
+            "value": 22.044,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_width"
+            }
+          },
+          "active_height_mm": {
+            "value": 11.164,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_height"
+            }
+          },
+          "lens_clear_diameter_mm": 22.41,
+          "splitter_clear_width_mm": 22.23,
+          "splitter_clear_height_mm": 13.23,
+          "plate_thickness_mm": {
+            "sheet": "knight-optical-bae2507",
+            "path": "mechanical.thickness"
+          },
+          "plate_index": 1.52,
+          "pupil_z_mm": 0,
+          "pupil_y_mm": 0,
+          "pupil_diameter_mm": 2.5,
+          "eyebox_width_mm": 0,
+          "eyebox_height_mm": 0,
+          "eyebox_depth_mm": 0,
+          "target_distance_mm": 2000,
+          "acceptance_min_d": 0.25,
+          "acceptance_max_d": 0.75,
+          "rail_min_mm": 31.5,
+          "rail_max_mm": 35
+        },
+        "part": "display"
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "0.20 N lateral handling at the lens centre.",
+      "args": {
+        "check": "cantilever",
+        "part": "lens neck",
+        "inputs": {
+          "force": {
+            "value": 0.2,
+            "unit": "N",
+            "label": "ESTIMATED",
+            "why": "Three times gravity on approximately 5.2 g of glass plus handling reserve."
+          },
+          "length": {
+            "part": "screwless-lens",
+            "dim": "neck_span"
+          },
+          "section": {
+            "type": "rect",
+            "width": {
+              "part": "screwless-lens",
+              "dim": "neck_width_floor"
+            },
+            "height": {
+              "part": "screwless-lens",
+              "dim": "neck_thickness_floor"
+            }
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "across layers"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "layer adhesion"
+          }
+        }
+      }
+    },
+    {
+      "tool": "check_display_path",
+      "note": "Verify target and acceptance travel over stock lens bounds.",
+      "args": {
+        "part": "stock focus travel",
+        "config": {
+          "radius1_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.surface_radius_magnitude"
+          },
+          "radius2_mm": {
+            "value": -36.33,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "optosigma-slb-25b-35p",
+              "path": "optical.surface_radius_magnitude",
+              "why": "Signed exit surface"
+            }
+          },
+          "center_thickness_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "mechanical.center_thickness"
+          },
+          "lens_index": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.refractive_index"
+          },
+          "spacing_mm": {
+            "value": 33.260216,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Indicated setting for a nominal calibrated unit. Bench-lock to within 0.10 mm."
+          },
+          "lens_seat_mm": {
+            "value": 0,
+            "minus": 0.05,
+            "plus": 0.05,
+            "label": "ESTIMATED",
+            "source": "Residual vertex datum after focus calibration."
+          },
+          "splitter_gap_mm": {
+            "value": 9.899784,
+            "minus": 0.15,
+            "plus": 0.15,
+            "label": "ESTIMATED",
+            "source": "Nominal solved back vertex to the S1 coating."
+          },
+          "eye_relief_mm": {
+            "value": 10.0,
+            "minus": 0.1,
+            "plus": 0.1,
+            "label": "ESTIMATED",
+            "source": "Assumed pupil plane placement. Measure this on the empty frame."
+          },
+          "active_width_mm": {
+            "value": 22.044,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_width"
+            }
+          },
+          "active_height_mm": {
+            "value": 11.164,
+            "label": "CALCULATED",
+            "source": {
+              "sheet": "adafruit-326-stemma-qt",
+              "path": "panel_reference.dimensions.active_height"
+            }
+          },
+          "lens_clear_diameter_mm": 22.41,
+          "splitter_clear_width_mm": 22.23,
+          "splitter_clear_height_mm": 13.23,
+          "plate_thickness_mm": {
+            "sheet": "knight-optical-bae2507",
+            "path": "mechanical.thickness"
+          },
+          "plate_index": 1.52,
+          "pupil_z_mm": 0,
+          "pupil_y_mm": 0,
+          "pupil_diameter_mm": 2.5,
+          "eyebox_width_mm": 0,
+          "eyebox_height_mm": 0,
+          "eyebox_depth_mm": 0,
+          "target_distance_mm": 2000,
+          "acceptance_min_d": 0.25,
+          "acceptance_max_d": 0.75,
+          "rail_min_mm": 31.5,
+          "rail_max_mm": 35,
+          "focal_length_mm": {
+            "sheet": "optosigma-slb-25b-35p",
+            "path": "optical.effective_focal_length"
+          },
+          "purpose": "Check that each allowed stock optic can reach the target after sliding the carriage. The bench check uses the locked setting of a nominal unit.",
+          "focus_mode": "adjustable"
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Tusk key spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-cross-key",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-cross-key",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-cross-key",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Splitter end gate spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-plate-gate",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Bezel catch spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-bezel-catch",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-bezel-catch",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-bezel-catch",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Focus keeper spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-focus-keeper",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-focus-keeper",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-focus-keeper",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "Temple gate spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-temple-gate",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-temple-gate",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-temple-gate",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "OLED ear clip spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-oled-left",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-oled-left",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-oled-left",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    },
+    {
+      "tool": "physics_check",
+      "note": "Printed minimum free span and maximum beam thickness. Use the actual detent and mating piece on the coupon and record return before trusting the latch.",
+      "args": {
+        "check": "snap_flexure",
+        "part": "XIAO cradle spring",
+        "inputs": {
+          "length": {
+            "part": "screwless-xiao-left",
+            "dim": "snap_length_floor"
+          },
+          "thickness": {
+            "part": "screwless-xiao-left",
+            "dim": "snap_thickness_ceiling"
+          },
+          "release": {
+            "part": "screwless-xiao-left",
+            "dim": "snap_release_lift"
+          },
+          "youngs_modulus": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.youngs_modulus",
+            "condition": "in layer plane"
+          },
+          "strength": {
+            "sheet": "polymaker-polylite-pla-pro",
+            "path": "mechanical.strength",
+            "condition": "tensile, X-Y"
+          }
+        }
+      }
+    }
+  ]
+}

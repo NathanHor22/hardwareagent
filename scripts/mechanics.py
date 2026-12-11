@@ -158,6 +158,22 @@ def cantilever(force, length, section, youngs_modulus, strength):
     }
 
 
+def snap_flexure(length, thickness, release, youngs_modulus, strength):
+    """Screen a rectangular snap arm at its imposed release displacement."""
+    _pos(length, "free span")
+    _pos(thickness, "beam thickness")
+    _pos(release, "release displacement")
+    strain = thickness * release * 1.5 / (length * length)
+    stress = youngs_modulus * strain
+    ratio = strength / stress
+    return {"root_strain": _show(strain, ""), "root_bending_stress": _show(stress, "MPa"),
+            "strength_to_stress": _show(ratio, ""), "label": weakest(ratio.label, "ESTIMATED"),
+            "formulas": ["ε = 3·h·δ/(2·L²)", "σ = E·ε"],
+            "verdicts": [{"check": "Estimated root stress below typical tensile strength",
+                          "pass": ratio.lo > 1}],
+            "teaches": "Use the printed coupon to measure release, return and repeatability."}
+
+
 # ---------------------------------------------------------------- rotating parts
 
 def gyroscopic_bearing_load(prop_inertia, prop_speed, body_rate, bearing_spacing, thrust):
@@ -463,6 +479,8 @@ CHECKS = {
                               "teaches": "shelves, bridges, frames between two supports"},
     "cantilever": {"fn": cantilever, "inputs": {"force": "N", "length": "mm", "youngs_modulus": "GPa", "strength": "MPa"}, "section": True,
                    "teaches": "arms, brackets, wall mounts, overhangs"},
+    "snap_flexure": {"fn": snap_flexure, "inputs": {"length": "mm", "thickness": "mm", "release": "mm",
+                     "youngs_modulus": "GPa", "strength": "MPa"}, "teaches": "snap arm strain at an imposed release displacement"},
     "euler_buckling": {"fn": euler_buckling, "inputs": {"length": "mm", "youngs_modulus": "GPa", "axial_load": "N"}, "section": True,
                        "teaches": "legs, struts, columns, push rods"},
     "shaft_torsion": {"fn": shaft_torsion, "inputs": {"torque": "N·m", "shear_strength": "MPa"}, "section": True,
@@ -494,7 +512,23 @@ def run_check(name, inputs):
     if name == "planar_equilibrium":
         forces = [dict(f, at=[c / 1000 for c in f["at"]], magnitude=from_input(f["magnitude"], "N")) for f in inputs.get("forces", [])]
         supports = [dict(s, at=[c / 1000 for c in s["at"]]) for s in inputs.get("supports", [])]
-        return planar_equilibrium(forces, supports)
+        result = planar_equilibrium(forces, supports)
+        if "release_direction" in inputs:
+            release = inputs["release_direction"]
+            if len(release) != 2 or not math.hypot(*release):
+                raise ValueError("Give a nonzero planar release direction")
+            net = Q.of(0, unit="N")
+            for force in forces:
+                direction = force["dir"]
+                projection = sum(x * y for x, y in zip(direction, release)) / (math.hypot(*direction) * math.hypot(*release))
+                net += force["magnitude"] * projection
+            preload = from_input(inputs["preload"], "mm")
+            result["release_force"] = _show(net, "N")
+            result["preload"] = _show(preload, "mm")
+            result["verdicts"] = [{"check": "Net force opposes release at the loosest friction bound", "pass": net.hi < 0},
+                                  {"check": "Minimum contact preload is positive", "pass": preload.lo > 0}]
+            result["formulas"] += ["release force = sum(F · release unit vector), excluding the test fixture reaction"]
+        return result
     kwargs = {}
     if spec.get("section"):
         sec = dict(inputs.pop("section", {}))

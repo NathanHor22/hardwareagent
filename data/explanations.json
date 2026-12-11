@@ -29,6 +29,15 @@
       "fails": "Long thin arms, sharp corners at the root, printed layers that run across the bend.",
       "mixups": ["For 3D prints, layer direction matters: layers peel apart much more easily than they bend."]
     },
+    "snap_flexure": {
+      "question": "How far can a printed latch bend to clear its stop?",
+      "plain": "The hook has to travel far enough to pass its shoulder. For the same tip travel, a longer beam stretches less at the root. A thicker beam stretches more at the root.",
+      "metaphor": "Bend a ruler over the edge of a table. When more of the ruler hangs over the edge, the same tip movement bends it less sharply.",
+      "mapping": [["free spring length", "ruler overhang"], ["release travel", "movement at the ruler tip"], ["spring root", "the table edge"]],
+      "works": "A long beam with smooth roots and continuous print roads returns the hook behind the shoulder.",
+      "fails": "A short or thick beam forced through its release travel can crack or stay bent.",
+      "mixups": ["Use the printed coupon to measure return and repeatability after bending."]
+    },
     "euler_buckling": {
       "question": "Why does a thin leg fold suddenly long before the material is crushed?",
       "plain": "A slender column under push has a tipping point: past it, any tiny bow grows by itself and the leg folds sideways. Length is the enemy, squared.",

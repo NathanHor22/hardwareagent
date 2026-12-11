@@ -1,5 +1,20 @@
 # Sunday verification
 
+## v0.20.0 (11 December 2026)
+
+- Catalogue validation passed for 149 components. Claude plugin validation found all three build roles and passed with the existing warning about loading the root `CLAUDE.md`.
+- The saved-image and buffered MCP smoke scripts passed on Python 3.12.12 in both `2026-07-28` and `legacy` modes. Each discovered the 77 tools declared in `release.json`. The saved-image test checked JPEG and crop evidence. The buffered test delivered three synthetic JPEGs per mode and rejected inspection after camera off.
+- The build review checks tolerance chains, screw reach and thread coverage, display focus and sampled rays, and exact assembly geometry. A default printer profile can yield a passing estimate. Measuring a coupon characterizes that printer setup. Physical fit confirmation still requires measurements of the finished print and its mating part.
+- The build briefs require dispatch on drone and wiring requests and a single guide link in chat. Live host behavior following these instruction edits is unverified. The image smoke tests used synthetic frames. Physical fit, optical performance and webcam behavior were outside these runs.
+
+## v0.19.0 (10 December 2026)
+
+- The concept guide saves a private spec for each of the three build briefs. Parts-scout briefs include sheet categories and purposes. Physics briefs use the same feature inference as the final gate.
+- The smart-glasses guide passed spec, plain-language, main-part LOD and assembly review with zero assembly findings. The offline test loaded the manufacturer board files from cache and passed them directly to the mate checker. The six v1 print recipes have open fastener paths and connected material across their pieces. The printed fit, clamp grip and final STL slicer behavior are unverified.
+- The glasses ledger records estimated clamp reactions and rail and link bending. The latter passed the modeled strength thresholds. The final guide still waits on the two-support beam, fastener joint and wire-drop checks.
+- Catalogue validation passed for 149 records. Python 3.11.9 ran 250 unit tests in 41.284 seconds with 3 skips. The buffered integration suite separately passed all 16 tests with the MCP SDK on Python 3.12.12.
+- All three MCP smokes passed in 2026-07-28 and legacy modes with 69 tools. The buffered smoke returned three synthetic JPEGs per mode. Plugin validation passed with one warning about root `CLAUDE.md`. Physical camera capture and sound were outside these runs.
+
 ## v0.18 (9 December 2026)
 
 - Generated part models where no official CAD exists, computed from the part's specification:
@@ -188,3 +203,23 @@ python tests/mcp_buffer_smoke.py
 ```
 
 Use the environment containing `requirements-mcp.txt` for protocol checks and `requirements-camera.txt` for image/camera dependencies. No real bench state or camera images should be copied into a public repository. See [runtime.md](references/runtime.md), [buffered-camera.md](references/buffered-camera.md) and [data-contract.md](references/data-contract.md).
+
+## 0.19.0 printable mount validation
+
+The cached XIAO glasses guide passed spec, plain-language, assembly, model LOD and print-clearance review with zero assembly findings. Headless Edge with SwiftShader rendered the 728 × 560 embed and downloaded all six STLs through the guide's Print files buttons. The standard-library STL checker found one connected component per file, exactly two triangles per edge, consistent winding and zero degenerate triangles. The greatest deviation from the expected recipe bounding box was 0.000002 mm. Five longitudinal samples were clear at each of the 13 screw passage sites, including three positions along the rail slot.
+
+The XIAO recipe uses the sourced 1.60 mm KiCad PCB thickness and records the 1.25 mm STEP value in its approximation notes. The OLED board uses its 1.60 mm Eagle package dimension. The medium-series M3 through-hole basis is 3.4 mm from the Unbrako sheet's ISO 273 table, giving a 3.5 mm printed hole after the close allowance. Physical printing and fit were outside this software check.
+
+Physics replay tests use a temporary ledger and verify recomputed verdicts, sheet confidence labels and geometry-derived dimensions. The glasses-specific replay test runs when its checks file and cached manufacturer board sources are present. The review screenshots were captured using the guide's unchecked mode while the separate checks file was absent.
+
+The Python 3.11 suite ran 257 tests with 4 skips and passed. The synthetic idle-expiry test starts its short polling window after the camera workers are ready so that Windows process startup time does not consume the test window.
+
+The standard, saved-image and buffered MCP smoke checks passed on Python 3.12.12 in both protocol modes with 70 tools. The two image checks used the optional camera requirements. The buffered smoke launcher defers client imports so the spawned synthetic worker can start within the production time bound. Claude plugin validation passed with its existing root `CLAUDE.md` warning.
+
+## Smart-glasses physics replay
+
+The checked smart-glasses guide rendered as `RENDERED` from a fresh private ledger with cached manufacturer board sources. All nine replay entries ran. Coverage reported zero missing or failing checks. The two-support beam waiver is visible in the guide. Spec, plain language, assembly, model detail, print clearance and physics passed review. The full bill of materials remains open.
+
+The link’s bending strength margin was 3.64–17.1× (ESTIMATED). The 12 mm steel screw check used the reactions for one screw in single shear. Plastic pull-through, bearing and clamp slip still need an off-face bench proof load. The display lead pair lost 0.0017 V (CALCULATED) at typical screen current and the published conductor-resistance limit.
+
+The Python 3.11 suite ran 257 tests in 138.304 s with 3 skips and passed. The smart-glasses replay-to-render test ran and passed with the model cache. Catalogue validation passed for 149 components. Claude plugin validation passed with the existing root CLAUDE.md warning.

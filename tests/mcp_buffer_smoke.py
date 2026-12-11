@@ -18,11 +18,6 @@ import sys
 import tempfile
 import time
 
-import cv2
-from mcp.client import Client
-from mcp.client.stdio import StdioServerParameters
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -31,11 +26,12 @@ def synthetic_worker(connection, config, parent_watch):
     """Only generates JPEG pixels; never calls VideoCapture or an audio API."""
     if os.environ.get("HARDWARE_AGENT_SYNTHETIC_BUFFER_SMOKE") != "1":
         raise AssertionError("Synthetic worker is restricted to this smoke-test launcher")
+    import cv2
     from buffer_camera import _pack_frame
     try:
         sequence = 0
         while True:
-            pixels = np.zeros((120, 160, 3), dtype=np.uint8)
+            pixels = cv2.UMat(120, 160, cv2.CV_8UC3).get()
             pixels[:, :] = (sequence % 251, 80, 120)
             pixels[25:65, 20:65] = (20, 235, 60)
             cv2.putText(pixels, "SYNTHETIC", (4, 100), cv2.FONT_HERSHEY_SIMPLEX,
@@ -115,6 +111,11 @@ def trace(mode, message):
 
 
 async def run():
+    import cv2
+    from mcp.client import Client
+    from mcp.client.stdio import StdioServerParameters
+
+    expected_tools = json.loads((ROOT / "release.json").read_text(encoding="utf-8"))["mcp_tools"]
     scratch = Path.cwd() / "work" / "hardware-agent-tests"
     scratch.mkdir(parents=True, exist_ok=True)
     reports = []
@@ -134,7 +135,8 @@ async def run():
                 listing = await client.list_tools()
                 trace(mode, "tool listing received")
                 names = {tool.name for tool in listing.tools}
-                assert {"start_camera_session", "inspect_camera_session", "stop_camera_session",
+                assert len(names) == expected_tools, (len(names), expected_tools)
+                assert {"start_camera_session", "inspect_camera_session", "stop_camera_session", "setup_camera_support",
                         "buffered_camera_status"}.issubset(names), names
                 initial = payload(await client.call_tool("buffered_camera_status"))
                 trace(mode, "initial status received without device access")
@@ -179,15 +181,15 @@ async def run():
                         assert capture["provenance"]["root_capture_id"] == capture["capture_id"]
                         assert capture["captured_at"] == capture["provenance"]["root_captured_at"]
                         assert capture["is_live"] is False
-                        decoded = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+                        registered = Path(capture["image_path"]).resolve()
+                        assert registered.parent == (state / "camera").resolve()
+                        assert registered.read_bytes() == raw
+                        decoded = cv2.imread(str(registered))
                         assert decoded.shape == (120, 160, 3)
                         sequence = capture["frame_sequence"]
                         assert abs(int(decoded[5, 5, 0]) - sequence % 251) < 8
                         assert abs(int(decoded[5, 5, 1]) - 80) < 8
                         assert abs(int(decoded[5, 5, 2]) - 120) < 8
-                        registered = Path(capture["image_path"]).resolve()
-                        assert registered.parent == (state / "camera").resolve()
-                        assert registered.read_bytes() == raw
                         sequences.append(sequence)
                         timestamps.append(capture["captured_at"])
                     assert sequences == sorted(set(sequences))

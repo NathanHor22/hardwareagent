@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from copy import deepcopy
 from datetime import date, datetime, timezone
 import hashlib
 import json
@@ -17,6 +18,7 @@ import math
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import threading
@@ -28,15 +30,17 @@ from engineering import EngineeringLibrary, calculate_design
 import sheets as part_sheets
 import assembly_guide
 import mechanics
+import fits
+import optics
 import physics_ledger
 import citations
 import explain
-import models as part_models
 from bench_camera import BenchCamera
 from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = "0.20.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -59,6 +63,87 @@ def write_json(path: Path, value):
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
+
+
+def _guide_spec(spec, spec_file):
+    if spec_file:
+        if spec is not None:
+            raise ValueError("Pass either spec or spec_file.")
+        return read_json(Path(spec_file))
+    return deepcopy(spec)
+
+
+def _build_project(project, spec):
+    embedded = spec.get("project") if isinstance(spec, dict) else None
+    return str(project or embedded or "default")
+
+
+def _part_to_gate(item):
+    if isinstance(item, str):
+        return {"part": item, "category": "generic", "purpose": ""}
+    name = next((item[key] for key in ("part", "part_number", "name", "label", "model", "id") if item.get(key)), "")
+    return {"part": name, "category": item.get("category") or "generic",
+            "purpose": item.get("purpose") or item.get("role") or ""}
+
+
+def _measurement_need(row):
+    if (not isinstance(row, dict) or any(not isinstance(row.get(k), str) or not row[k].strip()
+                                        for k in ("key", "what", "tool"))
+            or not all(piece.strip() for piece in row["key"].partition(":"))):
+        raise ValueError("each measurement needs a part-id:dimension key, what and tool")
+    return {key: row[key] for key in ("key", "what", "tool")}
+
+
+def _measurement_references(value):
+    if isinstance(value, dict):
+        if isinstance(value.get("measurement"), str):
+            yield value
+        else:
+            for item in value.values():
+                yield from _measurement_references(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _measurement_references(item)
+
+
+def _fit_contributors(inputs):
+    for item in inputs:
+        if not isinstance(item, dict):
+            continue
+        if "inputs" in item:
+            yield from _fit_contributors(item["inputs"])
+        elif "source" in item or set(item) == {"name"}:
+            yield item
+
+
+def _concept_parts_to_gate(bom, parts):
+    import parts3d
+
+    items = bom or parts
+    entries = parts3d.registry() if any(isinstance(item, dict) and item.get("model") for item in items) else {}
+    result = []
+    for part in items:
+        if isinstance(part, str):
+            result.append(_part_to_gate(part))
+            continue
+        if part.get("qty", 1) == 0:
+            continue
+        metadata = parts3d.part_metadata(part, entries)
+        exact = part.get("sheet") or entries.get(part.get("model"), {}).get("label")
+        gate = _part_to_gate({
+            **part, "part": part.get("sheet") or part.get("part") or exact or metadata["label"],
+            "category": metadata["category"],
+            "purpose": part.get("purpose") or part.get("role") or metadata["label"] or part.get("part") or part.get("name"),
+        })
+        result.append({**gate, **{key: part[key] for key in ("gate", "gate_reason", "measurements") if key in part}})
+    return result
+
+
+def _main_models_below_lod(spec, models, lod):
+    import mates
+
+    return {part["id"]: lod[part["id"]] for part in spec["parts"] if lod[part["id"]] < 2
+            and mates.requires_detailed_model(part, models.get(mates.model_key(part), {}))}
 
 
 def normalize(value):
@@ -224,7 +309,7 @@ class HardwareAgent:
         self.errors.extend(self.engineering.errors)
         self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
         self.errors.extend(self.sheets.errors)
-        self.physics = physics_ledger.PhysicsLedger(self.state_dir)
+        self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
         self.explainer = explain.Explainer(self.root)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
@@ -249,7 +334,7 @@ class HardwareAgent:
                             for item in collection.values() for s in item.get("sources",[]) if isinstance(s,dict) and s.get("url")}
         engineering_urls.update(url for b in self.engineering.boards.values() for url in b.get("source_urls",[]))
         return {
-            "version": "0.18.0", "display_name":"Sunday", "components": len(self.components),
+            "version": VERSION, "display_name":"Sunday", "components": len(self.components),
             "connection_patterns": len(self.patterns), "build_recipes": len(self.recipes["recipes"]),
             "unique_component_and_connection_sources": len(urls),
             "unique_engineering_source_links": len(engineering_urls),
@@ -641,6 +726,25 @@ class HardwareAgent:
         return status | {'camera_authorization_required':True, 'authorization_command':'camera on',
                          'revoke_command':'camera off', 'note':'Adapter availability does not authorize camera access. Each runtime/session starts without consent.'}
 
+    def setup_camera_support(self):
+        """Install optional camera support in private state without opening or authorizing a device."""
+        target = self.state_dir / "extras"
+        command = ["uv", "pip", "install", "--target", str(target), "--python", sys.executable,
+                   "-r", str(self.root / "requirements-camera.txt")]
+        try:
+            with self._directory_lock(".camera-extras.lock"):
+                result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
+                                        errors="replace", timeout=300)
+        except FileNotFoundError:
+            return {"status": "INSTALL_FAILED", "detail": "Install uv and call setup_camera_support again."}
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return {"status": "INSTALL_FAILED", "detail": str(exc)}
+        if result.returncode:
+            return {"status": "INSTALL_FAILED", "detail": (result.stderr or result.stdout).strip()[-2000:]}
+        self.camera.add_extras_path()
+        return {"status": "INSTALLED", "path": str(target), "adapter_enabled": self.camera.camera_status()["enabled"],
+                "detail": "Camera support installed. Camera access still requires explicit Camera on for each session."}
+
     def list_cameras(self, session_id, max_index=2):
         session = self.bench_sessions.authorize_camera_access(session_id)
         def still_authorized():
@@ -855,9 +959,14 @@ class HardwareAgent:
     def list_physics_checks(self):
         return mechanics.describe_checks()
 
-    def physics_check(self, check, inputs, project="", part=""):
+    def physics_check(self, check, inputs, project="", part="", *, anchors=None):
+        if anchors is not None:
+            if check != "cantilever":
+                raise ValueError("Beam anchors belong on a cantilever run")
+            anchors = self._beam_anchors(anchors)
+            part = part or anchors["part"]
         result = mechanics.run_check(check, inputs)
-        result["ledger"] = self.physics.record(project or "default", check, inputs, result, part)
+        result["ledger"] = self.physics.record(project or "default", check, inputs, result, part, anchors)
         result["why"] = self.explainer.for_result(check, result)
         return result
 
@@ -885,8 +994,353 @@ class HardwareAgent:
             raise ValueError(f"Unknown check {check}")
         return self.physics.waive(project or "default", check, reason)
 
+    def _log_build_check(self, project, check, args, result, part=""):
+        result["check"] = check
+        result["ledger"] = self.physics.record(project, check, args, result, part)
+        return result
+
+    def _printer_dir(self, project):
+        return self.state_dir / "printers" / hashlib.sha256(project.encode("utf-8")).hexdigest()
+
+    def _dimension_inputs(self, value, project, *, strict):
+        if isinstance(value, list):
+            return [self._dimension_inputs(item, project, strict=strict) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if "measurement" in value:
+            key = value["measurement"]
+            if not isinstance(key, str) or not all(key.strip().partition(":")):
+                raise ValueError("A measurement reference needs a part-id:dimension key")
+            record = next((row for row in fits.load_measurements(self.state_dir, project)["measurements"]
+                           if row["key"] == key), None)
+            if record is None:
+                return {"name": f"record_measurement {key}", "source": {"measured": key}, "label": "UNKNOWN"}
+            result = fits.measurement_contributor(record)
+            if not strict:
+                return {"value": result["nominal"], "minus": result["minus"], "plus": result["plus"],
+                        "unit": "mm", "source": result["source"], "label": result["label"]}
+            return {**result, **{k: value[k] for k in ("name", "coefficient") if k in value}}
+        if {"sheet", "path"} <= value.keys():
+            sheet, path = value["sheet"], value["path"]
+            condition = value.get("condition", "")
+            datum = self.sheets.value(sheet, path, condition)
+            source = {"sheet": sheet, "path": path, "citation": part_sheets.evidence_ref(datum)}
+            if condition:
+                source["condition"] = condition
+            result = {"name": value.get("name", f"{sheet}.{path}"), "source": source, "label": "UNKNOWN"}
+            gauge = value.get("gauge_endpoint")
+            fixed = datum.get(gauge) if gauge in ("min", "max") else None
+            if datum["kind"] == "unknown" or (strict and fixed is None and not part_sheets.has_explicit_bounds(datum)):
+                result["name"] = f"{sheet}.{path} (needs min/max)"
+                return result
+            label = part_sheets.KIND_LABEL[datum["kind"]]
+            nominal = datum.get("typ", datum.get("max", datum.get("min")))
+            lo, hi = datum.get("min", nominal), datum.get("max", nominal)
+            if fixed is not None:
+                nominal = lo = hi = fixed
+                source["gauge_endpoint"] = gauge
+            if nominal is None:
+                return result
+            if strict:
+                scale, dimension = part_sheets.parse_unit(datum["unit"])
+                mm_scale, mm_dimension = part_sheets.parse_unit("mm")
+                if dimension != mm_dimension:
+                    raise ValueError(f"{sheet}.{path} must be a length")
+                factor = scale / mm_scale
+                nominal, lo, hi = nominal * factor, lo * factor, hi * factor
+            else:
+                return {**result, "value": nominal, "min": lo, "max": hi, "unit": datum["unit"], "label": label}
+            return {**result, "nominal": nominal, "minus": nominal - lo, "plus": hi - nominal,
+                    "min": lo, "max": hi, "unit": "mm" if strict else datum["unit"], "label": label,
+                    "coefficient": value.get("coefficient", 1)}
+        if not strict and {"part", "dim"} <= value.keys():
+            return self._replay_input(value, project)
+        source = value.get("source")
+        if strict and isinstance(source, dict):
+            extras = {k: value[k] for k in ("name", "coefficient") if k in value}
+            if {"sheet", "path"} <= source.keys():
+                return self._dimension_inputs({**source, **extras}, project, strict=True)
+            if "measured" in source:
+                key = source["measured"]
+                if isinstance(key, dict):
+                    key = key.get("key")
+                return self._dimension_inputs({"measurement": key, **extras}, project, strict=True)
+        return {key: item if key == "source" else self._dimension_inputs(item, project, strict=strict)
+                for key, item in value.items()}
+
+    def _solve_fit(self, mating, kind, play_limit, floor, project):
+        profile = fits.load_printer_profile(self._printer_dir(project))
+        inputs = self._dimension_inputs(mating, project, strict=True)
+        result = fits.solve_fit(inputs, profile, kind, play_limit, floor)
+        return {**result, "printer_profile_label": profile["label"]}
+
+    def solve_fit(self, mating, kind, play_limit=None, floor=None, project="", part="", feature=""):
+        """Size a printed feature from bounded mating inputs and the project's printer profile."""
+        project = project or "default"
+        result = self._solve_fit(mating, kind, play_limit, floor, project)
+        args = {"mating": mating, "kind": kind, "play_limit": play_limit, "floor": floor, "feature": feature}
+        return self._log_build_check(project, "fit", args, result, part)
+
+    def _screw_engagement(self, screw_length, stack, nut_thickness, thread_start, thread_end, max_tip_mm, project):
+        def chain(value, name):
+            if isinstance(value, dict) and {"min", "max"} <= value.keys() and not {"sheet", "path"} <= value.keys():
+                lo, hi = value["min"], value["max"]
+                value = {"name": name, "nominal": lo, "minus": 0, "plus": hi - lo,
+                         "source": {"assumed": "Caller-supplied bounds"}, "label": "ESTIMATED"}
+            resolved = self._dimension_inputs(value, project, strict=True)
+            if isinstance(resolved, dict):
+                resolved = resolved.get("contributors", resolved.get("inputs", [resolved]))
+            return fits.chain(resolved if resolved is not None else [{"name": name}])
+
+        length = chain(screw_length, "under-head screw length")
+        near = chain(stack, "stack to nut near face")
+        nut = chain(nut_thickness, "nut thickness")
+        result = fits.screw_engagement(length["min"], length["max"], near, nut, screw_label=length["label"],
+                                       screw_source=length["inputs"][0].get("source") if length["min"] is not None else None)
+        result["bounds"] = {key: [value["min"], value["max"]]
+                            for key, value in (("screw", length), ("stack", near), ("nut", nut))}
+        result["inputs"] = [*length["inputs"], *near["inputs"], *nut["inputs"]]
+        result["missing"] = list(dict.fromkeys([*length["missing"], *near["missing"], *nut["missing"]]))
+        result.update(thread_start_margin_mm=None, thread_end_margin_mm=None, tip_clearance_mm=None)
+        checks = [result["verdict"]]
+        if thread_start is not None or thread_end is not None:
+            start = chain(thread_start, "first full thread from bearing face")
+            end = chain(thread_end, "last full thread from bearing face")
+            result["bounds"].update(thread_start=[start["min"], start["max"]], thread_end=[end["min"], end["max"]])
+            result["inputs"].extend(start["inputs"] + end["inputs"])
+            result["missing"].extend(start["missing"] + end["missing"])
+            if near["min"] is not None and nut["max"] is not None and start["max"] is not None and end["min"] is not None:
+                if min(start["min"], end["min"]) < 0 or start["min"] > end["max"]:
+                    raise ValueError("Full-thread distances must be nonnegative and run from first to last")
+                if length["max"] is not None and end["min"] > length["max"]:
+                    raise ValueError("The last full thread is beyond the longest screw")
+                result["thread_start_margin_mm"] = math.fsum((near["min"], -start["max"]))
+                result["thread_end_margin_mm"] = math.fsum((end["min"], -near["max"], -nut["max"]))
+                checks.append("PASS" if min(result["thread_start_margin_mm"], result["thread_end_margin_mm"]) >= -1e-12 else "FAIL")
+            else:
+                checks.append("UNKNOWN")
+            result["label"] = part_sheets.computed_label(result["label"], start["label"], end["label"])
+            result["formula"] += "; thread_start_margin = stack_min - thread_start_max; thread_end_margin = thread_end_min - stack_max - nut_max"
+        if max_tip_mm is not None:
+            if isinstance(max_tip_mm, dict):
+                reserve = max_tip_mm.get("reserve_mm", 0)
+                tip = chain(max_tip_mm, "finished free space past nut")
+                result["inputs"].extend(tip["inputs"])
+                result["missing"].extend(tip["missing"])
+                result["label"] = part_sheets.computed_label(result["label"], tip["label"])
+                limit = None if tip["min"] is None else tip["min"] - reserve
+            else:
+                limit = max_tip_mm
+                if type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0:
+                    raise ValueError("max_tip_mm must be a nonnegative limit beyond the nut far face")
+                result["inputs"].append({"name": "maximum tip protrusion", "value": limit, "unit": "mm",
+                                         "label": "ESTIMATED", "source": {"assumed": "Caller-supplied design limit"}})
+            if limit is not None and (type(limit) not in (int, float) or not math.isfinite(limit)):
+                raise ValueError("max_tip_mm must be a finite limit beyond the nut far face")
+            result["bounds"]["max_tip_mm"] = limit
+            if result["margin_max_mm"] is None or limit is None:
+                checks.append("UNKNOWN")
+            else:
+                result["tip_clearance_mm"] = limit - result["margin_max_mm"]
+                checks.append("PASS" if result["tip_clearance_mm"] >= -1e-12 else "FAIL")
+            result["formula"] += "; tip_clearance = max_tip_mm - margin_max"
+        result["verdict"] = "FAIL" if "FAIL" in checks else "UNKNOWN" if "UNKNOWN" in checks else "PASS"
+        return result
+
+    def check_screw_engagement(self, screw_length, stack, nut_thickness, project="", part="",
+                               thread_start=None, thread_end=None, max_tip_mm=None):
+        """Check under-head reach, full-thread coverage and allowable tip protrusion."""
+        project = project or "default"
+        args = {"screw_length": screw_length, "stack": stack, "nut_thickness": nut_thickness,
+                "thread_start": thread_start, "thread_end": thread_end, "max_tip_mm": max_tip_mm}
+        result = self._screw_engagement(**args, project=project)
+        return self._log_build_check(project, "screw_engagement", args, result, part)
+
+    def get_calibration_coupon(self, project="", output_dir="", open_in_browser=False, render=False):
+        """Return the coupon recipe and form, with an optional printable 3D guide."""
+        project = project or "default"
+        recipe = fits.calibration_coupon()
+        result = {"recipe": recipe, "measurement_form": fits.coupon_measurement_form(),
+                  "verdict": "PASS", "label": "CALCULATED"}
+        if render or output_dir or open_in_browser:
+            ident = recipe["id"]
+            spec = {"title": recipe["label"], "kit": False,
+                    "parts": [{"id": ident, "shape": "model", "model": ident}],
+                    "models": {ident: recipe}, "steps": [{"title": "Print the calibration coupon", "add": [ident]}]}
+            target = Path(output_dir) if output_dir else self.state_dir / "guides"
+            result["guide"] = self._write_build_guide(spec, target, "page", 560, open_in_browser, [])
+        args = {"output_dir": output_dir, "open_in_browser": open_in_browser, "render": render}
+        return self._log_build_check(project, "calibration_coupon", args, result)
+
+    def save_printer_profile(self, measured, project=""):
+        """Save the profile derived from this project's private coupon readings."""
+        project = project or "default"
+        profile = fits.profile_from_measurements(measured)
+        fits.save_printer_profile(self._printer_dir(project), profile)
+        return self._log_build_check(project, "printer_profile", {"measured": measured},
+                                     {"profile": profile, "label": profile["label"], "verdict": "PASS"})
+
+    def record_measurement(self, measurement, project=""):
+        """Insert or replace one dated part-id:dimension observation in private state."""
+        project = project or "default"
+        contributor = fits.measurement_contributor(measurement)
+        with self._directory_lock(".measurements.lock"):
+            records = fits.load_measurements(self.state_dir, project)["measurements"]
+            records = [record for record in records if record["key"] != measurement["key"]]
+            fits.save_measurements(self.state_dir, project, [*records, measurement])
+        return self._log_build_check(project, "record_measurement", {"measurement": measurement},
+                                     {"contributor": contributor, "label": contributor["label"], "verdict": "PASS"},
+                                     measurement["key"].partition(":")[0])
+
+    def list_measurements(self, project=""):
+        """Return this project's private measurement snapshot."""
+        project = project or "default"
+        result = fits.load_measurements(self.state_dir, project)
+        labels = [fits.measurement_contributor(row)["label"] for row in result["measurements"]]
+        result.update(label=fits.weakest(*labels) if labels else "UNKNOWN", verdict="PASS")
+        return self._log_build_check(project, "list_measurements", {}, result)
+
+    def check_display_path(self, config, project="", part=""):
+        """Check display focus and sampled clipping with recursively resolved inputs."""
+        project = project or "default"
+        resolved = self._dimension_inputs(config, project, strict=False)
+        result = optics.check_display_path(resolved)
+        return self._log_build_check(project, "display_path", {"config": config}, result, part)
+
+    def _replay_input(self, value, project=""):
+        if isinstance(value, list):
+            return [self._replay_input(item, project) for item in value]
+        if not isinstance(value, dict):
+            return value
+        if {"sheet", "path"} <= value.keys():
+            if (value.keys() - {"sheet", "path", "condition"} or
+                    not all(isinstance(value.get(key, ""), str) for key in ("sheet", "path", "condition"))):
+                raise ValueError("A sheet reference accepts only sheet, path and condition")
+            result = self.query_part_value(value["sheet"], value["path"], value.get("condition", ""))
+            datum = result["value"]
+            lo = datum.get("min", datum.get("typ"))
+            hi = datum.get("max", datum.get("typ"))
+            if lo is None or hi is None or result["label"] == "UNKNOWN":
+                raise ValueError(f'{value["sheet"]}.{value["path"]} needs finite bounds for the physics check')
+            return {"min": lo, "max": hi, "unit": datum["unit"], "label": result["label"], "why": result["evidence"],
+                    "source": {**value, "evidence": result["evidence"]}}
+        if {"part", "dim"} <= value.keys():
+            if value.keys() != {"part", "dim"} or not all(isinstance(item, str) for item in value.values()):
+                raise ValueError("A dimension reference needs a model ID in part and a dimension name in dim")
+            dimensions = self.describe_part(value["part"], project=project).get("dims", {})
+            if value["dim"] not in dimensions:
+                raise ValueError(f'{value["part"]} has no recipe dimension {value["dim"]!r}')
+            dimension = dimensions[value["dim"]]
+            return {**dimension, "source": {**value, "evidence": dimension.get("why")}}
+        if "volume_of" in value:
+            import geometry
+            import parts3d
+
+            recipe = parts3d.build(value["volume_of"], self.state_dir / "models", **self._fit_state(project))
+            if not recipe.get("printable"):
+                raise ValueError("Volume evidence needs a printable solid")
+            return {"value": geometry.solid_volume(geometry.tessellate(recipe)), "unit": "mm³", "label": "CALCULATED",
+                    "source": {"part": value["volume_of"], "method": "Signed tetrahedra of current tessellated solid"}}
+        if "calculation" in value:
+            operation = value["calculation"]
+            operands = [self._replay_input(x, project) for x in value["operands"]]
+            quantities = [mechanics.from_input(x, x["unit"]) for x in operands]
+            first, *rest = quantities
+            for quantity in rest:
+                if operation == "sum":
+                    first = first + quantity
+                elif operation == "product":
+                    first = first * quantity
+                elif operation == "quotient":
+                    first = first / quantity
+                else:
+                    raise ValueError(f"Unknown replay calculation {operation!r}")
+            low, high = first.to(value["unit"])
+            return {"min": low, "max": high, "unit": value["unit"], "label": first.label,
+                    "source": {"calculation": operation, "operands": operands}}
+        return {key: self._replay_input(item, project) for key, item in value.items()}
+
+    @staticmethod
+    def _replay_basis(value, basis, seen=frozenset()):
+        if isinstance(value, list):
+            return [HardwareAgent._replay_basis(x, basis, seen) for x in value]
+        if isinstance(value, dict):
+            if value.keys() == {"basis"}:
+                key = value["basis"]
+                if key in seen:
+                    raise ValueError(f"Cyclic replay basis {key}")
+                return HardwareAgent._replay_basis(basis[key], basis, seen | {key})
+            return {key: HardwareAgent._replay_basis(x, basis, seen) for key, x in value.items()}
+        return value
+
+    @staticmethod
+    def _beam_anchors(anchors):
+        def vector(value):
+            return (isinstance(value, list) and len(value) == 3 and
+                    all(type(component) in (int, float) and math.isfinite(component) for component in value))
+
+        def point(value):
+            return (isinstance(value, str) and all(value.partition(":"))) or vector(value)
+
+        if isinstance(anchors, dict):
+            load = anchors.get("load")
+            step = anchors.get("step")
+            if (isinstance(anchors.get("part"), str) and anchors["part"] and point(anchors.get("support"))
+                    and point(anchors.get("tip")) and isinstance(load, dict) and point(load.get("at"))
+                    and vector(load.get("dir")) and any(load["dir"])
+                    and (step is None or type(step) is int and step >= 1)):
+                return {"part": anchors["part"], "support": anchors["support"], "tip": anchors["tip"],
+                        "load": {key: load[key] for key in ("at", "dir")}, "step": step}
+        raise ValueError("Beam anchors need part, support and tip points, and load with at and a nonzero dir. "
+                         "Points use XYZ or part:port. The optional step is one-based.")
+
+    def replay_physics(self, checks_file, project=""):
+        """Recompute a physics replay file and log each run through its normal tool."""
+        spec = read_json(Path(checks_file))
+        if (not isinstance(spec, dict) or spec.get("schema") != "sunday.physics-replay/v1"
+                or not isinstance(spec.get("runs"), list) or not isinstance(spec.get("project", ""), str)
+                or not isinstance(project, str)):
+            raise ValueError("Provide a sunday.physics-replay/v1 object with a runs list and an optional project name")
+        project = project or spec.get("project") or "default"
+        checks = {"beam_bending": "cantilever", "analyze_multirotor": "multirotor_statics",
+                  "gyroscopic_bearing_check": "gyroscopic_bearing_load",
+                  "physics_check": None, "waive_physics_check": None}
+        native = {"solve_fit": "fit", "check_screw_engagement": "screw_engagement",
+                  "get_calibration_coupon": "calibration_coupon", "save_printer_profile": "printer_profile",
+                  "record_measurement": "record_measurement", "list_measurements": "list_measurements",
+                  "check_display_path": "display_path"}
+        checks.update(native)
+        rows = []
+        for run in spec["runs"]:
+            tool = run.get("tool") if isinstance(run, dict) else None
+            args = run.get("args") if isinstance(run, dict) else None
+            row = {"check": tool if isinstance(tool, str) else None, "verdicts": [], "label": None, "error": None}
+            rows.append(row)
+            try:
+                if not isinstance(tool, str) or tool not in checks or not isinstance(args, dict):
+                    raise ValueError("Each run needs a supported tool and an args object")
+                row["check"] = checks[tool] or args.get("check", tool)
+                if "project" in args:
+                    raise ValueError("Set the replay project at the file or tool level")
+                args = self._replay_basis(args, spec.get("basis", {}))
+                resolved = args if tool in native else self._replay_input(args, project)
+                if "anchors" in run:
+                    if row["check"] != "cantilever" or tool not in ("physics_check", "beam_bending"):
+                        raise ValueError("Beam anchors belong on a cantilever run")
+                    resolved["anchors"] = self._beam_anchors(run["anchors"])
+                result = self.call(tool, {**resolved, "project": project})
+                row["label"] = "WAIVED" if tool == "waive_physics_check" else result["ledger"]["label"]
+                row["verdicts"] = physics_ledger._verdicts(result)
+            except (ValueError, TypeError, KeyError, ArithmeticError, OSError) as exc:
+                row["error"] = str(exc)
+        return {"project": project, "rows": rows}
+
     def plan_physics_checks(self, features):
-        plan = mechanics.plan_checks(features)
+        plan = mechanics.plan_checks([f for f in features if f != physics_ledger.DISPLAY_FEATURE])
+        plan["available_features"] = sorted([*plan["available_features"], physics_ledger.DISPLAY_FEATURE])
+        if physics_ledger.DISPLAY_FEATURE in features:
+            plan["checks"].append({"check": "display_path", "run_with": "check_display_path(config, project)",
+                                   "teaches": "bounded focus and sampled display and scene clipping"})
         plan["part_categories"] = sorted(self.sheets.requirements.get("categories", {}))
         return plan
 
@@ -923,35 +1377,30 @@ class HardwareAgent:
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 
-    # ---- detailed 3D part models (manufacturer CAD / board files), cached privately
+    # ---- detailed 3D part recipes, cached privately
 
     def list_part_models(self):
+        import parts3d
+
         cache = self.state_dir / "models"
-        return {"models": {k: {"label": v["label"], "source": v["source"]["type"], "licence": v["source"].get("licence"),
-                               "cached": (cache / f"{k}.glb").exists()} for k, v in part_models.registry().items()},
-                "instruction": "Use part shape 'model' with model: <id> in a guide spec; wires/callouts can target '<partId>:<PIN>'."}
+        models = {}
+        for ident, entry in parts3d.registry().items():
+            source = entry.get("source") or {}
+            models[ident] = {"label": entry["label"], "source": source.get("type"), "licence": source.get("licence"),
+                             "cached": (cache / f"{ident}.json").is_file()}
+        return {"models": models, "families": parts3d.families(),
+                "instruction": "Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'."}
 
     def fetch_part_model(self, model_id):
-        """Fetch the official CAD/board source, convert to GLB with named pin anchors, cache it. Needs the CAD
-        extras (build123d, trimesh); runs them through uv when they are not installed in this environment."""
-        cache = self.state_dir / "models"
-        try:
-            import trimesh  # noqa: F401
-            if part_models.registry().get(model_id, {}).get("source", {}).get("type") == "step_zip":
-                import build123d  # noqa: F401
-            res = part_models.fetch(model_id, cache)
-        except ImportError:
-            import subprocess
-            needs_cad = part_models.registry().get(model_id, {}).get("source", {}).get("type") == "step_zip"
-            cmd = ["uv", "run", "--no-project", "--quiet", "--python", "3.12", *(["--with", "build123d"] if needs_cad else []),
-                   "--with", "trimesh", "--with", "shapely", "--with", "mapbox-earcut", "--with", "numpy",
-                   "python", str(self.root / "scripts" / "models.py"), "fetch", model_id, "--cache", str(cache)]
-            out = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
-            if out.returncode:
-                raise RuntimeError("Model conversion failed: " + out.stderr[-800:])
-            res = json.loads(out.stdout)
-        res.pop("glb", None)
-        return res
+        """Fetch and describe a registered part recipe."""
+        return self.describe_part(model_id)
+
+    def describe_part(self, ref, project=""):
+        """Describe the dimensions, named ports and provenance of a model ID or family with params."""
+        import parts3d
+
+        state = self._fit_state(project) if project else {}
+        return parts3d.describe(ref, self.state_dir / "models", **state)
 
     # ---- datasheet fetching and citation checks (PDFs live in the private state dir, never the repo)
 
@@ -970,13 +1419,17 @@ class HardwareAgent:
         """Render one PDF page to PNG, for reading drawings, graphs and tables the text layer misses."""
         import pypdfium2 as pdfium
         path, sha = self._pdf(source)
-        doc = pdfium.PdfDocument(str(path))
-        if not 1 <= int(page) <= len(doc):
-            raise ValueError(f"page must be 1..{len(doc)}")
-        out = self.state_dir / "datasheets" / f"{sha[:16]}-p{int(page)}.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        doc[int(page) - 1].render(scale=float(min(max(scale, 0.5), 3))).to_pil().save(out)
-        return {"source": source, "page": int(page), "page_count": len(doc), "image_path": str(out), "sha256": sha}
+        page = int(page)
+        scale = float(min(max(scale, 0.5), 3))
+        out = self.state_dir / "datasheets" / f"{sha[:16]}-p{page}-{scale}.png"
+        with closing(pdfium.PdfDocument(str(path))) as doc:
+            page_count = len(doc)
+            if not 1 <= page <= page_count:
+                raise ValueError(f"page must be 1..{page_count}")
+            with closing(doc[page - 1]) as pdf_page:
+                with closing(pdf_page.render(scale=scale, rev_byteorder=True)) as bitmap:
+                    citations.write_png(out, bitmap.width, bitmap.height, bitmap.buffer, bitmap.stride, bitmap.n_channels)
+        return {"source": source, "page": page, "page_count": page_count, "image_path": str(out), "sha256": sha}
 
     def verify_part_citations(self, sheet_id="", sheet=None, pdfs=None):
         """Check every stated number in a sheet appears on its cited page of the official PDF."""
@@ -1063,51 +1516,928 @@ class HardwareAgent:
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
-    def render_assembly_guide(self, spec, output_dir="", layout="page", height=560, project="", bom=None, allow_unchecked=False,
-                              confirm_features=False, open_in_browser=False):
-        """Write a wordless step-by-step 3D assembly guide (single HTML file).
+    def _build_path(self, project):
+        key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
+        return self.state_dir / "builds" / f"{assembly_guide.slug(project)[:60]}-{key}.json"
 
-        Physics gate: features are inferred from the spec (and bom), and every required check must be in
-        the project's physics ledger (run or waived with a reason). Otherwise the guide is not rendered,
-        unless allow_unchecked, in which case every step carries red "unchecked" chips.
-        layout="page" fills a browser window; layout="embed" is a fixed-height block that
-        inherits the host theme, for inline display in chat (claude.ai artifacts, HTML previews)."""
-        assembly_guide.validate_spec(spec)
+    def _review_diagram_first(self, project):
+        path = self._build_path(project)
+        rendered = path.is_file() and read_json(path).get("concept_rendered_at")
+        if rendered:
+            return "PASS", f"The concept diagram was rendered at {rendered}."
+        return "TODO", 'Render the concept first with stage="concept" for this project.'
+
+    @staticmethod
+    def _review_spec_valid(spec):
+        try:
+            assembly_guide.validate_spec(spec)
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            return "FAIL", str(exc)
+        return "PASS", "The guide spec is valid."
+
+    @staticmethod
+    def _review_plain_language(spec):
+        warnings = assembly_guide.plain_language(spec)
+        if warnings:
+            return "FAIL", " ".join(
+                f"Step {item['step']}: {item['fix']}" if item.get("missing") else
+                f"Step {item['step']}: explain or replace '{item['word']}' with '{item['say_instead_or_explain']}'."
+                for item in warnings)
+        return "PASS", "The steps use plain language."
+
+    @staticmethod
+    def _review_assembly(report):
+        assembly = [problem for problem in report["problems"] if problem["code"] != "print_clearance"]
+        clearance = [problem["message"] for problem in report["problems"] if problem["code"] == "print_clearance"]
+        status = "FAIL" if any(problem["level"] == "error" for problem in assembly) else "PASS"
+        detail = " ".join(problem["message"] for problem in assembly)
+        return (status, detail or "Assembly checks passed."), (
+            ("FAIL", " ".join(clearance)) if clearance else ("PASS", "Printed mating features meet their named clearances."))
+
+    @staticmethod
+    def _review_models_lod(spec, models, lod, missing):
+        import mates
+
+        missing_main = [part["id"] for part in spec["parts"] if mates.model_key(part) in missing
+                        and mates.requires_detailed_model(part, {})]
+        if missing_main:
+            return "FAIL", "Missing recipes for main parts: " + ", ".join(missing_main) + "."
+        low = _main_models_below_lod(spec, models, lod)
+        if low:
+            return "TODO", "Build LOD 2 or better models for " + ", ".join(low) + "."
+        return "PASS", "All main parts have LOD 2 or better models."
+
+    def _review_parts_gated(self, spec, bom, models, observations, pending_fits, needs):
+        import mates
+
+        needs, failures = dict(needs), []
+        sheet_by_part, non_sheet_parts, bom_gates = {}, set(), []
+        measured = {row["key"]: fits.measurement_contributor(row)["label"] for row in observations["measurements"]}
+        for item in bom or []:
+            if isinstance(item, dict) and item.get("qty", 1) == 0:
+                continue
+            part = _part_to_gate(item)
+            item = item if isinstance(item, dict) else {}
+            ident = item.get("id", part["part"])
+            gate, reason = item.get("gate", "sheet"), item.get("gate_reason")
+            bom_row = {"id": ident, "part": part["part"], "gate": gate, "status": "FAIL", "label": "UNKNOWN"}
+            bom_gates.append(bom_row)
+            if gate != "sheet":
+                non_sheet_parts.add(ident)
+                try:
+                    if gate not in ("measure", "none"):
+                        raise ValueError('gate must be "sheet", "measure" or "none"')
+                    if not isinstance(reason, str) or not reason.strip():
+                        raise ValueError(f'gate "{gate}" requires a gate_reason')
+                    if item.get("sheet") or (gate == "none" and "measurements" in item):
+                        raise ValueError(f'gate "{gate}" cannot supply a BOM sheet or, for "none", measurements')
+                    bom_row.update(status="PASS", reason=reason)
+                    if gate == "measure":
+                        rows = item.get("measurements")
+                        if not isinstance(rows, list) or not rows:
+                            raise ValueError('gate "measure" requires a nonempty measurements list')
+                        declared_needs = [_measurement_need(row) for row in rows]
+                        needs.update((row["key"], row) for row in declared_needs)
+                        missing = list(dict.fromkeys(row["key"] for row in declared_needs if row["key"] not in measured))
+                        bom_row.update(status="TODO" if missing else "PASS",
+                                       label="UNKNOWN" if missing else fits.weakest(*(measured[row["key"]] for row in declared_needs)),
+                                       missing=missing)
+                except ValueError as exc:
+                    bom_row.update(status="FAIL", detail=str(exc))
+                    failures.append(f"{part['part']}: {exc}.")
+                continue
+            exact = item.get("sheet") or part["part"]
+            result = self.require_part_sheet(exact, part["category"], part["purpose"])
+            sid = result.get("sheet_id")
+            if sid:
+                sheet_by_part[ident] = sid
+            required = set(result.get("completeness", {}).get("missing_required", []))
+            if result.get("match") == "prefix":
+                failures.append(f"{part['part']} needs a sheet for the exact order code {exact}.")
+            elif result["status"] != "OK":
+                reason = ", ".join([*sorted(required), *result.get("source_problems", [])]) or result["status"]
+                failures.append(f"{part['part']} needs exact sheet {exact} ({reason}).")
+            else:
+                bom_row["status"] = "PASS"
+            bom_row["detail"] = failures[-1] if bom_row["status"] == "FAIL" else f"Exact sheet {sid or exact} is complete."
+        model_sheets = {"xiao-esp32s3": "seeed-xiao-esp32s3", "adafruit-326": "adafruit-326-stemma-qt",
+                        "glasses-generic": "glasses"}
+        for part in spec.get("parts", []):
+            if not part.get("qty", 1):
+                continue
+            ident = part["id"]
+            recipe = models.get(mates.model_key(part), {})
+            stock = sheet_by_part.pop(ident, None) or part.get("sheet") or model_sheets.get(part.get("model")) or part.get("model")
+            family = recipe.get("family") or part.get("family")
+            if family == "pin_header" and stock not in self.sheets.sheets and ident in ("row-a", "row-b"):
+                stock = "anonymous_header"
+            categories = () if ident in non_sheet_parts else (stock, family)
+            for category in categories:
+                for dimension, (what, tool) in part_sheets.FIT_MEASUREMENTS.get(category, {}).items():
+                    key = f"{ident}:{dimension}"
+                    needs.setdefault(key, {"key": key, "what": what, "tool": tool})
+            for row in recipe.get("measure_before_printing", []):
+                key = row["key"]
+                needs.setdefault(key, {"key": key, "what": row["instruction"], "tool": "calipers"})
+        for ident, sid in sheet_by_part.items():
+            for dimension, (what, tool) in part_sheets.FIT_MEASUREMENTS.get(sid, {}).items():
+                key = f"{ident}:{dimension}"
+                needs[key] = {"key": key, "what": what, "tool": tool}
+        authored = spec.get("measurement_needs", [])
+        if not isinstance(authored, list):
+            failures.append("measurement_needs must be a list.")
+            authored = []
+        for row in authored:
+            try:
+                need = _measurement_need(row)
+            except ValueError as exc:
+                failures.append(f"measurement_needs: {exc}.")
+            else:
+                needs[need["key"]] = need
+        measurements = [row | {"status": "TODO"} for key, row in needs.items() if key not in measured]
+        detail = [*failures, *pending_fits]
+        if not bom:
+            detail.insert(0, "Supply the bill of materials and classify each item for sheet or measurement evidence or as a consumable.")
+        detail.extend(f"Measure {row['what']} with {row['tool']} and record_measurement key {row['key']}."
+                      for row in measurements)
+        status = "FAIL" if failures else "TODO" if detail else "PASS"
+        return (status, " ".join(detail) or "Every BOM item and fit dimension has the required evidence."), measurements, bom_gates
+
+    @staticmethod
+    def _check_rows(spec, field, key_fields, parts):
+        rows, errors = {}, []
+        value = spec.get(field, [])
+        if not isinstance(value, list):
+            return rows, [f"{field} must be a list."]
+        for row in value:
+            if not isinstance(row, dict) or any(not isinstance(row.get(k), str) or not row[k] for k in key_fields):
+                errors.append(f"Each {field} entry needs " + ", ".join(key_fields) + ".")
+                continue
+            key = tuple(row[k] for k in key_fields)
+            if row["part"] not in parts:
+                errors.append(f"{field} names unknown part {row['part']}.")
+            elif key in rows:
+                errors.append(f"Duplicate {field} entry {'/'.join(key)}.")
+            else:
+                rows[key] = row
+        return rows, errors
+
+    @staticmethod
+    def _fit_at_drawn(mating, drawn):
+        if isinstance(drawn, dict):
+            return {**mating, **{key: HardwareAgent._fit_at_drawn(mating.get(key, {"name": key}), size)
+                                 for key, size in drawn.items()}}
+        if isinstance(mating, list):
+            return {"contributors": mating, "draw_min": drawn}
+        options = dict(mating)
+        if "nominal" in options or {"sheet", "path"} <= options.keys() or "measurement" in options:
+            options = {"contributors": [mating]}
+        options["draw_min"] = max(drawn, options.get("draw_min") or 0)
+        return options
+
+    @staticmethod
+    def _clearance_at_drawn(dimension, drawn):
+        model = next((item["model"] for item in dimension["inputs"] if item.get("model")), {})
+        minimum, maximum = fits.printed_bounds(model, drawn)
+        low = minimum - dimension["mating_max"]
+        high = maximum - dimension["mating_min"]
+        play = dimension["play_limit"]
+        return low, high, play is None or high <= play
+
+    @staticmethod
+    def _fit_play_limit(entry, args, declaration, result):
+        limits = [settings.get("play_limit") for settings in (declaration, args, entry, result)]
+        limits = [limit for limit in limits if limit is not None]
+        if any(isinstance(limit, dict) for limit in limits):
+            kind = declaration.get("kind") or args.get("kind") or entry.get("kind")
+            mating = declaration.get("mating", args.get("mating"))
+            known_axes = result.get("dimensions") or fits._DIMENSIONS.get(kind, {})
+            if not result.get("dimensions") and not (isinstance(mating, dict) and known_axes.keys() & mating.keys()):
+                known_axes = {}
+            declared_axes = {axis for limit in limits if isinstance(limit, dict) for axis in limit}
+            if not known_axes or declared_axes - known_axes.keys():
+                raise ValueError("play_limit must name only the fit's dimensions")
+            by_axis = {axis: [limit.get(axis) if isinstance(limit, dict) else limit for limit in limits]
+                       for axis in known_axes}
+            return {axis: next((limit for limit in choices if limit is not None), None) for axis, choices in by_axis.items()}
+        return limits[0] if limits else None
+
+    @staticmethod
+    def _limit_saved_fit(result, play_limit):
+        dimensions = result.get("dimensions") or {"size": result}
+        checked = {}
+        for axis, dimension in dimensions.items():
+            limit = play_limit.get(axis) if isinstance(play_limit, dict) else play_limit
+            if limit is not None and (type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0):
+                raise ValueError("play_limit must be a nonnegative number of mm")
+            high = dimension.get("clearance_max")
+            loose = None if high is None else limit is None or high <= limit or math.isclose(high, limit, rel_tol=0, abs_tol=1e-12)
+            if retention := dimension.get("retention"):
+                retain = retention.get("capture_ok", retention.get("loose_ok"))
+                loose = False if False in (loose, retain) else None if None in (loose, retain) else True
+            inputs = [{**item, "play_limit": limit} if "gap_min" in item else item for item in dimension["inputs"]]
+            checked[axis] = {**dimension, "play_limit": limit, "loose_ok": loose, "inputs": inputs}
+        if "dimensions" in result:
+            values = [dim["loose_ok"] for dim in checked.values()]
+            updated = {**result, "dimensions": checked,
+                       "play_limit": {axis: dim["play_limit"] for axis, dim in checked.items()},
+                       "loose_ok": False if False in values else None if None in values else True,
+                       "inputs": [{"dimension": axis, "inputs": dim["inputs"]} for axis, dim in checked.items()]}
+        else:
+            updated = checked["size"]
+        statuses = (updated["tight_ok"], updated["loose_ok"])
+        return {**updated, "verdict": "FAIL" if False in statuses else "UNKNOWN" if None in statuses else "PASS"}
+
+    def _review_fits(self, spec, model_parts, project, observations):
+        declared, errors = self._check_rows(spec, "fits", ("part", "feature"), model_parts)
+        recipes = {}
+        for ident, (_, recipe) in model_parts.items():
+            entries = {row["feature"]: row for row in recipe.get("fits", [])}
+            recipes.update({(ident, feature): entries.get(feature, {})
+                            for feature in dict.fromkeys([*recipe.get("fit_features", []), *entries])})
+        recorded = {row["key"]: fits.measurement_contributor(row) for row in observations["measurements"]}
+        profile = fits.load_printer_profile(self._printer_dir(project))
+        pending, evidence, reports, warnings, needs = [], [], [], [], {}
+        for ident, feature in dict.fromkeys([*recipes, *declared]):
+            label = f"{ident}/{feature}"
+            entry = recipes.get((ident, feature), {})
+            declaration = declared.get((ident, feature), {})
+            args = entry.get("fit_args") or {}
+            row = {**args, **declaration}
+            parts = [ident]
+            result = entry.get("result") or {}
+            drawn = entry.get("drawn_mm")
+            calibration = entry.get("calibration_todo")
+            inspection = None
+            capture = entry.get("mesh_capture")
+            try:
+                play_limit = self._fit_play_limit(entry, args, declaration, result)
+                if row:
+                    related = row.get("parts", [])
+                    if not isinstance(related, list) or any(not isinstance(p, str) or p not in model_parts for p in related):
+                        raise ValueError("parts must list known mating part IDs")
+                    parts = list(dict.fromkeys([ident, *related]))
+                if "mating" in row or not result and row:
+                    mating = row["mating"]
+                    for ref in _measurement_references(mating):
+                        key = ref["measurement"]
+                        if key not in recorded:
+                            needs[key] = {"key": key, "what": ref.get("what") or key,
+                                          "tool": ref.get("tool") or "calipers"}
+                    drawn = drawn if drawn is not None else row.get("drawn_mm")
+                    if drawn is not None:
+                        mating = self._fit_at_drawn(mating, drawn)
+                    result = self._solve_fit(mating, row["kind"], play_limit, row.get("floor"), project)
+                elif result and play_limit != result.get("play_limit"):
+                    result = self._limit_saved_fit(result, play_limit)
+                printer = fits._profile_feature(profile, result.get("printer_feature", ""))
+                if (row.get("calibrate_before_release") and printer and printer.get("unbiased_prototype")
+                        and result.get("tight_ok") is True and result.get("loose_ok") is False):
+                    calibration = "Measure the process coupon for this controlled opening and regenerate the print."
+                if not result:
+                    pending.append(f"{label} needs solve_fit inputs.")
+                if not calibration and drawn is not None and result.get("feature_nominal") is not None:
+                    designed = result["feature_nominal"]
+                    actual = drawn if isinstance(drawn, dict) else {"size": drawn}
+                    target = designed if isinstance(designed, dict) else {"size": designed}
+                    mismatch = actual.keys() != target.keys()
+                    known = all(size is not None for size in target.values())
+                    if mismatch or (known and any(not math.isclose(actual[k], target[k], rel_tol=0, abs_tol=1e-6)
+                                                  for k in actual)):
+                        errors.append(f"{label} draws {drawn} mm and needs {designed} mm to meet the fit floor.")
+                        result = {**result, "verdict": "FAIL", "tight_ok": False}
+                        if not mismatch:
+                            dimensions = result.get("dimensions") or {"size": result}
+                            clearances = {axis: self._clearance_at_drawn(dimension, actual[axis])
+                                          for axis, dimension in dimensions.items()}
+                            low = {axis: row[0] for axis, row in clearances.items()}
+                            high = {axis: row[1] for axis, row in clearances.items()}
+                            result.update(clearance_min=low if "dimensions" in result else low["size"],
+                                          clearance_max=high if "dimensions" in result else high["size"],
+                                          loose_ok=all(row[2] for row in clearances.values()))
+                if calibration:
+                    pending.append(f"{label}: {calibration}")
+                    result = {**result, "verdict": "UNKNOWN", "tight_ok": None, "loose_ok": None}
+                elif result.get("verdict") == "FAIL":
+                    errors.append(f"{label} fails at {result.get('clearance_min')} to {result.get('clearance_max')} mm clearance.")
+                elif result and (result.get("tight_ok") is not True or result.get("loose_ok") is not True):
+                    pending.append(f"{label} needs " + ", ".join(result.get("missing") or ["tight and loose clearance results"]) + ".")
+                for axis, key in (row.get("finished_measurements") or {}).items():
+                    needs.setdefault(key, {"key": key, "what": feature, "tool": "calipers"})
+                    prediction = (result.get("dimensions") or {"size": result})[axis]
+                    if key in recorded:
+                        inspected = fits.inspect_opening(recorded[key], prediction)
+                        if inspected["verdict"] == "FAIL":
+                            errors.append(f"{label} measured {inspected['clearance_min']:.3f} to "
+                                          f"{inspected['clearance_max']:.3f} mm clearance at {key}.")
+                    else:
+                        inspected = {"verdict": "UNKNOWN", "missing": [key]}
+                    inspection = {**(inspection or {}), axis: inspected}
+                    if inspected["verdict"] == "UNKNOWN":
+                        pending.append(f"{label} needs a bounded finished opening and mating size for {key}.")
+                if capture and capture["verdict"] == "FAIL":
+                    errors.append(f"{label} has only {capture['minimum_overlap_mm']:.3f} mm of mesh lip overlap "
+                                  "at the loosest fit.")
+                if result:
+                    dimensions = result.get("dimensions") or {"size": result}
+                    for axis, dimension in dimensions.items():
+                        if dimension.get("play_limit") is None:
+                            kind = row.get("kind") or entry.get("kind")
+                            fallback = "diameter" if dimension.get("printer_feature") == "hole" else "opening"
+                            meaning = part_sheets.FIT_PLAY_LIMITS.get(kind, part_sheets.FIT_PLAY_LIMITS[fallback])
+                            key = "play_limit" if axis == "size" else f"play_limit.{axis}"
+                            pending.append(f"{label} needs a maximum play limit. Set {key} in its fits entry to the "
+                                           f"largest acceptable {meaning}, in mm.")
+                        for contributor in _fit_contributors(dimension.get("inputs", [])):
+                            source = contributor.get("source") or {}
+                            name = contributor.get("name") or axis
+                            if "measurement" in source or "measured" in source:
+                                key = source.get("measurement", source.get("measured"))
+                                if isinstance(key, dict):
+                                    key = key.get("key")
+                                if isinstance(key, str):
+                                    if key not in recorded:
+                                        needs.setdefault(key, {"key": key, "what": name, "tool": "calipers"})
+                                    if key not in recorded or "measured" in source:
+                                        continue
+                            if (contributor.get("label") == "ESTIMATED" and "printer" in source
+                                    and "drawn_mm" in source and all(contributor.get(k) is not None
+                                                                    for k in ("nominal", "minus", "plus"))):
+                                continue
+                            if "sheet" in source and "path" in source:
+                                value = self.sheets.value(source["sheet"], source["path"], source.get("condition", ""))
+                                bounded = part_sheets.has_explicit_bounds(value) or (
+                                    source.get("gauge_endpoint") in ("min", "max") and value.get(source["gauge_endpoint"]) is not None)
+                                if bounded and not self.sheets.check_sources(self.sheets.require(source["sheet"])):
+                                    continue
+                            evidence.append(f"{label} needs sheet min/max or a recorded measurement for {name}.")
+                    if result.get("printer_profile_label") == "ESTIMATED" or any(
+                            item.get("model", {}).get("source", {}).get("assumed")
+                            for dimension in dimensions.values() for item in dimension.get("inputs", [])
+                            if item.get("model")):
+                        warnings.append("Printer fits use an ESTIMATED profile. Print the calibration coupon and save the project printer profile.")
+                    elif any(dimension.get("extrapolated") for dimension in dimensions.values()):
+                        warnings.append(f"{label} exceeds the calibrated size range and is ESTIMATED.")
+            except (ValueError, TypeError, AttributeError, KeyError, ArithmeticError) as exc:
+                errors.append(f"{label}: {exc}.")
+                result = {**result, "verdict": "FAIL", "error": str(exc)}
+            reports.append({
+                "feature": feature, "parts": parts, "formula": result.get("formula"),
+                "inputs": result.get("inputs", []), "clearance_min": result.get("clearance_min"),
+                "clearance_max": result.get("clearance_max"), "floor": result.get("floor_mm") if "dimensions" not in result
+                else {key: item.get("floor_mm") for key, item in result["dimensions"].items()},
+                "play_limit": result.get("play_limit"),
+                "play_limit_basis": declaration.get("play_limit_basis", entry.get("play_limit_basis")),
+                "verdict": ("FAIL" if (capture or {}).get("verdict") == "FAIL" or
+                            any(row["verdict"] == "FAIL" for row in (inspection or {}).values())
+                            else result.get("verdict", "UNKNOWN")),
+                "cad_verdict": result.get("verdict", "UNKNOWN"), "finished_inspection": inspection,
+                "mesh_capture": capture,
+                "label": result.get("label", "UNKNOWN"), "tight_ok": result.get("tight_ok"),
+                "loose_ok": result.get("loose_ok"), "missing": result.get("missing", []),
+                "drawn_mm": drawn, "feature_nominal": result.get("feature_nominal"),
+                "retention": result.get("retention"), "error": result.get("error"),
+                "mating_bounds": {axis: {k: d.get(f"mating_{k}") for k in ("min", "max", "nominal")}
+                                  for axis, d in (result.get("dimensions") or {"size": result}).items()},
+            })
+        warnings = list(dict.fromkeys(warnings))
+        detail = [*errors, *pending, *warnings]
+        return (("FAIL" if errors else "TODO" if pending else "PASS",
+                 " ".join(detail) or "All declared printed fits pass."), reports, evidence, warnings, needs)
+
+    def _review_screws(self, spec, model_parts, bom, project):
+        screws = {ident for ident, (part, recipe) in model_parts.items()
+                  if "screw" in (part.get("shape"), part.get("family"), recipe.get("family"))}
+        for item in bom or []:
+            data = item if isinstance(item, dict) else {"part": item}
+            if not data.get("qty", 1):
+                continue
+            name = _part_to_gate(data)["part"]
+            ident = data.get("id") or name
+            query = data.get("sheet") or name
+            sid = query if query in self.sheets.sheets else next(
+                (key for key in self.sheets.find(query) if self.sheets.match_kind(query, key) == "exact"), None)
+            stock = self.sheets.sheets.get(sid, {})
+            if ident and (data.get("category") in ("screw", "bolt") or
+                          (stock.get("category") == "fastener" and "thread" in stock.get("mechanical", {}))):
+                screws.add(ident)
+        declared, errors = self._check_rows(spec, "screw_engagement", ("part",), model_parts.keys() | screws)
+        pending, reports = [], []
+        fields = ("screw_length", "stack", "nut_thickness", "thread_start", "thread_end", "max_tip_mm")
+        for ident in sorted(screws | {part for part, in declared}):
+            row = declared.get((ident,), {})
+            missing = [key for key in fields if row.get(key) is None]
+            result = {}
+            if missing:
+                pending.append(f"{ident} needs screw_engagement fields " + ", ".join(missing) + ".")
+            else:
+                try:
+                    result = self._screw_engagement(**{key: row[key] for key in fields}, project=project)
+                except (ValueError, TypeError, AttributeError, KeyError, ArithmeticError) as exc:
+                    errors.append(f"{ident}: {exc}.")
+                    result = {"verdict": "FAIL", "error": str(exc)}
+                else:
+                    if result["verdict"] == "FAIL":
+                        errors.append(f"{ident} fails screw engagement: under-head margin {result['margin_min_mm']} mm, "
+                                      f"first and last thread margins {result['thread_start_margin_mm']} and "
+                                      f"{result['thread_end_margin_mm']} mm, tip clearance {result['tip_clearance_mm']} mm.")
+                    elif result["verdict"] == "UNKNOWN":
+                        pending.append(f"{ident} needs " + ", ".join(result["missing"]) + ".")
+            reports.append({"part": ident, "formula": None, "inputs": [], "label": "UNKNOWN", "verdict": "UNKNOWN",
+                            "margin_min_mm": None, "margin_max_mm": None, "thread_start_margin_mm": None,
+                            "thread_end_margin_mm": None, "tip_clearance_mm": None, **result,
+                            "missing": [*missing, *result.get("missing", [])]})
+        return ("FAIL" if errors else "TODO" if pending else "PASS",
+                " ".join([*errors, *pending]) or "All installed screws pass the engagement check."), reports
+
+    @staticmethod
+    def _measurement_inspections(spec, observations):
+        """Check specimen datums that constrain registration, access or a finished load path."""
+        records = {row["key"]: fits.measurement_contributor(row) for row in observations["measurements"]}
+        rows = {}
+        for key, limits in spec.get("measurement_limits", {}).items():
+            observed = records.get(key)
+            row = {**limits, "observation": observed, "verdict": "UNKNOWN"}
+            if observed is not None:
+                low = observed["nominal"] - observed["minus"]
+                high = observed["nominal"] + observed["plus"]
+                passes = (fits._at_least(low, limits.get("min_mm", -math.inf))
+                          and fits._at_least(limits.get("max_mm", math.inf), high))
+                row.update(minimum=low, maximum=high, verdict="PASS" if passes else "FAIL")
+            rows[key] = row
+        return rows
+
+    def _review_optics(self, spec, resolved, project):
+        if "display_path" not in spec:
+            return ("PASS", "No display path is declared."), None
+        path = spec["display_path"]
+        report = {"results": {}, "formulas": [], "rays": [], "label": "UNKNOWN", "verdict": "UNKNOWN",
+                  "missing_inputs": []}
+        if not isinstance(path, dict) or not isinstance(path.get("config"), dict):
+            return ("TODO", "Declare display_path.config for check_display_path."), report
+        try:
+            result = self.check_display_path(path["config"], project)
+            nominal = self._dimension_inputs(path["config"], project, strict=False)
+            installed = nominal
+            stock = path.get("adjustment_basis")
+            if stock is not None:
+                if not isinstance(stock, dict) or not {"center_thickness_mm", "focal_length_mm"} <= stock.keys():
+                    raise ValueError("adjustment_basis needs bounded stock thickness and effective focal length")
+                available = path.get("stop_measurements", {})
+                stock_config = {**nominal, **self._dimension_inputs(stock, project, strict=False),
+                                "focus_mode": "adjustable"}
+                for stop in ("rail_min_mm", "rail_max_mm"):
+                    if stop in available:
+                        reading = self._dimension_inputs({"measurement": available[stop]}, project, strict=False)
+                        if reading["label"] != "UNKNOWN":
+                            design = optics._input(stop, stock_config[stop])
+                            measured = optics._input(stop, reading)
+                            chosen = max(design.hi, measured.hi) if stop == "rail_min_mm" else min(design.lo, measured.lo)
+                            stock_config[stop] = {**reading, "value": chosen, "minus": 0, "plus": 0}
+                stock_result = optics.check_display_path(stock_config)
+                required = ("rail_target_verdict", "rail_acceptance_verdict")
+                travel = stock_result["results"]
+                travel_verdict = ("FAIL" if travel.get("issues") else
+                                  fits._verdict(*(travel.get(k) == "PASS" if k in travel else None for k in required)))
+                result["results"]["stock_adjustment"] = {
+                    key: value for key, value in travel.items()
+                    if key.startswith(("rail_", "required_rail_", "eye_demand_bounds"))
+                } | {"verdict": travel_verdict, "label": stock_result["label"],
+                     "issues": travel.get("issues", [])}
+                result["results"]["stock_adjustment_verdict"] = travel_verdict
+                if travel_verdict == "FAIL" or result["verdict"] == "PASS":
+                    result["verdict"] = travel_verdict
+            if individual := path.get("individual_lens"):
+                reading = self._dimension_inputs(individual, project, strict=False)
+                eye = self._dimension_inputs(path.get("individual_eye_relief"), project, strict=False)
+                if reading["label"] != "UNKNOWN" and eye["label"] != "UNKNOWN":
+                    # For the symmetric lens, BFL=(1-dP)/(P*(2-dP)),
+                    # P=(n-1)/R and d=t/n. Recover the delivered power.
+                    bfl = optics._input("focal_length_mm", reading)
+                    t = optics._input("center_thickness_mm", nominal["center_thickness_mm"]).value
+                    n = optics._input("lens_index", nominal["lens_index"]).value
+                    d = t / n
+                    radii = [(n - 1) * (2 * b + d + math.hypot(2 * b, d)) / 2
+                             for b in (bfl.lo, bfl.value, bfl.hi)]
+                    curvature = {"min": radii[0], "value": radii[1], "max": radii[2],
+                                 "label": part_sheets.computed_label(reading["label"]), "source": reading["source"]}
+                    trial = {**nominal, "radius1_mm": curvature,
+                             "radius2_mm": {**curvature, "min": -radii[2], "value": -radii[1], "max": -radii[0]},
+                             "eye_relief_mm": eye}
+                    candidate = optics.check_display_path(trial)
+                    settings = candidate["results"]
+                    if "target_spacing_mm" in settings:
+                        trial["spacing_mm"] = {**trial["spacing_mm"], "value": settings["target_spacing_mm"]}
+                        candidate = optics.check_display_path(trial)
+                        installed = trial
+                    result["results"]["individual_adjustment"] = {
+                        "verdict": candidate["verdict"], "label": candidate["label"], "results": candidate["results"]}
+                    result["results"]["individual_adjustment_verdict"] = candidate["verdict"]
+                    if candidate["verdict"] == "FAIL" or result["verdict"] == "PASS":
+                        result["verdict"] = candidate["verdict"]
+            sweep = path.get("tolerance_sweep")
+            if sweep is not None:
+                sweep_config = {}
+                unknown = []
+                for name, entries in sweep.items():
+                    values = []
+                    for entry in entries:
+                        if isinstance(entry, dict):
+                            reading = self._dimension_inputs(entry, project, strict=False)
+                            if reading["label"] == "UNKNOWN":
+                                unknown.append(entry["measurement"])
+                            value = max(entry["limit_mm"], reading.get("value", 0) + reading.get("plus", 0))
+                            if "lever_mm" in entry:
+                                value = math.degrees(math.atan(value / entry["lever_mm"]))
+                            values.append(value)
+                        else:
+                            values.append(entry)
+                    sweep_config[name] = values
+                if unknown:
+                    result["missing_inputs"].extend(unknown)
+                    result["results"]["tolerance_sweep"] = {"verdict": "UNKNOWN", "missing": unknown}
+                    verdict = "UNKNOWN"
+                else:
+                    swept = optics.check_display_path({**installed, "tolerance_sweep": sweep_config})["results"]
+                    result["results"]["tolerance_sweep"] = swept.get("tolerance_sweep")
+                    verdict = swept.get("tolerance_sweep_verdict", "UNKNOWN")
+                result["results"]["tolerance_sweep_verdict"] = verdict
+                if verdict == "FAIL" or result["verdict"] == "PASS":
+                    result["verdict"] = verdict
+        except (ValueError, TypeError, KeyError, AttributeError, ArithmeticError) as exc:
+            return ("FAIL", f"display_path.config: {exc}."), report
+        report.update({key: result[key] for key in report if key != "rays"})
+        details = []
+        if result["missing_inputs"]:
+            details.append("Display path needs " + ", ".join(result["missing_inputs"]) + ".")
+        details.extend(result["results"].get("issues", []))
+        if result["verdict"] == "FAIL":
+            failed = [key for key, value in result["results"].items() if key.endswith("_verdict") and value == "FAIL"]
+            details.append("Display path fails " + ", ".join(failed or ["the declared optical limits"]) + ".")
+        try:
+            report["rays"] = assembly_guide.place_optical_rays(result["rays"], path.get("frame"), resolved)
+        except ValueError as exc:
+            details.append(str(exc))
+            if report["verdict"] == "PASS":
+                report["verdict"] = "UNKNOWN"
+        return ({"PASS": "PASS", "FAIL": "FAIL", "UNKNOWN": "TODO"}[report["verdict"]],
+                " ".join(details) or "The declared display path passes."), report
+
+    @staticmethod
+    def _review_physics(coverage):
+        missing = coverage["missing"]
+        failing = sorted({entry["check"] for entry in coverage["failing"]})
+        detail = []
+        if missing:
+            detail.append("Required checks still missing: " + ", ".join(missing) + ".")
+        if failing:
+            detail.append("Checks with failing results: " + ", ".join(failing) + ".")
+        if coverage["waived"]:
+            detail.append("Waived: " + ", ".join(entry["check"] for entry in coverage["waived"]) + ".")
+        if coverage["estimated_inputs"]:
+            detail.append("Check input labels: " + ", ".join(
+                f"{entry['check']} ({entry['label']})" for entry in coverage["estimated_inputs"]) + ".")
+        return ("FAIL" if failing else "TODO" if missing else "PASS"), (
+            " ".join(detail) or "All required checks have been logged.")
+
+    def _build_review(self, spec, project, validity, findings=None, models=None, lod=None, missing=(), physics=None):
+        pending_spec = ("TODO", "Provide a valid guide spec first.")
+        valid = validity[0] == "PASS"
+        findings = findings or {}
+        results = [
+            ("diagram_first", "orchestrator", self._review_diagram_first(project)),
+            ("spec_valid", "model-builder", validity),
+            ("plain_language", "model-builder", self._review_plain_language(spec) if valid else pending_spec),
+            ("assembly", "model-builder", findings.get("assembly", pending_spec)),
+            ("models_lod", "model-builder", self._review_models_lod(spec, models, lod, missing) if valid else pending_spec),
+            ("print_clearance", "model-builder", findings.get("print_clearance", pending_spec)),
+            ("parts_gated", "parts-scout", findings.get("parts_gated", pending_spec)),
+            ("fits", "model-builder", findings.get("fits", pending_spec)),
+            ("min_wall", "model-builder", findings.get("min_wall", pending_spec)),
+            ("retention", "model-builder", findings.get("retention", pending_spec)),
+            ("screw_engagement", "physics-checker", findings.get("screw_engagement", pending_spec)),
+            ("optics", "physics-checker", findings.get("optics", pending_spec)),
+            ("physics", "physics-checker", physics if valid else pending_spec),
+        ]
+        checks = [{"id": ident, "status": status, "detail": detail, "send_to": owner}
+                  for ident, owner, (status, detail) in results]
+        pending = [check["id"] for check in checks if check["status"] != "PASS"]
+        summary = "Build is ready." if not pending else "Resolve " + ", ".join(pending) + " before finalizing the build."
+        return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary}
+
+    def _fit_state(self, project):
+        return {"printer_profile": fits.load_printer_profile(self._printer_dir(project)),
+                "measurements": fits.load_measurements(self.state_dir, project)}
+
+    def _load_build_models(self, spec, project, offline_ok=False):
+        import mates
+        import parts3d
+
+        state = {} if offline_ok else self._fit_state(project)
+        models, missing = parts3d.load_for_spec(spec, self.state_dir / "models", offline_ok=offline_ok, **state)
+        lod = {}
+        for part in spec["parts"]:
+            recipe = models.get(mates.model_key(part), {})
+            lod[part["id"]] = mates.part_lod(part, recipe)
+            if offline_ok and part.get("shape") == "model" and not recipe:
+                part["shape"] = "box"
+        return models, missing, lod
+
+    @staticmethod
+    def _guide_models(spec, models):
+        import mates
+
+        # The HTML spec uses instance IDs for inline recipes, including copies from each mates.
+        return {part.get("model") or part["id"]: models[key] for part in spec["parts"]
+                if part.get("shape") == "model" and (key := mates.model_key(part)) in models}
+
+    @staticmethod
+    def _review_retention(spec, resolved, model_parts, profile, fit_rows):
+        import geometry
+        import mates
+
+        rows = {}
+        parts = {ident: part for ident, (part, _) in model_parts.items()}
+        poses = {ident: mates._pose(part) for ident, part in parts.items()}
+        visible = set() if any("add" in step for step in resolved["steps"]) else set(poses)
+        for number, step in enumerate(resolved["steps"], 1):
+            poses.update((ident, mates._pose(pose)) for ident, pose in step.get("poses", {}).items())
+            visible.update(mates._step_refs(step, "add", parts, [], number))
+            visible.difference_update(mates._step_refs(step, "remove", parts, [], number))
+        meshes = {}
+        directions = [tuple(sign * x for x in axis) for axis in geometry.AXES for sign in (-1, 1)]
+
+        def mesh(ident, scale=(1, 1, 1)):
+            key = ident, tuple(scale)
+            if key not in meshes:
+                if ident not in visible:
+                    raise ValueError(f"{ident} is absent from the final assembly.")
+                if len(scale) != 3 or not all(type(x) in (int, float) and 0 < x <= 1 for x in scale):
+                    raise ValueError("Stock minimum scale needs three positive factors at most one.")
+                recipe = model_parts[ident][1]
+                local = geometry.tessellate(recipe)
+                if tuple(scale) != (1, 1, 1):
+                    local = geometry.Mesh(
+                        geometry._Shell(tuple(tuple(tuple(x * f for x, f in zip(p, scale))
+                                                   for p in t) for t in shell.vertices), shell.closed, shell.opaque)
+                        for shell in local.shells)
+                if local.bounds is None:
+                    raise ValueError(f"{ident} has no solid geometry")
+                meshes[key] = geometry.posed(local, *poses[ident])
+            return meshes[key]
+
+        for entry in spec.get("retention", []):
+            ident = entry["part"]
+            try:
+                held = mesh(ident, entry.get("stock_min_scale", (1, 1, 1)))
+                against = entry["against"]
+                if not against or ident in against:
+                    raise ValueError("Give installed retaining parts distinct from the held part.")
+                stops = [mesh(other) for other in against]
+                # Use process uncertainty once at each side of the contact.
+                # The relative registration bound is additional to that error.
+                size = max(hi - lo for stop in stops for lo, hi in zip(*stop.local_bounds))
+                pairs = [(fits._profile_feature(profile, f"outer_{axis}"), "outer") for axis in "xyz"]
+                pairs += [(fits._profile_feature(profile, name), "opening") for name in ("hole", "slot_x", "slot_y")]
+                if any(model is None for model, _ in pairs):
+                    raise ValueError("Bound printer dimensions before checking retention.")
+                changes = []
+                for model, kind in pairs:
+                    low, high = fits.printed_bounds(model, size)
+                    changes.append(size - low if kind == "outer" else high - size)
+                guard = max(geometry.EPS, max(changes) / 2)
+                stock = not model_parts[ident][1].get("printable")
+                held_guard = 0. if stock else max(0., *changes[:3]) / 2
+                play = math.hypot(*entry.get("installed_play_mm", (0, 0, 0)))
+                # Registration and opening error reduce the receiving
+                # witness once. The bought part is already at stock minimum.
+                for anchor, feature in entry.get("play_fits", []):
+                    match = next((r for r in fit_rows if r["parts"][0] == anchor and r["feature"] == feature), None)
+                    if match is None or match.get("clearance_max") is None:
+                        raise ValueError(f"Bound the play of {anchor}/{feature}.")
+                    play = math.hypot(play, match["clearance_max"])
+                if angle := entry.get("installed_tilt_deg"):
+                    play += math.dist(*held.bounds) * math.sin(math.radians(angle) / 2)
+                guard += play
+                axes = directions
+                if frame := entry.get("frame"):
+                    axes = directions.copy()
+                    for axis in (geometry._rotate(poses[frame][1], direction) for direction in directions):
+                        if all(math.dist(axis, other) > 1e-7 for other in axes):
+                            axes.append(axis)
+                results = geometry.escape_directions(held, stops, axes, guard, held_guard=held_guard)
+                for direction in results:
+                    if witness := direction["witness"]:
+                        witness["stop"] = against[witness.pop("stop_index")]
+                rows[ident] = {"verdict": "PASS" if all(x["blocked"] for x in results) else "FAIL",
+                               "directions": results, "guard_mm": guard, "against": against, "label": "ESTIMATED"}
+            except (KeyError, ArithmeticError, TypeError, ValueError) as exc:
+                rows[ident] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
+        return rows
+
+    def _build_findings(self, spec, resolved, models, project, bom):
+        import mates
+
+        model_parts = {part["id"]: (part, models.get(mates.model_key(part), {}))
+                       for part in resolved["parts"] if part.get("qty", 1)}
+        observations = fits.load_measurements(self.state_dir, project)
+        fit_check, fit_rows, missing_evidence, warnings, needs = self._review_fits(spec, model_parts, project, observations)
+        for ref in _measurement_references([spec.get("screw_engagement"), spec.get("display_path")]):
+            key = ref["measurement"]
+            needs.setdefault(key, {"key": key, "what": ref.get("what") or key, "tool": ref.get("tool") or "calipers"})
+        inspections = self._measurement_inspections(spec, observations)
+        for key, row in inspections.items():
+            needs.setdefault(key, {"key": key, "what": row.get("what") or key, "tool": row.get("tool") or "calipers"})
+        parts_check, measurements, bom_gates = self._review_parts_gated(resolved, bom, models, observations, missing_evidence, needs)
+        screw_check, screw_rows = self._review_screws(spec, model_parts, bom, project)
+        optics_check, optical = self._review_optics(spec, resolved, project)
+        if optical and "lens-ring:focus_travel" in inspections:
+            travel = optical["results"].get("stock_adjustment", {}).get("required_rail_travel_mm")
+            observed = inspections["lens-ring:focus_travel"]
+            if travel is not None and observed.get("minimum", math.inf) < travel:
+                observed.update(verdict="FAIL", min_mm=travel, basis="Required stock travel from the optics sweep.")
+        failed = [f"{key}: {row['minimum']:.3f} to {row['maximum']:.3f} mm. {row['basis']}"
+                  for key, row in inspections.items() if row["verdict"] == "FAIL"]
+        if failed:
+            fit_check = ("FAIL", " ".join([*failed, fit_check[1]]))
+        audit_spec = spec
+        if optical and isinstance(spec.get("sight", []), list):
+            rays = [r["points_mm"] for r in optical["rays"] if r["verdict"] == "PASS" and len(r["points_mm"]) > 1
+                    and (r.get("sampling") == "pupil_target" or r["branch"] == "see_through")]
+            if rays:
+                sight = {"name": "Display path rays", "rays": rays, "ignore": spec["display_path"].get("sight_ignore", [])}
+                audit_spec = {**spec, "sight": [*spec.get("sight", []), sight]}
+        report = mates.check(audit_spec, models, exact=True)
+        assembly, clearance = self._review_assembly(report)
+        profile = fits.load_printer_profile(self._printer_dir(project))
+        retention = self._review_retention(spec, resolved, model_parts, profile, fit_rows)
+        escape = [ident for ident, row in retention.items() if row["verdict"] != "PASS"]
+        printable = {key: recipe for key, recipe in models.items() if recipe.get("printable")}
+        if printable and any("calibration coupon" in warning for warning in warnings):
+            coupon = fits.calibration_coupon()
+            printable[coupon["id"]] = coupon
+        walls = {}
+        for key, recipe in printable.items():
+            try:
+                walls[key] = part_sheets.printable_wall(recipe, profile)
+            except ValueError as exc:
+                walls[key] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
+        wall_status = "FAIL" if any(row["verdict"] == "FAIL" for row in walls.values()) else (
+            "TODO" if any(row["verdict"] == "UNKNOWN" for row in walls.values()) else "PASS")
+        wall_detail = " ".join(
+            f"{key}: {row.get('detail') or format(row['thickness_mm'], '.3f') + ' mm (minimum ' + format(row['minimum_mm'], '.3f') + ' mm)'}."
+            for key, row in walls.items() if row["verdict"] != "PASS")
+        findings = {"assembly": assembly, "print_clearance": clearance, "parts_gated": parts_check,
+                    "fits": fit_check, "min_wall": (wall_status, wall_detail or "Printable walls pass the mesh screen."),
+                    "retention": ("FAIL", "Escape is possible or uncertified for " + ", ".join(escape) + ".") if escape
+                    else ("PASS", "The declared parts have geometric stops in each checked direction."),
+                    "screw_engagement": screw_check, "optics": optics_check}
+        payload = assembly_guide.checks_payload(fits=fit_rows, optics=optical, problems=report["problems"],
+                                                screws=screw_rows, measurements=measurements, warnings=warnings,
+                                                bom_gates=bom_gates, physics=self.physics.guide_records(project))
+        payload["min_wall"] = walls
+        payload["measurement_inspections"] = inspections
+        payload["retention"] = retention
+        return findings, report, payload
+
+    def review_build(self, spec=None, spec_file="", bom=None, project=""):
+        """Check build readiness and route each outstanding check to its subagent."""
+        spec = _guide_spec(spec, spec_file)
+        project = _build_project(project, spec)
+        validity = self._review_spec_valid(spec)
+        if validity[0] != "PASS":
+            return self._build_review(spec, project, validity)
+        import mates
+
+        bom = bom if bom is not None else spec.get("bom")
+        models, missing, lod = self._load_build_models(spec, project)
+        resolved, _ = mates.resolve(spec, models, exact=False)
+        findings, _, payload = self._build_findings(spec, resolved, models, project, bom)
+        try:
+            coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
+        except ValueError as exc:
+            physics = "FAIL", str(exc)
+        else:
+            physics = self._review_physics(coverage)
+        review = self._build_review(spec, project, validity, findings, models, lod, missing, physics)
+        return {**review, "guide_checks": {**payload, "review_checks": review["checks"]}}
+
+    def render_assembly_guide(self, spec=None, output_dir="", layout="page", height=560, project="", bom=None,
+                              allow_unchecked=False, confirm_features=False, open_in_browser=False,
+                              stage="final", spec_file=""):
+        """Diagram first. Call with stage="concept" before anything else for any build request."""
+        import mates
+
+        if stage not in ("concept", "final"):
+            raise ValueError('stage must be "concept" or "final"')
+        spec = _guide_spec(spec, spec_file)
+        project = _build_project(project, spec)
+        if isinstance(spec, dict) and bom is None:
+            bom = spec.get("bom")
+        target = Path(output_dir) if output_dir else self.state_dir / "guides"
+
+        if stage == "concept":
+            if isinstance(spec, dict) and isinstance(spec.get("parts"), list):
+                for part in spec["parts"]:
+                    if isinstance(part, dict):
+                        part.setdefault("shape", "model" if part.get("model") or part.get("family") else "box")
+                if not spec.get("steps"):
+                    spec["steps"] = [{"title": "How it fits together", "add": [p["id"] for p in spec["parts"]]}]
+            assembly_guide.validate_spec(spec)
+            spec["project"] = project
+            inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
+            concept_file = self._build_path(project).with_suffix(".concept.json")
+            write_json(concept_file, spec)
+            brief_context = {"project": project, "spec_file": str(concept_file)}
+            parts_to_gate = _concept_parts_to_gate(bom, spec["parts"])
+            spec, why_missing = self.explainer.fill_steps(spec)
+            models, missing, lod = self._load_build_models(spec, project, offline_ok=True)
+            resolved, report = mates.resolve(spec, models, exact=False)
+            resolved["checks"] = assembly_guide.checks_payload(problems=report["problems"])
+            resolved.update(models=self._guide_models(resolved, models), draft={"text": "Draft: parts and physics not checked yet"})
+            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
+            write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
+            return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
+                    "missing_models": missing, "next": {
+                        "parts-scout": {**brief_context, "brief": "Gate sheet items with require_part_sheet and measure specimen items.",
+                                        "parts": parts_to_gate},
+                        "physics-checker": {**brief_context, "brief": "Run and log the required checks using sourced inputs.",
+                                            "required_checks": inferred["required_checks"], "features": inferred["features"]},
+                        "model-builder": {**brief_context, "brief": "Build detailed recipes, resolve mates and write plain steps.",
+                                          "models_below_lod_2": _main_models_below_lod(spec, models, lod),
+                                          "problems": report["problems"]},
+                    }}
+
+        validity = self._review_spec_valid(spec)
+        if validity[0] != "PASS":
+            raise ValueError(validity[1])
+        models, missing, lod = self._load_build_models(spec, project)
         spec, why_missing = self.explainer.fill_steps(spec)
-        loaded, missing_models = part_models.load_for_spec(spec, self.state_dir / "models")
-        if missing_models:
-            return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing_models,
-                    "instruction": "Call fetch_part_model for each, then render again. Do not replace real parts with blocks."}
-        if loaded:
-            spec = dict(spec, models=loaded)
-        project = project or spec.get("project") or "default"
+        resolved, pose_report = mates.resolve(spec, models, exact=False)
+        findings, report, payload = self._build_findings(spec, resolved, models, project, bom)
+        coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
+        review = self._build_review(spec, project, validity, findings, models, lod, missing, self._review_physics(coverage))
+        payload["review_checks"] = review["checks"]
+        review["guide_checks"] = payload
+        errors = list(dict.fromkeys(problem["message"] for problem in [*pose_report["problems"], *report["problems"]]
+                                    if problem["level"] == "error"))
+        if errors:
+            return {"status": "BLOCKED_ASSEMBLY", "problems": errors, "review": review}
+        if missing:
+            return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing, "review": review,
+                    "instruction": "Use fetch_part_model or describe_part to prepare each missing model, then render again."}
+        resolved["models"] = self._guide_models(resolved, models)
+        resolved["checks"] = payload
+        if any("calibration coupon" in warning for warning in payload["warnings"]):
+            coupon = fits.calibration_coupon()
+            resolved["models"][coupon["id"]] = coupon
+        resolved.pop("draft", None)
         if confirm_features:
             inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
-            confirm = dict(spec, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
-            target = Path(output_dir) if output_dir else self.state_dir / "guides"
+            confirm = dict(resolved, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
             result = assembly_guide.write_guide(confirm, target, layout, height)
             return {**result, "status": "CONFIRM_FEATURES", "features": inferred["features"], "evidence": inferred["evidence"],
-                    "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK],
+                    "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK], "review": review,
                     "instruction": "Show this, let the user tick/reject marks and answer the questions, then set spec.features."}
-        cov = self.physics_coverage(project, spec, bom, spec.get("features"))
-        if cov["missing"] and not allow_unchecked:
-            return {"status": "BLOCKED_PHYSICS_UNCHECKED", "project": cov["project"], "missing": cov["missing"],
-                    "features": cov["features"], "evidence": cov["evidence"], "missed_by_model": cov["missed_by_model"],
+        required = {"fits", "screw_engagement", "optics", "parts_gated", "min_wall", "retention"}
+        has_build_evidence = (bom is not None or payload["fits"] or payload["measurements_needed"] or
+                  any(key in spec for key in ("fits", "screw_engagement", "display_path")) or
+                  any(recipe.get("family") == "screw" for recipe in models.values()))
+        if not has_build_evidence:
+            required.intersection_update({"min_wall", "retention"})
+        if has_build_evidence and coverage["failing"]:
+            required.add("physics")
+        pending = [check for check in review["checks"] if check["id"] in required and check["status"] != "PASS"]
+        if pending and not allow_unchecked:
+            return {"status": "BLOCKED_BUILD_CHECKS", "project": project, "pending": pending, "review": review}
+        if coverage["missing"] and not allow_unchecked:
+            return {"status": "BLOCKED_PHYSICS_UNCHECKED", "project": coverage["project"], "missing": coverage["missing"],
+                    "features": coverage["features"], "evidence": coverage["evidence"],
+                    "missed_by_model": coverage["missed_by_model"], "review": review,
                     "instruction": ("Run each missing check with physics_check(..., project) (analyze_multirotor for "
                                     "multirotor_statics) using part-sheet values, or waive_physics_check with a real reason "
                                     "if it truly does not apply. Then render again. Only pass allow_unchecked=True if the "
                                     "user explicitly wants a draft: it marks every step as unchecked.")}
-        target = Path(output_dir) if output_dir else self.state_dir / "guides"
-        result = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, layout, height)
+        checked = physics_ledger.mark_unchecked(resolved, coverage)
+        if pending:
+            checked["draft"] = {"text": "Draft: " + ", ".join(check["id"] for check in pending) + " need review"}
+        result = self._write_build_guide(checked, target, layout, height, open_in_browser, why_missing)
+        result["physics"] = {k: coverage[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
+        result["status"] = ("RENDERED_UNCHECKED" if coverage["missing"] or pending else
+                            "RENDERED_WITH_FAILURES" if coverage["failing"] else "RENDERED")
+        return {**result, "review": review}
+
+    @staticmethod
+    def _write_build_guide(spec, target, layout, height, open_in_browser, why_missing):
+        result = assembly_guide.write_guide(spec, target, layout, height)
         if why_missing:
             result["why_topics_not_found"] = why_missing
-        result["physics"] = {k: cov[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
-        result["status"] = "RENDERED_UNCHECKED" if cov["missing"] else ("RENDERED_WITH_FAILURES" if cov["failing"] else "RENDERED")
         if open_in_browser:
             import webbrowser
+
             page = result["path"]
-            if layout == "embed":  # a full-window copy reads better in a browser tab
-                page = assembly_guide.write_guide(physics_ledger.mark_unchecked(spec, cov), target, "page", height)["path"]
+            if layout == "embed":
+                page = assembly_guide.write_guide(spec, target, "page", height)["path"]
             result["opened"] = bool(webbrowser.open(Path(page).resolve().as_uri()))
             result["opened_path"] = page
         return result
@@ -1126,7 +2456,9 @@ class HardwareAgent:
                                                 "max_thrust_per_motor": max_thrust_per_motor, "cg_mm": cg_mm}, result)
         return result
 
-    def beam_bending(self, force, length, section, youngs_modulus, strength, project=""):
+    def beam_bending(self, force, length, section, youngs_modulus, strength, project="", *, anchors=None):
+        if anchors is not None:
+            anchors = self._beam_anchors(anchors)
         sec = {"type": section.get("type")}
         for key in ("width", "height", "outer", "inner"):
             if key in section:
@@ -1135,7 +2467,8 @@ class HardwareAgent:
                                       mechanics.from_input(youngs_modulus, "GPa"), mechanics.from_input(strength, "MPa"))
         result["ledger"] = self.physics.record(project or "default", "cantilever",
                                                {"force": force, "length": length, "section": section,
-                                                "youngs_modulus": youngs_modulus, "strength": strength}, result)
+                                                "youngs_modulus": youngs_modulus, "strength": strength}, result,
+                                               anchors.get("part", "") if anchors else "", anchors)
         return result
 
     def gyroscopic_bearing_check(self, prop_inertia, prop_speed, body_rate, bearing_spacing, thrust,
@@ -1166,7 +2499,11 @@ class HardwareAgent:
             raise ValueError("Unknown example; available: " + ", ".join(p.stem for p in (self.root / "examples" / "guides").glob("*.json")))
         return {"name": name, "spec": read_json(path),
                 "schema_notes": {"shapes": sorted(assembly_guide.SHAPES), "check_icons": sorted(assembly_guide.CHECK_ICONS),
-                                 "units": "mm, y up, front = -z", "step_keys": ["title", "add", "remove", "highlight", "explode", "wires", "spins",
+                                 "units": "mm, y up, front = -z",
+                                 "spec_keys": ["access", "sight", "clearance_min", "insert_travel", "fits",
+                                               "screw_engagement", "display_path", "measurement_needs", "bom"],
+                                 "step_keys": ["title", "add", "remove", "highlight", "explode", "wires", "spins",
+                                 "mates", "poses", "connect", "insert_dir", "insert_travel", "do",
                                  "callouts", "checks", "bring", "camera", "target", "fade", "more"]}}
 
     def call(self, name, arguments):
@@ -1184,7 +2521,7 @@ TOOL_NAMES = (
     "record_observation", "confirm_inventory", "list_inventory", "save_project", "get_project",
     "list_board_profiles", "get_board_profile", "plan_gpio", "find_circuit_blocks", "get_circuit_block",
     "instantiate_circuit_block", "calculate_design", "get_engineering_guide",
-    "camera_status", "list_cameras", "capture_bench", "crop_bench", "get_bench_capture",
+    "camera_status", "setup_camera_support", "list_cameras", "capture_bench", "crop_bench", "get_bench_capture",
     "begin_bench_session", "get_bench_session", "set_bench_mode", "inspect_bench_session",
     "camera_control",
     "search_finished_devices", "get_device_guide", "get_catalog_audit",
@@ -1192,14 +2529,16 @@ TOOL_NAMES = (
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence",
-    "render_assembly_guide", "get_assembly_guide_example",
+    "render_assembly_guide", "review_build", "get_assembly_guide_example",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
     "plan_physics_checks", "list_physics_checks", "physics_check",
-    "infer_project_features", "physics_coverage", "waive_physics_check",
+    "infer_project_features", "physics_coverage", "waive_physics_check", "replay_physics",
+    "solve_fit", "check_screw_engagement", "get_calibration_coupon", "save_printer_profile",
+    "record_measurement", "list_measurements", "check_display_path",
     "fetch_datasheet", "render_datasheet_page", "verify_part_citations",
     "explain_why", "list_explanations",
-    "list_part_models", "fetch_part_model",
+    "list_part_models", "fetch_part_model", "describe_part",
 )
 
 
@@ -1226,6 +2565,7 @@ def main():
     args = parser.parse_args()
     try:
         agent = HardwareAgent(args.root, args.state_dir)
+        agent.camera.add_extras_path()
         if args.command == "stats":
             result = agent.stats()
         elif args.command == "validate":

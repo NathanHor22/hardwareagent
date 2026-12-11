@@ -1,11 +1,11 @@
 {
-  "release": "0.18.0",
-  "hashing": "repository (git index) content, LF line endings",
+  "release": "0.20.0",
+  "hashing": "working tree content, LF line endings for text",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "9692b835e99981558ee1e3908a025f3f647b1bfb0be31046b6a4f95315533e1b",
-      "bytes": 300
+      "sha256": "4ff0b4e4cf4c78388b0af7f86dd5f4856031b27c9dcc9907931c8ad73b95e9ed",
+      "bytes": 327
     },
     {
       "path": ".claude-plugin/icon.png",
@@ -14,13 +14,13 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "f1fe307944cd3d2905030732f98036a3d68f3f9fa33a77abf9ee6a634fb89a65",
+      "sha256": "1feaaedebd1c5cf40a5396918b3c73e7f1df4eb358683e59a1190bef3deacbba",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "bc2abb531afdb9bcef16706303a318a1b1f52bb28a8862215a5f860b1af13fb7",
-      "bytes": 1177
+      "sha256": "aaf95891a210cef0438178ceb42900ac4c0e5be7a47ae9bfbfde139942f62248",
+      "bytes": 1089
     },
     {
       "path": ".gitignore",
@@ -29,8 +29,8 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "683b23357593b232afc329bc92871dd7dc9bcc4cbd24274a483dd27920f3f3da",
-      "bytes": 2046
+      "sha256": "ba461a84f0d9845778d9b92fff1273e8d383b67fa276dbff1cba1329a9726a22",
+      "bytes": 3848
     },
     {
       "path": "CLAUDE.md",
@@ -39,13 +39,28 @@
     },
     {
       "path": "README.md",
-      "sha256": "9975823e8bcf0a12ef00a0cd9e6a6447f059e601315baf48d8d78f69db33bcb1",
-      "bytes": 12726
+      "sha256": "caf0d43b5c14bb4bb4d4651f235197480f64e87155f4db2e3a92a88b0cad00ea",
+      "bytes": 14204
     },
     {
       "path": "START-HERE.md",
-      "sha256": "f444b18c1bd48a36e74db119d0db1987af162d7b486c83d47c80706771de72ab",
-      "bytes": 8840
+      "sha256": "69d27023d5acacf6bb3959dad0ff294b18690a9a130f2e851ee0dd08a0dc2800",
+      "bytes": 8169
+    },
+    {
+      "path": "agents/model-builder.md",
+      "sha256": "fff4ab5faa86357c3d3fd5ba1706c5799efba2b9bf8507cbc473cc6060830caf",
+      "bytes": 3941
+    },
+    {
+      "path": "agents/parts-scout.md",
+      "sha256": "ba67077d401173f1521eab4e88597a81cea80425b65845b6d3c4af37acda777a",
+      "bytes": 3745
+    },
+    {
+      "path": "agents/physics-checker.md",
+      "sha256": "a1a4a10f0f410ba3527cc4804e20653535923d6b2900580e532a6bf5d75d64ad",
+      "bytes": 4180
     },
     {
       "path": "data/board-profiles.json",
@@ -84,8 +99,8 @@
     },
     {
       "path": "data/explanations.json",
-      "sha256": "7068cbf44eabb19403e58804d7727bca709d9d57f42ae40bd3179844c89eef5d",
-      "bytes": 20724
+      "sha256": "f40905f8ecc21b48e9e10045e8c76ff27b18784e741e6837062b40d540e952cc",
+      "bytes": 21609
     },
     {
       "path": "data/finished-devices.json",
@@ -94,8 +109,13 @@
     },
     {
       "path": "data/models.json",
-      "sha256": "56dd6b856aab0cf5875ba1f2dc468d7d99a8e4a3a9037f0a3f2ced6466de91d5",
-      "bytes": 6790
+      "sha256": "a02a9e4f88e9c8bd54cc471a3d035549f5af52e2e1f4bf5d9b4a4043bff32d89",
+      "bytes": 18683
+    },
+    {
+      "path": "data/part-families.json",
+      "sha256": "1f339ece78994e324b468a45823b6b47ed44452282a1d28dcce0e6b9605dbe8f",
+      "bytes": 56567
     },
     {
       "path": "data/power-interfaces.json",
@@ -118,9 +138,29 @@
       "bytes": 11615
     },
     {
+      "path": "data/sheets/components/biconvex-lens/optosigma-slb-25b-35p.json",
+      "sha256": "10d8f9ddac78ade80c8e446e1a4c8c431049f4fb9b79f0f1f3cb8326ef0c99c6",
+      "bytes": 6106
+    },
+    {
       "path": "data/sheets/components/bjt/onsemi-pn2222a.json",
       "sha256": "ad8a29a78f3f24fe14f0ca0d9dc54f40d2cfa19f5bc4cdb44694151d0afc58ae",
       "bytes": 10968
+    },
+    {
+      "path": "data/sheets/components/connector/wuerth-61300711121.json",
+      "sha256": "a0d43ee1298857340c06dac47e7305f4d1ae116efbf17c2696ad03135533b79c",
+      "bytes": 5965
+    },
+    {
+      "path": "data/sheets/components/connector/wuerth-61300811121.json",
+      "sha256": "8b299668d2af874c089cc3b8d82213dcb27e01b7a34e4e67c8935826aa30b00a",
+      "bytes": 5965
+    },
+    {
+      "path": "data/sheets/components/cord/sterling-an20040001.json",
+      "sha256": "33d60049a03efd3aa0da44d46d88c6329f25834522ab08678e65c43bd817ac86",
+      "bytes": 1625
     },
     {
       "path": "data/sheets/components/dev-board/arduino-uno-r3.json",
@@ -133,6 +173,11 @@
       "bytes": 4429
     },
     {
+      "path": "data/sheets/components/dev-board/seeed-xiao-esp32s3.json",
+      "sha256": "f002a63af4d13f7ec7360f0ab3f690399a6df82cd9d8230e808a11815678c790",
+      "bytes": 20642
+    },
+    {
       "path": "data/sheets/components/diode/onsemi-1n4007.json",
       "sha256": "511a62c98bb23513699a28a673b75943215cc2dd8c253efc05b7045901c37f11",
       "bytes": 2663
@@ -141,6 +186,31 @@
       "path": "data/sheets/components/diode/onsemi-1n5819.json",
       "sha256": "f7a41f432e794ae4b2fcb822b445494a57e63146145f672a348c6edb2ba2c1fe",
       "bytes": 2989
+    },
+    {
+      "path": "data/sheets/components/display/adafruit-326-stemma-qt.json",
+      "sha256": "d7f46e911095f24048357e9df8720b2ebf94193d9bc8b02fe53cd37149ffd462",
+      "bytes": 21457
+    },
+    {
+      "path": "data/sheets/components/fastener/unbrako-104159.json",
+      "sha256": "29e0749b526744029c9a54bb9389315180c9de665c6d95b218f9976c5f4d6740",
+      "bytes": 8652
+    },
+    {
+      "path": "data/sheets/components/fastener/unbrako-120870.json",
+      "sha256": "10de6ef7c5e27861af4ba749192f87e00fa80c05d6ee9c262d511b1cc4c04d53",
+      "bytes": 13666
+    },
+    {
+      "path": "data/sheets/components/fastener/unbrako-400509.json",
+      "sha256": "c4dd5c5394fdcf4ddea2fb9a5f54d336d45b3f57fed63a911579f2bd780d8b08",
+      "bytes": 8263
+    },
+    {
+      "path": "data/sheets/components/fastener/wuerth-00833-18.json",
+      "sha256": "50cabd5c0ee2d1c0a3edb3a5723716cbbb61cbc039083f1a22629f1d610b3bdf",
+      "bytes": 7433
     },
     {
       "path": "data/sheets/components/material/polymaker-polylite-pla-pro.json",
@@ -183,6 +253,21 @@
       "bytes": 4967
     },
     {
+      "path": "data/sheets/components/nut/accu-hpn-m2-a2.json",
+      "sha256": "37f6a3e0b046d337dfa7343ad9fdefb3fd905426e98e68fae85180115a7ede12",
+      "bytes": 2388
+    },
+    {
+      "path": "data/sheets/components/nut/accu-hpn-m3-a2.json",
+      "sha256": "aa08804b66ec8c7045964d5215147e7f827b5bad2be90ab0a9a3ac248f69f14d",
+      "bytes": 2392
+    },
+    {
+      "path": "data/sheets/components/plate-beamsplitter/knight-optical-bae2507.json",
+      "sha256": "ba6c49ddcc82c4e87b50185ad95122d9a32a293347583886af98501a635ff6bc",
+      "bytes": 6067
+    },
+    {
       "path": "data/sheets/components/sensor-ic/bosch-bme280.json",
       "sha256": "48a9a311c45946b4d660dadc02b3f47da370a956f9b4b5dca10ee390b2ab2f4f",
       "bytes": 4233
@@ -191,6 +276,11 @@
       "path": "data/sheets/components/sensor-ic/ti-ina219.json",
       "sha256": "06f92b60e54437cfbf8428779b1d1ee6b725f7ee858f7e9d08cd30e278251a9f",
       "bytes": 4585
+    },
+    {
+      "path": "data/sheets/components/spacer/wuerth-960020010.json",
+      "sha256": "88bdca6b37c42bdeea1821c2b731a347e356fa07e14d2d967946118df15c2eca",
+      "bytes": 3269
     },
     {
       "path": "data/sheets/components/stepper-motor/nanotec-st4118l1804.json",
@@ -228,6 +318,21 @@
       "bytes": 4820
     },
     {
+      "path": "data/sheets/components/washer/accu-hpw-m3-a2-bl.json",
+      "sha256": "65be44734ef5c143dbb2a3e6fd0a37f470adbfc2688493aaccc76e39b7ac05f3",
+      "bytes": 2184
+    },
+    {
+      "path": "data/sheets/components/wire-cable/schmartboard-920-0112-50.json",
+      "sha256": "09003bab98097f88825857aec2a59e9b9e21bf300ee253cbda81cd0a44a84381",
+      "bytes": 7947
+    },
+    {
+      "path": "data/sheets/components/wire-cable/tensility-10-03675.json",
+      "sha256": "be2ee5fe01ddf3206148aebafb388d638ef5c0492ebc9619ef0cdc66ac4ad4c1",
+      "bytes": 7038
+    },
+    {
       "path": "data/source-registry.json",
       "sha256": "b7701c68fa79750118f87c19377aaeb3e734877999dd919db6327b21e409e282",
       "bytes": 70611
@@ -251,6 +356,11 @@
       "path": "docs/design/accurate-parts.md",
       "sha256": "2654a98f855faa671fe3814da4da418e4b0676dc138bc1b14b4ed7275ae0bd3b",
       "bytes": 2736
+    },
+    {
+      "path": "docs/design/build-engine.md",
+      "sha256": "d1dc63e790b650a32a572067f39aecedcd9859d223a2a7ecef6164b7a40d1b31",
+      "bytes": 33231
     },
     {
       "path": "docs/design/capability-sheet.md",
@@ -278,6 +388,26 @@
       "bytes": 12550
     },
     {
+      "path": "examples/guides/concept-minimal.json",
+      "sha256": "2be268554ab4f2f7a4ae331011cedce39af67f5f0b1d98bee14e2de558af1637",
+      "bytes": 819
+    },
+    {
+      "path": "examples/guides/fixtures/glasses-printer.json",
+      "sha256": "b76c445cdb9a88a9f91d464dd56f8a415ecbfbea53f6ed75b0d72e0cf8a1ec33",
+      "bytes": 1593
+    },
+    {
+      "path": "examples/guides/fixtures/smart-glasses-xiao-screwless.measurements.json",
+      "sha256": "0c928730bceb6a5138715885e06caa6d7267625ebd28defa0bb5c2a3e6a7db1f",
+      "bytes": 14067
+    },
+    {
+      "path": "examples/guides/fixtures/smart-glasses-xiao.measurements.json",
+      "sha256": "c9966189403b5c7c9deb45dcece0595fe6a6dad9c0e647ddc67e5798f81316dd",
+      "bytes": 30035
+    },
+    {
       "path": "examples/guides/mini-fpv-3-inch-toothpick-embed.html",
       "sha256": "abee4786e312cbcd688033e597e4d6bfb2ed4d699d47f423bab667cd4b212712",
       "bytes": 36162
@@ -289,8 +419,8 @@
     },
     {
       "path": "examples/guides/mini-fpv-3in.json",
-      "sha256": "c6bf25509c168e26ce743bb2467b8937737d306e9a12effb6e5ab3dab56e57f2",
-      "bytes": 31942
+      "sha256": "9182e0924a6aa37566431ebb2b3ecc3b71e6efb67460be673f5ff7b2a65c4475",
+      "bytes": 36613
     },
     {
       "path": "examples/guides/smart-glasses-hud.json",
@@ -298,9 +428,24 @@
       "bytes": 14114
     },
     {
+      "path": "examples/guides/smart-glasses-xiao-screwless.checks.json",
+      "sha256": "c96c602b9ac02b976c86da4d261fae1b79b25c80b5d9534ea4c4d80499a6820e",
+      "bytes": 45126
+    },
+    {
+      "path": "examples/guides/smart-glasses-xiao-screwless.json",
+      "sha256": "4f79f4164e9fed08c572e579fc7c8507c6706eb8dff16bfb7ae91c3bcb448b3c",
+      "bytes": 81642
+    },
+    {
+      "path": "examples/guides/smart-glasses-xiao.checks.json",
+      "sha256": "e67871d53361e0bebbfd2b10d05fa8751b12e3e5430c21f5345ac1e49de8295a",
+      "bytes": 49738
+    },
+    {
       "path": "examples/guides/smart-glasses-xiao.json",
-      "sha256": "27d1b9f7de5316ab00eb6cc427ea9e574a53f70a1d713efddf675a4719eedf3b",
-      "bytes": 17418
+      "sha256": "e726fa892e71dd3470b7060c7d1ca43ffe8875eb8cfaaa1f9cec262c3cb6fd0a",
+      "bytes": 132316
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -329,33 +474,38 @@
     },
     {
       "path": "mcp.camera-approvals.example.toml",
-      "sha256": "803be54ec2494e0a4220016dafe92cc889d6e1d9faf6b8b41857d6078bc3af83",
-      "bytes": 1554
+      "sha256": "ea77a86f5709d461804c2586ed1292ad4eb8459f1edf865b8387d1f916f975d0",
+      "bytes": 1632
     },
     {
       "path": "mcp.codex.example.toml",
-      "sha256": "29ab0c843637b63f476b2286ff1898f61ab3460649f8d04f82337e0db3cf205f",
-      "bytes": 606
+      "sha256": "eb1cf60a4fb8ef05999c2c7f5d508652c58c1b35679cff7849f150ce25a79333",
+      "bytes": 788
     },
     {
       "path": "mcp.example.json",
-      "sha256": "7b1a07a69fb12fcdf87b97ed7479885bd1d4655b49480b419f2a542e3a769ff4",
-      "bytes": 328
+      "sha256": "3ec99b01eee71d4a5ebf98955f230a51a5678aec62fd7ba09a27f68dcc12eed0",
+      "bytes": 449
     },
     {
       "path": "mcp.json",
-      "sha256": "58793e477fe9a8ed894bb35d8f63b7c160a69d6100daab2169cecb2ab8a38c99",
-      "bytes": 577
+      "sha256": "28e8a36aa8a50ee687f3d921babfdd7694a1cc110e6989fce17a06696d75d8af",
+      "bytes": 509
     },
     {
       "path": "plugin.json",
-      "sha256": "dc4c8825ae5719f9afe10786ab62dd69e7a4ca700573e2aba9527fe4647f2317",
+      "sha256": "45e8bca0441394f8ea210c21031201d76318ccd87eceb70b6f10d02411c5a5ad",
       "bytes": 909
     },
     {
       "path": "references/bench-coach.md",
       "sha256": "12c1bd68f44ff081796af29f0e918e34b77b2d31b7056a161906628f872d0d24",
       "bytes": 3591
+    },
+    {
+      "path": "references/bench-observation.md",
+      "sha256": "c7159b19e9133261a2e56ccc36f5f2b74d9814ee43038504ddce7e9e3646dfc1",
+      "bytes": 2623
     },
     {
       "path": "references/bench-vision.md",
@@ -368,6 +518,11 @@
       "bytes": 4598
     },
     {
+      "path": "references/build-guide-spec.md",
+      "sha256": "4248880232d0e64ef020797426da5c14c01419c40565eb7cb5140b19724e2b79",
+      "bytes": 16044
+    },
+    {
       "path": "references/catalogue-index.md",
       "sha256": "9b62ec169f73c6089561547ad4619d3b99960ab44fdb30d5ac77c8b69aa3ff6c",
       "bytes": 13831
@@ -378,9 +533,19 @@
       "bytes": 7477
     },
     {
+      "path": "references/connection-verification.md",
+      "sha256": "5ff59d3347818eed0f2407a6038ad139b648baa48dff010a76f58d13e6f92085",
+      "bytes": 2679
+    },
+    {
       "path": "references/data-contract.md",
       "sha256": "a2c410eeab62318e8942301a020c57afcf496248049aea1beb06fd42d08dbbee",
       "bytes": 11577
+    },
+    {
+      "path": "references/design-dossier.md",
+      "sha256": "4575012067a42c0b09e3c49f9aec2ad9c3d1680216e33c68d350e7c94c7a02be",
+      "bytes": 4959
     },
     {
       "path": "references/discrete-circuit-design.md",
@@ -391,6 +556,11 @@
       "path": "references/engineering-tools.md",
       "sha256": "2c4ee75c35061217186b0ca834aecde090ddeb041d8d3b516ac681df4a02056f",
       "bytes": 13434
+    },
+    {
+      "path": "references/fit-and-optics-maths.md",
+      "sha256": "efc6cc8be4215b653bcacb82d9f23b76d06bca30811c7358d456b180acf4ee4c",
+      "bytes": 12456
     },
     {
       "path": "references/gpio-and-expansion.md",
@@ -419,13 +589,13 @@
     },
     {
       "path": "references/research-method.md",
-      "sha256": "34e289c791bfab86ba2ba0fb23da80015edafbc33275384c37f637775f9325cf",
-      "bytes": 6181
+      "sha256": "ebac6a16dd7b832a7f3c62fbc143d841c6b4e1bce97f9c032fe9879710db8665",
+      "bytes": 7596
     },
     {
       "path": "references/runtime.md",
-      "sha256": "e2f7028c7417619fde1f24d9e27ebc1a8d4ba4d47491abda1f078766734a6e2b",
-      "bytes": 8046
+      "sha256": "4107767e34266690172fcd2e6aa9770af2d06dfd33c355a1caf23a2d9695adf7",
+      "bytes": 9767
     },
     {
       "path": "references/sensors-modules.md",
@@ -439,33 +609,33 @@
     },
     {
       "path": "references/voice-workbench.md",
-      "sha256": "8f02cc3736e2f71475abdfb8020b2feba65b170c959f6c2d1e552873cffd8d79",
-      "bytes": 8956
+      "sha256": "7e03bdde3a28d85dd63e884b6a93810ae442ba26eb6c5988a82c242bc8f754aa",
+      "bytes": 9292
     },
     {
       "path": "release.json",
-      "sha256": "039ed3b954f4d840f48017e4a5c4a1920c6c4cf5fdf42746691a59b53b57d406",
-      "bytes": 6779
+      "sha256": "5f00af224bc4d50b33315137a37ab797942efb5125cc758ea7147b68331ca419",
+      "bytes": 6949
     },
     {
       "path": "requirements-camera.txt",
-      "sha256": "1f542dc1a1e3df5df1800f32ed0e3aa2f273d1c0d5f20ffe36244f083d92098c",
-      "bytes": 120
+      "sha256": "c35c05dd7b107513534c4eb82f80855a5a604a4bc28e8fe582b71e99b8cd29f2",
+      "bytes": 113
     },
     {
       "path": "requirements-mcp.txt",
-      "sha256": "cfde19bcbce317373e2d6465078c516e00bead9dfc44d5823c2be3f58daf255e",
-      "bytes": 53
+      "sha256": "50d619514eda15be7be0306584f7bff0ed30f05a212a0f689b0e88bc12e471a0",
+      "bytes": 42
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "1f4f792efaf02ff07d1614e1d091be561d0d32111ab49b065747b05c98e93d04",
-      "bytes": 44158
+      "sha256": "1d18ac6f2ba48033ac3480b18591d171bc1b2aedf5a869c4f7cd68239bb3cf14",
+      "bytes": 30801
     },
     {
       "path": "scripts/bench_camera.py",
-      "sha256": "1c66bdc8df222b101b4a970bc37bc73c64cf4444b050263e43a6ad3c309e3c8a",
-      "bytes": 23429
+      "sha256": "a12a15df280d95dd7f6cd9fd0455411d2089e851d9de4f3aad85b36cf5ccef8f",
+      "bytes": 24674
     },
     {
       "path": "scripts/bench_session.py",
@@ -474,13 +644,13 @@
     },
     {
       "path": "scripts/buffer_camera.py",
-      "sha256": "b089be887ab69c3c76bde7988f8797005e9bf28f66eba4457d51380e67ff7fde",
-      "bytes": 37590
+      "sha256": "4c8a66946c54b2a83de43640413e8f82a789bf0f02bee8cdfc435bf5e78d1526",
+      "bytes": 38913
     },
     {
       "path": "scripts/citations.py",
-      "sha256": "5c08dd77ec5f9ca096a92860b7c97840e5558bcb83f2bf0c2e1053a10baac36a",
-      "bytes": 8884
+      "sha256": "eaf7ffc2bf011fc918f080226c5b25c0852f486e901ea4cc95f8c6921a5d8574",
+      "bytes": 10277
     },
     {
       "path": "scripts/device_knowledge.py",
@@ -489,8 +659,8 @@
     },
     {
       "path": "scripts/engineering.py",
-      "sha256": "7c6232cd68af153aded54e0204ffe765f744be2e8bbdad3a89c8330dc19e51df",
-      "bytes": 27096
+      "sha256": "b1dbdf81a9f2d6e54f8ef3b49eb5c6fc37f3d6bdb03978793ffcd9110022a00d",
+      "bytes": 27351
     },
     {
       "path": "scripts/explain.py",
@@ -498,54 +668,89 @@
       "bytes": 4464
     },
     {
+      "path": "scripts/fits.py",
+      "sha256": "cf6214e7e90601f88e30794ea5d2a36b64400bf4d56a31431edbc1264e35864e",
+      "bytes": 30970
+    },
+    {
+      "path": "scripts/geometry.py",
+      "sha256": "ecb12f67b28e821638610afcb6c792ed7676ffad11510df82e9b3a659ce9b41b",
+      "bytes": 57412
+    },
+    {
+      "path": "scripts/guide_viewer.js",
+      "sha256": "124dc816b8050c119f6458e2d0c1f4b93a3936a92a41874a862524bed601849d",
+      "bytes": 126601
+    },
+    {
       "path": "scripts/hardware_agent.py",
-      "sha256": "1c680c4ce8e4fcd54fc3eb09f2b10930681e650b19dd8681cf0f67f3734a22b1",
-      "bytes": 75637
+      "sha256": "22ca94661b25ffd538c1a0781cbcf3a4e4ee1f0535f6840815b44652440b3cca",
+      "bytes": 160701
+    },
+    {
+      "path": "scripts/mates.py",
+      "sha256": "cb94c8a857ac6476cd1b2f242d60a3a8b02668410d48667968cbc8d4e7178861",
+      "bytes": 54957
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "5bf85d3497a43870f480892b363c0e23cc0c06f9ec3fe280dae2bbc00e0d7ce6",
-      "bytes": 37780
+      "sha256": "b7c033ed4962a0109e43d5ad8ee9597ba6ad74a22a88e2ba635e2ba63a550dd4",
+      "bytes": 36339
     },
     {
       "path": "scripts/mechanics.py",
-      "sha256": "17fdc7c853f9a0b95a8df3d24cf8e94d4dec0e5b503f58e492ff7fb88b8c0f2a",
-      "bytes": 31853
+      "sha256": "cb0a6ce08c3b3c619f42fcff97a53d9b5b5291b52714d9b992606c78a31816b4",
+      "bytes": 34028
     },
     {
-      "path": "scripts/models.py",
-      "sha256": "68ef1a5c83fe8b30067bc83505dcd6392ce4c17f8808dcff288a4944d42a3ab9",
-      "bytes": 26601
+      "path": "scripts/optics.py",
+      "sha256": "2f250b8c3d302d578a029b0905244c22d59fa717977f06bcc055c48afe135eaa",
+      "bytes": 33720
+    },
+    {
+      "path": "scripts/parts3d.py",
+      "sha256": "e684ac4a0cc773613fbae7c9fe5290d51fbc1247846b64d5b69b9f40096a6fb9",
+      "bytes": 192373
     },
     {
       "path": "scripts/physics_ledger.py",
-      "sha256": "faa5e5680d1874666434fb09baffdfd996bf9d1c2a34ce4ba9ec4ff86fddc0d6",
-      "bytes": 16233
+      "sha256": "361ec7d4ebaed1ac8172c8d26b932123b5564ad4cade29a97a9a7b6fb194a6b2",
+      "bytes": 20893
     },
     {
       "path": "scripts/rebuild_index.py",
-      "sha256": "a5992ed3ae524be6c68e2e53cd06e0460eab40ced4dc2829e3373b9faa0f811a",
-      "bytes": 5845
+      "sha256": "a69442628d89b67faffe767ab1c7bc6e787bd29d5c552973f680e52685b65b22",
+      "bytes": 8283
+    },
+    {
+      "path": "scripts/server_instructions.txt",
+      "sha256": "f60065d39e68789103888ed9a9f1a2e6c8766eb2b216367e61f96c93917ffe5c",
+      "bytes": 2474
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "23d62fb015cb45f8d380a3ccb96c98d370060c31302f70c3424521c2a106c179",
-      "bytes": 34444
+      "sha256": "da91e0833be5eaa8416cafe9bdedfe25f16179e7ad75d679f05f7cc4c98982f3",
+      "bytes": 44598
+    },
+    {
+      "path": "scripts/stl_check.py",
+      "sha256": "9fc430afe279f2b067887bb14be201b0a15df395fb17367b954121219b8acd41",
+      "bytes": 3519
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "be02931144f36a01e053b16bc33e11b05b4ca4b97a4f53d675255a067787115a",
-      "bytes": 26059
+      "sha256": "8cd16344f95f6b13f20a392168402719e85dbea7e65a28168521d21e5b19337d",
+      "bytes": 10168
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
-      "sha256": "43114257026d2ebb90fff33d5177bacfa22ea4739caa8791aa0d3136d7b66080",
-      "bytes": 112
+      "sha256": "453c18796014561a66268159603ad19e5e8cdabbfa7b036aced80b1dd8d5d225",
+      "bytes": 119
     },
     {
       "path": "skills/learn-visual/SKILL.md",
-      "sha256": "3ef7a2989d3475505b874cfc9efe31a9be48d5fae76e536a685edeac74988225",
-      "bytes": 8609
+      "sha256": "0d20466118b1109f9e59124a5f18c5ff386782a17017ffcf266bb3cef3e11cbd",
+      "bytes": 8754
     },
     {
       "path": "skills/learn-visual/references/checkpoints.md",
@@ -559,8 +764,8 @@
     },
     {
       "path": "skills/learn-visual/references/visual-language.md",
-      "sha256": "1d19a07b5ad1c4116637b9b66bef3fba705f4a89cf3b620fb82777a17ac320db",
-      "bytes": 5068
+      "sha256": "d468656b6223698872a33949c519e71b97e0b6d2694fdeca0dd1b79907f55e29",
+      "bytes": 5203
     },
     {
       "path": "skills/learn-visual/references/visual-playbook.md",
@@ -574,18 +779,18 @@
     },
     {
       "path": "tests/mcp_buffer_smoke.py",
-      "sha256": "be8146fae9b139c6c547d5a36947721b1f55c3a56d5260d99c45f5bc76011ef9",
-      "bytes": 13549
+      "sha256": "8bb7f86f2d7732136fc5858c3df8dd180df229755f043f9eb78ac162cbaedf93",
+      "bytes": 13726
     },
     {
       "path": "tests/mcp_camera_smoke.py",
-      "sha256": "f3e3cdd96d668a2cd327e63ada5e6f65c12945bfd6e0d9d2e431549fe34ccdaf",
-      "bytes": 3773
+      "sha256": "2f4676738c4c69c6a545508223d2ddf6ae5589082f027e75e0f40d04a361e6e5",
+      "bytes": 4191
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "0c3ad805e9545e356475576d50d9a16319577645188b5ffffbaebed9999051ad",
-      "bytes": 9550
+      "sha256": "89babe605d97cd09bbf928b29c99bea4edd15a7c2dc2096547bcaffba398323b",
+      "bytes": 13772
     },
     {
       "path": "tests/test_accuracy_gate.py",
@@ -594,8 +799,13 @@
     },
     {
       "path": "tests/test_assembly_guide.py",
-      "sha256": "5dbae2c75702d3dc9f5e425da8cdb58ebcfc161407f8e26c2b2395287c4015ea",
-      "bytes": 4113
+      "sha256": "009c8c30405e7dd56d9780d33d1ee1a08a9664bdad3af01dbca228e7b96aa65e",
+      "bytes": 8704
+    },
+    {
+      "path": "tests/test_audit_fixes.py",
+      "sha256": "aa0bb8730f84753286ed015d9a3664df4c0294eed57aa714c354bdf414852667",
+      "bytes": 12560
     },
     {
       "path": "tests/test_bench_session.py",
@@ -604,8 +814,8 @@
     },
     {
       "path": "tests/test_buffer_camera.py",
-      "sha256": "8d0cd8c14a6934502875472a2d5d33d84cb051b5c591393d7c96d4add1b296a7",
-      "bytes": 15510
+      "sha256": "d4b7206c2198a89def441e3fddcfa0a76a7c009a074ee1fafe355fa0eeac2889",
+      "bytes": 19375
     },
     {
       "path": "tests/test_buffer_integration.py",
@@ -613,9 +823,14 @@
       "bytes": 19487
     },
     {
+      "path": "tests/test_build_flow.py",
+      "sha256": "3289403e64b351619a8a79aa083f3f2eb08d55205490c693200a6b23661f179c",
+      "bytes": 28412
+    },
+    {
       "path": "tests/test_camera.py",
-      "sha256": "c122d5f04abed1bec239f14193c31eecbf1ab5a21d602bf75147fc7b1c7f0e1f",
-      "bytes": 14380
+      "sha256": "d958901ff550ed0581df3cc55105743f78f5bc4e5da088453bb96e320e932b13",
+      "bytes": 16038
     },
     {
       "path": "tests/test_camera_privacy.py",
@@ -644,8 +859,18 @@
     },
     {
       "path": "tests/test_explain.py",
-      "sha256": "707e764df9fc71a6806fa13339b3cc7f3de15bd516f801b28254a69a9ea969b1",
-      "bytes": 2656
+      "sha256": "ab55504c2ab9680a51ac1c999a448e45bf58c42275e0e0bc0eb4f02685c18534",
+      "bytes": 2736
+    },
+    {
+      "path": "tests/test_fit_build_integration.py",
+      "sha256": "94b39d8affc9dbffacd0b265a732abfc66ba54e739c6ccbd007ee69d4f925fa9",
+      "bytes": 14453
+    },
+    {
+      "path": "tests/test_fits.py",
+      "sha256": "71c713ff156e79fcda6e64ef6dc3bbc48c9d1ee167664f2e35086daa1dc675e7",
+      "bytes": 15257
     },
     {
       "path": "tests/test_general_physics.py",
@@ -653,14 +878,34 @@
       "bytes": 4902
     },
     {
+      "path": "tests/test_geometry.py",
+      "sha256": "5e91ea2cd5ab7c76d50f4ce97349c2d71fff6d0a583a5525e4a77d27a94ce8d6",
+      "bytes": 6842
+    },
+    {
+      "path": "tests/test_joinery.py",
+      "sha256": "0729b48d7821634e5746e9ab984fa896092d4d8cc8172b8cb5dd27ae22176073",
+      "bytes": 12498
+    },
+    {
+      "path": "tests/test_mates.py",
+      "sha256": "e61ef40fed9c5065474d7f24385903835910e3e0a442d7bf47261e3443cd9ad2",
+      "bytes": 23913
+    },
+    {
       "path": "tests/test_mechanics.py",
       "sha256": "6817915c38048039cf95d5592bd2221df010981efd0080567faff64eddf1e3d1",
       "bytes": 4786
     },
     {
-      "path": "tests/test_models.py",
-      "sha256": "535402aeb6e1d84a26482fe43cdc24290bef44e69d9609f34dc9cdeb9759f120",
-      "bytes": 3547
+      "path": "tests/test_optics.py",
+      "sha256": "623ab128e1994730b86f37ae4ddbf168eada24684b5206bc05df35bb2e3b8dc3",
+      "bytes": 15875
+    },
+    {
+      "path": "tests/test_parts3d.py",
+      "sha256": "7d9ef58ed962de9382e54724fa5cc0035c73bdd7ad198517e61946bfadf6d451",
+      "bytes": 22943
     },
     {
       "path": "tests/test_physics_ledger.py",
@@ -679,13 +924,18 @@
     },
     {
       "path": "tests/test_sheets.py",
-      "sha256": "d8eb89dea3191bcdac8f671c3c2b267b277d6d608c6d568719f4393756f6f459",
-      "bytes": 6536
+      "sha256": "5c496015be111d77cf22b09e2fc78d62e138534f78407316ee16d2863812f6cc",
+      "bytes": 8190
+    },
+    {
+      "path": "tests/test_stl_check.py",
+      "sha256": "63c105c627d9a87f3066c77be76e3c1d92cbcf4820af85323b6414fbca7792c7",
+      "bytes": 1761
     },
     {
       "path": "validation.md",
-      "sha256": "3c6b2e399a947b8b7c2a878a1e8dcc85488ab4db98ba0c67b5b5b34c671589c6",
-      "bytes": 20479
+      "sha256": "eaaff3b3e015da30f3c580e4aa8d59c71de7dd3fdcb1ac932faae9c3671e88de",
+      "bytes": 26034
     }
   ]
 }

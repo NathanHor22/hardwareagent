@@ -27,6 +27,7 @@ import time
 import uuid
 
 CAMERA_ENABLED_ENV = "HARDWARE_AGENT_CAMERA_ENABLED"
+CAMERA_SETUP_MESSAGE = "Call setup_camera_support to install the optional camera dependency."
 MAX_WIDTH = 3840
 MAX_HEIGHT = 2160
 MAX_PIXELS = MAX_WIDTH * MAX_HEIGHT
@@ -86,10 +87,7 @@ def _opencv():
         import cv2
         return cv2
     except (ImportError, OSError) as exc:
-        raise CameraError(
-            "Optional camera dependency unavailable. Install requirements-camera.txt "
-            "in the same Python environment as the hardware-agent server."
-        ) from exc
+        raise CameraError(CAMERA_SETUP_MESSAGE) from exc
 
 
 def _check_frame(frame):
@@ -200,6 +198,20 @@ def _read_packet(config, cv, capture_factory=None):
             capture.release()
 
 
+def _retry_windows_file_io(operation, *args):
+    deadline = time.monotonic() + 2
+    while True:
+        try:
+            return operation(*args)
+        except PermissionError as exc:
+            # MoveFileEx can report ACCESS_DENIED for an open destination.
+            # A reader or file scanner may release its conflicting handle shortly.
+            if (os.name != "nt" or getattr(exc, "winerror", None) not in {5, 32, 33}
+                    or time.monotonic() >= deadline):
+                raise
+            time.sleep(0.02)
+
+
 def _atomic(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=".camera-", suffix=".tmp")
@@ -208,21 +220,24 @@ def _atomic(path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        _retry_windows_file_io(os.replace, temporary, path)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
 
 
 def _bounded_read(path, limit):
+    def read():
+        if path.is_file():
+            with path.open("rb") as stream:
+                if 0 < os.fstat(stream.fileno()).st_size <= limit:
+                    data = stream.read(limit + 1)
+                    if 0 < len(data) <= limit:
+                        return data
+        raise CameraError("Stored camera file is absent, empty or outside its size bound")
+
     try:
-        if not path.is_file() or not 0 < path.stat().st_size <= limit:
-            raise CameraError("Stored camera file is absent, empty or outside its size bound")
-        with path.open("rb") as stream:
-            data = stream.read(limit + 1)
-        if len(data) > limit:
-            raise CameraError("Stored camera file exceeds its size bound")
-        return data
+        return _retry_windows_file_io(read)
     except OSError as exc:
         raise CameraError("Stored camera file could not be read") from exc
 
@@ -262,19 +277,31 @@ def _jpeg_dimensions(data):
 class BenchCamera:
     def __init__(self, state_dir, capture_factory=None, cv2_module=None):
         self.camera_dir = (Path(state_dir).resolve() / "camera").resolve()
+        self.extras_dir = Path(state_dir).resolve() / "extras"
         self.capture_factory = capture_factory
         self.cv2_module = cv2_module
 
+    def add_extras_path(self):
+        if self.extras_dir.is_dir():
+            path = str(self.extras_dir)
+            if path not in sys.path:
+                sys.path.insert(0, path)
+            importlib.invalidate_caches()
+
     def camera_status(self):
         """Read configuration only. Does not import OpenCV, scan or open a device."""
-        return {"enabled": _enabled(), "enabled_environment_variable": CAMERA_ENABLED_ENV,
-                "opencv_available": self.cv2_module is not None or importlib.util.find_spec("cv2") is not None,
+        available = self.cv2_module is not None or importlib.util.find_spec("cv2") is not None
+        status = {"enabled": _enabled(), "enabled_environment_variable": CAMERA_ENABLED_ENV,
+                "opencv_available": available,
                 "device_opened": False, "storage_directory": str(self.camera_dir),
                 "mode": "explicit_single_snapshots", "continuous_streaming": False,
                 "limits": {"max_width": MAX_WIDTH, "max_height": MAX_HEIGHT,
                            "max_jpeg_bytes": MAX_JPEG_BYTES, "max_timeout_seconds": MAX_TIMEOUT_SECONDS,
                            "max_camera_index": MAX_CAMERA_INDEX, "max_probe_index": MAX_PROBE_INDEX},
                 "note": "Status does not establish a working camera. Saved captures remain snapshots, not a live view."}
+        if not available:
+            status["setup"] = CAMERA_SETUP_MESSAGE
+        return status
 
     def _paths(self, capture_id):
         if not isinstance(capture_id, str) or not re.fullmatch(r"[0-9a-f]{32}", capture_id):
@@ -289,7 +316,7 @@ class BenchCamera:
         with tempfile.TemporaryDirectory(dir=self.camera_dir, prefix=".capture-") as staging:
             packet_path = Path(staging) / "result.json"
             image_path = Path(staging) / "frame.jpg"
-            request = {"config": config, "staging": staging}
+            request = {"config": config, "staging": staging, "extras": str(self.extras_dir)}
             options = {"stdin": subprocess.PIPE, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL,
                        "cwd": str(Path(__file__).resolve().parent)}
             if os.name == "nt":
@@ -374,6 +401,8 @@ class BenchCamera:
                 results.append({"camera_index": index, "status": "frame_available", "backend": metadata["backend"],
                                 "width": metadata["width"], "height": metadata["height"]})
             except (CameraError, OSError) as exc:
+                if str(exc) == CAMERA_SETUP_MESSAGE:
+                    raise
                 results.append({"camera_index": index, "status": "unavailable", "reason": str(exc)[:1000]})
         return {"candidates": results, "probed_indices": list(range(max_index + 1)),
                 "images_saved": False, "note": "Index probes are not stable device identities or a guarantee of a later capture."}
@@ -453,12 +482,15 @@ def _worker_main():
     try:
         _require_enabled()
         config = _config(**request["config"])
+        if Path(request["extras"]).is_dir():
+            sys.path.insert(0, request["extras"])
         data, metadata = _read_packet(config, _opencv())
         _atomic(staging / "frame.jpg", data)
         _atomic(result, json.dumps({"ok": True, "metadata": metadata}, allow_nan=False).encode("utf-8"))
         return 0
     except Exception as exc:
-        _atomic(result, json.dumps({"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:1000]}"}).encode("utf-8"))
+        error = str(exc) if isinstance(exc, CameraError) else f"{type(exc).__name__}: {exc}"
+        _atomic(result, json.dumps({"ok": False, "error": error[:1000]}).encode("utf-8"))
         return 1
 
 

@@ -1,0 +1,406 @@
+{
+ "id": "unbrako-120870",
+ "category": "fastener",
+ "identity": {
+  "manufacturer": "Unbrako",
+  "part_number": "120870",
+  "type": "M3 × 0.5 × 12 mm alloy-steel metric socket head cap screw",
+  "standard": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 17,
+   "section": "Equivalent Standards",
+   "note": "ISO 4762, DIN 912. Mechanical property class 12.9 per ISO 898-1 (src-2, PDF p. 40)."
+  }
+ },
+ "mechanical": {
+  "thread": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 40,
+   "section": "Dimensions, M3 row",
+   "condition": "Metric coarse thread, nominal major diameter.",
+   "typ": 3,
+   "unit": "mm"
+  },
+  "thread_pitch": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 40,
+   "section": "Dimensions, M3 row",
+   "condition": "Nominal coarse thread pitch.",
+   "typ": 0.5,
+   "unit": "mm"
+  },
+  "length": {
+   "kind": "derived",
+   "source": "src-1",
+   "page": 19,
+   "section": "M3 coarse stock group, length 12, order code 120870",
+   "condition": "Under-head bearing face to tip.",
+   "unit": "mm",
+   "min": 11.7,
+   "typ": 12,
+   "max": 12.3,
+   "citation_note": "12 mm in the order row, ±0.3 mm in the engineering guide, PDF p. 40.",
+   "evidence": [
+    {
+     "source": "src-2",
+     "page": 40,
+     "section": "Length tolerance, M1.6 through M10, length up to 16 mm inclusive"
+    }
+   ]
+  },
+  "property_class": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 40,
+   "section": "Dimensions / Property Class",
+   "note": "12.9, ISO 898-1."
+  },
+  "tensile_stress_area": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 3,
+   "section": "Proof loads – ISO metric coarse pitch thread, M3",
+   "condition": "Nominal threaded tensile stress area As,nom.",
+   "typ": 5.03,
+   "unit": "mm²",
+   "citation_note": "The second column of the rendered M3 row reads 5,03 mm² (decimal comma)."
+  },
+  "proof_strength": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 1,
+   "section": "Mechanical and physical properties, row 5, class 12.9",
+   "condition": "ISO 898-1 nominal stress under proof load Sp, at room temperature.",
+   "typ": 970,
+   "unit": "MPa"
+  },
+  "proof_load": {
+   "kind": "stated",
+   "source": "src-3",
+   "page": 3,
+   "section": "Proof loads – ISO metric coarse pitch thread, M3, class 12.9",
+   "condition": "Specified axial proof test load under ISO 898-1, room temperature.",
+   "typ": 4880,
+   "unit": "N"
+  },
+  "tensile_strength": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 40,
+   "section": "Mechanical properties, M3 row, UTS min.",
+   "condition": "Maker’s minimum ultimate tensile strength.",
+   "min": 1300,
+   "unit": "MPa"
+  },
+  "shear_strength": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 17,
+   "section": "Mechanical Properties, shear strength, screw size ≤ M16",
+   "condition": "Maker’s single tabulated material shear strength. No statistical bound or threaded-joint allowable is specified.",
+   "typ": 780,
+   "unit": "MPa",
+   "citation_note": "Printed as 780 N/mm² in the ≤ M16 column. 1 N/mm² equals 1 MPa."
+  },
+  "body_single_shear_load": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 40,
+   "section": "Mechanical properties, M3 row",
+   "condition": "Minimum single-shear load through the unthreaded body. Part 120870 is threaded to head, so this body result does not establish capacity through its threads.",
+   "min": 5.5,
+   "unit": "kN"
+  },
+  "head_dimensions": {
+   "diameter": {
+    "kind": "derived",
+    "source": "screwstd",
+    "page": 8,
+    "section": "Table 1, dk and k, M3",
+    "condition": "ISO 4762 dk minimum; upper limit is Unbrako dimension A for this screw.",
+    "unit": "mm",
+    "min": 5.32,
+    "max": 5.5,
+    "evidence": [
+     {
+      "source": "src-2",
+      "page": 40,
+      "section": "Dimensions and mechanical properties, M3 row"
+     },
+     {
+      "source": "src-1",
+      "page": 17,
+      "section": "Equivalent Standards"
+     }
+    ],
+    "citation_note": "ISO minimum 5.32; Unbrako maximum 5.5 mm."
+   },
+   "height": {
+    "kind": "derived",
+    "source": "screwstd",
+    "page": 8,
+    "section": "Table 1, dk and k, M3",
+    "condition": "ISO 4762 k minimum; upper limit is Unbrako dimension H for this screw.",
+    "unit": "mm",
+    "min": 2.86,
+    "max": 3,
+    "evidence": [
+     {
+      "source": "src-2",
+      "page": 40,
+      "section": "Dimensions and mechanical properties, M3 row"
+     },
+     {
+      "source": "src-1",
+      "page": 17,
+      "section": "Equivalent Standards"
+     }
+    ],
+    "citation_note": "ISO minimum 2.86; Unbrako maximum 3 mm."
+   },
+   "hex_socket": {
+    "kind": "stated",
+    "source": "src-2",
+    "page": 40,
+    "section": "Dimensions, J",
+    "condition": "Nominal hex socket across flats.",
+    "typ": 2.5,
+    "unit": "mm"
+   }
+  },
+  "recommended_seating_torque": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 17,
+   "section": "Recommended Torques Setting, M3, Unplated, note 5",
+   "condition": "Manufacturer’s reference for plain finish, friction coefficient 0.125, VDI 2230. The printed mount needs its own clamp and bearing limits.",
+   "typ": 2.1,
+   "unit": "N·m"
+  },
+  "iso_273_m3_clearance_hole": {
+   "fine": {
+    "kind": "stated",
+    "source": "src-4",
+    "page": 6,
+    "section": "§2 Dimensions, left table, d = 3 mm",
+    "condition": "fine series. Nominal finished through-hole diameter.",
+    "typ": 3.2,
+    "unit": "mm",
+    "citation_note": "Rendered §2 Dimensions table, M3 row, fine column. Decimal comma in the source: 3,2 mm. The national foreword on PDF p. 4 confirms identity with ISO 273:1979."
+   },
+   "medium": {
+    "kind": "stated",
+    "source": "src-4",
+    "page": 6,
+    "section": "§2 Dimensions, left table, d = 3 mm",
+    "condition": "medium series. Nominal finished through-hole diameter.",
+    "typ": 3.4,
+    "unit": "mm",
+    "citation_note": "Rendered §2 Dimensions table, M3 row, medium column. Decimal comma in the source: 3,4 mm. The national foreword on PDF p. 4 confirms identity with ISO 273:1979."
+   },
+   "coarse": {
+    "kind": "stated",
+    "source": "src-4",
+    "page": 6,
+    "section": "§2 Dimensions, left table, d = 3 mm",
+    "condition": "coarse series. Nominal finished through-hole diameter.",
+    "typ": 3.6,
+    "unit": "mm",
+    "citation_note": "Rendered §2 Dimensions table, M3 row, coarse column. Decimal comma in the source: 3,6 mm. The national foreword on PDF p. 4 confirms identity with ISO 273:1979."
+   }
+  },
+  "unbrako_drill_sizes": {
+   "close": {
+    "kind": "stated",
+    "source": "src-2",
+    "page": 85,
+    "section": "Drill and Counterbore Sizes, M3, close fit",
+    "condition": "Unbrako’s separate metric socket-screw drilling recommendation.",
+    "typ": 3.4,
+    "unit": "mm"
+   },
+   "normal": {
+    "kind": "stated",
+    "source": "src-2",
+    "page": 85,
+    "section": "Drill and Counterbore Sizes, M3, normal fit",
+    "condition": "Unbrako’s separate metric socket-screw drilling recommendation.",
+    "typ": 3.7,
+    "unit": "mm"
+   }
+  },
+  "thread_length": {
+   "kind": "stated",
+   "source": "src-1",
+   "page": 19,
+   "section": "M3 coarse stock group, length 12, order code 120870",
+   "condition": "Nominal threaded-to-head designation. Referenced to the under-head length; chamfer and incomplete thread reduce usable engagement.",
+   "unit": "mm",
+   "typ": 12
+  },
+  "full_form_thread_length": {
+   "kind": "unknown",
+   "note": "No SKU-specific minimum length of complete threads between the point and runout. Gauge if engagement depends on those ends.",
+   "source": "src-1",
+   "page": 19,
+   "section": "Stock list and threaded-to-head note",
+   "condition": "Delivered screw, complete engaged threads only."
+  },
+  "length_tolerance": {
+   "kind": "stated",
+   "source": "src-2",
+   "page": 40,
+   "section": "Length tolerance, nominal screw length up to 16 mm",
+   "condition": "Symmetric magnitude on under-head length for M1.6 through M10.",
+   "unit": "mm",
+   "typ": 0.3
+  },
+  "thread_major_diameter": {
+   "kind": "stated",
+   "source": "threadstd",
+   "page": 5,
+   "section": "§5.2, Table 2, external coarse thread, d",
+   "condition": "M3 coarse, finished external major diameter. Unbrako specifies 5g6g on p. 40; the second class, 6g, applies to d.",
+   "unit": "mm",
+   "min": 2.874,
+   "max": 2.98,
+   "evidence": [
+    {
+     "source": "src-2",
+     "page": 40,
+     "section": "Note 5, thread class"
+    }
+   ],
+   "citation_note": "Numeric d limits in the rendered table have decimal commas."
+  },
+  "underhead_transition_diameter": {
+   "kind": "stated",
+   "source": "screwstd",
+   "page": 8,
+   "section": "Table 1, da max",
+   "condition": "M3, largest underhead transition diameter for bearing-seat relief.",
+   "unit": "mm",
+   "max": 3.6,
+   "citation_note": "Rendered ISO table uses a decimal comma."
+  }
+ },
+ "mating_hardware": {
+  "iso_4032_class_matched_m3_nut": {
+   "kind": "unknown",
+   "note": "Unbrako catalogue PDF p. 8 starts the ISO 4032 steel nut at M6, classes 8 and 10. Its stainless entry on p. 12 provides no class-matched steel M3 nut for this 12.9 screw. Obtain a maker’s exact compatible M3 nut and proof-load rating."
+  },
+  "iso_7089_m3_washer": {
+   "kind": "unknown",
+   "note": "Unbrako lists M3 stainless plain washers in A2/A4 to DIN 125 A (PDF p. 12). The catalogue does not identify an M3 ISO 7089 washer of a specified hardness. Obtain the exact washer drawing, ISO designation and hardness specification."
+  },
+  "iso_4032_m3_stainless_option": {
+   "kind": "stated",
+   "source": "src-5",
+   "page": 12,
+   "section": "Metric Stainless Steel, Hex Nut row",
+   "note": "Unbrako lists M3 hex nuts to DIN 934 / ISO 4032 in A2-70/80 and A4-70/80. These fit the M3 thread. The catalog gives no proof-load match to this class 12.9 screw."
+  }
+ },
+ "sources": [
+  {
+   "id": "src-1",
+   "title": "US Industrial Fasteners Product Guide, metric socket head cap screws",
+   "publisher": "Unbrako",
+   "revision": "Undated edition, product table on p. 19",
+   "url": "https://www.unbrako.com/images/downloads/Unbrako_US_Product_Guide.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-2",
+   "title": "Socket Products Engineering Guide",
+   "publisher": "Unbrako",
+   "revision": "Undated edition, printed pp. 38 and 83",
+   "url": "https://unbrako.com/images/downloads/engguide.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-3",
+   "title": "Materials screws & nuts: Screws property class 4.6 to 12.9",
+   "publisher": "Bossard",
+   "revision": "01-2025",
+   "url": "https://assets.eu.ctfassets.net/0vp0u5uh75zd/1VPwGxSRcAQdDRArMtTqeY/8fe01cf6ef692e134b45f895fb69fe97/012_016_Screws_property_class46_Fastening_EN_01_2025.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-4",
+   "title": "IS 1821:1987, Dimensions for Clearance Holes for Bolts and Screws (identical adoption of ISO 273:1979)",
+   "publisher": "Bureau of Indian Standards / International Organization for Standardization",
+   "revision": "Third revision, September 1987, ISO 273:1979",
+   "url": "https://law.resource.org/pub/in/bis/S01/is.1821.1987.pdf",
+   "type": "standard",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "src-5",
+   "title": "Unbrako catalogue, Hex Nuts, Washers and Stainless Steel",
+   "publisher": "Unbrako",
+   "revision": "Undated edition, pp. 8–12",
+   "url": "https://unbrako.com/images/downloads/unbrako_catalog.pdf",
+   "type": "reference_manual",
+   "retrieved": "2026-12-10",
+   "page_numbering": "PDF page numbers"
+  },
+  {
+   "id": "screwstd",
+   "publisher": "International Organization for Standardization",
+   "title": "ISO 4762, Hexagon socket head cap screws",
+   "revision": "Fourth edition, 2004",
+   "type": "standard",
+   "url": "https://www.iso.org/standard/34460.html",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers",
+   "pdf_url": "https://cdn.standards.iteh.ai/samples/34460/06335046afaf46fb8e84d91a3eda001d/ISO-4762-2004.pdf"
+  },
+  {
+   "id": "threadstd",
+   "publisher": "International Organization for Standardization",
+   "title": "ISO 965-2, general-purpose metric screw threads, limits of sizes",
+   "revision": "1998 edition, §5.2, Table 2",
+   "type": "standard",
+   "url": "https://preview.sist.si/sist-preview/23594/74d3eec3e0d04d999a1680f11b4f04ec/ISO-965-2-1998.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers",
+   "catalog_url": "https://www.iso.org/standard/23594.html"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Codex",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 19,
+   "counts": {
+    "verified": 14,
+    "explained": 5
+   },
+   "pdf_sha256": {
+    "src-1": "b05bbc5ab9c347275a8023eab64b02da3700f9c102d5429b09f94e7b491e57a7",
+    "src-2": "a9e38895968c53db075a4135f56fd20c35e65598c7f3efac4166cdbe9db0213a",
+    "src-3": "419b0e5203a58ccab3118e720fc113bbfa3f751ab71790224e28ebf2857b1e05",
+    "src-4": "eebaab70b3c59273b886c6449fc331736b5cf63370907c514d459db548c33369",
+    "src-5": "f8c1dff008aa17e7603d7f4b86819d0fea41376efd6502ab50aef138baa6cb75",
+    "screwstd": "cc921367ff395e0cf58c6ac3894d14dd7004981f69ee0c80960a40c540d36ae4",
+    "threadstd": "ad9901ed185b5c5b01b85e131a8b6812f9ed6d0ba44158f23b5388a6bfbde100"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

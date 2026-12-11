@@ -1,0 +1,653 @@
+{
+  "note": "example measurements — replace with your own. Synthetic bench values for offline tests only. The guide never loads these.",
+  "measurements": [
+    {
+      "key": "glasses:hinge_sweep",
+      "value_mm": 0.8,
+      "tool": "scaled photographs and angle gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        0.795,
+        0.805
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "glasses:pupil_offset",
+      "value_mm": 10,
+      "tool": "scaled front and side photographs",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        9.995,
+        10.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "glasses:rim_offset",
+      "value_mm": 22,
+      "tool": "scaled photographs and ruler",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        21.995,
+        22.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "glasses:temple_height",
+      "value_mm": 4.5,
+      "tool": "zeroed padded calipers",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        4.495,
+        4.505
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "glasses:temple_profile",
+      "value_mm": 0.12,
+      "tool": "contour gauge and angle gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        0.115,
+        0.125
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "glasses:temple_width",
+      "value_mm": 3.2,
+      "tool": "zeroed padded calipers",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        3.195,
+        3.205
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens:back_focal_length",
+      "value_mm": 33.914,
+      "tool": "focus target and scale",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        33.909,
+        33.919
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens:rim_bearing_height",
+      "value_mm": 1.51,
+      "tool": "optical comparator",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        1.505,
+        1.515
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "lens:rim_thickness",
+      "value_mm": 2,
+      "tool": "low-force thickness gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        1.995,
+        2.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "liner:compressed_thickness",
+      "value_mm": 0.35,
+      "tool": "low-force thickness gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        0.345,
+        0.355
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:active_registration",
+      "value_mm": 12.065,
+      "tool": "calibrated top-view image",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        12.06,
+        12.07
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:board_width",
+      "value_mm": 29.21,
+      "tool": "calipers",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        29.205,
+        29.215
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:finished_hole_diameter",
+      "value_mm": 2.5,
+      "tool": "pin gauges",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        2.495,
+        2.505
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:flex_width",
+      "value_mm": 15.5,
+      "tool": "calipers",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        15.495,
+        15.505
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:glass_height",
+      "value_mm": 1.49,
+      "tool": "height gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        1.485,
+        1.495
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:glass_x",
+      "value_mm": 12.065,
+      "tool": "calibrated top-view image",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        12.06,
+        12.07
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:glass_y",
+      "value_mm": 3.526,
+      "tool": "calibrated top-view image",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        3.521,
+        3.531
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:header_envelope",
+      "value_mm": 10.2,
+      "tool": "calipers and depth gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        10.195,
+        10.205
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:mounting_bore",
+      "value_mm": 2.5,
+      "tool": "pin gauges",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        2.495,
+        2.505
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:mounting_diagonal",
+      "value_mm": 35.97,
+      "tool": "calipers and gauge pins",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        35.965,
+        35.975
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:mounting_pitch_x",
+      "value_mm": 24.13,
+      "tool": "calipers and gauge pins",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        24.125,
+        24.135
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:mounting_pitch_y",
+      "value_mm": 26.67,
+      "tool": "calipers and gauge pins",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        26.665,
+        26.675
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:pcb_ear_span",
+      "value_mm": 29.21,
+      "tool": "calipers",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        29.205,
+        29.215
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:pcb_thickness",
+      "value_mm": 1.6,
+      "tool": "micrometer",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        1.595,
+        1.605
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "oled:socket_height",
+      "value_mm": 3.8,
+      "tool": "height gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        3.795,
+        3.805
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "tether:finished_diameter",
+      "value_mm": 2,
+      "tool": "low-force thickness gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        1.995,
+        2.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:bare_pcb_thickness",
+      "value_mm": 1.6,
+      "tool": "micrometer",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        1.595,
+        1.605
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:finished_hole_diameter",
+      "value_mm": 0.95,
+      "tool": "pin gauges",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        0.945,
+        0.955
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:solder_protrusion",
+      "value_mm": 0.65,
+      "tool": "height gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        0.645,
+        0.655
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:usb_mouth_height",
+      "value_mm": 3.18,
+      "tool": "height gauge",
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.01,
+      "repeats": [
+        3.175,
+        3.185
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "jumpers:housing_width",
+      "value_mm": 2.45,
+      "tool": "calipers",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        2.4490000000000003,
+        2.451
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "jumpers:housing_height",
+      "value_mm": 2.45,
+      "tool": "calipers",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        2.4490000000000003,
+        2.451
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "jumpers:housing_length",
+      "value_mm": 14.1,
+      "tool": "calipers",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        14.099,
+        14.100999999999999
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "jumpers:insertion_depth",
+      "value_mm": 4.8,
+      "tool": "depth gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        4.7989999999999995,
+        4.801
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "jumpers:routed_slack",
+      "value_mm": 30,
+      "tool": "ruler",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        29.999,
+        30.001
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "focus:usable_min",
+      "value_mm": 31.52,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        31.519,
+        31.521
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "focus:usable_max",
+      "value_mm": 34.98,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        34.979,
+        34.980999999999995
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:lens_xy_x",
+      "value_mm": 0.014,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.013000000000000001,
+        0.015
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:lens_xy_y",
+      "value_mm": 0.014,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.013000000000000001,
+        0.015
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:display_xy_x",
+      "value_mm": 0.01,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.009000000000000001,
+        0.011
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:display_xy_y",
+      "value_mm": 0.01,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.009000000000000001,
+        0.011
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:splitter_shift_x",
+      "value_mm": 0.007,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.006,
+        0.008
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:splitter_shift_y",
+      "value_mm": 0.007,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.006,
+        0.008
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:splitter_shift_z",
+      "value_mm": 0.007,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.006,
+        0.008
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:splitter_tilt_x",
+      "value_mm": 0.004,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.003,
+        0.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:splitter_tilt_y",
+      "value_mm": 0.004,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.003,
+        0.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "alignment:splitter_tilt_z",
+      "value_mm": 0.004,
+      "tool": "synthetic reference gauge",
+      "resolution_mm": 0.002,
+      "accuracy_mm": 0.002,
+      "repeats": [
+        0.003,
+        0.005
+      ],
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:locked_length_play",
+      "value_mm": 0.085,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        0.085
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "xiao:locked_width_play",
+      "value_mm": 0.085,
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "repeats": [
+        0.085
+      ],
+      "tool": "calipers",
+      "date": "2026-12-11",
+      "fixture": true
+    },
+    {
+      "key": "bezel:locked_radial_play",
+      "value_mm": 0.023,
+      "repeats": [
+        0.022,
+        0.024
+      ],
+      "resolution_mm": 0.01,
+      "accuracy_mm": 0.005,
+      "tool": "dial comparator",
+      "date": "2026-12-11",
+      "fixture": true
+    }
+  ]
+}

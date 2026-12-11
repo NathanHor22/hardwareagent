@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import atexit
 from collections import deque
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -29,7 +29,7 @@ import uuid
 
 from bench_camera import (CameraError, MAX_JPEG_BYTES, MAX_METADATA_BYTES,
                           _check_frame, _config, _encode, _jpeg_dimensions,
-                          _now, _opencv, _quality, _require_enabled)
+                          _now, _opencv, _quality, _require_enabled, _retry_windows_file_io)
 from bench_session import BenchSession, CAMERA_MODES, _timestamp
 
 MAX_BUFFER_BYTES = 32 * 1024 * 1024
@@ -38,6 +38,8 @@ MAX_BUFFER_FRAMES = 36
 MAX_SELECTED_FRAMES = 6
 MAX_BUFFER_SECONDS = 7
 FRAME_STALL_SECONDS = 8
+WORKER_STARTUP_SECONDS = 45
+RPC_TIMEOUT_SECONDS = 15
 WATCH_INTERVAL_SECONDS = 0.05
 MAX_PACKET_BYTES = MAX_JPEG_BYTES + MAX_METADATA_BYTES + 5
 SELECTION_NOTICE = (
@@ -122,8 +124,12 @@ def _session_view(view):
 
 
 def _read_authority(state_dir, expected):
-    """Atomic JSON reads only; never take a writer lock or refresh session activity."""
-    current = BenchSession(state_dir)._load(expected["session_id"])
+    """Read persisted authority without refreshing session activity."""
+    sessions = BenchSession(state_dir)
+    # Windows can reject atomic replacement of an open destination. Use the
+    # same lock as session writers so their replace cannot overlap our read.
+    with sessions.lock_factory() if os.name == "nt" else nullcontext():
+        current = _retry_windows_file_io(sessions._load, expected["session_id"])
     if (current["privacy_version"] != expected["privacy_version"]
             or current["camera_index"] != expected["camera_index"]
             or current["mode"] not in CAMERA_MODES):
@@ -355,6 +361,7 @@ def _native_worker(connection, config, parent_watch):
         backend = getattr(cv, names[config["backend"]], None)
         if backend is None:
             raise CameraError("Requested OpenCV capture backend is unavailable")
+        connection.send_bytes(_pack_control({"initialized": True}))
         capture = cv.VideoCapture(config["camera_index"], backend)
         if not capture.isOpened():
             raise CameraError("Selected camera could not open; check device, OS permission or another application's lock")
@@ -402,14 +409,14 @@ def _native_worker(connection, config, parent_watch):
 
 
 def _kill_child(process):
-    if process is None:
+    if process is None or process.pid is None:
         return
     if process.is_alive():
         process.terminate()
-        process.join(0.4)
+    process.join(2)
     if process.is_alive():
         process.kill()
-        process.join(0.6)
+        process.join(5)
 
 
 def _supervisor(connection, stop_event, activation, state_dir, expected, config, worker_target):
@@ -421,6 +428,7 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
     outgoing = queue.Queue(maxsize=3)
     sender_failed = threading.Event()
     reason = "stopped"
+    failure = None
 
     def sender():
         while True:
@@ -435,6 +443,8 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
             except (EOFError, OSError, CameraError):
                 sender_failed.set()
                 return
+
+    sender_thread = threading.Thread(target=sender, daemon=True)
 
     def reply(result=None, error=None, frames=None):
         response = {"ok": error is None, "result": result} if error is None else {"ok": False, "error": error}
@@ -455,21 +465,25 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
 
     try:
         _parent_death_signal()
-        if not activation.wait(3):
+        if not activation.wait(WORKER_STARTUP_SECONDS):
             return
-        threading.Thread(target=sender, daemon=True).start()
+        sender_thread.start()
         current, remaining = _read_authority(state_dir, expected)
         deadline = time.monotonic() + remaining
-        with _device_lock(state_dir, expected["camera_index"]):
+        with _device_lock(state_dir, expected["camera_index"]), ExitStack() as native_cleanup:
             ctx = multiprocessing.get_context("spawn")
             native_connection, child_connection = ctx.Pipe(duplex=False)
             parent_watch_read, parent_watch_write = ctx.Pipe(duplex=False)
             native = ctx.Process(target=worker_target or _native_worker,
                                  args=(child_connection, config, parent_watch_read), daemon=True)
-            native.start()
-            child_connection.close()
-            parent_watch_read.close()
-            last_frame = time.monotonic()
+            native_cleanup.callback(_kill_child, native)
+            try:
+                native.start()
+            finally:
+                child_connection.close()
+                parent_watch_read.close()
+            frame_deadline = time.monotonic() + WORKER_STARTUP_SECONDS
+            initialized = False
             ready = False
             pending = None
             scan_ring = None
@@ -485,9 +499,6 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
                     reason = "monotonic_idle_timeout"
                     break
                 _read_authority(state_dir, expected)
-                if now - last_frame > FRAME_STALL_SECONDS:
-                    reason = "native_open_or_read_timeout"
-                    break
                 ring.expire(now)
                 if connection.poll():
                     kind, command = _receive(connection)
@@ -526,9 +537,14 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
                 while native_connection.poll():
                     kind, packet = _receive(native_connection)
                     if kind == "control":
+                        if not initialized and not ready and packet == {"initialized": True}:
+                            initialized = True
+                            frame_deadline = time.monotonic() + FRAME_STALL_SECONDS
+                            continue
                         raise CameraError(str(packet.get("error", "Native camera reader stopped"))[:900])
                     _read_authority(state_dir, expected)
                     last_frame = time.monotonic()
+                    frame_deadline = last_frame + FRAME_STALL_SECONDS
                     ring.add(packet, last_frame)
                     if scan_ring is not None:
                         scan_ring.add(packet, last_frame)
@@ -536,6 +552,9 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
                     if not ready:
                         ready = True
                         reply(status())
+                if time.monotonic() >= frame_deadline:
+                    raise CameraError("Native camera open/read timed out" if initialized or ready
+                                      else "Native camera worker startup timed out")
                 if pending is not None and time.monotonic() >= pending["until"]:
                     _read_authority(state_dir, expected)
                     frames = scan_ring.select(pending["since"], pending["max_frames"], pending["until"])
@@ -553,25 +572,29 @@ def _supervisor(connection, stop_event, activation, state_dir, expected, config,
                                "duration_seconds": pending["duration_seconds"], "selection_notice": SELECTION_NOTICE,
                                "images_persisted": False, "continuous_model_awareness": False}, frames=packets)
                     pending, scan_ring = None, None
-                time.sleep(WATCH_INTERVAL_SECONDS)
+                stop_event.wait(WATCH_INTERVAL_SECONDS)
     except (EOFError, BrokenPipeError):
         reason = "parent_disconnected"
     except BaseException as exc:
-        reason = str(exc)[:900] or type(exc).__name__
-        try:
-            reply(error=reason)
-            time.sleep(0.05)  # Allow a small error response; camera cleanup is still bounded.
-        except BaseException:
-            pass
+        failure = str(exc)[:900] or type(exc).__name__
     finally:
         ring.clear()
         if "scan_ring" in locals() and scan_ring is not None:
             scan_ring.clear()
-        _kill_child(native)
         if native_connection is not None:
             native_connection.close()
         if parent_watch_write is not None:
             parent_watch_write.close()
+        if sender_thread.is_alive():
+            try:
+                if failure is not None:
+                    reply(error=failure)
+                outgoing.put_nowait(None)
+            except (CameraError, queue.Full):
+                pass
+            else:
+                # Wait for the terminal reply before closing the pipe, even after native cleanup.
+                sender_thread.join(5)
         connection.close()
 
 
@@ -610,7 +633,7 @@ class BufferedBenchCamera:
         self._start_lock = threading.Lock()
         atexit.register(self.close)
 
-    def _exchange(self, command=None, timeout=3, expected_process=None):
+    def _exchange(self, command=None, timeout=RPC_TIMEOUT_SECONDS, expected_process=None):
         with self._rpc_lock:
             connection = self._connection
             process = self._process
@@ -628,8 +651,9 @@ class BufferedBenchCamera:
                     raise CameraError("Buffered camera returned an invalid response")
                 count = _count(response["frame_count"], "frame_count", 0, MAX_SELECTED_FRAMES)
                 frames, size = [], 0
+                frame_deadline = time.monotonic() + RPC_TIMEOUT_SECONDS
                 for _ in range(count):
-                    if not connection.poll(2):
+                    if not connection.poll(max(0, frame_deadline - time.monotonic())):
                         raise CameraError("Buffered image delivery timed out")
                     kind, packet = _receive(connection)
                     if kind != "frame":
@@ -680,7 +704,8 @@ class BufferedBenchCamera:
                 child.close()
                 self._job = _WindowsJob(process.pid)
                 activation.set()
-            result = self._exchange(timeout=FRAME_STALL_SECONDS + 3, expected_process=process)
+            result = self._exchange(timeout=WORKER_STARTUP_SECONDS + RPC_TIMEOUT_SECONDS,
+                                    expected_process=process)
             _read_authority(self.state_dir, expected)
             self._last = result
             return dict(result)
@@ -727,7 +752,7 @@ class BufferedBenchCamera:
         try:
             result = self._exchange({"command": "inspect", "session": session,
                 "duration_seconds": duration, "max_frames": max_frames,
-                "lookback_seconds": lookback_seconds}, timeout=duration + 4,
+                "lookback_seconds": lookback_seconds}, timeout=duration + RPC_TIMEOUT_SECONDS,
                 expected_process=expected_process)
             _read_authority(self.state_dir, expected)
             result["capture_cue"] = _capture_cue(self._cue)
@@ -752,15 +777,10 @@ class BufferedBenchCamera:
             event.set()
         if process is not None and process.pid is not None:
             process.join(1.5)
-            if process.is_alive():
-                process.terminate()
-                process.join(0.4)
         if self._job is not None:
             self._job.close()  # Also catches orphaned/hung native children on Windows.
             self._job = None
-        if process is not None and process.pid is not None and process.is_alive():
-            process.kill()
-            process.join(0.5)
+        _kill_child(process)
         if connection is not None:
             try:
                 connection.close()

@@ -12,7 +12,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import struct
+import tempfile
 import urllib.request
+import zlib
 from pathlib import Path
 
 NUMERIC = ("min", "typ", "max")
@@ -24,6 +27,36 @@ _GLYPH = re.compile(r"/G([0-9]{2,3})")
 def _glyph(m):
     n = int(m.group(1))
     return bytes([n]).decode("cp1252", errors="replace") if 32 <= n < 256 else " "
+
+
+def write_png(path, width, height, buffer, stride, channels):
+    """Write an 8-bit RGB or RGBA bitmap, ignoring padding at the end of each row."""
+    pixels = memoryview(buffer).cast("B")
+    row_bytes = width * channels
+    if (channels not in (3, 4) or width <= 0 or height <= 0
+            or stride < row_bytes or len(pixels) < stride * height):
+        raise ValueError("Invalid RGB or RGBA bitmap dimensions or stride")
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    scanlines = b"".join(b"\0" + pixels[start:start + row_bytes].tobytes()
+                         for start in range(0, stride * height, stride))
+    header = struct.pack(">IIBBBBB", width, height, 8, 2 if channels == 3 else 6, 0, 0, 0)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        try:
+            stream.write(b"\x89PNG\r\n\x1a\n")
+            stream.write(chunk(b"IHDR", header))
+            stream.write(chunk(b"IDAT", zlib.compress(scanlines)))
+            stream.write(chunk(b"IEND", b""))
+            stream.close()
+            temp.replace(path)
+        finally:
+            stream.close()
+            temp.unlink(missing_ok=True)
 
 
 def fetch_pdf(source, cache_dir):

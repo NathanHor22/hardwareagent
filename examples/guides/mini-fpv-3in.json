@@ -10,73 +10,25 @@
   {
    "id": "arm-a",
    "group": "frame",
-   "label": "Frame 3\" toothpick",
+   "label": "One-piece X frame",
    "qty": 1,
-   "shape": "box",
-   "size": [
-    150,
-    3,
-    9
-   ],
-   "rotation": [
-    0,
-    45,
-    0
-   ],
+   "shape": "model",
    "color": "#2b2b2b",
    "badges": [
     "3\"",
     "~130 mm"
-   ]
-  },
-  {
-   "id": "arm-b",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    150,
-    3,
-    9
    ],
-   "rotation": [
-    0,
-    -45,
-    0
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "plate",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    42,
-    3,
-    42
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "mount-M1",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    46,
-    0,
-    46
-   ],
-   "color": "#2b2b2b"
+   "family": "frame",
+   "params": {
+    "motor_spacing": 92,
+    "arm_width": 14,
+    "hub_width": 40,
+    "motor_diameter": 20,
+    "motor_pitch_x": 9,
+    "motor_pitch_z": 9,
+    "stack_pitch": 30,
+    "thickness": 3
+   }
   },
   {
    "id": "motor-M1",
@@ -126,24 +78,6 @@
    ]
   },
   {
-   "id": "mount-M2",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    46,
-    0,
-    -46
-   ],
-   "color": "#2b2b2b"
-  },
-  {
    "id": "motor-M2",
    "group": "motors",
    "label": "Motor",
@@ -191,24 +125,6 @@
    ]
   },
   {
-   "id": "mount-M3",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    -46,
-    0,
-    46
-   ],
-   "color": "#2b2b2b"
-  },
-  {
    "id": "motor-M3",
    "group": "motors",
    "label": "Motor",
@@ -254,24 +170,6 @@
    "badges": [
     "3\""
    ]
-  },
-  {
-   "id": "mount-M4",
-   "group": "frame",
-   "label": "Frame 3\" toothpick",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    9,
-    3,
-    0
-   ],
-   "position": [
-    -46,
-    0,
-    -46
-   ],
-   "color": "#2b2b2b"
   },
   {
    "id": "motor-M4",
@@ -770,7 +668,7 @@
  ],
  "steps": [
   {
-   "title": "Put the frame together",
+   "title": "Set the X frame on the bench",
    "add": [
     "frame"
    ],
@@ -789,12 +687,12 @@
      "text": "▲ FRONT"
     }
    ],
-   "more": "Screw the frame together. Leave the top plate off until the electronics are tested.\nShapes are simplified. Pad positions differ between flight boards: check your board's wiring picture.",
+   "more": "Keep the top plate off until the electronics are tested.",
    "do": [
-    "Lay the two arms in a cross, **▲ FRONT** arrow pointing away from you.",
-    "Place the bottom plate on top.",
-    "Screw the plate to the arms with the short frame screws. Snug, not crushed."
-   ]
+    "Set the one-piece X frame flat with two arms pointing forward.",
+    "Check the motor and stack hole patterns against your parts before installing them."
+   ],
+   "say": "Set the one-piece X frame on the bench. Check the motor and stack holes against your parts."
   },
   {
    "title": "Screw on the 4 motors",
@@ -826,7 +724,7 @@
    "checks": [
     {
      "icon": "eye",
-     "expect": "Screws must not touch the copper coils"
+     "expect": "Screw tips clear the copper coils"
     }
    ],
    "more": "Motor numbers follow Betaflight's Quad X layout: M1 rear-right, M2 front-right, M3 rear-left, M4 front-left. A screw that is too long touches the windings and shorts the motor.",
@@ -837,9 +735,28 @@
    ]
   },
   {
-   "title": "Mount the flight board",
+   "title": "Screw in the board posts",
    "add": [
-    "standoffs",
+    "standoffs"
+   ],
+   "explode": [
+    0,
+    50,
+    0
+   ],
+   "camera": [
+    70,
+    90,
+    110
+   ],
+   "do": [
+    "Find the four holes around the middle of the frame.",
+    "Screw a post into each hole from the same side. The four tops should sit level."
+   ]
+  },
+  {
+   "title": "Seat the flight board on the posts",
+   "add": [
     "fc"
    ],
    "explode": [
@@ -864,10 +781,9 @@
    ],
    "more": "Mount the AIO board on its soft grommets with the arrow forward. If it must face another way, set Board orientation in Betaflight.",
    "do": [
-    "Screw the 4 posts into the middle of the frame.",
-    "Put the soft rubber rings on the posts.",
-    "Press the flight board onto the posts, its **arrow pointing FRONT**.",
-    "Add the nuts finger-tight."
+    "Slip the soft rubber rings into the mounting holes on the flight board.",
+    "Lower the rings over the posts with the board’s arrow pointing toward the front of the frame.",
+    "Turn the nuts finger-tight so the rubber keeps its shape."
    ]
   },
   {
@@ -892,7 +808,7 @@
       [
        14.35,
        9.9,
-       12.0
+       12
       ],
       [
        9.94,
@@ -917,7 +833,7 @@
       [
        15.75,
        9.9,
-       12.0
+       12
       ],
       [
        10.5,
@@ -942,7 +858,7 @@
       [
        17.15,
        9.9,
-       12.0
+       12
       ],
       [
        11.06,
@@ -967,7 +883,7 @@
       [
        14.35,
        9.9,
-       -12.0
+       -12
       ],
       [
        9.94,
@@ -992,7 +908,7 @@
       [
        15.75,
        9.9,
-       -12.0
+       -12
       ],
       [
        10.5,
@@ -1017,7 +933,7 @@
       [
        17.15,
        9.9,
-       -12.0
+       -12
       ],
       [
        11.06,
@@ -1042,7 +958,7 @@
       [
        -17.15,
        9.9,
-       12.0
+       12
       ],
       [
        -11.06,
@@ -1067,7 +983,7 @@
       [
        -15.75,
        9.9,
-       12.0
+       12
       ],
       [
        -10.5,
@@ -1092,7 +1008,7 @@
       [
        -14.35,
        9.9,
-       12.0
+       12
       ],
       [
        -9.94,
@@ -1117,7 +1033,7 @@
       [
        -17.15,
        9.9,
-       -12.0
+       -12
       ],
       [
        -11.06,
@@ -1142,7 +1058,7 @@
       [
        -15.75,
        9.9,
-       -12.0
+       -12
       ],
       [
        -10.5,
@@ -1167,7 +1083,7 @@
       [
        -14.35,
        9.9,
-       -12.0
+       -12
       ],
       [
        -9.94,
@@ -1219,7 +1135,11 @@
    "checks": [
     {
      "icon": "temp",
-     "expect": "Iron 350 °C, flux, pre-tin the pads"
+     "expect": "Set the iron to 350 °C"
+    },
+    {
+     "icon": "eye",
+     "expect": "A gap separates each pair of solder joints"
     }
    ],
    "more": "Cut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram.",
@@ -1227,14 +1147,13 @@
    "do": [
     "Heat the iron to 350 °C. Add a little solder to every motor pad first.",
     "Cut each motor's 3 wires so they just reach its corner of the board.",
-    "Solder the 3 wires of **M1** to the 3 pads marked M1. Repeat for M2, M3, M4.",
-    "Any order within the 3 wires is fine: spin direction is set later in software."
+    "Solder each motor’s wires to its own group of three pads, marked **M1**, **M2**, **M3** or **M4**.",
+    "Keep the bare ends inside their pads. You’ll check which way each motor turns later."
    ]
   },
   {
    "title": "Solder the battery plug",
    "add": [
-    "cap",
     "xt30"
    ],
    "explode": [
@@ -1312,11 +1231,6 @@
      ],
      "text": "GND",
      "color": "black"
-    },
-    {
-     "at": "cap",
-     "text": "stripe → GND",
-     "lift": 8
     }
    ],
    "checks": [
@@ -1325,32 +1239,117 @@
      "expect": "Iron 400 °C for the big pads"
     },
     {
-     "icon": "plug",
-     "expect": "Red and black swapped = burnt board",
-     "bad": true
+     "icon": "eye",
+     "expect": "Red at BAT+, black at GND"
     }
    ],
-   "more": "Red to BAT+, black to GND. Solder the capacitor across the same two pads; its stripe marks the negative leg, which goes to GND. Skip the capacitor if your board already has one.",
-   "why_topic": "decoupling_capacitor",
+   "more": "The large power pads take more heat than the small signal pads. Let each joint cool before moving the lead.",
+   "why_topic": "common_ground",
    "do": [
     {
-     "text": "Red wire → **BAT+** pad.",
+     "text": "Solder the battery plug’s red wire to **BAT+**.",
      "color": "#d1242f"
     },
     {
-     "text": "Black wire → **GND** pad.",
+     "text": "Solder its black wire to **GND**. Leave the battery unplugged.",
      "color": "#1f2328"
-    },
-    "Solder the capacitor's legs to the same two pads: striped leg → **GND**.",
-    "Iron to 400 °C here: these pads are big and need more heat."
+    }
    ]
   },
   {
-   "title": "Attach the camera and video transmitter",
+   "title": "Fit the capacitor across the battery pads",
    "add": [
+    "cap"
+   ],
+   "highlight": [
+    "xt30",
+    "fc"
+   ],
+   "explode": [
+    0,
+    0,
+    40
+   ],
+   "camera": [
+    70,
+    70,
+    120
+   ],
+   "target": [
+    0,
+    5,
+    20
+   ],
+   "callouts": [
+    {
+     "at": [
+      3.5,
+      11.9,
+      11.5
+     ],
+     "text": "BAT+",
+     "color": "red"
+    },
+    {
+     "at": [
+      -3.5,
+      11.9,
+      11.5
+     ],
+     "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": "cap",
+     "text": "stripe → GND",
+     "lift": 8
+    }
+   ],
+   "do": [
+    "Find the stripe on the side of the capacitor. Trace it to the leg on that side.",
+    "Solder the striped-side leg to **GND** and the other leg to **BAT+**."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Striped side goes to GND"
+    }
+   ],
+   "why_topic": "decoupling_capacitor",
+   "more": "Use this step for a board that needs an external capacitor. If the board already carries the required capacitor, use the board maker’s instructions."
+  },
+  {
+   "title": "Seat the camera at the front",
+   "add": [
+    "camera"
+   ],
+   "camera": [
+    90,
+    80,
+    -110
+   ],
+   "target": [
+    0,
+    10,
+    -5
+   ],
+   "callouts": [
+    {
+     "at": "camera",
+     "text": "↑ 20–30°",
+     "lift": 14
+    }
+   ],
+   "do": [
+    "Press the camera into the front mount with its lens looking out between the arms.",
+    "Tilt it up 20–30°. Check that the frame clears the lens."
+   ]
+  },
+  {
+   "title": "Wire the camera to the flight board",
+   "highlight": [
     "camera",
-    "vtx",
-    "antenna"
+    "fc"
    ],
    "camera": [
     90,
@@ -1402,7 +1401,81 @@
        -11.5
       ]
      ]
+    }
+   ],
+   "callouts": [
+    {
+     "at": [
+      -10,
+      11,
+      -14
+     ],
+     "text": "CAM",
+     "color": "yellow"
     },
+    {
+     "at": [
+      -3,
+      24,
+      -11.5
+     ],
+     "text": "5V",
+     "color": "red"
+    }
+   ],
+   "do": [
+    {
+     "text": "Solder the camera’s yellow video wire to **CAM**.",
+     "color": "#bf8700"
+    },
+    {
+     "text": "Solder its red power wire to **5V**.",
+     "color": "#d1242f"
+    },
+    {
+     "text": "Solder its black wire to **GND**.",
+     "color": "#1f2328"
+    }
+   ],
+   "more": "The drawing shows the video and power leads. Identify the ground lead from the camera wiring diagram. Confirm the camera’s supply voltage before making the power joint."
+  },
+  {
+   "title": "Fit the video transmitter",
+   "add": [
+    "vtx"
+   ],
+   "camera": [
+    90,
+    80,
+    -110
+   ],
+   "target": [
+    0,
+    10,
+    -5
+   ],
+   "do": [
+    "Seat the transmitter in its mount above the flight board.",
+    "Secure it with the antenna socket facing the rear opening."
+   ]
+  },
+  {
+   "title": "Wire the video transmitter",
+   "highlight": [
+    "vtx",
+    "fc"
+   ],
+   "camera": [
+    90,
+    80,
+    -110
+   ],
+   "target": [
+    0,
+    10,
+    -5
+   ],
+   "wires": [
     {
      "color": "#bf8700",
      "points": [
@@ -1467,24 +1540,6 @@
    "callouts": [
     {
      "at": [
-      -10,
-      11,
-      -14
-     ],
-     "text": "CAM",
-     "color": "yellow"
-    },
-    {
-     "at": [
-      -3,
-      24,
-      -11.5
-     ],
-     "text": "5V",
-     "color": "red"
-    },
-    {
-     "at": [
       4,
       11,
       -14
@@ -1509,40 +1564,59 @@
      ],
      "text": "TX",
      "color": "blue"
-    },
-    {
-     "at": "camera",
-     "text": "↑ 20–30°",
-     "lift": 14
     }
    ],
-   "checks": [
-    {
-     "icon": "radio",
-     "expect": "Power on without antenna = burnt transmitter",
-     "bad": true
-    }
-   ],
-   "more": "Camera video → CAM, camera power → 5V, ground → GND. VTX video in → VTX pad, VTX power → 9V (check its input range), SmartAudio/Tramp → a free UART TX. Check your camera and VTX voltage ranges against the pads you pick. Never power the VTX without its antenna.",
    "do": [
-    "Push the camera into the front mount and tilt it up 20–30°.",
     {
-     "text": "Camera yellow (video) wire → **CAM** pad.",
+     "text": "Solder the yellow video input lead to the flight board’s **VTX** pad.",
      "color": "#bf8700"
     },
     {
-     "text": "Camera red → **5V**, camera black → **GND**.",
+     "text": "Check that the transmitter accepts the **9V** supply shown, then solder its red wire there.",
      "color": "#d1242f"
     },
     {
-     "text": "Video transmitter (VTX) yellow → **VTX** pad, red → **9V**, black → **GND**.",
-     "color": "#bf8700"
+     "text": "Solder the black return wire to **GND**.",
+     "color": "#1f2328"
     },
-    "Screw the antenna onto the video transmitter now, before any power."
+    {
+     "text": "If the transmitter uses a control lead, solder it to its assigned **TX** pad.",
+     "color": "#e6edf3"
+    }
+   ],
+   "more": "Use the pad diagram for your board. The control lead may be called SmartAudio or Tramp. Its port must match the setting in the flight software."
+  },
+  {
+   "title": "Attach the transmitter antenna",
+   "add": [
+    "antenna"
+   ],
+   "highlight": [
+    "vtx"
+   ],
+   "camera": [
+    90,
+    80,
+    -110
+   ],
+   "target": [
+    0,
+    10,
+    -5
+   ],
+   "do": [
+    "Line up the antenna connector with its matching socket on the transmitter.",
+    "Seat the connector straight and secure it using its own fitting before applying power."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Antenna connector is fully seated"
+    }
    ]
   },
   {
-   "title": "Test for shorts before the first battery",
+   "title": "Check the battery pads for a short",
    "highlight": [
     "fc"
    ],
@@ -1578,23 +1652,114 @@
     },
     {
      "icon": "multimeter",
-     "expect": "BAT+ to GND: no beep"
-    },
-    {
-     "icon": "smoke",
-     "expect": "First power through a smoke stopper"
+     "expect": "No steady beep between BAT+ and GND"
     }
    ],
-   "more": "Continuity mode: a beep between BAT+ and GND means a short — find it before plugging in a battery. First power-up through a smoke stopper; expect beeps, no smoke, nothing hot.",
+   "more": "A capacitor may cause a brief beep as it charges. A sustained tone needs investigation.",
    "do": [
-    "Propellers must not be on.",
-    "Set the multimeter to the beep (continuity) mode.",
-    "Touch one probe to **BAT+**, the other to **GND**. It must NOT beep.",
-    "First power-up: plug the battery in through a smoke stopper (a fuse plug that limits current)."
+    "Leave the battery and USB cable unplugged. Keep the propellers off.",
+    "Set the meter to its beep setting. Touch the probes together to hear the test tone.",
+    "Place one probe on **BAT+** and one on **GND**. If the tone stays on, find the short before connecting power."
    ]
   },
   {
-   "title": "Set up the flight software",
+   "title": "Make the first battery connection",
+   "camera": [
+    50,
+    70,
+    80
+   ],
+   "highlight": [
+    "xt30"
+   ],
+   "do": [
+    "With the propellers off and the antenna attached, put a current-limiting plug between the battery and the drone’s power lead.",
+    "Listen for the normal start-up tones. Disconnect the battery after the check, or immediately if the limiter trips."
+   ],
+   "checks": [
+    {
+     "icon": "plug",
+     "expect": "Limiter stays on without tripping"
+    }
+   ],
+   "more": "A current-limiting plug is also sold as a smoke stopper. Stop and inspect the board if anything smokes or heats up.",
+   "bring": [
+    {
+     "label": "Battery and current-limiting plug"
+    }
+   ]
+  },
+  {
+   "title": "Install the flight software",
+   "camera": [
+    0,
+    190,
+    40
+   ],
+   "bring": [
+    {
+     "label": "USB-C cable",
+     "color": "#8c959f"
+    }
+   ],
+   "do": [
+    "Plug the flight board into the computer using the USB data cable.",
+    "In Betaflight Configurator select the firmware for the exact board and install it using the board maker’s settings."
+   ],
+   "checks": [
+    {
+     "icon": "props-off",
+     "expect": "No propellers on"
+    },
+    {
+     "icon": "usb",
+     "expect": "USB-C to computer"
+    }
+   ],
+   "more": "Use the board maker’s configuration for your hardware. Keep the propellers off throughout setup. Follow the board maker’s port assignments for Serial RX and the video control lead, and load the video transmitter table for that transmitter. Check the voltage display against a meter before relying on its battery warning."
+  },
+  {
+   "title": "Set the board’s level position",
+   "highlight": [
+    "fc"
+   ],
+   "camera": [
+    0,
+    190,
+    40
+   ],
+   "do": [
+    "Set the frame on a level surface with the front arrow pointing forward.",
+    "In Betaflight Configurator choose Calibrate Accelerometer and hold the frame still. The picture of the level frame should sit flat."
+   ]
+  },
+  {
+   "title": "Pair the radio",
+   "highlight": [
+    "fc"
+   ],
+   "camera": [
+    0,
+    190,
+    40
+   ],
+   "do": [
+    "Use the pairing procedure for the radio and the ExpressLRS receiver on your board.",
+    "On the Receiver page move each stick in turn. Watch the matching control move on screen."
+   ],
+   "checks": [
+    {
+     "icon": "radio",
+     "expect": "Radio paired with the drone"
+    }
+   ],
+   "more": "Pairing is also called binding. Use the board maker’s receiver and port settings. Check the arm switch and the response to a lost radio link with the propellers off. In this example the receiver protocol is CRSF. Use the modes assigned to your board and radio (ARM, ANGLE, BEEPER and turtle in the original setup)."
+  },
+  {
+   "title": "Check which way each motor turns",
+   "highlight": [
+    "motors"
+   ],
    "spins": [
     {
      "at": [
@@ -1656,39 +1821,37 @@
      "lift": 18
     }
    ],
-   "bring": [
-    {
-     "label": "USB-C cable",
-     "color": "#8c959f"
-    }
+   "do": [
+    "Keep the propellers off. With the frame secured, connect motor power for this test.",
+    "In the Motors tab run one motor at a time. Match its number and direction to the arrow on screen.",
+    "Stop the motors and disconnect power before touching the frame."
    ],
    "checks": [
     {
      "icon": "props-off",
      "expect": "No propellers on"
-    },
-    {
-     "icon": "usb",
-     "expect": "USB-C to computer"
-    },
-    {
-     "icon": "radio",
-     "expect": "Radio paired with the drone"
     }
    ],
-   "more": "Flash your board's firmware → calibrate accelerometer → Ports: receiver = Serial RX, VTX UART = SmartAudio/Tramp → Receiver CRSF, DShot300 → bind → Modes: ARM, ANGLE, BEEPER, turtle → Motors tab: each motor spins in its arrow's direction (props off) → VTX table, start 25 mW → calibrate voltage → failsafe test. Arrows show Betaflight's default (props in); props-out reverses all four — set it in Betaflight and match the props. Verify against the diagram in Betaflight's Motors tab.",
+   "more": "The arrows show the default inward rotation for Betaflight’s Quad X layout. If your board is configured for outward rotation, all four arrows reverse. Match the diagram on your Motors tab. Use the motor signal type specified for your speed controllers (DShot300 in this example)."
+  },
+  {
+   "title": "Screw on the top plate",
+   "add": [
+    "top"
+   ],
+   "camera": [
+    150,
+    140,
+    190
+   ],
    "do": [
-    "Propellers off. Plug the drone into a computer with the USB-C cable.",
-    "Open Betaflight Configurator and install the firmware for your board (\"flash\").",
-    "With the drone sitting flat, press **Calibrate Accelerometer** to set level.",
-    "Pair your radio with the drone's receiver (\"bind\", ExpressLRS / ELRS).",
-    "Motors tab: spin each motor and check it turns the way its arrow shows."
+    "Lay the top plate across the posts with the wires clear of the screw holes.",
+    "Screw the plate down evenly. Check that no wire is trapped at an edge."
    ]
   },
   {
-   "title": "Fit the top plate and battery",
+   "title": "Strap the battery to the frame",
    "add": [
-    "top",
     "battery",
     "strap"
    ],
@@ -1699,19 +1862,51 @@
    ],
    "checks": [
     {
-     "icon": "fire",
-     "expect": "Charge batteries in a fireproof bag"
+     "icon": "eye",
+     "expect": "Battery stays put under the strap"
     }
    ],
    "more": "Fit the top plate, then the battery with its strap. Always charge LiPos in a fire bag and never unattended.",
    "do": [
-    "Screw the top plate onto the posts.",
-    "Slide the battery strap under the top plate.",
-    "Put the battery on top and pull the strap tight. Plug in only when ready to fly."
+    "Pass the strap under the top plate. Keep the battery unplugged.",
+    "Centre the battery on the plate, pull the strap over it and fasten the strap.",
+    "Gently tug the battery. It should stay in place."
+   ],
+   "highlight": [
+    "battery",
+    "top"
    ]
   },
   {
-   "title": "Put the propellers on",
+   "title": "Find the camera picture on the phone",
+   "add": [
+    "phonekit"
+   ],
+   "camera": [
+    300,
+    170,
+    260
+   ],
+   "target": [
+    80,
+    0,
+    0
+   ],
+   "checks": [
+    {
+     "icon": "phone",
+     "expect": "Picture shows on the phone"
+    }
+   ],
+   "more": "Plug the OTG receiver into the phone, open its app and scan to the VTX channel. You should see the camera image with the OSD overlay. Mostly Android; iPhone support is limited.",
+   "do": [
+    "With the propellers still off and the antenna fitted, power the video system on its lowest setting (25 mW).",
+    "Plug the video receiver into the phone. Open its app and scan for the camera picture.",
+    "Cover the camera lens briefly to identify your own feed. Disconnect drone power after the check."
+   ]
+  },
+  {
+   "title": "Fit the propellers",
    "add": [
     "props"
    ],
@@ -1767,41 +1962,13 @@
    ],
    "more": "Each prop must match its motor's spin direction. Tighten the nuts. Props go on last, only after the motor test.",
    "do": [
-    "Each propeller has a direction: match its curve to the spin arrow on that motor.",
-    "Push it onto the motor shaft.",
-    "Tighten the nut firmly."
+    "Disconnect the battery. Match each propeller’s marked direction to its motor’s spin arrow.",
+    "Press the propeller onto that shaft with the correct face up according to its markings.",
+    "Tighten the retaining nut. Turn the propeller by hand to check clearance."
    ]
   },
   {
-   "title": "See the camera on your phone",
-   "add": [
-    "phonekit"
-   ],
-   "camera": [
-    300,
-    170,
-    260
-   ],
-   "target": [
-    80,
-    0,
-    0
-   ],
-   "checks": [
-    {
-     "icon": "phone",
-     "expect": "Picture shows on the phone"
-    }
-   ],
-   "more": "Plug the OTG receiver into the phone, open its app and scan to the VTX channel. You should see the camera image with the OSD overlay. Mostly Android; iPhone support is limited.",
-   "do": [
-    "Plug the small video receiver into your phone.",
-    "Open its app and press scan until the camera picture appears.",
-    "Start on the lowest power setting (25 mW)."
-   ]
-  },
-  {
-   "title": "First hover",
+   "title": "Check the first hover",
    "camera": [
     190,
     110,
@@ -1813,20 +1980,36 @@
      "expect": "1 m high for 30 s"
     },
     {
-     "icon": "temp",
-     "expect": "Motors only warm"
-    },
-    {
      "icon": "battery",
      "expect": "Land at 3.5 V per cell"
     }
    ],
    "more": "Open field, nobody nearby, ANGLE mode. Hover 1 m for 30 s, land, touch the motors. Hot motors or a twitchy sound: stop and check before flying again. Store batteries at about 3.8 V per cell.",
    "do": [
-    "Go to an open field with nobody nearby.",
-    "Take off gently and hold about 1 m high for 30 seconds.",
-    "Land, unplug the battery, and touch the motors: they should be only warm.",
-    "Land when the battery reads 3.5 V per cell."
+    "Take the drone to an open field clear of people. Use the level flight mode (ANGLE).",
+    "Lift gently and hold the first hover at about 1 m for up to 30 seconds.",
+    "Land sooner if the battery reaches 3.5 V per cell or the drone shakes. Disconnect power after landing."
+   ]
+  },
+  {
+   "title": "Check the motors after landing",
+   "highlight": [
+    "motors"
+   ],
+   "camera": [
+    190,
+    110,
+    230
+   ],
+   "do": [
+    "Leave the battery disconnected and wait for every propeller to stop.",
+    "Check each motor for heat before flying again. A hot motor needs investigation."
+   ],
+   "checks": [
+    {
+     "icon": "temp",
+     "expect": "Motors only warm"
+    }
    ]
   },
   {

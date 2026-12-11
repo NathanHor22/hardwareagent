@@ -1,0 +1,222 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "optosigma-slb-25b-35p",
+ "category": "biconvex_lens",
+ "identity": {
+  "manufacturer": "OptoSigma (Sigma Koki)",
+  "part_number": "SLB-25B-35P",
+  "type": "Uncoated spherical biconvex BK7 lens"
+ },
+ "mechanical": {
+  "diameter": {
+   "kind": "derived",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P (BK7, Ø25)",
+   "condition": "Uncoated, external rim.",
+   "unit": "mm",
+   "min": 24.9,
+   "typ": 25,
+   "max": 25.0,
+   "citation_note": "Ø25 on p. 3 with +0/−0.1 mm for diameters through 60 mm on p. 1.",
+   "evidence": [
+    {
+     "source": "lens",
+     "page": 1,
+     "section": "B123, common specifications and tolerances"
+    }
+   ]
+  },
+  "center_thickness": {
+   "kind": "derived",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P (BK7, Ø25)",
+   "condition": "tc between vertices.",
+   "unit": "mm",
+   "min": 6.25,
+   "typ": 6.4,
+   "max": 6.55,
+   "citation_note": "6.4 mm on p. 3; tc ±0.15 mm on p. 1.",
+   "evidence": [
+    {
+     "source": "lens",
+     "page": 1,
+     "section": "B123, common specifications and tolerances"
+    }
+   ]
+  },
+  "edge_thickness": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P (BK7, Ø25)",
+   "condition": "te at the rim. Manufacturing tolerance and bevel dimensions unspecified.",
+   "unit": "mm",
+   "typ": 2
+  },
+  "rim_bearing_profile": {
+   "kind": "unknown",
+   "note": "No toleranced edge thickness, bevel width or axial position at the retaining lip radius. Measure the delivered rim profile.",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P, te",
+   "condition": "Delivered rim at the actual seat contact radius."
+  },
+  "diameter_deviation": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, tolerances",
+   "condition": "Permitted signed deviation from nominal diameter for Ø60 mm and smaller.",
+   "unit": "mm",
+   "min": -0.1,
+   "max": 0
+  },
+  "center_thickness_tolerance": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, tolerances",
+   "condition": "Symmetric tolerance magnitude on tc.",
+   "unit": "mm",
+   "typ": 0.15
+  }
+ },
+ "sources": [
+  {
+   "id": "lens",
+   "publisher": "OptoSigma (Sigma Koki)",
+   "title": "Spherical biconvex lenses, catalogue B123–B128",
+   "revision": "W3057, undated catalogue",
+   "type": "datasheet",
+   "url": "https://static.optosigma.com/cn/page_pdf/W3057.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "optical": {
+  "effective_focal_length": {
+   "kind": "derived",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P (BK7, Ø25)",
+   "condition": "EFL at 546.1 nm, referenced to the principal plane.",
+   "unit": "mm",
+   "typ": 36.1,
+   "min": 35.739,
+   "max": 36.461,
+   "evidence": [
+    {
+     "source": "lens",
+     "page": 1,
+     "section": "B123, common specifications and tolerances"
+    }
+   ],
+   "citation_note": "36.1 mm × (1 ± 0.01), using the 1% tolerance for diameter ≥10 mm."
+  },
+  "back_focal_length": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P (BK7, Ø25)",
+   "condition": "fb from the exit vertex to paraxial focus at the design wavelength. No BFL tolerance is specified.",
+   "unit": "mm",
+   "typ": 33.9
+  },
+  "surface_radius_magnitude": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 3,
+   "section": "B125, SLB-25B-35P (BK7, Ø25)",
+   "condition": "Equal convex surfaces; the drawing uses the unsigned radius r on both faces. No radius tolerance given.",
+   "unit": "mm",
+   "typ": 36.33
+  },
+  "material": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, common specifications and tolerances",
+   "condition": "SLB series, P suffix.",
+   "note": "BK7, uncoated on both surfaces."
+  },
+  "refractive_index": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, common specifications and tolerances",
+   "condition": "BK7 ne at the design wavelength.",
+   "unit": "",
+   "typ": 1.519
+  },
+  "design_wavelength": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, common specifications and tolerances",
+   "condition": "Design line for the tabulated index and focal lengths.",
+   "unit": "nm",
+   "typ": 546.1
+  },
+  "clear_aperture_percent": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, common specifications and tolerances",
+   "condition": "Effective diameter as a percentage of outside diameter for the uncoated P version.",
+   "unit": "%",
+   "typ": 90
+  },
+  "clear_aperture_diameter": {
+   "kind": "derived",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, common specifications and tolerances",
+   "condition": "Effective diameter calculated using 90% of nominal Ø25. No independent aperture tolerance is published.",
+   "unit": "mm",
+   "typ": 22.5,
+   "evidence": [
+    {
+     "source": "lens",
+     "page": 3,
+     "section": "B125, SLB-25B-35P (BK7, Ø25)"
+    }
+   ],
+   "citation_note": "0.90 × 25 mm."
+  },
+  "effective_focal_length_tolerance": {
+   "kind": "stated",
+   "source": "lens",
+   "page": 1,
+   "section": "B123, tolerances",
+   "condition": "Symmetric percentage tolerance magnitude for diameters ≥10 mm.",
+   "unit": "%",
+   "typ": 1
+  },
+  "back_focal_length_limits": {
+   "kind": "unknown",
+   "note": "No independent BFL tolerance is specified; the EFL percentage applies to f only.",
+   "source": "lens",
+   "page": 1,
+   "section": "Common specifications, tolerance on f; see SKU row p. 3 for fb",
+   "condition": "Screen/exit-vertex focus travel at the design wavelength."
+  }
+ },
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 9,
+   "counts": {
+    "verified": 9
+   },
+   "pdf_sha256": {
+    "lens": "ad67e509ddfd05a564c6f2a4f225f66a4b56a865c9af7a39929535e8f599e5ee"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

@@ -34,11 +34,14 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 66, names
+                assert len(names) == 77 and 'replay_physics' in names, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
-                        'buffered_camera_status','stop_camera_session'} <= names
+                        'buffered_camera_status','stop_camera_session','setup_camera_support',
+                        'describe_part','review_build','solve_fit','check_screw_engagement','get_calibration_coupon',
+                        'save_printer_profile','record_measurement','list_measurements','check_display_path'} <= names
                 stats = payload(await client.call_tool("hardware_library_stats"))
+                assert stats["version"] == "0.20.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))
@@ -57,12 +60,24 @@ async def run():
                     {'id':'5V','voltage_v':5},{'id':'3V3','parent':'5V','voltage_v':3.3}]}))
                 assert sequence['rail_order'] == ['5V','3V3'], sequence
                 example = payload(await client.call_tool('get_assembly_guide_example'))
-                blocked = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state,'project':f'smoke-{mode}'}))
-                assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and 'multirotor_statics' in blocked['missing'], blocked
                 feats = payload(await client.call_tool('infer_project_features',{'spec':example['spec']}))
                 assert 'flies_multirotor' in feats['features'], feats
-                guide = payload(await client.call_tool('render_assembly_guide',{'spec':example['spec'],'output_dir':state,'allow_unchecked':True}))
-                assert guide['status'] == 'RENDERED_UNCHECKED' and guide['steps'] == 15 and guide['path'].endswith('.html'), guide
+                spec = {'title':'Motor mount','floor':0,'features':['motor_driven'], 'parts':[
+                    {'id':'base','shape':'box','size':[10, 2, 10],'position':[0, 1, 0]}]}
+                args = {'spec':spec,'output_dir':state,'project':f'smoke-{mode}'}
+                concept = payload(await client.call_tool('render_assembly_guide', args | {'stage':'concept'}))
+                assert concept['status'] == 'CONCEPT_RENDERED' and concept['path'].endswith('.html'), concept
+                spec['steps'] = [{'title':'Set down the base','add':['base'],'do':['Set the base flat on the bench.']}]
+                blocked = payload(await client.call_tool('render_assembly_guide', args))
+                assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and blocked['missing'], blocked
+                review = payload(await client.call_tool('review_build', {'spec':spec,'project':args['project']}))
+                assert next(c for c in review['checks'] if c['id'] == 'diagram_first')['status'] == 'PASS', review
+                guide = payload(await client.call_tool('render_assembly_guide', args | {'allow_unchecked':True}))
+                assert guide['status'] == 'RENDERED_UNCHECKED' and guide['path'].endswith('.html'), guide
+                models = payload(await client.call_tool('list_part_models'))
+                assert 'params' in models['families']['washer'], models['families']['washer']
+                washer = payload(await client.call_tool('describe_part', {'ref':{'family':'washer'}}))
+                assert washer['lod'] == 2 and 'top' in washer['ports'], washer
                 statics = payload(await client.call_tool('analyze_multirotor',{'mass':{'value':200,'unit':'g'},
                     'motor_positions_mm':[[50,50],[50,-50],[-50,50],[-50,-50]],'max_thrust_per_motor':{'value':5,'unit':'N'}}))
                 assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
@@ -74,6 +89,33 @@ async def run():
                     'section':{'type':'rect','width':{'value':200},'height':{'value':18}},'youngs_modulus':{'value':10},
                     'strength':{'value':35},'udl':{'value':367,'unit':'N/m'}}}))
                 assert shelf['verdicts'][0]['pass'] and shelf['ledger']['id'].startswith('chk-'), shelf
+                replay_file = Path(state) / 'checks.json'
+                replay_file.write_text(json.dumps({'schema':'sunday.physics-replay/v1','project':args['project'],
+                    'runs':[{'tool':'waive_physics_check','args':{'check':'wire_drop',
+                        'reason':'The smoke fixture is a solid block without wiring.'}}]}), encoding='utf-8')
+                replay = payload(await client.call_tool('replay_physics',{'checks_file':str(replay_file)}))
+                assert replay['rows'] == [{'check':'wire_drop','verdicts':[],'label':'WAIVED','error':None}], replay
+                project = args['project']
+                coupon = payload(await client.call_tool('get_calibration_coupon', {'project':project}))
+                assert coupon['recipe']['printable'] and coupon['measurement_form']['measurements'], coupon
+                readings = {row['id']:[row['nominal_mm']] for row in coupon['measurement_form']['measurements']}
+                profile = payload(await client.call_tool('save_printer_profile', {'project':project, 'measured':{
+                    'tool':'caliper','resolution_mm':.01,'layer_height_mm':.2,'nozzle_mm':.4,'readings':readings}}))
+                assert profile['label'] == 'MEASURED', profile
+                key = 'splitter:thickness'
+                measurement = {'key':key,'value_mm':3,'tool':'caliper','resolution_mm':.01,'repeats':[3.01],'date':'2026-12-11'}
+                stored = payload(await client.call_tool('record_measurement', {'measurement':measurement,'project':project}))
+                assert stored['contributor']['label'] == 'MEASURED', stored
+                measured = payload(await client.call_tool('list_measurements', {'project':project}))
+                assert measured['measurements'] == [measurement], measured
+                fit = payload(await client.call_tool('solve_fit', {'mating':{'measurement':key},'kind':'slot-for-plate',
+                                                                 'play_limit':1,'project':project}))
+                assert fit['verdict'] == 'PASS' and fit['printer_profile_label'] == 'MEASURED', fit
+                engaged = payload(await client.call_tool('check_screw_engagement', {'project':project,
+                    'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}))
+                assert engaged['reaches_far_face'], engaged
+                display = payload(await client.call_tool('check_display_path', {'project':project,'config':{}}))
+                assert display['verdict'] == 'UNKNOWN' and display['ledger']['pass'] is None, display
                 waived = payload(await client.call_tool('waive_physics_check',{'check':'fastener_joint','reason':'shelf rests on cleats, no bolts carry load'}))
                 cov = payload(await client.call_tool('physics_coverage',{'features':['holds_load']}))
                 assert 'simply_supported_beam' in cov['done'] and cov['missing'] == ['planar_equilibrium'], cov
@@ -121,7 +163,9 @@ async def run():
                 assert paused['capture'] is None
                 assert not paused['session']['camera_required']
                 reports.append({"mode":mode,"tools":len(names),"components":stats["components"],
-                                "checks":["tool discovery","part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
+                                "checks":["tool discovery","concept and final build flow","part recipe descriptions",
+                                          "printed fit, screw engagement, coupon, project measurements and optics",
+                                          "part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
     print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
 
 

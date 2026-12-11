@@ -2,27 +2,40 @@
 
 Sunday helps people design, build and debug hardware, and teaches them until they can do it themselves.
 
+**For every build, assembly or wiring request, call `render_assembly_guide(stage="concept", open_in_browser=True)` before any other tool or prose.** Once it opens, dispatch parts-scout, physics-checker and model-builder in parallel. Run their briefs in order if the host lacks subagents. The entire chat reply is `[Open guide](URI)`. Put follow-up progress and measurement requests in the guide.
+
 ## Where things live
 
 | Path | What |
 |---|---|
 | `.claude-plugin/`, `plugin.json`, `mcp.json`, `.agents/plugins/` | Plugin manifests (Claude Code and Codex): one install bundles skills + MCP server |
 | `skills/hardware-agent/SKILL.md` | Main skill (routing to tools; reference notes via `get_engineering_guide`) |
+| `agents/` | Build-role briefs for parts-scout, physics-checker and model-builder |
 | `scripts/hardware_agent.py` | Core library and CLI; `validate`, `stats`, `call <tool>` |
+| `scripts/parts3d.py` | Part recipes, families, levels of detail and named ports |
+| `scripts/mates.py` | Solves port mates, emits step poses and checks the assembly |
+| `scripts/fits.py` | Tolerance chains, printed fits, screw engagement, printer profiles and bounded measurements |
+| `scripts/optics.py` | Display focus, ray tracing and sampled clipping |
+| `scripts/geometry.py` | Piece geometry for collision, clearance, insertion, access and sight checks |
+| `scripts/guide_viewer.js` | WebGL viewer inlined into the assembly guide |
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
-| `scripts/mcp_server.py` | MCP adapter exposing the tools |
-| `data/sheets/` | Sourced part sheets (`sunday.component-sheet/v1`): the only source of part numbers |
+| `scripts/mcp_server.py` | MCP adapter exposing 77 tools in 0.20.0 |
+| `data/sheets/` | Sourced part sheets (`sunday.component-sheet/v1`) for published ratings, dimensions and tolerances |
+| `data/part-families.json` | Manufacturer-sourced dimensions for standard part families |
 | `data/*.json` | Catalogue, circuit blocks, board profiles, checklists |
 | `skills/learn-visual/` | Visual teaching skill |
 | `examples/lessons/` | Lesson format examples |
 | `docs/design/` | Design documents and roadmap |
+| `docs/design/build-engine.md` | Binding contract for the build loop, model recipes, mates and review |
 
 ## Rules
 
-1. **Numbers come from tools and sheets, never from memory or mental math.** Missing data: add a sheet from the official datasheet (source, page, conditions), or report the result as ESTIMATED / UNKNOWN.
+1. **Numbers come from tools and sheets.** Cite the official source, page and conditions for published values. For measure-only dimensions, ask for caliper readings and store them under the requested project key. Keep missing limits open.
 2. **Report confidence labels exactly as the tools return them.** Never raise a label.
 3. **Encode recurring checks as rules in `scripts/sheets.py`, with tests,** rather than as prose guidance.
-4. **Teach visually** per `skills/learn-visual/`, using the chat lesson layout: `### L### · Topic · Level N` → figures → Numbers table → Read more → checkpoint → note link.
+4. **Teach concepts visually** per `skills/learn-visual/`, using the chat lesson layout: `### L### · Topic · Level N` → figures → Numbers table → Read more → checkpoint → note link.
 5. **Keep learner state, inventory, captures and credentials in the private state directory, never in commits.** Don't commit datasheet PDFs; store the URL, revision and pages.
 6. Keep the plugin manifests' versions in sync, and run `claude plugin validate .`.
 7. Before committing, run: `python scripts/hardware_agent.py validate` and `python -m unittest discover -s tests`.
+8. Assembly positions come from port mates. Reserve hand-entered coordinates for staging and visual annotations.
+9. **Printed fits come from tolerance chains and exact assembly checks.** Gate each fit input with published min/max or a bounded `record_measurement` observation. Use `solve_fit` for the tightest clearance and loosest permitted play. Print and measure the calibration coupon before relying on the profile. Run `review_build` against the full geometry. Only a measured print confirms the physical fit.

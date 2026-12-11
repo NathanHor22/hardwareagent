@@ -1,0 +1,210 @@
+{
+ "schema": "sunday.component-sheet/v1",
+ "id": "wuerth-61300711121",
+ "category": "connector",
+ "identity": {
+  "manufacturer": "Würth Elektronik",
+  "part_number": "61300711121",
+  "type": "WR-PHD straight single-row 7-position male header"
+ },
+ "mechanical": {
+  "positions": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Article Properties",
+   "condition": "Single row, exact order code.",
+   "unit": "",
+   "typ": 7
+  },
+  "pitch": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Centre-to-centre distance of adjacent pins.",
+   "unit": "mm",
+   "min": 2.49,
+   "typ": 2.54,
+   "max": 2.59,
+   "citation_note": "Limits expanded from 2.54 ±0.05 mm."
+  },
+  "pin_width": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Side length of the square contact; applies on both transverse axes.",
+   "unit": "mm",
+   "min": 0.49,
+   "typ": 0.64,
+   "max": 0.79,
+   "citation_note": "Limits expanded from 0.64 ±0.15 mm."
+  },
+  "mating_post_length": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Exposed mating end above the carrier.",
+   "unit": "mm",
+   "min": 5.8,
+   "typ": 6,
+   "max": 6.2,
+   "citation_note": "Limits expanded from 6 ±0.2 mm."
+  },
+  "solder_tail_length": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Exposed tail below the seating plane.",
+   "unit": "mm",
+   "min": 2.8,
+   "typ": 3,
+   "max": 3.2,
+   "citation_note": "Limits expanded from 3 ±0.2 mm."
+  },
+  "overall_height": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Tip-to-tip pin length.",
+   "unit": "mm",
+   "min": 11.34,
+   "typ": 11.54,
+   "max": 11.74,
+   "citation_note": "Limits expanded from 11.54 ±0.2 mm."
+  },
+  "insulator_width": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Transverse width of the insulator in plan view.",
+   "unit": "mm",
+   "min": 2.39,
+   "typ": 2.54,
+   "max": 2.69,
+   "citation_note": "Limits expanded from 2.54 ±0.15 mm."
+  },
+  "pin_span": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Pl, first-to-last pin centres along the strip.",
+   "unit": "mm",
+   "min": 15.09,
+   "typ": 15.24,
+   "max": 15.39,
+   "citation_note": "Limits expanded from 15.24 ±0.15 mm."
+  },
+  "strip_length": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "L, longitudinal length of the moulding.",
+   "unit": "mm",
+   "min": 17.43,
+   "typ": 17.78,
+   "max": 18.13,
+   "citation_note": "Limits expanded from 17.78 ±0.35 mm."
+  },
+  "recommended_pcb_hole_diameter": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Recommended hole pattern, diameter; this is the mating PCB design value.",
+   "unit": "mm",
+   "min": 0.95,
+   "typ": 1.1,
+   "max": 1.25,
+   "citation_note": "Limits expanded from 1.1 ±0.15 mm."
+  },
+  "recommended_pcb_hole_span": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensions / Article Properties / Recommended Hole Pattern",
+   "condition": "Recommended hole pattern pl, first to last centre; distinct tolerance from the strip.",
+   "unit": "mm",
+   "min": 15.14,
+   "typ": 15.24,
+   "max": 15.34,
+   "citation_note": "Limits expanded from 15.24 ±0.1 mm."
+  },
+  "insulator_height": {
+   "kind": "derived",
+   "source": "row7",
+   "page": 1,
+   "section": "Dimensioned side and end views",
+   "condition": "Derived worst-case seating-plane-to-top height assuming independent extremes of the three axial dimensions.",
+   "unit": "mm",
+   "min": 1.94,
+   "typ": 2.54,
+   "max": 3.14,
+   "citation_note": "11.54 ±0.20 minus (6.0 ±0.20 + 3.0 ±0.20) mm. No direct tolerance on carrier height is printed."
+  },
+  "mating_part": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 1,
+   "section": "Recommended Hole Pattern",
+   "condition": "Solder side interface.",
+   "note": "Single-row through-hole PCB matching the recommended pattern. The drawing does not qualify the finished Seeed/Adafruit boards or Schmartboard socket as mates."
+  }
+ },
+ "sources": [
+  {
+   "id": "row7",
+   "publisher": "Würth Elektronik eiSos",
+   "title": "WR-PHD Pin Header 61300711121",
+   "revision": "003.000, 2023-01-08",
+   "type": "datasheet",
+   "url": "https://www.we-online.com/components/products/datasheet/61300711121.pdf",
+   "retrieved": "2026-12-11",
+   "page_numbering": "PDF page numbers"
+  }
+ ],
+ "electrical": {
+  "current_rating": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 2,
+   "section": "Electrical Properties, Rated Current",
+   "condition": "Rated current IR.",
+   "unit": "A",
+   "max": 3
+  },
+  "voltage_rating": {
+   "kind": "stated",
+   "source": "row7",
+   "page": 2,
+   "section": "Electrical Properties, Working Voltage",
+   "condition": "AC working voltage.",
+   "unit": "V",
+   "max": 250
+  }
+ },
+ "review": {
+  "status": "extracted",
+  "date": "2026-12-11",
+  "note": "Manufacturer evidence extracted; independent review pending.",
+  "citations": {
+   "checked": "2026-12-11",
+   "values_checked": 13,
+   "counts": {
+    "verified": 3,
+    "explained": 10
+   },
+   "pdf_sha256": {
+    "row7": "de4a8b11ee5fd57d8e9f7d611248d9eac45c4325b9c754d8e06d28275e4dd52f"
+   },
+   "tool": "scripts/citations.py"
+  }
+ }
+}

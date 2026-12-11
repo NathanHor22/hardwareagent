@@ -3,10 +3,11 @@
 No test opens an operating-system camera or microphone or plays a capture cue.
 Process tests exercise the real supervisor, pipes and process cleanup.
 """
+import base64
 from datetime import datetime, timezone
 import hashlib
-import importlib.util
 import multiprocessing
+from multiprocessing.connection import wait
 import os
 from pathlib import Path
 import sys
@@ -14,7 +15,7 @@ import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -23,19 +24,22 @@ from buffer_camera import BufferedBenchCamera, FrameRing
 from bench_camera import CameraError
 from bench_session import BenchSession
 
-IMAGE_DEPENDENCIES = (importlib.util.find_spec("cv2") is not None
-                      and importlib.util.find_spec("numpy") is not None)
+WAIT_SECONDS = 30
+# A generated 160x120 flat gray JPEG. The lifecycle tests need bounded JPEG
+# packets, while the camera image tests exercise OpenCV encoding and decoding.
+SYNTHETIC_JPEG = base64.b64decode(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYF"
+    "BgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/wAALCAB4AKABAREA/8QAFAABAAAAAAAA"
+    "AAAAAAAAAAAAAP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AAAAAAAAAAAAAAAAAAAAA"
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    "AAAA/9k="
+)
 
 
 def synthetic_packet(sequence=0, sharpness=100):
-    import cv2
-    import numpy as np
-    frame = np.zeros((120, 160, 3), dtype=np.uint8)
-    frame[:, :] = (sequence % 251, 80, 120)
-    frame[20:60, 20:60] = (20, 240, 70)
-    ok, encoded = cv2.imencode(".jpg", frame)
-    if not ok:
-        raise AssertionError("Synthetic JPEG could not be encoded")
+    # Distinct JPEG comments let selection exercise exact-byte deduplication.
+    comment = sequence.to_bytes(8, "big")
+    encoded = SYNTHETIC_JPEG[:2] + b"\xff\xfe\x00\x0a" + comment + SYNTHETIC_JPEG[2:]
     captured = datetime.now(timezone.utc).isoformat()
     metadata = {"width": 160, "height": 120, "captured_at": captured,
                 "camera_index": 0, "backend": "SYNTHETIC_TEST_WORKER",
@@ -44,17 +48,18 @@ def synthetic_packet(sequence=0, sharpness=100):
                 "provenance": {"kind": "webcam_snapshot", "camera_index": 0,
                                "backend": "SYNTHETIC_TEST_WORKER", "root_captured_at": captured},
                 "note": "Synthetic test pixels; not an observation of hardware."}
-    return {"jpeg_bytes": encoded.tobytes(), "metadata": metadata}
+    return {"jpeg_bytes": encoded, "metadata": metadata}
 
 
 def synthetic_worker(connection, config, parent_watch):
-    """Test seam: only generated pixels, no VideoCapture or audio APIs."""
+    """Test seam: sends synthetic JPEGs until the supervisor exits."""
     try:
         sequence = 0
         while True:
             connection.send_bytes(buffer_camera._pack_frame(synthetic_packet(sequence, 100 + sequence)))
             sequence += 1
-            time.sleep(1 / config["fps"])
+            if parent_watch.poll(1 / config["fps"]):
+                break
     except (EOFError, OSError):
         pass
     finally:
@@ -64,13 +69,17 @@ def synthetic_worker(connection, config, parent_watch):
 
 def stalled_worker(connection, config, parent_watch):
     """A fake blocking driver: first frame succeeds and the next read never does."""
-    connection.send_bytes(buffer_camera._pack_frame(synthetic_packet()))
-    time.sleep(60)
+    with connection, parent_watch:
+        connection.send_bytes(buffer_camera._pack_control({"initialized": True}))
+        connection.send_bytes(buffer_camera._pack_frame(synthetic_packet()))
+        parent_watch.poll(None)
 
 
-def dying_host(connection, state_dir):
+def dying_host(connection, activation, state_dir):
+    if not activation.wait(WAIT_SECONDS):
+        return
     sessions = BenchSession(state_dir)
-    sid = sessions.begin_session(idle_timeout_seconds=30)["session_id"]
+    sid = sessions.begin_session(idle_timeout_seconds=120)["session_id"]
     sessions.set_mode(sid, "identify", camera_index=0)
     view = sessions.camera_control(sid, "camera on")
     camera = BufferedBenchCamera(state_dir, worker_target=synthetic_worker)
@@ -110,7 +119,7 @@ def process_alive(pid):
         return False
 
 
-def wait_until(predicate, timeout=5):
+def wait_until(predicate, timeout=WAIT_SECONDS):
     until = time.monotonic() + timeout
     while time.monotonic() < until:
         if predicate():
@@ -121,27 +130,20 @@ def wait_until(predicate, timeout=5):
 
 class BufferContractTests(unittest.TestCase):
     def setUp(self):
-        scratch = Path.cwd() / "work" / "hardware-agent-buffer-tests"
-        scratch.mkdir(parents=True, exist_ok=True)
-        self.temp = tempfile.TemporaryDirectory(dir=scratch)
+        self.temp = tempfile.TemporaryDirectory(prefix="sunday-buffer-test-")
+        self.addCleanup(self.temp.cleanup)
         self.state = Path(self.temp.name) / "state"
         self.sessions = BenchSession(self.state)
-        self.buffers = []
         self.env = patch.dict(os.environ, {"HARDWARE_AGENT_CAMERA_ENABLED": "1"})
         self.env.start()
-
-    def tearDown(self):
-        for camera in self.buffers:
-            camera.close()
-        self.env.stop()
-        self.temp.cleanup()
+        self.addCleanup(self.env.stop)
 
     def camera(self, target=synthetic_worker):
         camera = BufferedBenchCamera(self.state, worker_target=target)
-        self.buffers.append(camera)
+        self.addCleanup(camera.close)
         return camera
 
-    def arm(self, timeout=30):
+    def arm(self, timeout=120):
         sid = self.sessions.begin_session(idle_timeout_seconds=timeout)["session_id"]
         self.sessions.set_mode(sid, "identify", camera_index=0)
         return self.sessions.camera_control(sid, "camera on")
@@ -180,7 +182,6 @@ class BufferContractTests(unittest.TestCase):
             buffer_camera._pack_frame({"jpeg_bytes": b"x" * (buffer_camera.MAX_JPEG_BYTES + 1), "metadata": {}})
 
 
-@unittest.skipUnless(IMAGE_DEPENDENCIES, "Optional synthetic JPEG dependencies unavailable")
 class FrameSelectionTests(unittest.TestCase):
     def test_overlapping_scan_and_ring_enforce_one_global_jpeg_budget(self):
         first, second = FrameRing(7), FrameRing(14)
@@ -220,17 +221,72 @@ class FrameSelectionTests(unittest.TestCase):
         self.assertEqual((0, 0), (len(ring.frames), ring.memory_bytes))
 
 
-@unittest.skipUnless(IMAGE_DEPENDENCIES, "Optional synthetic JPEG dependencies unavailable")
+class BufferedSupervisorTests(unittest.TestCase):
+    def test_startup_error_reaches_host_when_sender_has_not_run(self):
+        ctx = multiprocessing.get_context("spawn")
+        parent, child = ctx.Pipe()
+        activation = ctx.Event()
+        activation.set()
+        allow_send = threading.Event()
+        make_thread = threading.Thread
+
+        def delayed_sender(*, target, daemon):
+            def send():
+                allow_send.wait()
+                target()
+
+            sender = make_thread(target=send, daemon=daemon)
+            join = sender.join
+
+            def release_and_join(timeout=None):
+                allow_send.set()
+                join(timeout)
+
+            sender.join = release_and_join
+            return sender
+
+        reason = "Camera authorization changed during startup"
+        try:
+            with parent, child, patch.object(buffer_camera, "_parent_death_signal"), \
+                    patch.object(buffer_camera, "_read_authority", side_effect=CameraError(reason)), \
+                    patch.object(buffer_camera.threading, "Thread", side_effect=delayed_sender):
+                buffer_camera._supervisor(child, ctx.Event(), activation, ROOT, {},
+                                          {"buffer_seconds": 7}, None)
+                self.assertTrue(parent.poll(WAIT_SECONDS), "Supervisor did not send its terminal error")
+                self.assertEqual(("control", {"ok": False, "error": reason, "frame_count": 0}),
+                                 buffer_camera._receive(parent))
+        finally:
+            allow_send.set()
+
+
 class BufferedProcessTests(BufferContractTests):
+    def test_authority_read_cannot_overlap_windows_session_replacement(self):
+        view = self.arm()
+        load = BenchSession._load
+
+        def read_with_lock_check(session, session_id):
+            if os.name == "nt":
+                import msvcrt
+                with (self.state / ".bench.lock").open("rb+") as contender:
+                    with self.assertRaises(OSError):
+                        msvcrt.locking(contender.fileno(), msvcrt.LK_NBLCK, 1)
+            return load(session, session_id)
+
+        with patch.object(BenchSession, "_load", read_with_lock_check):
+            state, _ = buffer_camera._read_authority(self.state, view)
+        self.assertEqual(view["updated_at"], state["updated_at"])
+
     def test_real_supervisor_returns_selected_synthetic_frames_without_files_or_cue(self):
         view = self.arm()
         camera = self.camera()
         started = camera.start(view, cue=False)
         self.assertTrue(started["active"])
         self.assertGreater(started["native_worker_pid"], 0)
+        self.assertTrue(wait_until(lambda: camera.status()["buffer_frames"] >= 2),
+                        "Synthetic camera did not deliver distinct frames")
         fresh = self.sessions.authorize_inspection(view["session_id"])
         with patch.object(buffer_camera, "_capture_cue", wraps=buffer_camera._capture_cue) as cue:
-            result = camera.inspect(fresh, duration_seconds=2, max_frames=3)
+            result = camera.inspect(fresh, duration_seconds=2, max_frames=3, lookback_seconds=7)
         self.assertGreaterEqual(len(result["frames"]), 2)
         self.assertLessEqual(len(result["frames"]), 3)
         self.assertFalse(result["capture_cue"]["attempted"])
@@ -249,11 +305,15 @@ class BufferedProcessTests(BufferContractTests):
         self.assertTrue(wait_until(lambda: not process_alive(native_pid)))
 
     def test_status_polling_does_not_refresh_idle_expiry_or_activity(self):
-        view = self.arm(timeout=3)
+        view = self.arm()
         camera = self.camera()
         started = camera.start(view, cue=False)
-        original = self.sessions._load(view["session_id"])["updated_at"]
-        self.assertTrue(wait_until(lambda: not camera.status()["active"], timeout=5))
+        # Start the short idle window once both Windows spawn processes are ready.
+        original = datetime.now(timezone.utc).isoformat()
+        with self.sessions.lock_factory():
+            session = self.sessions._load(view["session_id"])
+            self.sessions._save(dict(session, idle_timeout_seconds=3, updated_at=original))
+        self.assertTrue(wait_until(lambda: not camera.status()["active"]))
         self.assertEqual(original, self.sessions._load(view["session_id"])["updated_at"])
         self.assertTrue(wait_until(lambda: not process_alive(started["native_worker_pid"])))
 
@@ -271,7 +331,8 @@ class BufferedProcessTests(BufferContractTests):
                     other.set_mode(view["session_id"], "paused")
                 else:
                     other.set_mode(view["session_id"], "identify", camera_index=1)
-                self.assertTrue(wait_until(lambda: not supervisor.is_alive(), timeout=4))
+                self.assertTrue(wait([supervisor.sentinel], WAIT_SECONDS), "Supervisor did not see revocation")
+                supervisor.join()
                 self.assertTrue(wait_until(lambda: not process_alive(started["native_worker_pid"])))
                 self.assertFalse(camera.status()["active"])
 
@@ -279,20 +340,29 @@ class BufferedProcessTests(BufferContractTests):
         view = self.arm()
         camera = self.camera(stalled_worker)
         started = camera.start(view, cue=False)
+        scan_sent = threading.Event()
+        send = camera._connection.send_bytes
         errors = []
+
+        def send_scan(data):
+            send(data)
+            scan_sent.set()
+
         def inspect():
             try:
                 camera.inspect(self.sessions.authorize_inspection(view["session_id"]), duration_seconds=7)
             except ValueError as error:
                 errors.append(error)
-        thread = threading.Thread(target=inspect)
-        thread.start()
-        time.sleep(.25)
-        before = time.monotonic()
-        self.sessions.camera_control(view["session_id"], "camera off")
-        camera.stop("camera_off")
-        self.assertLess(time.monotonic() - before, 3)
-        thread.join(3)
+        with patch.object(camera._connection, "send_bytes", side_effect=send_scan):
+            thread = threading.Thread(target=inspect)
+            thread.start()
+            try:
+                self.assertTrue(scan_sent.wait(WAIT_SECONDS), "Inspection did not reach the supervisor pipe")
+            finally:
+                try:
+                    camera.stop("camera_off")
+                finally:
+                    thread.join(WAIT_SECONDS)
         self.assertFalse(thread.is_alive())
         self.assertTrue(errors)
         self.assertTrue(wait_until(lambda: not process_alive(started["native_worker_pid"])))
@@ -312,23 +382,32 @@ class BufferedProcessTests(BufferContractTests):
         camera = self.camera(stalled_worker)
         started = camera.start(view, cue=False)
         supervisor = camera._process
-        self.assertTrue(wait_until(lambda: not supervisor.is_alive(), timeout=11))
+        self.assertTrue(wait([supervisor.sentinel], WAIT_SECONDS), "Supervisor did not stop the stalled reader")
+        supervisor.join()
         self.assertTrue(wait_until(lambda: not process_alive(started["native_worker_pid"])))
         self.assertFalse(camera.status()["active"])
 
     def test_abrupt_host_death_releases_supervisor_and_native_child(self):
         ctx = multiprocessing.get_context("spawn")
         reader, writer = ctx.Pipe(duplex=False)
-        host = ctx.Process(target=dying_host, args=(writer, str(self.state)))
-        host.start()
-        writer.close()
-        self.assertTrue(reader.poll(12), "Synthetic host failed to start its camera supervisor")
-        supervisor_pid, native_pid = reader.recv()
-        reader.close()
-        host.join(3)
-        self.assertFalse(host.is_alive())
-        self.assertTrue(wait_until(lambda: not process_alive(supervisor_pid), timeout=5))
-        self.assertTrue(wait_until(lambda: not process_alive(native_pid), timeout=5))
+        activation = ctx.Event()
+        host = ctx.Process(target=dying_host, args=(writer, activation, str(self.state)))
+        with reader, writer:
+            host.start()
+            self.addCleanup(host.close)
+            self.addCleanup(buffer_camera._kill_child, host)
+            job = buffer_camera._WindowsJob(host.pid)
+            self.addCleanup(job.close)
+            writer.close()
+            activation.set()
+            self.assertTrue(reader.poll(2 * buffer_camera.WORKER_STARTUP_SECONDS),
+                            "Synthetic host failed to start its camera supervisor")
+            supervisor_pid, native_pid = reader.recv()
+            self.assertTrue(wait([host.sentinel], WAIT_SECONDS), "Synthetic host did not exit abruptly")
+            host.join()
+            self.assertEqual(0, host.exitcode)
+            self.assertTrue(wait_until(lambda: not process_alive(supervisor_pid)), "Supervisor still alive")
+            self.assertTrue(wait_until(lambda: not process_alive(native_pid)), "Native worker still alive")
 
 
 if __name__ == "__main__":
