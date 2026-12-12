@@ -37,7 +37,9 @@
     0
    ],
    "color": "#e9e4d8",
-   "end_state": "removed"
+   "end_state": "removed",
+   "what": "A breadboard: a plastic board full of holes that grips wires and pins without solder, for trying a circuit.",
+   "recognise": "A pale plastic block covered in small holes, with a gap down the middle (drawn here 82 mm × 54 mm)."
   },
   {
    "id": "esp32",
@@ -85,7 +87,9 @@
       -10
      ]
     }
-   ]
+   ],
+   "what": "The controller: a small computer board that drives the screen.",
+   "recognise": "A long green circuit board (drawn here 63 mm × 26 mm) with a row of pins down each long side and a USB socket at one end."
   },
   {
    "id": "oled",
@@ -133,7 +137,9 @@
       11
      ]
     }
-   ]
+   ],
+   "what": "The screen: a 0.96-inch display that shows the text.",
+   "recognise": "A small square board (drawn here 27 mm × 27 mm) with a dark glass screen and four labelled pins along one edge."
   },
   {
    "id": "lens",
@@ -150,7 +156,9 @@
     30,
     -48
    ],
-   "color": "#9cc9ff"
+   "color": "#9cc9ff",
+   "what": "A small magnifying lens that makes the tiny screen look bigger and farther away so your eye can focus on it.",
+   "recognise": "A small clear round lens (drawn here 13 mm across) that bulges in the middle."
   },
   {
    "id": "combiner",
@@ -172,7 +180,9 @@
     0,
     45
    ],
-   "color": "#b9d4ec"
+   "color": "#b9d4ec",
+   "what": "The see-through reflector: a thin clear plate that reflects the screen into your eye while you still see through it.",
+   "recognise": "A thin clear square plate (drawn here 30 mm × 30 mm)."
   },
   {
    "id": "eye",
@@ -211,7 +221,9 @@
     0,
     90
    ],
-   "color": "#30363d"
+   "color": "#30363d",
+   "what": "A USB data cable that connects the board to your computer and, later, to the power bank.",
+   "recognise": "A cable with a plug that fits the board's USB socket at one end. It must carry data, not only charge."
   },
   {
    "id": "glasses",
@@ -228,7 +240,9 @@
     20,
     0
    ],
-   "color": "#2b2b2b"
+   "color": "#2b2b2b",
+   "what": "The glasses the display is mounted on. Your own glasses or a pair of safety glasses both work.",
+   "recognise": "Any pair of glasses with a straight right arm."
   },
   {
    "id": "lens-l",
@@ -313,7 +327,9 @@
     26,
     -8
    ],
-   "color": "#e5534b"
+   "color": "#e5534b",
+   "what": "A small bracket that holds the screen and lens at the right distance on the glasses arm.",
+   "recognise": "A short flat strip (drawn here 34 mm × 10 mm and 3 mm thick), either 3D-printed or bent from a metal strip."
   },
   {
    "id": "oled-m",
@@ -414,7 +430,9 @@
     150
    ],
    "color": "#3b4a6b",
-   "text": "USB"
+   "text": "USB",
+   "what": "A USB power bank: a pocket battery that powers the board when it is away from the computer.",
+   "recognise": "A flat battery pack with a USB socket, like the one you use to charge a phone."
   },
   {
    "id": "esp32-p",
@@ -449,7 +467,9 @@
     22,
     30
    ],
-   "color": "#e6edf3"
+   "color": "#e6edf3",
+   "what": "Cable ties: plastic straps that hold the bracket on the glasses arm.",
+   "recognise": "Thin plastic straps with a toothed side and a small locking head at one end."
   }
  ],
  "steps": [
@@ -471,7 +491,7 @@
    ],
    "do": [
     "Unplug the USB cable first.",
-    "Press the ESP32-S3 board into the breadboard so it straddles the middle gap.",
+    "Press the ESP32-S3 board into the breadboard (the plastic board full of holes) so it straddles the middle gap.",
     "Push evenly on both ends until all pins are in."
    ],
    "checks": [
@@ -480,7 +500,16 @@
      "expect": "USB unplugged while wiring"
     }
    ],
-   "why_topic": "common_ground"
+   "why_topic": "common_ground",
+   "action": [
+    "unpower"
+   ],
+   "callouts": [
+    {
+     "at": "esp32",
+     "text": "One row of pins each side of the gap"
+    }
+   ]
   },
   {
    "title": "Connect the screen with 4 wires",
@@ -502,19 +531,19 @@
    ],
    "do": [
     {
-     "text": "Screen **VCC** → board **3V3**",
+     "text": "Screen **VCC** (power in) → board **3V3** (3.3 V out)",
      "color": "#d1242f"
     },
     {
-     "text": "Screen **GND** → board **GND**",
+     "text": "Screen **GND** (ground) → board **GND**",
      "color": "#1f2328"
     },
     {
-     "text": "Screen **SDA** → board pin **8**",
+     "text": "Screen **SDA** (data) → board pin **8**",
      "color": "#1f6feb"
     },
     {
-     "text": "Screen **SCL** → board pin **9**",
+     "text": "Screen **SCL** (clock) → board pin **9**",
      "color": "#bf8700"
     },
     "Read the labels on your screen: the pin order differs between makers."
@@ -637,6 +666,10 @@
      ],
      "text": "9",
      "color": "yellow"
+    },
+    {
+     "at": "oled",
+     "text": "Read the pin labels"
     }
    ],
    "checks": [
@@ -650,7 +683,10 @@
      "ask": true
     }
    ],
-   "why_topic": "pull_up_resistor"
+   "why_topic": "pull_up_resistor",
+   "action": [
+    "wire"
+   ]
   },
   {
    "title": "Load the test program",
@@ -680,7 +716,16 @@
      "icon": "usb",
      "expect": "USB data cable (not charge-only)"
     }
-   ]
+   ],
+   "action": [
+    "power",
+    "flash",
+    "test"
+   ],
+   "teach": [
+    "firmware"
+   ],
+   "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for ESP32 boards in its Boards Manager (search for esp32). Plug the board in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is a data cable, not a charge-only one."
   },
   {
    "title": "Find the focus with the lens",
@@ -939,6 +984,10 @@
      "expect": "Never wear it while driving or walking",
      "bad": true
     }
+   ],
+   "action": [
+    "wire",
+    "power"
    ]
   },
   {
@@ -992,7 +1041,10 @@
     }
    ],
    "why_topic": "cantilever",
-   "more": "The bracket is a cantilever: held at the glasses arm, loaded by the screen and lens at the end.\nLoad: 8–15 g of parts, times 3 for bumps = 0.08–0.45 N (ESTIMATED).\nArm 30 mm, section 10 × 3 mm, printed PLA Pro across layers: E = 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6, Z direction).\nσ = M·c/I gives a safety factor of 40.6–228 and a tip deflection of 0.012–0.068 mm: the bracket is nowhere near its limit. Label ESTIMATED until the parts are weighed."
+   "more": "The bracket is a cantilever: held at the glasses arm, loaded by the screen and lens at the end.\nLoad: 8–15 g of parts, times 3 for bumps = 0.08–0.45 N (ESTIMATED).\nArm 30 mm, section 10 × 3 mm, printed PLA Pro across layers: E = 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6, Z direction).\nσ = M·c/I gives a safety factor of 40.6–228 and a tip deflection of 0.012–0.068 mm: the bracket is nowhere near its limit. Label ESTIMATED until the parts are weighed.",
+   "action": [
+    "test"
+   ]
   },
   {
    "title": "Check: how long will it run?",
@@ -1022,7 +1074,10 @@
     }
    ],
    "why_topic": "battery_runtime",
-   "more": "Runtime = usable energy ÷ average power.\nPower bank 15–18.5 Wh (a typical 5000 mAh bank, ESTIMATED), 80–90 % usable after conversion losses.\nESP32-S3 + OLED showing text: 0.35–0.6 W (ESTIMATED; Wi-Fi or Bluetooth on raises it).\nRuntime 20–47.6 h. The 0.8 m of jumper wire loses 0.011–0.032 V at 50–150 mA: negligible."
+   "more": "Runtime = usable energy ÷ average power.\nPower bank 15–18.5 Wh (a typical 5000 mAh bank, ESTIMATED), 80–90 % usable after conversion losses.\nESP32-S3 + OLED showing text: 0.35–0.6 W (ESTIMATED; Wi-Fi or Bluetooth on raises it).\nRuntime 20–47.6 h. The 0.8 m of jumper wire loses 0.011–0.032 V at 50–150 mA: negligible.",
+   "action": [
+    "test"
+   ]
   }
  ],
  "lint_waivers": [
@@ -1038,5 +1093,17 @@
    "target": "part usb",
    "reason": "Step 7 plugs the board into the power bank, so the cable stays in use, but the diagram removes it at step 6 and never redraws it. Redrawing it changes the scene; left for the guide author."
   }
- ]
+ ],
+ "glossary": {
+  "breadboard": "A plastic board full of holes that grips wires and pins without solder.",
+  "VCC": "The screen's power input pin.",
+  "3V3": "The board's 3.3 V power output pin.",
+  "GND": "Ground: the 0 V return pin.",
+  "SDA": "The data wire of the screen's two-wire connection (I2C).",
+  "SCL": "The clock wire of the screen's two-wire connection (I2C).",
+  "OLED": "The type of small screen used here: each dot makes its own light.",
+  "combiner": "The see-through reflector that mixes the screen's image with your view.",
+  "temple": "The arm of your glasses that runs from the hinge back to your ear."
+ },
+ "beginner_ready": true
 }

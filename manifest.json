@@ -429,13 +429,13 @@
     },
     {
       "path": "examples/guides/mini-fpv-3in.json",
-      "sha256": "88cc4bd3584560a5ff12c1d0acba322de76ef750aee11c1432a09fdd62d4ea38",
-      "bytes": 37588
+      "sha256": "9dabd373dfbc9e5827b85831da72d7d7c3f3bab2fbf21b6b8ddb8e70d228fb1e",
+      "bytes": 47293
     },
     {
       "path": "examples/guides/smart-glasses-hud.json",
-      "sha256": "207f8c6fc02bedb28c4733854343159efabcd2ad6fa6cc6aba0cda2549145b22",
-      "bytes": 14733
+      "sha256": "bd8c04d36134115c366713e615d765dffe7dc9c3efd89258f58e9488dbbd8575",
+      "bytes": 18396
     },
     {
       "path": "examples/guides/smart-glasses-xiao-screwless.checks.json",
@@ -444,8 +444,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao-screwless.json",
-      "sha256": "7e7a9eb1505090c341682dd8cc1099c0632578310e5f68107d3bbc3207321972",
-      "bytes": 85553
+      "sha256": "7c2dac44e7aa18886a7f5a2d018ab45b1f7c705079150d5f3deda5fa885e54be",
+      "bytes": 104180
     },
     {
       "path": "examples/guides/smart-glasses-xiao.checks.json",
@@ -454,8 +454,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao.json",
-      "sha256": "83c055052ef580ce6c1434684bbba90588bc47b090ac58144c76e2fc74f1486f",
-      "bytes": 139296
+      "sha256": "de70918b7d92d88b980080f54bb272eacc24956623efd62620facb2e1b7a1880",
+      "bytes": 168041
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -529,8 +529,8 @@
     },
     {
       "path": "references/build-guide-spec.md",
-      "sha256": "4bcd56c1dfcaeb9e1d7c12e89600a3daa953548827b85f614d8e1e480c107bf1",
-      "bytes": 21489
+      "sha256": "34e35235c563229ab1d19b815f1ca4eb6d40ad0df744b161e53c0d2ef1f17938",
+      "bytes": 21850
     },
     {
       "path": "references/catalogue-index.md",
@@ -699,8 +699,8 @@
     },
     {
       "path": "scripts/guide_lint.py",
-      "sha256": "d0ec3d39aadb0c88cd17d24c394fd5590960cfa97e2eb2ea9cfaec17bfc1933d",
-      "bytes": 30682
+      "sha256": "b78eef4d2bef093275cb345b39c282a91b1a4aabb0921e5019bd888673673e4f",
+      "bytes": 31737
     },
     {
       "path": "scripts/guide_viewer.js",
@@ -919,8 +919,8 @@
     },
     {
       "path": "tests/test_guide_lint.py",
-      "sha256": "6619fff57fa7a5e5e2dc42be2555ef79499c024cd50ce9b3f5099520ffb3bb36",
-      "bytes": 14491
+      "sha256": "5256100bc31dcca6143e167a8f20fdbe75a41a4045caad3d9c439d60eb94bb32",
+      "bytes": 16292
     },
     {
       "path": "tests/test_joinery.py",

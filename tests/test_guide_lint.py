@@ -289,6 +289,35 @@ class Modes(unittest.TestCase):
             self.assertEqual(3, len(table))                     # header, rule, one row: clean guides are omitted
             self.assertIn("| `warn.json` | 0 | 1 | 0 | R303", table[2])
 
+    def test_beginner_ready_makes_beginner_rules_block(self):
+        doc = good()
+        doc["steps"][1]["do"] = ["Set the board in the case. Press the lid on."]
+        del doc["parts"][1]["recognise"]
+        self.assertTrue(has(doc, "R303", "WARN") and has(doc, "P106", "WARN"))
+        doc["beginner_ready"] = True
+        self.assertTrue(has(doc, "R303", "ERROR") and has(doc, "P106", "ERROR"))
+        self.assertNotIn("WARN", [lvl for r, lvl in rules(doc) if r in guide_lint.BEGINNER_RULES])
+        doc["lint_waivers"] = [{"rule": "R303", "target": "step 2", "reason": "Two-word lid step kept on one line."}]
+        self.assertTrue(has(doc, "R303", "WAIVED"))             # a waiver with a reason still wins
+        doc["beginner_ready"] = False
+        self.assertTrue(has(doc, "P106", "WARN"))
+        doc["beginner_ready"] = "yes"
+        self.assertTrue(has(doc, "X401", "ERROR"))
+        with tempfile.TemporaryDirectory() as tmp:
+            ready = copy.deepcopy(good())
+            ready["beginner_ready"] = True
+            ready["steps"][1]["do"] = ["Set the board in the case. Press the lid on."]
+            path = Path(tmp, "ready.json")
+            path.write_text(json.dumps(ready), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(1, guide_lint.main([str(path)]))
+
+    def test_rewritten_example_guides_are_beginner_ready(self):
+        for name in ("smart-glasses-xiao", "smart-glasses-xiao-screwless", "mini-fpv-3in", "smart-glasses-hud"):
+            doc = json.loads((ROOT / "examples" / "guides" / f"{name}.json").read_text(encoding="utf-8"))
+            self.assertIs(True, doc.get("beginner_ready"), name)
+            self.assertEqual([], [f for f in guide_lint.lint(doc) if f["level"] in ("ERROR", "WARN")], name)
+
     def test_example_guides_have_no_errors(self):
         for path in sorted((ROOT / "examples" / "guides").glob("*.json")):
             doc = json.loads(path.read_text(encoding="utf-8"))

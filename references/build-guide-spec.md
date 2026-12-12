@@ -129,7 +129,7 @@ Optional cantilever `anchors` use the beam occurrence ID and resolved world poin
 
 ## Beginner checks
 
-`python scripts/guide_lint.py [--strict] [--json] [--markdown] guide.json` checks a guide for a reader who has never soldered and owns no calipers or multimeter unless the guide asks them to get one. Structural rules (parts, counts, tools, references) are ERROR and fail CI. Readability, jargon, orientation cues and skill teaching are WARN for now. Each finding gives the rule, step or part, the offending text and a plain fix.
+`python scripts/guide_lint.py [--strict] [--json] [--markdown] guide.json` checks a guide for a reader who has never soldered and owns no calipers or multimeter unless the guide asks them to get one. Structural rules (parts, counts, tools, references) are ERROR and fail CI. Part hints, readability, jargon, orientation cues and skill teaching are WARN while a guide is being rewritten, and ERROR once the guide sets `beginner_ready: true`. Each finding gives the rule, step or part, the offending text and a plain fix.
 
 | Field | Where | Use |
 |---|---|---|
@@ -143,9 +143,10 @@ Optional cantilever `anchors` use the beam occurrence ID and resolved world poin
 | `uses` | step | BOM lines with no part that this step consumes, as ids or `{"id","qty"}`. Discrete lines must add up to the BOM quantity. |
 | `teach`, `lessons` | step | Skills this step teaches in its `more` (`soldering`, `printing`, `firmware`, `calipers`, `multimeter`), or `[{"skill","ref":"L012"}]` lesson links. A skill counts as taught from that step on. |
 | `orientation_sensitive` | part | Overrides the default (boards, headers, splitters, CW/CCW props, printed left/right parts). A step that adds one needs `wrong`, `flip`, or an `arrows`/`callouts` cue on it. |
+| `beginner_ready` | guide | `true` once the guide has been rewritten for a first-time builder. Its P104–P107 and R301–R308 findings then block (ERROR) instead of warning, so the guide cannot slip back. Waived findings stay WAIVED. |
 | `lint_waivers` | guide | `[{"rule","target","reason"}]`. Matching findings become WAIVED: reported with the reason, never blocking. `target` is `*`, a `where` string such as `bom jumpers`, or a list. |
 
-Rules: P101 plain name, P102 quantity, P103 maker and part number or `supply`, P104 picture, P105 `what`, P106 `recognise`, P107 `tell_apart`, P108 BOM and parts counts, P109 every part and BOM line used, P110 known references, P111 `uses` totals, T201 tools list, T202 every needed tool declared up front, T205 tool labels, R301 sentence length, R302 reading grade, R303 one action per line, R304 jargon, R305 orientation cue, R306 skill taught, R307 units, R308 abbreviations in titles, X401 unknown `why_topic`, `teach` or glossary shape. A spec without steps is a concept and only gets label warnings. Other JSON files, such as physics replays, are skipped.
+Rules: P101 plain name, P102 quantity, P103 maker and part number or `supply`, P104 picture, P105 `what`, P106 `recognise`, P107 `tell_apart`, P108 BOM and parts counts, P109 every part and BOM line used, P110 known references, P111 `uses` totals, T201 tools list, T202 every needed tool declared up front, T205 tool labels, R301 sentence length, R302 reading grade, R303 one action per line, R304 jargon, R305 orientation cue, R306 skill taught, R307 units, R308 abbreviations in titles, X401 unknown `why_topic`, `teach`, glossary shape or a non-boolean `beginner_ready`. A spec without steps is a concept and only gets label warnings. Other JSON files, such as physics replays, are skipped.
 
 ## Build simulation
 
