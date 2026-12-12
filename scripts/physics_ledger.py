@@ -297,10 +297,17 @@ class PhysicsLedger:
         slug = self._store(project, entry)
         return {"id": cid, "project": slug, "pass": entry["pass"], "failed": entry["failed"], "label": entry["label"]}
 
+    def current(self, project):
+        """Entries still in force. The ledger keeps history, but a newer run of the same
+        named (check, part) supersedes the older row, e.g. a replay after calibration."""
+        entries = self.load(project)["entries"]
+        last = {(e["check"], e["part"]): i for i, e in enumerate(entries) if e.get("part")}
+        return [e for i, e in enumerate(entries) if not e.get("part") or last[(e["check"], e["part"])] == i]
+
     def guide_records(self, project):
         """Export calculator results and evidence without exporting private bench records."""
         records = []
-        for entry in self.load(project)["entries"]:
+        for entry in self.current(project):
             if "calculation" not in entry:
                 continue
             check = entry["check"]
@@ -326,7 +333,7 @@ class PhysicsLedger:
                 "note": "Waivers are shown on the guide and in coverage; they are not a pass."}
 
     def coverage(self, project, required):
-        entries = self.load(project)["entries"]
+        entries = self.current(project)
         done = {}
         for e in entries:
             done.setdefault(e["check"], []).append(e)

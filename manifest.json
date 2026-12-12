@@ -359,8 +359,8 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "919bb05f523476398079967d2c9c0129a853066584e06deb953c6a586263a6bc",
-      "bytes": 33854
+      "sha256": "efeb737dc2db815cd71e36804d53a09e603903e311ae96a9b0eca3c25c67971a",
+      "bytes": 34665
     },
     {
       "path": "docs/design/capability-sheet.md",
@@ -434,8 +434,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao-screwless.json",
-      "sha256": "b21cc15b08d5cbd977bf7e7ff00048b4e0af63416fc5ee707b043f565ac70a22",
-      "bytes": 82170
+      "sha256": "2f65b9332308ac038b945eb4f9cded31bbb599084d8e414083b0d6afaf3f3a7e",
+      "bytes": 82450
     },
     {
       "path": "examples/guides/smart-glasses-xiao.checks.json",
@@ -444,8 +444,8 @@
     },
     {
       "path": "examples/guides/smart-glasses-xiao.json",
-      "sha256": "8da7ead35c275c0925a3b2968ebe4957a498b9313665450a98b1f7a4c7fad9f8",
-      "bytes": 135859
+      "sha256": "680aa01e0c3784e74c0d9954f337e43126e2db710f62e1c28ff3a140365513d3",
+      "bytes": 136261
     },
     {
       "path": "examples/lessons/L001-npn-transistor/figures/01-valve-metaphor.svg",
@@ -669,23 +669,23 @@
     },
     {
       "path": "scripts/fits.py",
-      "sha256": "cf6214e7e90601f88e30794ea5d2a36b64400bf4d56a31431edbc1264e35864e",
-      "bytes": 30970
+      "sha256": "66cf7cc639562984fda237b609a0b94aeab587ff51949c6c7b0f3f0732c809a9",
+      "bytes": 31078
     },
     {
       "path": "scripts/geometry.py",
-      "sha256": "4621a00caed0f7271c6009ce1a263c4e426097ed1afc54413f2fc9f6a89c7d75",
-      "bytes": 61500
+      "sha256": "c0708c70ad14a0a63f9c701f4878b8cef9d7b76dc3ed69bd29f4402dd2602245",
+      "bytes": 69040
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "124dc816b8050c119f6458e2d0c1f4b93a3936a92a41874a862524bed601849d",
-      "bytes": 126601
+      "sha256": "c470968f598986e6ad956dc2c82fd71d96c24963db26667a7d0062f43318b539",
+      "bytes": 127180
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "c3962d33d37761e7dda3aa722b63739225ddb7a478f1e692779c6cc5d658f91b",
-      "bytes": 162759
+      "sha256": "a81959df49eaa7117b71ff72878b1be9cc428ba100d747043747bb557e6a379d",
+      "bytes": 169101
     },
     {
       "path": "scripts/mates.py",
@@ -704,18 +704,18 @@
     },
     {
       "path": "scripts/optics.py",
-      "sha256": "2f250b8c3d302d578a029b0905244c22d59fa717977f06bcc055c48afe135eaa",
-      "bytes": 33720
+      "sha256": "6449056e2ae91b8a73df1c9a9c12141007c44b4219e5535f1eb27e7109117be4",
+      "bytes": 35333
     },
     {
       "path": "scripts/parts3d.py",
-      "sha256": "847a452ff7e4a8226184b2c8f7430c0a3af8cc0d590dfb20be1e152e4489a3b1",
-      "bytes": 193493
+      "sha256": "0ef0d338e29adea7c1467465439afba6956ea53d69781c348bbfcc366556ec25",
+      "bytes": 197868
     },
     {
       "path": "scripts/physics_ledger.py",
-      "sha256": "361ec7d4ebaed1ac8172c8d26b932123b5564ad4cade29a97a9a7b6fb194a6b2",
-      "bytes": 20893
+      "sha256": "7b12659f03a259d6ccdb80774942b0b213ed2bcaa6581d814d162fd38d8efb31",
+      "bytes": 21338
     },
     {
       "path": "scripts/rebuild_index.py",
@@ -729,8 +729,8 @@
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "32a5138f8d4b178c39b285683eb6fb3c8417ee0b3e421de508ea1479d75bb946",
-      "bytes": 46581
+      "sha256": "455bd221611be07d957b9a24c03475325226df6d119174f1206fa8415dc56f1f",
+      "bytes": 48269
     },
     {
       "path": "scripts/stl_check.py",
@@ -804,8 +804,8 @@
     },
     {
       "path": "tests/test_audit_fixes.py",
-      "sha256": "32925fbd246035b33a1628ba3e12e1c19cd9d172c3c75e1c82e379577f0bade6",
-      "bytes": 22421
+      "sha256": "71baf14920b62c5528f27ef9d433be99e2c09f9fcfd43651b77d8b26e703f514",
+      "bytes": 35145
     },
     {
       "path": "tests/test_bench_session.py",

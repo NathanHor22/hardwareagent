@@ -496,6 +496,12 @@ def _tolerance_sweep(q, v, center, config):
     worst = None
     count, failed, unknown = 0, 0, 0
     guesses = {}
+    # Each required ray's largest point displacement from its nominal trace. Any
+    # point of a swept segment lies within the larger end displacement of the
+    # nominal segment, so a printed part that clears the nominal segment by
+    # margin + displacement clears every traced corner of that ray.
+    nominal = list(_display_rays({**v, "nominal_coating": center}, center, pupil_only=True))
+    deviation = [[0.] * len(ray["points_mm"]) for ray in nominal]
     for corner in product(*spans):
         lens, display, shift, tilt = corner[:2], corner[2:4], corner[4:7], corner[7:10]
         coating = _step(center, shift, 1.)
@@ -504,15 +510,31 @@ def _tolerance_sweep(q, v, center, config):
                  "plate_normal": _tilt(_N, tilt), "plate_width": _tilt(_ALONG, tilt),
                  "plate_height": _tilt((0., 1., 0.), tilt)}
         count += 1
-        for ray in _display_rays(trial, coating, pupil_only=True, guesses=guesses):
+        for index, ray in enumerate(_display_rays(trial, coating, pupil_only=True, guesses=guesses)):
+            reference, moved = nominal[index]["points_mm"], deviation[index]
+            if len(ray["points_mm"]) == len(reference):
+                for i, (a, b) in enumerate(zip(ray["points_mm"], reference)):
+                    moved[i] = max(moved[i], math.dist(a, b))
             margins = [margin for surface, margin in ray["margins_mm"].items() if surface != "pupil"]
             failed += ray["verdict"] == "FAIL"
             unknown += ray["verdict"] == "UNKNOWN"
             if margins and (worst is None or min(margins) < worst["margin_mm"]):
                 worst = {"margin_mm": min(margins), "corner": list(corner), "field_mm": ray["field_mm"],
                          "sample": ray["sample"]}
+    if weight == 2:
+        # A skipped mirror corner moves each ray as its mirror ray moves here.
+        def key(ray, flip):
+            x, y = ray["field_mm"]
+            eye = ray["eye_center_mm"]
+            sample = {"top": "bottom", "bottom": "top"}.get(ray["sample"], ray["sample"]) if flip else ray["sample"]
+            return round(x, 9), round(-y if flip else y, 9), round(eye[0], 9), round(-eye[1] if flip else eye[1], 9), \
+                round(eye[2], 9), sample
+        index = {key(ray, False): i for i, ray in enumerate(nominal)}
+        deviation = [[max(a, b) for a, b in zip(moved, deviation[index.get(key(ray, True), i)])]
+                     for i, (ray, moved) in enumerate(zip(nominal, deviation))]
+    rays = [{**ray, "sweep_deviation_mm": moved} for ray, moved in zip(nominal, deviation) if ray["verdict"] == "PASS"]
     return {"corners": count * weight, "traced_corners": count, "clipped_rays": failed * weight,
-            "unresolved_rays": unknown * weight, "worst": worst,
+            "unresolved_rays": unknown * weight, "worst": worst, "rays": rays,
             "verdict": "FAIL" if failed else "UNKNOWN" if unknown else "PASS"}
 
 

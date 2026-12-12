@@ -982,7 +982,7 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
             cap_fits = fits[-3:]
             return [_piece("solid", "pla_grey", faces=solid.faces)], ports, {
                 "fits": cap_fits, "fit_features": [row["feature"] for row in cap_fits], "dims": dims,
-                "orientation": {"print": "Set the flat ear face on the bed."}}
+                "orientation": _print_orientation("Set the flat ear face on the bed, screw-head chamfers up.", (0, 0, -1))}
         if seat >= 2 * r or lip >= diameter / 2 or y - base <= seat / 2:
             raise ValueError("Lens ring needs material around the seat and a positive opening")
         join = max(base, y - r + .8)
@@ -1186,7 +1186,25 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         dim("hole_diameter", hole, "M3 link screw hole diameter")
     return [_piece("solid", mat, faces=solid.faces)], ports, {
         "fits": fits, "fit_features": [entry["feature"] for entry in fits], "dims": dims,
-        "measure_before_printing": pending}
+        "measure_before_printing": pending, "orientation": _print_orientation(*_MOUNT_PRINT[family])}
+
+
+# Print orientation of each v1 mount family: text, print_up and supports where
+# no orientation is support-free.
+_MOUNT_PRINT = {
+    "mount_rail": ("Broad face on the bed, slot and tether hole vertical.", (0, 1, 0)),
+    "oled_holder": ("Foot face on the bed, board plate standing.", (0, 1, 0),
+                    "No orientation is support-free: support the two prong-notch ledges about 30 mm up."),
+    "lens_ring": ("Foot face on the bed, lens axis horizontal.", (0, 1, 0),
+                  "No orientation is support-free: support the lens bore roof and the lower screw ear, "
+                  "and keep scars off the lens seat and lip."),
+    "splitter_holder": ("Foot face on the bed.", (0, 1, 0),
+                        "No orientation is support-free: support the bridge over the plate channel and the jaw "
+                        "cantilevers, and keep scars off the glass-facing lands."),
+    "temple_clamp": ("Stand on one end with the temple slot vertical.", (0, 0, 1),
+                     "No orientation is support-free: support the roof and the boss cantilevers."),
+    "mount_arm": ("Flat on its broad face.", (0, 1, 0)),
+}
 
 
 
@@ -1304,6 +1322,17 @@ def _printed_size(profile, name, size, feature):
             "label": label}
 
 
+def _print_orientation(text, up, supports=None):
+    """Human print note plus print_up, the model-space direction away from the bed."""
+    row = {"print": text, "print_up": [float(v) for v in up]}
+    if supports:
+        row["supports"] = supports
+    return row
+
+
+_DIAGONAL = math.sqrt(.5)
+
+
 class _Joinery:
     def __init__(self, p, profile, measurements):
         self.params = p
@@ -1407,13 +1436,13 @@ class _Joinery:
         return self.fit("tapered keyway height", "cross-key at entry cheek",
                         self.male("key at entry cheek", thick), ports=("keyway",))
 
-    def finish(self, faces, print_on, *, material="pla_red", extra=None):
+    def finish(self, faces, print_on, *, up, supports=None, material="pla_red", extra=None):
         mesh = [[[tuple(round(v, 8) for v in point) for point in loop] for loop in face]
                 for face in _joinery_edges(faces)]
         return [_piece("solid", material, faces=mesh)], self.ports, {
             "fits": self.fits, "fit_features": [row["feature"] for row in self.fits], "dims": self.dims,
             "measure_before_printing": self.pending, "printable": True,
-            "orientation": {"print": print_on}, **(extra or {})}
+            "orientation": _print_orientation(print_on, up, supports), **(extra or {})}
 
 
 def _joinery_rail(j):
@@ -1477,7 +1506,8 @@ def _joinery_rail(j):
         j.dim("rack_tooth_width", tooth)
         j.dim("rack_pocket_width", gap)
         faces = _block_faces(add, cut, [socket])
-    return j.finish([*faces, *body.faces], "Rail length in the bed plane, broad top down. Inspect the dovetail flanks and eye.")
+    return j.finish([*faces, *body.faces], "Rail length in the bed plane, broad top down. Inspect the dovetail flanks and eye.",
+                    up=(0, -1, 0))
 
 
 def _joinery_key(j):
@@ -1515,7 +1545,7 @@ def _joinery_key(j):
     j.dim("taper_angle", math.degrees(math.atan(_KEY_RISE)), "deg")
     j.dim("taper_take_up", _KEY_RISE * (5.2 - _TUSK / 2), why="Taper take-up before the head meets the tenon face")
     _snap_dims(j, root - tip, 1.65, _KEY_WIDTH, lift)
-    return j.finish(faces(0), "Lay the taper profile flat with continuous roads along the spring.",
+    return j.finish(faces(0), "Lay the taper profile flat with continuous roads along the spring.", up=(1, 0, 0),
                     material="pla_grey", extra=_snap_insertion(faces))
 
 
@@ -1592,7 +1622,9 @@ def _joinery_saddle(j):
     j.dim("link_height_floor", j.print_floor("saddle link thickness", 3.6, "outer_y"),
           why="Minimum thickness of the long link section in its side print orientation", label="ESTIMATED")
     return j.finish(_block_faces(add, cut),
-                    "Lay the long arm and tenon axis in the bed plane. Inspect the roof, shoulder and both keyway ligaments.")
+                    "Lay the long arm and tenon axis in the bed plane. Inspect the roof, shoulder and both keyway ligaments.",
+                    up=(0, 0, -1), supports="No orientation is support-free: support the roof over the temple "
+                    "cavity and the overhanging arm, and keep scars off the bearing lands and keyway.")
 
 
 def _joinery_saddle_gate(j):
@@ -1624,7 +1656,7 @@ def _joinery_saddle_gate(j):
     j.dim("beam_thickness", 1.55)
     j.dim("beam_breadth", 2.05)
     _snap_dims(j, root - tip, 1.55, 2.05, lift)
-    return j.finish(faces(0), "Gate flat, with the long latch beam in the bed plane.",
+    return j.finish(faces(0), "Gate flat, with the long latch beam in the bed plane.", up=(0, 1, 0),
                     material="pla_grey", extra=_snap_insertion(faces))
 
 
@@ -1704,7 +1736,7 @@ def _bayonet_dims(j, *, record=True):
 
 def _joinery_lens(j):
     pocket, axial, seat = _lens_stack(j)
-    _bayonet_dims(j)
+    skirt, _, _ = _bayonet_dims(j)
     roof = -10.4
     neck_back, neck_front = -4.75, -2.48
     # The skirt stops ahead of the upper support. The lug surfaces take the lock load.
@@ -1734,8 +1766,14 @@ def _joinery_lens(j):
     j.dim("neck_width_floor", j.print_floor("neck width", 8, "outer_y"), label="ESTIMATED")
     j.dim("neck_thickness_floor", j.print_floor("neck thickness", neck_front - neck_back, "outer_x"), label="ESTIMATED")
     j.dim("lug_shear_area", 2 * _BAY_BODY * math.tau / 16 * 1.3, "mm²")
-    j.dim("lug_bearing_area", _BAY_BODY * math.tau / 16 * (_BAY_LUG - _BAY_BODY), "mm²")
-    return j.finish(faces, "Lens aperture flat on the bed where possible. The neck and tenon need in-plane roads, so orient on the screen-side face and inspect the short lug ledges.")
+    # The bezel lip bears on each lug only outside its own skirt bore: two 32-gon
+    # sectors between the drawn skirt bore and the lug tip, as meshed.
+    j.dim("lug_bearing_area", math.sin(math.tau / 32) * (_BAY_LUG ** 2 - skirt ** 2), "mm²",
+          why="Meshed overlap of one housing lug and the bezel lip")
+    return j.finish(faces, "Bezel face on the bed, lens axis vertical, so the neck and tenon lie in the bed plane. "
+                    "Inspect the short lug ledges.", up=(-1, 0, 0),
+                    supports="No orientation is support-free: support the bayonet lug ledges and the neck and "
+                    "tenon undersides, and keep scars off the lens seat.")
 
 
 def _joinery_bezel(j):
@@ -1753,7 +1791,8 @@ def _joinery_bezel(j):
     j.dim("rim_opening_diameter", 23.7)
     j.dim("radial_capture", _BAY_LUG - skin)
     return j.finish(faces, "Flat on the broad front face, ring circumference and lug roots in the bed plane.",
-                    material="pla_grey")
+                    up=(-1, 0, 0), supports="No orientation is support-free: support the inner lip over the lug "
+                    "race, and keep scars off the lip faces that bear on the lugs.", material="pla_grey")
 
 
 def _joinery_bezel_catch(j):
@@ -1784,13 +1823,18 @@ def _joinery_bezel_catch(j):
     j.port("thumb", (root + 1.4, -.43, 5.5), RIGHT)
     j.dim("rotation_stop_width", 1.76)
     _snap_dims(j, root - tip, 1.55, high - low, flex)
-    return j.finish(faces(0), "Lay the long catch flat with the tooth up.", material="pla_grey", extra=_snap_insertion(faces))
+    return j.finish(faces(0), "Lay the long catch flat with the tooth up.", up=(0, -1, 0), material="pla_grey",
+                    extra=_snap_insertion(faces))
 
 
 def _plate_transform(point):
     u, y, t = point
     s = math.sqrt(.5)
     return (s * (u + t), y + _LENS_Y, s * (t - u))
+
+
+_SPLITTER_LAND_END = -5.6
+_SPLITTER_CORRIDOR_DROP = .5
 
 
 def _splitter_channel(j, *, thickness=None):
@@ -1813,6 +1857,9 @@ def _splitter_channel(j, *, thickness=None):
     rear, front = -1.5 - thick / 2, -1.5 + thick / 2
     rails = []
     cut = []
+    # The low front land ends short of the display bundle's lower field
+    # corner. The review checks the swept rays against this printed edge.
+    land_end = _SPLITTER_LAND_END
     # The protected front lips stay only on the outer glass edge.
     for sign in (-1, 1):
         def side(a, b):
@@ -1822,7 +1869,7 @@ def _splitter_channel(j, *, thickness=None):
         rails.append(((a, low - depth - 1, rear - 1.45), (b, high + 1, front + (.85 if sign == 1 else 1.45))))
         back_a, back_b = side(half - 2.85, half + .50)
         rails.append(((back_a, low, rear - 1.45), (back_b, high, rear)))
-        for y0, y1, overlap, wall in ((-6.2, -4.7, 3.8, 1.35), (-.8, 1.0, 3.2, .92), (5.6, 6.8, 3.8, 1.35)):
+        for y0, y1, overlap, wall in ((-6.2, land_end, 3.8, 1.35), (-.8, .7, 3.2, .92), (5.6, 6.8, 3.8, 1.35)):
             if screw_mount and sign == 1 and y0 == -.8:
                 continue
             pad_a, pad_b = side(half - overlap, half + .7)
@@ -1834,20 +1881,25 @@ def _splitter_channel(j, *, thickness=None):
             rails.append(((a, low - depth - 1, front), (b, low - .1, front + .63)))
             # Keep three positive front lands on the near edge while opening
             # the incoming oblique ray corridors between them.
-            openings = ((-4.7, 5.6), (6.8, high + 1)) if screw_mount else ((-4.7, -.8), (1.0, 5.6), (6.8, high + 1))
+            openings = ((land_end, 5.6), (6.8, high + 1)) if screw_mount else ((land_end, -.8), (.7, 5.6), (6.8, high + 1))
             for y0, y1 in openings:
                 cut.append(((a, y0, front), (b, y1, front + .85)))
+            if not screw_mount:
+                # Beyond the glass edge, drop the side wall below the coated
+                # face in the two ray corridors, as the screw mount does.
+                for y0, y1 in openings[:2]:
+                    cut.append(((half, y0, front - _SPLITTER_CORRIDOR_DROP), (b, y1, front)))
             if screw_mount:
                 # Cut the lip back between the lands, but leave a 0.45 mm thick,
                 # 0.6 mm wide web at the two near-edge lands so they stay joined
                 # to the rail. The web stops at x = half + .15, clear of the lens.
-                for y0, y1 in ((-7.15, -6.2), (-4.7, 5.6), (6.8, high + 1)):
+                for y0, y1 in ((-7.15, -6.2), (land_end, 5.6), (6.8, high + 1)):
                     cut.append(((half - .45, y0, front), (half + .85, y1, front + 1.50)))
-                for y0, y1 in ((-6.2, -4.7), (5.6, 6.8)):
+                for y0, y1 in ((-6.2, land_end), (5.6, 6.8)):
                     cut.append(((half - .45, y0, front + .45), (half + .85, y1, front + 1.50)))
                     cut.append(((half + .15, y0, front), (half + .85, y1, front + 1.50)))
                 cut.append(((half - .85, 6.8, front - .86), (half + 1.5, high + 1, front + 1.50)))
-                cut.append(((half, -4.7, front - .75), (half + 1.5, 5.6, front + 1.50)))
+                cut.append(((half, land_end, front - .75), (half + 1.5, 5.6, front + 1.50)))
             # Leave the glass-facing land intact above the gate. Below the
             # glass, relieve the corner the lens and bezel pass during assembly.
             cut.append(((half - 1, low - depth - 1, front - (.60 if screw_mount else 0)), (b, -6.4, front + .95)))
@@ -1875,7 +1927,8 @@ def _splitter_channel(j, *, thickness=None):
             channel, (-reference, height, t), (reference, height, t)))
 
     overlaps = []
-    for height in ((-5.4, 6.1) if screw_mount else (-5.4, .1, 6.1)):
+    low_land = (-6.2 + land_end) / 2
+    for height in ((low_land, 6.1) if screw_mount else (low_land, .1, 6.1)):
         sides = section((rear + front) / 2, height)
         for face in (section(front + .29, height), section(rear - .6, height)):
             if len(sides) >= 2 and len(face) >= 2:
@@ -1913,7 +1966,9 @@ def _joinery_splitter(j):
     faces.extend(_block_faces([shoulder, *tongue], window, [((-4, -6, -4), (4, -6, 4))]))
     j.port("optic", _plate_transform((0, 0, 0)), (-math.sqrt(.5), 0, -math.sqrt(.5)))
     j.port("gate", _plate_transform(gate), (math.sqrt(.5), 0, -math.sqrt(.5)))
-    return j.finish(faces, "On a side channel, with length and loaded tenon parallel to the bed. Keep the ray-side jaw and sliding surfaces free of support scars.")
+    return j.finish(faces, "On a side channel, with length and loaded tenon parallel to the bed. Keep the ray-side jaw and sliding surfaces free of support scars.",
+                    up=(-_DIAGONAL, 0, _DIAGONAL), supports="No orientation is support-free: support the channel "
+                    "jaws and the shoulder undersides, away from the ray-side jaw and sliding faces.")
 
 
 def _joinery_plate_gate(j):
@@ -1944,7 +1999,7 @@ def _joinery_plate_gate(j):
     j.dim("beam_length", 11)
     j.dim("beam_thickness", .85)
     _snap_dims(j, tip - root, 1.5, 1.5, flex)
-    return j.finish(faces(0), "Gate flat with continuous roads along the spring.", material="pla_grey",
+    return j.finish(faces(0), "Gate flat with continuous roads along the spring.", up=(0, 1, 0), material="pla_grey",
                     extra=_snap_insertion(faces))
 
 
@@ -2106,7 +2161,9 @@ def _joinery_screen(j):
     j.dim("oled_pcb_height", board_h)
     j.dim("oled_edge_capture_gap", grip)
     return j.finish([*_block_faces(add, cut, seats), *arms.faces],
-                    "On a long side, so the dovetail lip and its root share continuous roads. Inspect the OLED support lands.")
+                    "On a long side, so the dovetail lip and its root share continuous roads. Inspect the OLED support lands.",
+                    up=(0, 0, -1), supports="No orientation is support-free: support the dovetail lip, the "
+                    "carriage overhangs and the OLED lands, and keep scars off the sliding dovetail faces.")
 
 
 def _joinery_ear_clip(j):
@@ -2150,7 +2207,7 @@ def _joinery_ear_clip(j):
         return [*fixed, *finger_mesh.faces]
 
     _snap_dims(j, base - tip, 1.6, 1.3, lift)
-    return j.finish(faces(0), "Ear clip flat with the long spring in the bed plane.",
+    return j.finish(faces(0), "Ear clip flat with the long spring in the bed plane.", up=(1, 0, 0),
                     material="pla_grey", extra=_snap_insertion(faces))
 
 
@@ -2174,12 +2231,20 @@ def _joinery_focus_key(j):
     j.dim("keeper_travel", slot - 2.6)
     j.dim("working_tip_thickness", .32)
     return j.finish([*faces, *beam.faces], "Flat on the wedge's broad face, length and captive loop in the bed plane.",
-                    material="pla_grey")
+                    up=(0, 1, 0), material="pla_grey")
+
+
+# Inner face of the keeper hook: 3.6 mm deep (was 2.75 at 4.5), 0.2 mm clear of
+# the carriage cheek. The audited tilt-and-lift path (5.2 degrees, then lift)
+# now meets the rib end. The release lift grows by the same 0.85 mm so the
+# deflected hook still passes the 6.55 mm rib face with 0.5 mm on entry.
+_KEEPER_HOOK_X = 3.65
+_KEEPER_LIFT = 3.4
 
 
 def _joinery_keeper(j):
     j.fit("keeper lane counterpart", "captivity blade", j.male("keeper blade", 2.6), limit=3)
-    root, tip, lift, width = 1.55, -27.8, 2.55, 2.6
+    root, tip, lift, width = 1.55, -27.8, _KEEPER_LIFT, 2.6
 
     def faces(fraction):
         def bend(z, y):
@@ -2188,7 +2253,7 @@ def _joinery_keeper(j):
 
         outer = [(8.8, y) for y in (root, -4, -10, -17, -23, tip)]
         inner = [(7.25, y) for y in (-23, -17, -10, -4, root)]
-        finger = [*outer, (4.5, tip), (4.5, -26.25), (7.25, -26.25), *inner]
+        finger = [*outer, (_KEEPER_HOOK_X, tip), (_KEEPER_HOOK_X, -26.25), (7.25, -26.25), *inner]
         profile = [(1.3, -4.4), (1.3, root), (2.15, root), (2.15, 3.55), (-8.8, 3.55),
                    *[bend(z, y) for z, y in finger], (-1.3, root), (-1.3, -4.4)]
         solid = _Solid()
@@ -2198,7 +2263,7 @@ def _joinery_keeper(j):
     j.port("thumb", (0, 3.55, 4.5), UP)
     j.dim("shear_area", width**2, "mm²")
     _snap_dims(j, root - tip, 1.55, width, lift)
-    return j.finish(faces(0), "Keeper flat on its side with spring length in the layers.",
+    return j.finish(faces(0), "Keeper flat on its side with spring length in the layers.", up=(1, 0, 0),
                     material="pla_grey", extra=_snap_insertion(faces))
 
 
@@ -2254,7 +2319,9 @@ def _joinery_xiao(j):
     j.dim("pocket_width", width)
     j.dim("pocket_length", length)
     j.dim("clip_gap", grip)
-    return j.finish(_block_faces(base, windows), "Pocket floor down. Keep component and USB ends open.")
+    return j.finish(_block_faces(base, windows), "Pocket floor down. Keep component and USB ends open.", up=(0, 1, 0),
+                    supports="No orientation is support-free: support the tab-track roofs and lane blocks near "
+                    "the top, and keep scars out of the tab tracks.")
 
 
 def _joinery_xiao_clip(j):
@@ -2289,7 +2356,7 @@ def _joinery_xiao_clip(j):
     j.port("slide", (0, 0, 0), RIGHT)
     j.dim("beam_length", 5.6)
     _snap_dims(j, tip - root, 1.55, 2.435, lift)
-    return j.finish(faces(0), "Clip broad face down, with the hook's sweep in the bed plane.",
+    return j.finish(faces(0), "Clip broad face down, with the hook's sweep in the bed plane.", up=(0, -1, 0),
                     material="pla_grey", extra=_snap_insertion(faces))
 
 
@@ -2343,7 +2410,8 @@ def _joinery_coupon(j):
     j.port("coupon_gate", (0, -2.2, 12), RIGHT)
     j.port("coupon_tab", (-43, -.7, 11), UP)
     return j.finish([*faces, *solid.faces], "Coupon base flat. Print the removable mates in their individual listed orientations.",
-                    material="pla_white")
+                    up=(0, 1, 0), supports="Support the raised socket roofs above the flat base; the trial "
+                    "faces copy the mount's own printed features.", material="pla_white")
 
 _SCREWLESS_PARTS = {
     "rail": _joinery_rail, "cross_key": _joinery_key, "saddle": _joinery_saddle,

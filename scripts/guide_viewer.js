@@ -2029,12 +2029,19 @@ for (const recipe of Object.values(SPEC.models || {})) {
   printable.add(recipe.id);
   const button = document.createElement("button");
   button.textContent = recipe.label || recipe.id;
+  const how = recipe.orientation || {};
+  button.title = [how.print, how.supports && "Supports: " + how.supports].filter(Boolean).join(" ");
   button.onclick = () => {
     const group = recipeMesh(recipe, true), decals = [];
     group.traverse(o => { if (o.userData.decal) decals.push(o); });
     decals.forEach(o => o.removeFromParent());
-    group.rotation.x = Math.PI / 2; // STL convention is Z up.
-    group.position.z = -(recipe.bbox?.min[1] || 0);
+    // Turn the recipe's print_up (model space, away from the bed) to STL +Z,
+    // then rest the lowest point on Z = 0. Without one, model +Y is up.
+    const up = new THREE.Vector3(...(recipe.orientation?.print_up || [0, 1, 0])).normalize();
+    group.quaternion.setFromUnitVectors(up, new THREE.Vector3(0, 0, 1));
+    group.updateMatrixWorld(true);
+    const rest = new THREE.Box3().setFromObject(group, true); // vertex-exact for oblique print_up
+    group.position.set(-(rest.min.x + rest.max.x) / 2, -(rest.min.y + rest.max.y) / 2, -rest.min.z);
     group.updateMatrixWorld(true);
     const data = new STLExporter().parse(group, {binary:true});
     const url = URL.createObjectURL(new Blob([data], {type:"model/stl"}));

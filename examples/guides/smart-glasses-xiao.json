@@ -1158,7 +1158,7 @@
      "expect": "The slot is open from end to end"
     }
    ],
-   "more": "This untested v1 clamp assumes a 3 × 4.5 mm arm. Check the grip on your own frame. The raised boss has a through hole and the hex pocket captures the nut. Keep the glasses off your face during fitting and check that the screw clears the frame.",
+   "more": "Print the clamp standing on one end; it needs supports under the roof and boss in every orientation. This untested v1 clamp assumes a 3 × 4.5 mm arm. Check the grip on your own frame. The raised boss has a through hole and the hex pocket captures the nut. Keep the glasses off your face during fitting and check that the screw clears the frame.",
    "arrows": [
     {
      "at": "clamp:temple_slot",
@@ -1272,7 +1272,7 @@
      "expect": "Rail slot and holes are open end to end"
     }
    ],
-   "more": "Use the orientations listed for each part in Print files. Check the frame clearance and keep the optics over a padded bench."
+   "more": "Print files saves each part already turned to its print orientation and resting on the bed. The screen holder, lens ring and angled plate holder need supports in every orientation: under the screen holder's two prong-notch ledges, under the lens bore roof and lower ear, and under the plate holder's bridge and jaws. Keep supports off the glass-facing lands. Check the frame clearance and keep the optics over a padded bench."
   },
   {
    "title": "Fasten the screen holder to the rail",

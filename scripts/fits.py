@@ -562,7 +562,8 @@ def calibration_coupon():
         "printer-calibration-coupon", "Printer calibration coupon", "calibration_coupon", 2, [piece], ports,
         {"type": "generated", "approximate": ["Faceted bores and pins", "Flat through features and free-standing bars"]},
         orientation={"front": "Clipped corner marks the low X and low printer Y corner.",
-                     "ends": "Sunday X / -Z lie on the bed. Sunday +Y is up."},
+                     "ends": "Sunday X / -Z lie on the bed. Sunday +Y is up.",
+                     "print": "Flat base on the bed, bars and bores upright.", "print_up": [0.0, 1.0, 0.0]},
         extra={"printable": True, "measurement_form": coupon_measurement_form()},
     )
 

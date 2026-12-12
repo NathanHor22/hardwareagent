@@ -633,8 +633,13 @@ def material_intervals(mesh, start, end):
     return spans
 
 
-def escape_directions(held, stops, directions, guard, *, held_guard=None, travel=0):
+def escape_directions(held, stops, directions, guard, *, held_guard=None, travel=0, motions=None, fill=False):
     """Find a swept interior witness for each blocked translation.
+
+    motions adds rigid tilt-then-translate paths: each probe moves by the
+    optional shift, turns about the pivot (after the shift) by angle_deg about
+    axis, then travels along direction. fill adds grid probes on small
+    meshes so a narrow catch overlap is sampled.
 
     A witness must reach solid material farther from every boundary than the
     combined registration/print allowance. Missing witnesses leave the
@@ -643,6 +648,7 @@ def escape_directions(held, stops, directions, guard, *, held_guard=None, travel
     held_guard = guard if held_guard is None else held_guard
     probes = []
     edge_probes = []
+    fill_probes = []
     for shell in held.shells:
         faces = (shell.local or shell).vertices
         # A retained interior witness is sufficient. Uniformly sample large
@@ -659,41 +665,117 @@ def escape_directions(held, stops, directions, guard, *, held_guard=None, travel
                 if shell.local:
                     point = _add(shell.pose[0], _rotate(shell.pose[1], point))
                 candidates.append((point, shell))
+        if fill:
+            # Small latches: also fill each face on a grid of about
+            # PROBE_SPACING, so a narrow catch overlap is not missed between
+            # the face centroids of a few large faces.
+            for points in faces:
+                triangle = _Triangle(points)
+                n = min(8, math.ceil(max(math.dist(*pair) for pair in combinations(points, 2)) / PROBE_SPACING))
+                if n < 3:
+                    continue
+                for i in range(1, n):
+                    for k in range(1, n - i):
+                        weights = (i / n, k / n, (n - i - k) / n)
+                        sample = tuple(math.fsum(w * v for w, v in zip(weights, axis)) for axis in zip(*points))
+                        point = _step_inward(sample, triangle.normal, held_guard)
+                        if shell.local:
+                            point = _add(shell.pose[0], _rotate(shell.pose[1], point))
+                        fill_probes.append((point, shell))
     if not travel:
         envelope = _join([held.bounds, *(stop.bounds for stop in stops)])
         travel = math.dist(*envelope) + 1
     result, safe_probes = [], {}
-    for direction in directions:
-        delta = _mul(direction, travel)
+    for motion in [*directions, *(motions or ())]:
+        if isinstance(motion, dict):
+            direction, pivot, axis = motion["direction"], motion["pivot"], motion["axis"]
+            # A short polyline follows each probe's arc within its chord tolerance.
+            turns = [_axis_angle(axis, motion["angle_deg"] * k / ARC_STEPS) for k in range(1, ARC_STEPS + 1)]
+
+            shift = tuple(motion.get("shift", ZERO))
+
+            def path(start):
+                moved = _add(start, shift)
+                offset = _sub(moved, pivot)
+                points = [start, *([moved] if shift != ZERO else []),
+                          *(_add(pivot, _rotate(q, offset)) for q in turns)]
+                return [*points, _add(points[-1], _mul(direction, travel))]
+        else:
+            direction = motion
+
+            def path(start):
+                return [start, _add(start, _mul(direction, travel))]
         witness = None
-        for start, held_shell in chain(probes, edge_probes):
+        for start, held_shell in chain(probes, edge_probes, fill_probes):
+            points = path(start)
+            lengths = [math.dist(a, b) for a, b in zip(points, points[1:])]
             for index, stop in enumerate(stops):
-                if _box_interval((start, start), stop.bounds, delta, 1.) is None:
-                    continue
-                for first, last, shell in material_intervals(stop, start, _add(start, delta)):
-                    # At least one end is a boundary hit. Its distance is an
-                    # upper bound on the midpoint's interior clearance.
-                    if last - first <= 2 * guard and (first > EPS or last < travel - EPS):
+                walked = 0.
+                for a, b, length in zip(points, points[1:], lengths):
+                    if witness or _box_interval((a, a), stop.bounds, _sub(b, a), 1.) is None:
+                        walked += length
                         continue
-                    point = _add(start, _mul(direction, (first + last) / 2))
-                    if any(min(value - lo, hi - value) <= guard for value, lo, hi in zip(point, *shell.bounds)):
-                        continue
-                    margin = _point_shell(shell, point) - guard
-                    if margin <= EPS:
-                        continue
-                    key = held_shell, start
-                    if key not in safe_probes:
-                        safe_probes[key] = _inside(held_shell, start) and _point_shell(held_shell, start) > held_guard
-                    if safe_probes[key]:
-                        witness = {"point": point, "margin_mm": margin, "travel_mm": (first + last) / 2,
-                                   "stop_index": index}
-                        break
+                    unit = _mul(_sub(b, a), 1 / length)
+                    for first, last, shell in material_intervals(stop, a, b):
+                        # At least one end is a boundary hit. Its distance is an
+                        # upper bound on the midpoint's interior clearance.
+                        if last - first <= 2 * guard and (first > EPS or last < length - EPS):
+                            continue
+                        point = _add(a, _mul(unit, (first + last) / 2))
+                        if any(min(value - lo, hi - value) <= guard for value, lo, hi in zip(point, *shell.bounds)):
+                            continue
+                        margin = _point_shell(shell, point) - guard
+                        if margin <= EPS:
+                            continue
+                        key = held_shell, start
+                        if key not in safe_probes:
+                            safe_probes[key] = _inside(held_shell, start) and _point_shell(held_shell, start) > held_guard
+                        if safe_probes[key]:
+                            witness = {"point": point, "margin_mm": margin, "travel_mm": walked + (first + last) / 2,
+                                       "stop_index": index}
+                            break
+                    walked += length
                 if witness:
                     break
             if witness:
                 break
-        result.append({"direction": direction, "blocked": witness is not None, "witness": witness})
+        row = {"direction": direction, "blocked": witness is not None, "witness": witness}
+        if isinstance(motion, dict):
+            row["tilt"] = {"axis": motion["axis"], "angle_deg": motion["angle_deg"], "pivot": motion["pivot"]}
+        result.append(row)
     return result
+
+
+# Polyline segments per tilt arc: chord error r*(1-cos(angle/(2*ARC_STEPS))).
+ARC_STEPS = 4
+# Grid spacing of the extra interior probes on small retained parts.
+PROBE_SPACING = .75
+
+
+def _axis_angle(axis, degrees):
+    half = math.radians(degrees) / 2
+    return (*_mul(_unit(axis), math.sin(half)), math.cos(half))
+
+
+def tilt_motions(held, axes, directions, play):
+    """Rock the held part within its play, then translate.
+
+    For each axis, the tilt about the part's centre that moves its farthest
+    point by play, in both senses, followed by each direction.
+    """
+    pivot = tuple((a + b) / 2 for a, b in zip(*held.bounds))
+    lo, hi = held.local_bounds
+    half = [(b - a) / 2 for a, b in zip(lo, hi)]
+    motions = []
+    for k, axis in enumerate(axes):
+        # Farthest point from a centred axis along the part's own axis k.
+        reach = math.hypot(*(h for i, h in enumerate(half) if i != k))
+        if reach <= play or reach <= EPS:
+            continue
+        angle = math.degrees(math.asin(play / reach))
+        motions.extend({"direction": direction, "pivot": pivot, "axis": axis, "angle_deg": sign * angle}
+                       for sign in (-1, 1) for direction in directions)
+    return motions
 
 
 def _step_inward(point, normal, guard):
@@ -1116,6 +1198,44 @@ def mesh_distance(a, b, *, limit=math.inf):
     return result
 
 
+def segment_distance(mesh, start, end, *, limit=math.inf):
+    """Nearest surface of a closed mesh to a finite segment, as a Distance.
+
+    Zero if the segment crosses a surface or starts inside the solid. Return
+    None if every surface is at least limit away.
+    """
+    direction = _sub(end, start)
+    bounds = _bounds((start, end))
+    best, result = limit, None
+    for shell in mesh.shells:
+        if _box_gap2(bounds, shell.bounds) >= best * best:
+            continue
+        if _inside(shell, start):
+            return Distance(0., tuple(start), tuple(start))
+        pending = [shell.tree]
+        while pending:
+            node = pending.pop()
+            if _box_gap2(bounds, node.bounds) >= best * best:
+                continue
+            pending.extend(node.children)
+            for triangle in node.triangles:
+                if _box_gap2(bounds, triangle.bounds) >= best * best:
+                    continue
+                t = _segment_parameter(triangle, start, direction)
+                if t is not None:
+                    hit = _add(start, _mul(direction, _clamp(t)))
+                    return Distance(0., hit, hit)
+                for p in (start, end):
+                    q = _point_triangle(p, triangle)
+                    if (d := math.dist(p, q)) < best:
+                        best, result = d, Distance(d, tuple(p), q)
+                for a, edge in zip(triangle.points, triangle.edges):
+                    p, q = _edge_points(start, direction, a, edge)
+                    if (d := math.dist(p, q)) < best:
+                        best, result = d, Distance(d, p, q)
+    return result
+
+
 def _segment_hits(tree, start, direction, *, coplanar=False):
     bounds = (start, start)
     pending = [tree]
@@ -1142,8 +1262,12 @@ def _segment_hits(tree, start, direction, *, coplanar=False):
                             yield _clamp(_dot(_sub(a, start), direction) / length2), 0.
 
 
-def minimum_wall(mesh, extrusion_width, layer_height):
-    """Sample inward chords from tessellated faces in the STL bed orientation."""
+def minimum_wall(mesh, extrusion_width, layer_height, up=AXES[1]):
+    """Sample inward chords from tessellated faces in the print orientation.
+
+    up is the model-space direction that points away from the bed.
+    """
+    up = _unit(up)
     weakest = None
     for shell in mesh.shells:
         if not shell.closed:
@@ -1153,9 +1277,10 @@ def minimum_wall(mesh, extrusion_width, layer_height):
             triangle = _Triangle(points)
             normal = triangle.normal
             # Project one continuous extrusion and two bonded layers onto
-            # the thickness direction. Export places recipe Y normal to bed.
-            limit = math.hypot(extrusion_width * math.hypot(normal[0], normal[2]),
-                               2 * layer_height * normal[1])
+            # the thickness direction, in the bed axes of the print orientation.
+            vertical = _dot(normal, up)
+            limit = math.hypot(extrusion_width * math.sqrt(max(0., 1 - vertical * vertical)),
+                               2 * layer_height * vertical)
             reach = min(full_reach, weakest["ratio"] * limit + 2 * EPS) if weakest else full_reach
             direction = _mul(normal, -reach)
             start = tuple(math.fsum(axis) / 3 for axis in zip(*points))
@@ -1168,6 +1293,49 @@ def minimum_wall(mesh, extrusion_width, layer_height):
                 weakest = {"thickness_mm": distance, "minimum_mm": limit, "ratio": ratio,
                            "point": start, "normal": normal}
     return weakest
+
+
+# A downward face steeper than this from vertical prints in air without support.
+OVERHANG_DEG = 45
+# Faces within this height of the lowest point rest on the bed.
+BED_CONTACT_MM = .05
+
+
+def print_footprint(mesh, up):
+    """Bed contact, height and unsupported downward faces with up away from the bed.
+
+    A face is overhang when its outward normal points down by more than
+    OVERHANG_DEG from horizontal-facing and it is not on the bed. The worst
+    overhang is the largest coplanar patch of such faces.
+    """
+    up = _unit(up)
+    triangles = [t for shell in mesh.shells for t in shell.vertices]
+    heights = [_dot(p, up) for t in triangles for p in t]
+    low, high = min(heights), max(heights)
+    limit = -math.cos(math.radians(90 - OVERHANG_DEG))
+    bed = overhang = 0.
+    patches = {}
+    for t in triangles:
+        cross = _cross(_sub(t[1], t[0]), _sub(t[2], t[0]))
+        area = math.hypot(*cross) / 2
+        if area <= EPS * EPS:
+            continue
+        normal = _mul(cross, 1 / (2 * area))
+        vertical = _dot(normal, up)
+        if vertical >= limit:
+            continue
+        level = min(_dot(p, up) for p in t) - low
+        if vertical < -1 + 1e-6 and max(_dot(p, up) for p in t) - low <= BED_CONTACT_MM:
+            bed += area
+            continue
+        overhang += area
+        key = tuple(round(x, 3) for x in normal), round(_dot(t[0], normal), 2)
+        patch = patches.setdefault(key, {"area_mm2": 0., "height_mm": level})
+        patch["area_mm2"] += area
+        patch["height_mm"] = min(patch["height_mm"], level)
+    worst = max(patches.values(), key=lambda p: p["area_mm2"], default=None)
+    return {"up": list(up), "bed_contact_mm2": bed, "height_mm": high - low, "overhang_mm2": overhang,
+            "worst_overhang": worst}
 
 
 def connected_bodies(mesh, weld=1e-4):
