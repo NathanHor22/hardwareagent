@@ -102,7 +102,7 @@ def simulate(doc, path="<spec>"):
 
         # 2. Prints.
         prints = _expand(g, s.get("prints"))
-        if not s.get("prints") and "print" in acts:
+        if "prints" not in s and "print" in acts:
             cands = [p.get("id") for p in g.parts if g.is_printed(p.get("id")) and p.get("id") not in st.printed_at]
             prints = [pid for pid in cands if g.mentions(pid, text)]
             if prints:
