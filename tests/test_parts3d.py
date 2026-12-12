@@ -11,7 +11,30 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import fits, geometry, mates, optics, parts3d
+from scripts import fits, geometry, mates, optics, parts3d, sheets
+
+
+DRAWING_MODELS = {"wuerth-61300711121", "wuerth-960020010", "accu-hpw-m3-a2-bl", "lens-biconvex-25-f36"}
+
+
+def triangle_budget_used(recipe):
+    """Bound the viewer's triangle count, including every repeated instance."""
+    total = 0
+    for raw in recipe["pieces"]:
+        p = geometry.viewer_piece(raw)
+        if "physical_mesh" in p:
+            triangles = len(p["physical_mesh"]["indices"]) // 3
+        elif p["t"] == "extrude":
+            # Two caps with h holes (n+2h-2 each), two triangles per wall.
+            # r160 absarc uses 2 * curveSegments, plus a possible end point.
+            holes, circles = p["holes"], p["circles"]
+            vertices = len(p["outline"]) + sum(map(len, holes)) + 33 * len(circles)
+            triangles = 4 * (vertices + len(holes) + len(circles) - 1)
+        else:
+            triangles = {"box": 12, "label": 2, "prism": 4 * p.get("n", 0)}[p["t"]]
+        repeat = p.get("repeat", {})
+        total += triangles * repeat.get("linear", repeat.get("polar", 1))
+    return total
 
 
 def posed_at_mate(recipe, port, support, seat):
@@ -46,6 +69,7 @@ class PartRecipeTests(unittest.TestCase):
                 with patch.object(parts3d, "_source", side_effect=AssertionError("family attempted network")):
                     recipe = parts3d.build({"family": family})
                 self.assertEqual(description["lod"], recipe["lod"])
+                self.assertLessEqual(triangle_budget_used(recipe), 2000 if recipe["printable"] else 16000)
                 self.assertEqual(parts3d.SCHEMA, recipe["schema"])
                 self.assertEqual(set(description["ports"]), set(recipe["ports"]))
                 self.assertTrue(recipe["pieces"])
@@ -59,11 +83,47 @@ class PartRecipeTests(unittest.TestCase):
                     continue
                 with self.subTest(model=key):
                     recipe = parts3d.build(key, cache)
-                    self.assertEqual(2, recipe["lod"])
+                    expected = 3 if key in DRAWING_MODELS else 2
+                    self.assertEqual(expected, recipe["lod"])
+                    self.assertEqual(expected, parts3d.model_lod(entry))
+                    self.assertLessEqual(triangle_budget_used(recipe), 2000 if recipe["printable"] else 16000)
+                    if key in DRAWING_MODELS:
+                        self.assertTrue(recipe["provenance"]["sheet_dimensions"])
+                        self.assertTrue(recipe["provenance"]["url"].startswith("https://"))
                     self.assertEqual(entry["printable"], recipe["printable"])
                     self.assertEqual(recipe["id"], json.loads((Path(cache) / f"{key}.json").read_text(encoding="utf-8"))["id"])
                     self.assertTrue((Path(cache) / f"{key}.json").is_file())
-                    self.assertNotIn("pieces", parts3d.describe(key, cache))
+                    description = parts3d.describe(key, cache)
+                    self.assertEqual(expected, description["lod"])
+                    self.assertNotIn("pieces", description)
+
+    def test_package_marker_is_over_the_pin_one_corner(self):
+        for package in ("QFN", "SOIC"):
+            recipe = parts3d.build({"family": "ic", "params": {"package": package}})
+            mark = recipe["pieces"][1]["at"]
+            first = recipe["ports"]["pin_1"]["at"]
+            for axis in (0, 2):
+                self.assertGreater(mark[axis] * first[axis], 0)
+
+    def test_drawing_stock_keeps_the_seats_and_distinguishes_black_finishes(self):
+        with tempfile.TemporaryDirectory() as cache:
+            row = parts3d.build("wuerth-61300711121", cache)
+            spacer = parts3d.build("wuerth-960020010", cache)
+            washer = parts3d.build("accu-hpw-m3-a2-bl", cache)
+        self.assertEqual("plastic_black", spacer["pieces"][0]["mat"])
+        self.assertEqual("steel_black", washer["pieces"][0]["mat"])
+        for part in (spacer, washer):
+            self.assertEqual([0, 1, 0], part["ports"]["bore_top"]["dir"])
+            self.assertEqual([0, -1, 0], part["ports"]["bore_bottom"]["dir"])
+            self.assertFalse(geometry.contains(geometry.tessellate(part), (0, part["bbox"]["max"][1]/2, 0)))
+        sizes = row["provenance"]["sheet_dimensions"]
+        for axis, dim in ((0, "strip_length"), (2, "insulator_width")):
+            self.assertAlmostEqual(sizes[dim]["value"], row["bbox"]["max"][axis] - row["bbox"]["min"][axis])
+        self.assertEqual([0, 0, 0], row["ports"]["seat"]["at"])
+        for i in range(1, 8):
+            self.assertEqual([0, 1, 0], row["ports"][f"pin_{i}"]["dir"])
+            self.assertEqual([0, -1, 0], row["ports"][f"tail_{i}"]["dir"])
+        self.assertEqual(2, parts3d.build({"family": "washer", "lod": 3})["lod"])
 
     def test_bbox_euler_xyz_and_linear_repetition(self):
         part = parts3d._piece("box", "steel", (2, 4, 6), (90, 0, 90), size=[2, 4, 6],
@@ -98,6 +158,8 @@ class PartRecipeTests(unittest.TestCase):
                     recipe = parts3d.build(key, cache)
                     solid, = recipe["pieces"]
                     self.assertEqual("solid", solid["t"])
+                    self.assertEqual("PASS", sheets.printable_body(recipe)["verdict"])
+                    self.assertAlmostEqual(1, math.hypot(*recipe["orientation"]["print_up"]))
                     edges = Counter()
                     for face in solid["faces"]:
                         for loop in face:
@@ -176,6 +238,16 @@ class PartRecipeTests(unittest.TestCase):
         self.assertFalse(geometry.contains(mesh, (hole[0], 0, hole[2])))
         self.assertTrue(geometry.contains(mesh, (hole[0] - 1.5, 0, hole[2])))
         self.assertAlmostEqual(8, abs(hole[0] - recipe["ports"]["motor_1_hole_2"]["at"][0]))
+        # Each drill must be wholly inside the pad. The short arc left two
+        # holes per arm crossing the contour and broke cap triangulation.
+        for name, port in recipe["ports"].items():
+            if "_hole_" not in name:
+                continue
+            x, _, z = port["at"]
+            self.assertFalse(geometry.contains(mesh, (x, 0, z)))
+            for dx, dz in parts3d._circle(1.5, 8):
+                self.assertTrue(geometry.contains(mesh, (x + dx, 0, z + dz)), name)
+        self.assertFalse(geometry.contains(mesh, (0, 0, 40)))
 
     def test_glasses_focus_calibration_and_stock_adjustment(self):
         path = parts3d.ROOT / "examples/guides/smart-glasses-xiao.json"

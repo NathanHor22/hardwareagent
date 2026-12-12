@@ -111,12 +111,13 @@ const presets = {
   soldermask_green:["#154828", .15, .51], soldermask_black:["#25272c", .12, .55],
   soldermask_blue:["#234581", .17, .5], soldermask_red:["#8b2634", .17, .5], soldermask_purple:["#5d3975", .18, .51],
   fr4_edge:["#756657", .03, .77], gold:["#dbac4e", .72, .31], tin:["#aeb8c1", .77, .34],
-  steel:["#a4b1c0", .82, .25], steel_brushed:["#b6bec7", .76, .35], aluminium:["#9faaba", .68, .35],
+  steel:["#a4b1c0", .82, .25], steel_brushed:["#b6bec7", .76, .35], steel_black:["#485261", .8, .36],
+  aluminium:["#9faaba", .68, .35],
   copper:["#c77950", .69, .33], plastic_black:["#252832", .03, .52], plastic_white:["#e7e4d9", .02, .51],
   plastic_grey:["#646c76", .06, .53], rubber:["#242730", .01, .86], glass:["#78a7d2", .18, .08, .43, .94],
-  glass_coated:["#a575dc", .54, .13, .53, .85], oled_glass:["#26313e", .35, .27, 1, .75],
-  oled_active:["#26394f", .37, .24, 1, .82], pla_red:["#d24843", .06, .52], pla_grey:["#88919b", .03, .58],
-  pla_white:["#e4e4e1", .03, .56], pla_black:["#292727", .05, .57], pla_purple:["#ba79e0", .03, .37],
+  glass_coated:["#a575dc", .54, .13, .53, .85], oled_glass:["#151b25", .18, .36, 1, .25],
+  oled_active:["#1d3043", .23, .33, 1, .34], pla_red:["#b33132", .02, .62], pla_grey:["#747f8e", .02, .63],
+  pla_white:["#b8bcc0", .01, .63], pla_black:["#292727", .05, .57], pla_purple:["#ba79e0", .03, .37],
   kapton:["#b77431", .12, .46, 1, .3]
 };
 function pieceMaterial(value) {
@@ -128,6 +129,8 @@ function pieceMaterial(value) {
   const [color, metalness, roughness, alpha=1, clearcoat=0] = presets[value] ||
     [value?.startsWith("wire_") ? "#" + value.slice(5).replace(/^#/, "") : "#8c959f", .08, .5];
   return mat(color, {metalness, roughness, opacity:alpha, transparent:alpha < 1, depthWrite:alpha === 1,
+    // Tin end caps share the ceramic body's end planes.
+    polygonOffset:value === "tin", polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     clearcoat, clearcoatRoughness:.22});
 }
 function cyl(r, h, color, seg=32) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat(color)); }
@@ -140,7 +143,11 @@ function textSprite(text, color="#1f2328", px=48) {
   s.scale.set(c.width/c.height*4, 4, 1); return s;
 }
 function outline(points, Shape = THREE.Shape) {
-  const shape = new Shape(points.map(p => new THREE.Vector2(...p)));
+  const vertices = points.map(p => new THREE.Vector2(...p));
+  // r160 only rewinds holes when it also reverses the outer boundary.
+  // Give both windings explicitly, including boards drawn from the back.
+  if (THREE.ShapeUtils.isClockWise(vertices) !== (Shape === THREE.Shape)) vertices.reverse();
+  const shape = new Shape(vertices);
   shape.closePath();
   return shape;
 }
@@ -202,12 +209,33 @@ function extruded(p, textures) {
   for (const points of p.holes || []) shape.holes.push(outline(points, THREE.Path));
   for (const [x, y, r] of p.circles || []) {
     const circle = new THREE.Path();
-    circle.absarc(x, y, r, 0, 2 * Math.PI, true);
+    circle.absarc(x, y, r, 0, 2 * Math.PI, false);
     shape.holes.push(circle);
   }
   const bevel = p.bevel || 0;
   const geo = new THREE.ExtrudeGeometry(shape, {depth:p.depth, bevelEnabled:bevel > 0,
     bevelThickness:bevel, bevelSize:bevel, bevelSegments:2, curveSegments:16});
+  if (p.mat === "carbon_fibre") {
+    // The weave is a finish. Use surface UVs, never extra laminate solids.
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const ctx = c.getContext("2d");
+    for (let i=0; i<4; i++) for (let j=0; j<4; j++) {
+      const x=i*16, y=j*16, over=(i+j)%4 < 2;
+      const band=ctx.createLinearGradient(x,y,x+(over?16:0),y+(over?0:16));
+      band.addColorStop(0, "#20252d");
+      band.addColorStop(.55, over ? "#363e47" : "#2a3038");
+      band.addColorStop(1, "#20252d");
+      ctx.fillStyle=band;
+      ctx.fillRect(x,y,16,16);
+    }
+    const map=canvasTexture(c);
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    map.repeat.setScalar(1 / p.depth);
+    map.rotation=Math.PI / 4;
+    return new THREE.Mesh(geo, [mat("#ffffff", {map, roughness:.46, clearcoat:.28}),
+      mat("#59616b", {roughness:.78, metalness:0})]);
+  }
   if (!textures.length) return new THREE.Mesh(geo, pieceMaterial(p.mat));
   const materials = [pieceMaterial(p.mat), pieceMaterial("fr4_edge")];
   const face = {};
@@ -369,6 +397,23 @@ function pieceMesh(p, textures) {
     const meshGeometry = p.t === "solid" || p.t === "box" || p.t === "extrude"
       ? geometry.toNonIndexed() : geometry;
     meshGeometry.computeVertexNormals();
+    if (p.t === "lathe" && p.rim) {
+      // The equator has the only constant-radius strip. Give that strip
+      // its own radial normals without smoothing across the optical edge.
+      const flat = meshGeometry.toNonIndexed(), {position, normal} = flat.attributes;
+      const radius = Math.max(...p.profile.map(([r]) => r));
+      const onRim = i => Math.abs(Math.hypot(position.getX(i), position.getZ(i)) - radius) < 1e-5;
+      const glass = [], edge = [];
+      for (let i=0; i<position.count; i+=3) {
+        const rim = onRim(i) && onRim(i+1) && onRim(i+2);
+        (rim ? edge : glass).push(i, i+1, i+2);
+        if (rim) for (let j=i; j<i+3; j++) normal.setXYZ(j, position.getX(j)/radius, 0, position.getZ(j)/radius);
+      }
+      flat.setIndex(glass.concat(edge));
+      flat.addGroup(0, glass.length, 0);
+      flat.addGroup(glass.length, edge.length, 1);
+      return new THREE.Mesh(flat, [pieceMaterial(p.mat), pieceMaterial(p.rim)]);
+    }
     return new THREE.Mesh(meshGeometry, pieceMaterial(p.mat));
   }
   if (p.t === "extrude") return extruded(p, textures);

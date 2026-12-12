@@ -282,6 +282,7 @@ class BuildFlowTests(unittest.TestCase):
         self.enterContext(patch.object(parts3d, "describe", return_value={"id": "mount", "lod": 2, "ports": {}}))
         self.assertEqual(self.agent.list_part_models()["families"]["screw"]["params"]["length"]["unit"], "mm")
         self.assertFalse(self.agent.list_part_models()["models"]["mount"]["cached"])
+        self.assertEqual(2, self.agent.list_part_models()["models"]["mount"]["lod"])
         self.assertEqual(self.agent.fetch_part_model("mount")["lod"], 2)
         self.parts3d.describe.assert_called_with("mount", self.agent.state_dir / "models")
         ref = {"family": "screw", "params": {"length": 10}}

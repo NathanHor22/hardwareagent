@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "data" / "models.json"
 DIMENSIONS = ROOT / "data" / "part-families.json"
 SCHEMA = "sunday.part-recipe/v1"
-RECIPE_REVISION = 8
+RECIPE_REVISION = 9
 FIT_CLOSE_MM = 0.1
 FIT_LOOSE_MM = 1.0
 APPROXIMATE_M3_CLEARANCE_MM = 3.4
@@ -145,6 +145,11 @@ FACES = {"top": (1, 1), "bottom": (1, -1), "left": (0, -1), "right": (0, 1), "fr
 
 def registry():
     return json.loads(REGISTRY.read_text(encoding="utf-8"))["models"]
+
+
+def model_lod(entry):
+    """Only named stock with a reviewed manufacturer drawing can override family LOD."""
+    return 3 if entry.get("family") == "dev_board" else entry.get("lod", 2)
 
 
 def model_key(part):
@@ -469,8 +474,19 @@ def _jst(n, pitch, width, h, depth):
     return pieces
 
 
-def _header(cells, pitch, pin, body, reach, tail, female=False):
+def _header(cells, pitch, pin, body, reach, tail, female=False, strip=None):
     pieces = []
+    if strip:
+        # Straight WR-PHD row. Join the moulding across pin centres and
+        # leave the small V-shaped breaks visible from the mating side.
+        length, width = strip
+        lip, half = pin / 2, width / 2
+        edges = [-length / 2, *(x + pitch / 2 for x, _ in cells[:-1]), length / 2]
+        side = [(edges[0], half - lip)]
+        for a, b in zip(edges, edges[1:]):
+            side.extend([(a + lip, half), (b - lip, half), (b, half - lip)])
+        profile = side + [(x, -z) for x, z in reversed(side)]
+        pieces.append(_extrude(profile, body, "plastic_black", rot=(-90, 0, 0), name="Header insulator"))
     for x, z in cells:
         if female:
             pieces.append(_extrude(_round_rect(pitch * .98, pitch * .98, .13), body, "plastic_black",
@@ -478,8 +494,9 @@ def _header(cells, pitch, pin, body, reach, tail, female=False):
             pieces.append(_extrude(_round_rect(pin * 1.72, pin * 1.72, .1), min(body, 1), "gold",
                                    at=(x, body - .13, z), rot=(90, 0, 0), holes=[_round_rect(pin * 1.2, pin * 1.2, .04)]))
         else:
-            pieces.extend([_box((pitch * .985, body, pitch * .985), (x, body / 2, z), "plastic_black", .14),
-                           _box((pin, body + reach, pin), (x, (body + reach) / 2, z), "gold", pin * .11)])
+            if not strip:
+                pieces.append(_box((pitch * .985, body, pitch * .985), (x, body / 2, z), "plastic_black", .14))
+            pieces.append(_box((pin, body + reach, pin), (x, (body + reach) / 2, z), "gold", pin * .11))
         pieces.append(_box((pin, tail, pin), (x, -tail / 2, z), "tin", pin * .08))
     return pieces
 
@@ -529,7 +546,8 @@ def _panel(w, d, h, aw, ad, dx=0, dz=0):
 def _ic(w, d, h, count, package, marking):
     side_count = 4 if package == "QFN" else 2
     pieces = [_box((w, h, d), (0, h / 2 + .075, 0), "plastic_black", min(h * .23, .15)),
-              _cyl(min(w, d) * .045, .014, (-w * .34, h + .077, -d * .33), "plastic_grey", seg=12)]
+              # The first row of pins starts at the -X, +Z corner.
+              _cyl(min(w, d) * .045, .014, (-w * .34, h + .077, d * .33), "plastic_grey", seg=12)]
     if marking:
         pieces.append(_label(marking, (w * .68, d * .48), (0, h + .082, 0), "#9d9d94"))
     ports = {}
@@ -617,7 +635,8 @@ def _optics(family, p):
         # Published radii and thicknesses are rounded independently. Keep the
         # specified rim and vertices, and join them outside the optical aperture.
         profile.append([a, -edge / 2])
-        lathe = _piece("lathe", "glass", profile=profile + [[r, -y] for r, y in reversed(profile)])
+        lathe = _piece("lathe", "glass", profile=profile + [[r, -y] for r, y in reversed(profile)],
+                       rim={"color": "#90abb6", "rough": .64, "alpha": .8, "metal": 0})
         return [lathe], {
             "centre": _port((0, 0, 0), UP, "axis", "Optical centre"),
             "rim_seat": _port((0, edge / 2, 0), UP, "face", "Lens rim seat"),
@@ -2442,13 +2461,16 @@ def _frame(p):
     if arm_r > motor_r or math.hypot(pitch_x, pitch_z) + hole_r >= motor_r:
         raise ValueError("Frame motor pads must cover the arm width and motor hole pattern")
     outline, circles, ports = [], [], {}
-    angle = math.asin(arm_r / motor_r)
+    # Join the arm at the *inboard* intersections with the circular pad.
+    # The short arc cuts through two mounting drills, so a cap triangulator
+    # can connect different arms across the empty space between them.
+    angle = math.pi - math.asin(arm_r / motor_r)
     for i, (x, z) in enumerate(centres, 1):
         yaw = math.atan2(z, x)
         u, v = math.cos(yaw), math.sin(yaw)
         outline.append((hub_r * u + arm_r * v, hub_r * v - arm_r * u))
         outline.extend((x + motor_r * math.cos(yaw + a), z + motor_r * math.sin(yaw + a))
-                       for a in (j * angle / 8 for j in range(-8, 9)))
+                       for a in (j * angle / 24 for j in range(-24, 25)))
         outline.append((hub_r * u - arm_r * v, hub_r * v + arm_r * u))
         ports[f"motor_{i}"] = _port((x, h, -z), UP, "seat", f"Motor {i} seat")
         for j, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1)), 1):
@@ -2459,10 +2481,10 @@ def _frame(p):
         x, z = sx * p["stack_pitch"] / 2, sz * p["stack_pitch"] / 2
         circles.append((x, z, p["stack_hole"] / 2))
         ports[f"stack_{i}"] = _port((x, h, -z), UP, "hole", f"Stack hole {i}")
-    return [_extrude(outline, 2 * h, "plastic_black", (0, -h, 0), (-90, 0, 0), circles=circles)], ports, {}
+    return [_extrude(outline, 2 * h, "carbon_fibre", (0, -h, 0), (-90, 0, 0), circles=circles)], ports, {}
 
 
-def _generate(family, p, supplied, printer_profile=None, measurements=None):
+def _generate(family, p, supplied, printer_profile=None, measurements=None, *, stock_dims=None):
     def port(at, direction, kind, label):
         return _port(at, direction, kind, label)
 
@@ -2484,7 +2506,10 @@ def _generate(family, p, supplied, printer_profile=None, measurements=None):
                                                                "insulator_height", "mating_length", "tail_length"))
         cells = [((i - (n - 1) / 2) * pitch, (j - (rows - 1) / 2) * pitch) for j in range(rows) for i in range(n)]
         female = p["gender"] == "female"
-        pieces = _header(cells, pitch, pin, h, reach, tail, female)
+        strip = None
+        if stock_dims and "strip_length" in stock_dims:
+            strip = (stock_dims["strip_length"]["value"], stock_dims["insulator_width"]["value"])
+        pieces = _header(cells, pitch, pin, h, reach, tail, female, strip)
         ports["seat"] = port((0, 0, 0), DOWN, "seat", "Header moulding seating plane")
         for i, (x, z) in enumerate(cells, 1):
             ports[f"pin_{i}"] = port((x, h if female else h + reach, z), UP, "socket" if female else "pin", f"Pin {i}")
@@ -3437,6 +3462,10 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
         approx.extend(f"Published dimensions unavailable for {name.replace('_', ' ')}"
                       for name in reference.get("unknown", []))
         approx.append("Small details and cosmetic finishes are representative")
+        if family == "frame":
+            approx.append("Carbon weave, resin sheen and exposed laminate edges are illustrative.")
+        if family == "ic":
+            approx.append("Pin 1 dot size and finish are representative.")
         if reference.get("sources"):
             provenance["sources"] = reference["sources"]
         sheet_dims = {k: v for k, v in dims.items() if "sheet" in v and "path" in v and k not in params}
@@ -3460,9 +3489,16 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
         provenance["sha256"] = hashlib.sha256(json.dumps({"entry": entry, "dimensions": values,
                                                           "printer_profile": printer_profile, "measurements": measurements},
                                                          sort_keys=True).encode()).hexdigest()
-        pieces, ports, extra = _generate(family, values, set(params) | set(dims), printer_profile, measurements)
+        pieces, ports, extra = _generate(family, values, set(params) | set(dims), printer_profile, measurements,
+                                         stock_dims=sheet_dims)
+        lod = model_lod(entry) if isinstance(ref, str) else 2
+        if lod == 3:
+            provenance["sources"] = list({v["source"]["url"]: v["source"] for v in sheet_dims.values()}.values())
+            provenance["url"] = provenance["sources"][0]["url"]
+        if isinstance(ref, str) and "material" in entry:
+            pieces[0]["mat"] = entry["material"]
         orientation = orientation | extra.pop("orientation", {})
-        recipe = _recipe(model_id, label, family, 2, pieces, ports, provenance, orientation=orientation, extra=extra)
+        recipe = _recipe(model_id, label, family, lod, pieces, ports, provenance, orientation=orientation, extra=extra)
         if family == "biconvex_lens":
             # Preserve the original conceptual anchor positions for legacy wire annotations.
             recipe["anchors"] = {side: ports[f"optic_{side}"]["at"] for side in ("front", "back")}
