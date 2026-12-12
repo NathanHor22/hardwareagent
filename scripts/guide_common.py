@@ -154,7 +154,7 @@ class Guide:
     def is_printed(self, pid):
         p = self.part.get(pid, {})
         b = self.bom_by_id.get(pid, {})
-        if p.get("source") == "printed" or b.get("source") == "printed":
+        if p.get("supply") == "printed" or b.get("supply") == "printed":
             return True
         return bool(self.model_entry(pid).get("printable"))
 
@@ -243,6 +243,8 @@ TOOLS = {
     "transition-gauge": ("Transition gauge", [r"\btransition gauge\b"]),
     "optical-comparator": ("Optical comparator", [r"\boptical comparator\b"]),
     "dial-comparator": ("Dial comparator", [r"\bdial (?:comparator|indicator|gauge)\b"]),
+    "contour-gauge": ("Contour gauge", [r"\bcontour gauge\b"]),
+    "angle-gauge": ("Angle gauge or protractor", [r"\bangle gauge\b", r"\bprotractor\b"]),
     "straightedge": ("Straightedge", [r"\bstraight ?edge\b"]),
     "ruler": ("Ruler", [r"\bruler\b", r"\btape measure\b"]),
     "3d-printer": ("3D printer", [r"\b3d printer\b"]),
@@ -257,7 +259,7 @@ TOOLS = {
     "hex-key": ("Hex key", [r"\bhex key\b", r"\ballen key\b", r"\bhex driver\b"]),
     "pliers": ("Pliers", [r"\bpliers\b", r"\bspanner\b", r"\bwrench\b", r"\bnut driver\b"]),
     "current-limiter": ("Current-limiting plug (smoke stopper)", [r"\bcurrent-limiting plug\b", r"\bsmoke stopper\b"]),
-    "camera": ("Camera or phone camera", [r"\bput a camera\b", r"\bphone camera\b"]),
+    "camera": ("Camera or phone camera", [r"\bput a camera\b", r"\bphone camera\b", r"\bscaled (?:front and side )?photo"]),
     "scissors": ("Scissors or craft knife", [r"\bscissors\b", r"\bknife\b"]),
     "glue": ("Glue", [r"\bglue\b", r"\bsuperglue\b", r"\bepoxy\b"]),
     "radio": ("Radio controller", [r"\bpair the radio\b", r"\bthe radio\b"]),
@@ -284,7 +286,7 @@ ACTIONS = {
     "file": [r"\bfile (?:both|the|each|it)\b"],
     "flash": [r"\bupload\b", r"\binstall (?:it|the firmware)\b", r"\bselect the firmware\b", r"\bflash\b", r"\btest-word sketch\b",
               r"\btest program\b"],
-    "power": [r"\bplug (?:the|its) (?:other end|board|flight board|xiao)[^.]*\b(?:computer|power bank)\b", r"\binto (?:your|the) computer\b",
+    "power": [r"\bplug (?:the|its) (?:other end|board|flight board|xiao)[^.]*\b(?:computer|power bank)\b", r"\b(?:into|and) (?:your|the) computer\b",
               r"\bconnect usb\b", r"\bmake the first battery connection\b", r"\bpower (?:the|it)\b", r"\bconnect motor power\b",
               r"\binto the power bank\b"],
     "unpower": [r"\bdisconnect (?:the )?(?:battery|power|drone power|usb)\b", r"\bunplug (?:usb|the cable|the usb|the battery)\b",
@@ -312,7 +314,7 @@ def find_any(patterns, text):
     for pat in patterns:
         m = re.search(pat, low, re.M)
         if m:
-            return m.group(0)
+            return m.group(0).strip(" \n.!?,")
     return None
 
 
@@ -322,15 +324,21 @@ def step_actions(step):
     if explicit:
         return set(as_list(explicit)), False, {}
     text = step_text(step)
+    # Conditional advice ("If the reading is zero, unplug USB") is not an action the reader always does.
+    certain = "\n".join(x for line in text.split("\n") for x in sentences(line) if not re.match(r"(?i)if\b", x))
     found, why = set(), {}
     for kind, pats in ACTIONS.items():
-        hit = find_any(pats, text)
+        hit = find_any(pats, certain)
         if hit:
             found.add(kind)
             why[kind] = hit
-    if step.get("connect") or step.get("wires"):
+    if step.get("connect"):
         found.add("wire")
-        why.setdefault("wire", "connect/wires field")
+        why.setdefault("wire", "connect field")
+    elif step.get("wires") and re.search(r"\b(?:wires?|leads?|solder)\b", certain, re.I):
+        # Legacy `wires` are drawn paths (also used for light rays); count them only when the text wires something.
+        found.add("wire")
+        why.setdefault("wire", "wires field with wiring text")
     return found, True, why
 
 
@@ -411,13 +419,16 @@ def measurement_tool_needs(tool_text):
 
 
 def measurement_keys(doc):
-    """Every `record_measurement` key a spec depends on -> {key: where}."""
+    """Every `record_measurement` key a spec depends on -> {key: set of sources}.
+
+    Sources: fits, screw_engagement, display_path, retention, measurement_needs, 'bom <id>',
+    'finished <part>' (fits[].finished_measurements) and measurement_limits."""
     keys = {}
 
     def walk(node, where):
         if isinstance(node, dict):
             if isinstance(node.get("measurement"), str):
-                keys.setdefault(node["measurement"], where)
+                keys.setdefault(node["measurement"], set()).add(where)
             for k, v in node.items():
                 walk(v, where)
         elif isinstance(node, list):
@@ -428,17 +439,17 @@ def measurement_keys(doc):
         walk(doc.get(k), k)
     for row in doc.get("measurement_needs") or []:
         if isinstance(row, dict) and row.get("key"):
-            keys.setdefault(row["key"], "measurement_needs")
+            keys.setdefault(row["key"], set()).add("measurement_needs")
     for b in doc.get("bom") or []:
         for row in (b.get("measurements") or []) if isinstance(b, dict) else []:
             if isinstance(row, dict) and row.get("key"):
-                keys.setdefault(row["key"], f"bom {b.get('id')}")
+                keys.setdefault(row["key"], set()).add(f"bom {b.get('id')}")
     for f in doc.get("fits") or []:
         if isinstance(f, dict) and isinstance(f.get("finished_measurements"), dict):
             for v in f["finished_measurements"].values():
-                keys.setdefault(v, f"fits {f.get('part')} finished")
+                keys.setdefault(v, set()).add(f"finished {f.get('part')}")
     for k in (doc.get("measurement_limits") or {}):
-        keys.setdefault(k, "measurement_limits")
+        keys.setdefault(k, set()).add("measurement_limits")
     return keys
 
 

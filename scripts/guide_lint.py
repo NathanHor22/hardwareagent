@@ -104,8 +104,8 @@ def has_exact_source(entry):
 def source_class(g, pid, bom):
     """-> 'exact', 'printed', 'own', 'cut', 'supplied' or None."""
     for e in (bom or {}, g.part.get(pid, {})):
-        if e.get("source") in SOURCES:
-            return e["source"]
+        if e.get("supply") in SOURCES:
+            return e["supply"]
     if pid in g.part and g.is_printed(pid):
         return "printed"
     for e in (bom or {}, g.part.get(pid, {})):
@@ -155,7 +155,7 @@ def check_parts(g):
         if src is None:
             out.append(finding("P103", ERROR, where, str(name),
                                "Give the exact maker and part number (`sheet`, or `maker` + `part_number`) or classify it "
-                               "with `source`: \"own\", \"printed\", \"cut\" (say what from in `from`) or \"supplied\" "
+                               "with `supply`: \"own\", \"printed\", \"cut\" (say what from in `from`) or \"supplied\" "
                                "(say with which part in `from`)."))
         has_picture = bool(part.get("shape") or part.get("model") or part.get("family")) or bool((bom or {}).get("picture"))
         if not has_picture:
@@ -169,7 +169,7 @@ def check_parts(g):
             out.append(finding("P106", WARN, where, str(name),
                                "Add `recognise`: how to spot it in the box (colour, size, markings)."))
         if src in ("cut", "supplied") and not merged.get("from"):
-            out.append(finding("P103", ERROR, where, str(name), f"`source: \"{src}\"` needs `from` naming the stock or the part it comes with."))
+            out.append(finding("P103", ERROR, where, str(name), f"`supply: \"{src}\"` needs `from` naming the stock or the part it comes with."))
 
     # Look-alikes: different models in the same non-printed family, or printed left/right mirror pairs.
     by_family = {}
