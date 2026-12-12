@@ -278,15 +278,25 @@ def _tilt(v, degrees):
     return point
 
 
+# The ray-trace helpers below run hundreds of thousands of times in a
+# tolerance sweep. They unroll _dot/_step/_delta/_unit on 3-vectors with the
+# same operation order (a dot product is 0 + x0*y0 + x1*y1 + x2*y2, as sum()
+# evaluates it), so every traced coordinate is bit-for-bit unchanged.
 def _refract(v, normal, n1, n2):
-    n = _unit(normal)
-    if _dot(v, n) > 0:
-        n = [-x for x in n]
-    c, eta = -_dot(v, n), n1/n2
+    a, b, c = normal
+    length = math.hypot(a, b, c)
+    nx, ny, nz = a/length, b/length, c/length
+    vx, vy, vz = v
+    if 0 + vx*nx + vy*ny + vz*nz > 0:
+        nx, ny, nz = -nx, -ny, -nz
+    c, eta = -(0 + vx*nx + vy*ny + vz*nz), n1/n2
     k = 1 - eta**2 * (1-c*c)
     if k < -16*math.ulp(1.):
         raise ValueError("total internal reflection")
-    return _unit(_step([eta*x for x in v], n, eta*c-math.sqrt(max(0., k))))
+    s = eta*c-math.sqrt(max(0., k))
+    x, y, z = eta*vx + s*nx, eta*vy + s*ny, eta*vz + s*nz
+    length = math.hypot(x, y, z)
+    return [x/length, y/length, z/length]
 
 
 def _sag(r, radial):
@@ -296,29 +306,36 @@ def _sag(r, radial):
 
 
 def _plane(p, v, center, normal):
-    cosine = _dot(v, normal)
+    nx, ny, nz = normal
+    vx, vy, vz = v
+    cosine = 0 + vx*nx + vy*ny + vz*nz
     if abs(cosine) < 1e-14:
         raise ValueError("ray parallel to plane")
-    distance = _dot(_delta(center, p), normal)/cosine
+    px, py, pz = p
+    cx, cy, cz = center
+    distance = (0 + (cx-px)*nx + (cy-py)*ny + (cz-pz)*nz)/cosine
     if distance <= 0:
         raise ValueError("plane behind ray")
-    return _step(p, v, distance)
+    return [px + distance*vx, py + distance*vy, pz + distance*vz]
 
 
 def _surface(p, v, vertex_z, radius):
-    center = [0., 0., vertex_z+radius]
-    b = _dot(_delta(p, center), v)
-    z = p[2]-vertex_z
-    c = p[0]**2 + p[1]**2 + z*(z-2*radius)
+    cz = vertex_z+radius
+    px, py, pz = p
+    vx, vy, vz = v
+    b = 0 + (px-0.)*vx + (py-0.)*vy + (pz-cz)*vz
+    z = pz-vertex_z
+    c = px**2 + py**2 + z*(z-2*radius)
     disc = b*b-c
     if disc >= 0:
         # Use the product of roots for the near hit of a shallow surface.
         far = -b - math.copysign(math.sqrt(disc), b)
         for distance in sorted((far, c/far if far else 0.)):
             if distance > _EPS:
-                hit = _step(p, v, distance)
-                if (hit[2]-center[2])/radius <= 0:  # cap adjacent to this vertex
-                    return hit, _delta(hit, center)
+                hz = pz + distance*vz
+                if (hz-cz)/radius <= 0:  # cap adjacent to this vertex
+                    hx, hy = px + distance*vx, py + distance*vy
+                    return [hx, hy, hz], [hx-0., hy-0., hz-cz]
     raise ValueError("ray misses the second spherical surface")
 
 
@@ -335,13 +352,15 @@ def _plate_margin(hit, center, v):
 
 
 def _through_lens(pixel, u, w, v):
-    r1, r2, t, n = (v[k] for k in _RX)
+    r1, r2, t, n = v["radius1_mm"], v["radius2_mm"], v["center_thickness_mm"], v["lens_index"]
     seat = v["lens_seat_mm"]
     dx, dy = v.get("lens_xy_mm", (0., 0.))
-    local_pixel = [pixel[0] - dx, pixel[1] - dy, pixel[2]]
-    front = [u, w, seat+_sag(r1, math.hypot(u, w))]
-    normal = [u, w, front[2]-seat-r1]
-    inside = _refract(_unit(_delta(front, local_pixel)), normal, 1., n)
+    fz = seat+_sag(r1, math.hypot(u, w))
+    front = [u, w, fz]
+    normal = [u, w, fz-seat-r1]
+    ax, ay, az = u-(pixel[0] - dx), w-(pixel[1] - dy), fz-pixel[2]
+    length = math.hypot(ax, ay, az)
+    inside = _refract([ax/length, ay/length, az/length], normal, 1., n)
     back, normal = _surface(front, inside, seat+t, r2)
     for point in (front, back):
         point[0] += dx
@@ -358,10 +377,12 @@ def _aim(pixel, pupil, center, v, guess=(0., 0.)):
     normal = v.get("plate_normal", _N)
     target = _step(pupil, normal, -2 * _dot(_delta(pupil, center), normal))
 
+    tx, ty = target[0], target[1]
+
     def evaluate(u, w):
         front, back, outgoing = _through_lens(pixel, u, w, v)
         end = _plane(back, outgoing, target, _Z)
-        return _delta(end, target)[:2], (front, back, outgoing)
+        return [end[0]-tx, end[1]-ty], (front, back, outgoing)
 
     u, w = guess
     for _ in range(32):

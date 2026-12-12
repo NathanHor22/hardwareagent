@@ -1204,8 +1204,25 @@ class HardwareAgent:
         """Check display focus and sampled clipping with recursively resolved inputs."""
         project = project or "default"
         resolved = self._dimension_inputs(config, project, strict=False)
-        result = optics.check_display_path(resolved)
+        result = self._display_path(resolved)
         return self._log_build_check(project, "display_path", {"config": config}, result, part)
+
+    @property
+    def review_cache(self):
+        """Content-addressed gate results under the private state directory."""
+        import review_cache
+
+        cache = self.__dict__.get("_review_cache")
+        if cache is None or cache.directory != self.state_dir / "review-cache":
+            cache = self.__dict__["_review_cache"] = review_cache.ResultCache(self.state_dir / "review-cache")
+        return cache
+
+    def _cached(self, gate, inputs, compute):
+        return self.review_cache.get_or_compute(gate, inputs, compute)
+
+    def _display_path(self, resolved):
+        """optics.check_display_path on already-resolved inputs, through the result cache."""
+        return self._cached("optics.check_display_path", resolved, lambda: optics.check_display_path(resolved))
 
     def _replay_input(self, value, project=""):
         if isinstance(value, list):
@@ -1996,7 +2013,7 @@ class HardwareAgent:
                             measured = optics._input(stop, reading)
                             chosen = max(design.hi, measured.hi) if stop == "rail_min_mm" else min(design.lo, measured.lo)
                             stock_config[stop] = {**reading, "value": chosen, "minus": 0, "plus": 0}
-                stock_result = optics.check_display_path(stock_config)
+                stock_result = self._display_path(stock_config)
                 required = ("rail_target_verdict", "rail_acceptance_verdict")
                 travel = stock_result["results"]
                 travel_verdict = ("FAIL" if travel.get("issues") else
@@ -2026,11 +2043,11 @@ class HardwareAgent:
                     trial = {**nominal, "radius1_mm": curvature,
                              "radius2_mm": {**curvature, "min": -radii[2], "value": -radii[1], "max": -radii[0]},
                              "eye_relief_mm": eye}
-                    candidate = optics.check_display_path(trial)
+                    candidate = self._display_path(trial)
                     settings = candidate["results"]
                     if "target_spacing_mm" in settings:
                         trial["spacing_mm"] = {**trial["spacing_mm"], "value": settings["target_spacing_mm"]}
-                        candidate = optics.check_display_path(trial)
+                        candidate = self._display_path(trial)
                         installed = trial
                     result["results"]["individual_adjustment"] = {
                         "verdict": candidate["verdict"], "label": candidate["label"], "results": candidate["results"]}
@@ -2060,7 +2077,7 @@ class HardwareAgent:
                     result["results"]["tolerance_sweep"] = {"verdict": "UNKNOWN", "missing": unknown}
                     verdict = "UNKNOWN"
                 else:
-                    swept = optics.check_display_path({**installed, "tolerance_sweep": sweep_config})["results"]
+                    swept = self._display_path({**installed, "tolerance_sweep": sweep_config})["results"]
                     swept_rays = swept.get("tolerance_sweep", {}).pop("rays", [])
                     result["results"]["tolerance_sweep"] = swept.get("tolerance_sweep")
                     verdict = swept.get("tolerance_sweep_verdict", "UNKNOWN")
@@ -2370,15 +2387,20 @@ class HardwareAgent:
             if rays:
                 sight = {"name": "Display path rays", "rays": rays, "ignore": spec["display_path"].get("sight_ignore", [])}
                 audit_spec = {**spec, "sight": [*spec.get("sight", []), sight]}
-        report = mates.check(audit_spec, models, exact=True)
+        report = self._cached("mates.check", (audit_spec, models),
+                              lambda: mates.check(audit_spec, models, exact=True))
         assembly, clearance = self._review_assembly(report)
         profile = fits.load_printer_profile(self._printer_dir(project))
-        retention = self._review_retention(spec, resolved, model_parts, profile, fit_rows)
+        retention = self._cached(
+            "retention", (spec.get("retention", []), resolved, model_parts, profile, fit_rows),
+            lambda: self._review_retention(spec, resolved, model_parts, profile, fit_rows))
         escape = [ident for ident, row in retention.items() if row["verdict"] != "PASS"]
         ray_clearance = {}
         if optical and optical.get("clearance_rays"):
             basis = optical.pop("clearance_basis")
-            ray_clearance = self._review_ray_clearance(optical.pop("clearance_rays"), resolved, model_parts, profile)
+            rays = optical.pop("clearance_rays")
+            ray_clearance = self._cached("ray_clearance", (rays, resolved, model_parts, profile),
+                                         lambda: self._review_ray_clearance(rays, resolved, model_parts, profile))
             for row in ray_clearance.values():
                 row["basis"] = basis
             blocked = [f"{key} {row['worst']['distance_mm']:.3f} mm from a required ray, needs {row['worst']['required_mm']:.3f} mm"
@@ -2398,14 +2420,15 @@ class HardwareAgent:
         walls = {}
         for key, recipe in printable.items():
             try:
-                walls[key] = part_sheets.printable_wall(recipe, profile)
                 # One connected watertight body: a cut-off island prints in mid-air.
-                body = part_sheets.printable_body(recipe)
+                # The exported STL rests on the bed in the recipe's print_up orientation.
+                walls[key], body, bed = self._cached(
+                    "printable", (recipe, profile),
+                    lambda: (part_sheets.printable_wall(recipe, profile), part_sheets.printable_body(recipe),
+                             part_sheets.print_orientation(recipe)))
                 walls[key]["single_body"] = body
                 if body["verdict"] == "FAIL":
                     walls[key] = {**walls[key], "verdict": "FAIL", "detail": f"split or open: {body['detail']}"}
-                # The exported STL rests on the bed in the recipe's print_up orientation.
-                bed = part_sheets.print_orientation(recipe)
                 walls[key]["print_orientation"] = bed
                 if bed["verdict"] == "FAIL":
                     walls[key] = {**walls[key], "verdict": "FAIL",
@@ -2441,12 +2464,14 @@ class HardwareAgent:
         validity = self._review_spec_valid(spec)
         if validity[0] != "PASS":
             return self._build_review(spec, project, validity)
+        import geometry
         import mates
 
         bom = bom if bom is not None else spec.get("bom")
         models, missing, lod = self._load_build_models(spec, project)
         resolved, _ = mates.resolve(spec, models, exact=False)
-        findings, _, payload = self._build_findings(spec, resolved, models, project, bom)
+        with geometry.shared_tessellations():
+            findings, _, payload = self._build_findings(spec, resolved, models, project, bom)
         try:
             coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
         except ValueError as exc:
@@ -2508,7 +2533,9 @@ class HardwareAgent:
         models, missing, lod = self._load_build_models(spec, project)
         spec, why_missing = self.explainer.fill_steps(spec)
         resolved, pose_report = mates.resolve(spec, models, exact=False)
-        findings, report, payload = self._build_findings(spec, resolved, models, project, bom)
+        import geometry
+        with geometry.shared_tessellations():
+            findings, report, payload = self._build_findings(spec, resolved, models, project, bom)
         coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
         review = self._build_review(spec, project, validity, findings, models, lod, missing, self._review_physics(coverage))
         payload["review_checks"] = review["checks"]

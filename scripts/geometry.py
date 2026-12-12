@@ -6,10 +6,12 @@ epsilon. The default maximum sag for generated circular chords is 0.02 mm.
 """
 
 from bisect import bisect_right
+from contextlib import contextmanager
 from functools import cached_property
 from heapq import heappop, heappush
 from itertools import chain, combinations, count
 import math
+import pickle
 from typing import NamedTuple
 
 if __package__:
@@ -434,13 +436,18 @@ def _has_area(t):
 
 
 class _Triangle:
-    __slots__ = "points", "edges", "normal", "bounds"
+    __slots__ = "points", "edges", "normal", "bounds", "edge_lengths"
 
     def __init__(self, points):
         self.points = points
-        self.edges = tuple(_sub(points[j], points[i]) for i, j in _EDGES)
-        self.normal = _unit(_cross(self.edges[0], self.edges[1]))
-        self.bounds = _bounds(points)
+        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = points
+        first, second = (bx - ax, by - ay, bz - az), (cx - bx, cy - by, cz - bz)
+        third = (ax - cx, ay - cy, az - cz)
+        self.edges = first, second, third
+        self.normal = _unit(_cross(first, second))
+        self.bounds = ((min(ax, bx, cx), min(ay, by, cy), min(az, bz, cz)),
+                       (max(ax, bx, cx), max(ay, by, cy), max(az, bz, cz)))
+        self.edge_lengths = math.hypot(*first), math.hypot(*second), math.hypot(*third)
 
 
 _BVH_LEAF_SIZE = 4
@@ -478,7 +485,9 @@ class _PosedNode:
 
     def transform(self, point):
         x, y, z = point
-        return tuple(offset + a * x + b * y + c * z for offset, (a, b, c) in zip(self.position, self.axes))
+        (a, b, c), (d, e, f), (g, h, i) = self.axes
+        p, q, r = self.position
+        return p + a * x + b * y + c * z, q + d * x + e * y + f * z, r + g * x + h * y + i * z
 
     @cached_property
     def children(self):
@@ -541,8 +550,46 @@ def _solid_probes(faces):
     return {root(point) for point in parents}
 
 
+_SHARED_MESHES = None
+
+
+@contextmanager
+def shared_tessellations():
+    """Within this block, equal recipes share one Mesh and its built trees.
+
+    Meshes are immutable after tessellation, so callers that tessellate the
+    same recipe (assembly, retention, walls, ray clearance) reuse one result.
+    """
+    global _SHARED_MESHES
+    outer = _SHARED_MESHES
+    if outer is None:
+        _SHARED_MESHES = {}
+    try:
+        yield
+    finally:
+        if outer is None:
+            _SHARED_MESHES = None
+
+
 def tessellate(recipe, *, chord_tolerance=CHORD_TOLERANCE):
     """Return the model-space Mesh. Labels have visual geometry only."""
+    memo = _SHARED_MESHES
+    if memo is not None:
+        try:
+            # pickle keeps int/float, tuple/list and -0.0 distinct: equal keys
+            # are equal inputs. Unpicklable recipes simply skip the memo.
+            key = pickle.dumps((recipe, chord_tolerance), protocol=5)
+        except Exception:
+            key = None
+        if key is not None:
+            mesh = memo.get(key)
+            if mesh is None:
+                mesh = memo[key] = _tessellate(recipe, chord_tolerance)
+            return mesh
+    return _tessellate(recipe, chord_tolerance)
+
+
+def _tessellate(recipe, chord_tolerance):
     if not math.isfinite(chord_tolerance) or chord_tolerance <= 0:
         raise ValueError("Chord tolerance must be positive and finite.")
     shells = []
@@ -1236,30 +1283,132 @@ def segment_distance(mesh, start, end, *, limit=math.inf):
     return result
 
 
+def _segment_box(start, direction):
+    """_box_interval((start, start), box, direction, 1.) is not None, as one closure.
+
+    Same per-axis arithmetic and comparisons, with the start and direction
+    unpacked once for the many boxes one segment visits.
+    """
+    sx, sy, sz = start
+    dx, dy, dz = direction
+    fx, fy, fz = abs(dx) <= 1e-15, abs(dy) <= 1e-15, abs(dz) <= 1e-15
+    eps = EPS
+
+    def touches(box):
+        (lx, ly, lz), (hx, hy, hz) = box
+        first, last = 0., 1.
+        minimum, maximum = lx - sx - eps, hx - sx + eps
+        if fx:
+            if minimum > 0 or maximum < 0:
+                return False
+        else:
+            if dx > 0:
+                left = minimum / dx
+                right = maximum / dx
+            else:
+                left = maximum / dx
+                right = minimum / dx
+            if left > first:
+                first = left
+            if right < last:
+                last = right
+            if first > last:
+                return False
+        minimum, maximum = ly - sy - eps, hy - sy + eps
+        if fy:
+            if minimum > 0 or maximum < 0:
+                return False
+        else:
+            if dy > 0:
+                left = minimum / dy
+                right = maximum / dy
+            else:
+                left = maximum / dy
+                right = minimum / dy
+            if left > first:
+                first = left
+            if right < last:
+                last = right
+            if first > last:
+                return False
+        minimum, maximum = lz - sz - eps, hz - sz + eps
+        if fz:
+            if minimum > 0 or maximum < 0:
+                return False
+        else:
+            if dz > 0:
+                left = minimum / dz
+                right = maximum / dz
+            else:
+                left = maximum / dz
+                right = minimum / dz
+            if left > first:
+                first = left
+            if right < last:
+                last = right
+            if first > last:
+                return False
+        return True
+    return touches
+
+
 def _segment_hits(tree, start, direction, *, coplanar=False):
-    bounds = (start, start)
+    touches = _segment_box(start, direction)
+    sx, sy, sz = start
+    dx, dy, dz = direction
+    reach = math.hypot(dx, dy, dz)
+    eps, high = EPS, 1 + EPS
+    hits = []
     pending = [tree]
+    pop, extend = pending.pop, pending.extend
     while pending:
-        node = pending.pop()
-        if _box_interval(bounds, node.bounds, direction, 1.) is None:
+        node = pop()
+        if not touches(node.bounds):
             continue
-        pending.extend(node.children)
+        children = node.children
+        if children:
+            extend(children)
+            continue
         for triangle in node.triangles:
-            if _box_interval(bounds, triangle.bounds, direction, 1.) is None:
+            if not touches(triangle.bounds):
                 continue
-            t = _segment_parameter(triangle, start, direction)
+            # _segment_parameter, unrolled with the same operation order.
+            (ex, ey, ez), _, (gx, gy, gz) = triangle.edges
+            fx, fy, fz = gx * -1, gy * -1, gz * -1
+            px, py, pz = dy * fz - dz * fy, dz * fx - dx * fz, dx * fy - dy * fx
+            det = ex * px + ey * py + ez * pz
+            t = None
+            if not abs(det) <= 1e-14 * triangle.edge_lengths[0] * triangle.edge_lengths[2] * reach:
+                ax, ay, az = triangle.points[0]
+                ox, oy, oz = sx - ax, sy - ay, sz - az
+                u = (ox * px + oy * py + oz * pz) / det
+                if not (u < -eps or u > high):
+                    qx, qy, qz = oy * ez - oz * ey, oz * ex - ox * ez, ox * ey - oy * ex
+                    v = (dx * qx + dy * qy + dz * qz) / det
+                    if not (v < -eps or u + v > high):
+                        t = (fx * qx + fy * qy + fz * qz) / det
+                        if not -eps <= t <= high:
+                            t = None
             if t is not None:
-                yield _clamp(t), _dot(direction, triangle.normal)
-            elif (coplanar and abs(_dot(direction, triangle.normal)) <= EPS
-                  and abs(_dot(_sub(start, triangle.points[0]), triangle.normal)) <= EPS):
-                if math.dist(start, _point_triangle(start, triangle)) <= EPS:
-                    yield 0., 0.
-                length2 = _dot(direction, direction)
-                if length2:
-                    for p, edge in zip(triangle.points, triangle.edges):
-                        a, b = _edge_points(start, direction, p, edge)
-                        if math.dist(a, b) <= EPS:
-                            yield _clamp(_dot(_sub(a, start), direction) / length2), 0.
+                nx, ny, nz = triangle.normal
+                hits.append((max(0., min(1., t)), dx * nx + dy * ny + dz * nz))
+            elif coplanar:
+                hits.extend(_coplanar_hits(triangle, start, direction))
+    return hits
+
+
+def _coplanar_hits(triangle, start, direction):
+    if not (abs(_dot(direction, triangle.normal)) <= EPS
+            and abs(_dot(_sub(start, triangle.points[0]), triangle.normal)) <= EPS):
+        return
+    if math.dist(start, _point_triangle(start, triangle)) <= EPS:
+        yield 0., 0.
+    length2 = _dot(direction, direction)
+    if length2:
+        for p, edge in zip(triangle.points, triangle.edges):
+            a, b = _edge_points(start, direction, p, edge)
+            if math.dist(a, b) <= EPS:
+                yield _clamp(_dot(_sub(a, start), direction) / length2), 0.
 
 
 def minimum_wall(mesh, extrusion_width, layer_height, up=AXES[1]):
@@ -1388,16 +1537,20 @@ def connected_bodies(mesh, weld=1e-4):
             i = groups[i]
         return i
 
-    def on_line(point, start, unit):
-        offset = _sub(point, start)
-        return _dot(offset, offset) - _dot(offset, unit) ** 2 <= (10 * weld) ** 2
-
     units = [_mul(_sub(q, p), 1 / math.dist(p, q)) for p, q, _, _ in loose]
     lengths = [math.dist(p, q) for p, q, _, _ in loose]
+    # Unrolled on-line test: |offset|^2 - (offset . unit)^2 <= (10 * weld)^2.
+    near = (10 * weld) ** 2
+    lines_at = [(*p, *unit) for (p, _, _, _), unit in zip(loose, units)]
     for a, b in combinations(range(len(loose)), 2):
         # Test the short edge against the long edge's line: rounding tilts short edges.
         a, b = (a, b) if lengths[a] >= lengths[b] else (b, a)
-        if all(on_line(x, loose[a][0], units[a]) for x in loose[b][:2]):
+        sx, sy, sz, ux, uy, uz = lines_at[a]
+        for x, y, z in loose[b][:2]:
+            ox, oy, oz = x - sx, y - sy, z - sz
+            if not ox * ox + oy * oy + oz * oz - (ox * ux + oy * uy + oz * uz) ** 2 <= near:
+                break
+        else:
             groups[group(a)] = group(b)
     lines = {}
     for i, (p, q, net, face) in enumerate(loose):
