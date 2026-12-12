@@ -108,21 +108,30 @@
     77,
     34,
     0
-   ]
+   ],
+   "what": "The controller: a tiny computer board that sends the picture to the screen.",
+   "recognise": "A small board 21 mm × 17.8 mm, about the size of a postage stamp, with a USB-C socket at one end and a metal cover (shield) on top. The pin names are printed on its flat back.",
+   "tell_apart": "The screen board is bigger (29.2 mm × 31.75 mm) and has a glass display and a hole in each corner. The XIAO has the USB-C socket and no display."
   },
   {
    "id": "row-a",
    "label": "Würth 61300711121 seven-pin header",
    "qty": 1,
    "shape": "model",
-   "model": "wuerth-61300711121"
+   "model": "wuerth-61300711121",
+   "what": "A pin strip (header): seven metal pins in a plastic bar. You solder it to the XIAO so the wires can plug on.",
+   "recognise": "A straight row of seven pins 2.54 mm apart, 17.8 mm long. Each pin has a long end (6 mm) and a short end (3 mm).",
+   "tell_apart": "Both seven-pin strips are identical: either one fits either row of the XIAO. The strip that comes with the screen has eight pins."
   },
   {
    "id": "row-b",
    "label": "Würth 61300711121 seven-pin header",
    "qty": 1,
    "shape": "model",
-   "model": "wuerth-61300711121"
+   "model": "wuerth-61300711121",
+   "what": "A pin strip (header): seven metal pins in a plastic bar. You solder it to the XIAO so the wires can plug on.",
+   "recognise": "A straight row of seven pins 2.54 mm apart, 17.8 mm long. Each pin has a long end (6 mm) and a short end (3 mm).",
+   "tell_apart": "Both seven-pin strips are identical: either one fits either row of the XIAO. The strip that comes with the screen has eight pins."
   },
   {
    "id": "oled",
@@ -134,7 +143,10 @@
     45,
     10.5,
     -20
-   ]
+   ],
+   "what": "The screen: a 0.96-inch display that lights up in white and shows the picture you see in the glasses.",
+   "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
+   "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display."
   },
   {
    "id": "jumpers",
@@ -147,14 +159,18 @@
     -10
    ],
    "model": "schmartboard-920-0112-50",
-   "end_state": "wired"
+   "end_state": "wired",
+   "what": "Jumper wires: short wires with a plastic socket on each end. They join the screen to the XIAO without solder.",
+   "recognise": "Thin wires 7 inches (177.8 mm) long in assorted colours, with a small plastic socket on each end. This guide uses red, black, blue and yellow."
   },
   {
    "id": "usb",
    "label": "Tensility 10-03675 USB-A to USB-C data cable",
    "qty": 1,
    "shape": "model",
-   "model": "tensility-10-03675"
+   "model": "tensility-10-03675",
+   "what": "The data cable that joins the XIAO to your computer, for power and for uploading code.",
+   "recognise": "A 1 m cable with a flat rectangular USB-A plug on one end and a small oval USB-C plug on the other."
   },
   {
    "id": "rail",
@@ -166,28 +182,36 @@
     0,
     1.5,
     -60
-   ]
+   ],
+   "what": "The printed backbone of the mount: a slotted bar that holds the screen, lens and plate in a line.",
+   "recognise": "A flat printed bar 114 mm long, 15 mm wide and 3.5 mm thick, with a long slot."
   },
   {
    "id": "screen-holder",
    "label": "Screen holder (Sunday mount v1)",
    "qty": 1,
    "shape": "model",
-   "model": "mount-oled-holder"
+   "model": "mount-oled-holder",
+   "what": "Printed holder that stands the screen upright on the rail.",
+   "recognise": "A printed upright piece with a rectangular window, four round seats on its back and a foot with a hole."
   },
   {
    "id": "lens-ring",
    "label": "Lens ring (Sunday mount v1)",
    "qty": 1,
    "shape": "model",
-   "model": "mount-lens-ring"
+   "model": "mount-lens-ring",
+   "what": "Printed ring that holds the lens upright on the rail.",
+   "recognise": "A printed ring sized for the 25 mm lens, with a lip inside, ears at the rim and a foot with a hole."
   },
   {
    "id": "plate-holder",
    "label": "Angled plate holder (Sunday mount v1)",
    "qty": 1,
    "shape": "model",
-   "model": "mount-splitter-holder"
+   "model": "mount-splitter-holder",
+   "what": "Printed holder that keeps the glass plate at 45° in front of your eye.",
+   "recognise": "A printed block with two slanted jaws at 45° and a foot with a sunken screw seat."
   },
   {
    "id": "clamp",
@@ -199,28 +223,36 @@
     40,
     6.95,
     12
-   ]
+   ],
+   "what": "Printed clamp that grips the arm of your glasses.",
+   "recognise": "A small printed block with a slot for the glasses arm, a raised round boss on one side, a six-sided nut pocket and small side holes for the lacing."
   },
   {
    "id": "arm",
    "label": "Printed link between clamp and rail (Sunday mount v1)",
    "qty": 1,
    "shape": "model",
-   "model": "mount-link"
+   "model": "mount-link",
+   "what": "Printed flat link that joins the clamp to the rail.",
+   "recognise": "A flat printed strip about 65 mm long, 14.5 mm wide and 3 mm thick, with a hole near each end."
   },
   {
    "id": "lens",
    "label": "OptoSigma SLB-25B-35P biconvex lens",
    "qty": 1,
    "shape": "model",
-   "model": "lens-biconvex-25-f36"
+   "model": "lens-biconvex-25-f36",
+   "what": "The magnifying lens. It makes the tiny screen look bigger and farther away so your eye can focus on it.",
+   "recognise": "A clear glass lens 25 mm across, about the size of a large coin. Both faces bulge out: 6.4 mm thick in the middle, 2 mm at the edge."
   },
   {
    "id": "splitter",
    "label": "Knight Optical BAE2507 plate splitter",
    "qty": 1,
    "shape": "model",
-   "model": "beamsplitter-25x15x3"
+   "model": "beamsplitter-25x15x3",
+   "what": "The beam splitter: a glass plate that reflects the screen into your eye while you still see through it.",
+   "recognise": "A small clear glass rectangle, 25 mm × 15 mm and 3 mm thick. One face (S1) carries the reflecting coating. The glass itself may not show which face that is, so keep the supplier's paperwork."
   },
   {
    "id": "glasses",
@@ -237,7 +269,9 @@
     "eye_y": 0.02763819095477,
     "eye_z": 30,
     "clamp_z": 60
-   }
+   },
+   "what": "Your own glasses. The mount clamps to the right arm.",
+   "recognise": "The glasses you will wear the display on. Use a pair with a straight section on the right arm."
   },
   {
    "id": "eye",
@@ -256,7 +290,9 @@
     125,
     0,
     100
-   ]
+   ],
+   "what": "A safety cord that catches the mount if it ever comes loose from the glasses.",
+   "recognise": "Black cord 2 mm thick, sold by the metre."
   },
   {
    "id": "screen-screws",
@@ -268,7 +304,10 @@
     -1,
     -60
    ],
-   "model": "unbrako-104159"
+   "model": "unbrako-104159",
+   "what": "The smallest screws. Four of them hold the screen to its holder.",
+   "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+   "tell_apart": "These are the thinnest screws in the kit: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
   },
   {
    "id": "screen-spacers",
@@ -280,7 +319,10 @@
     -1,
     -60
    ],
-   "model": "wuerth-960020010"
+   "model": "wuerth-960020010",
+   "what": "Spacers that hold the screen board off its holder, clear of the raised glass and solder joints.",
+   "recognise": "Small black plastic sleeves 4 mm across and 2 mm tall, with a 2.2 mm hole.",
+   "tell_apart": "The washers are black too, but they are metal, wider (7 mm) and thin (0.55 mm)."
   },
   {
    "id": "screen-nuts",
@@ -292,112 +334,160 @@
     -1,
     -60
    ],
-   "model": "accu-hpn-m2-a2"
+   "model": "accu-hpn-m2-a2",
+   "what": "Small nuts for the M2 screen screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+   "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
   },
   {
    "id": "rail-screen-screw",
    "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
-   "model": "unbrako-400509"
+   "model": "unbrako-400509",
+   "what": "M3 × 14 screws. They fasten the holders to the rail and the link to the clamp. One is a spare.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 14 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 14 mm: this screw. 12 mm: an M3 × 12 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "rail-screen-washer",
    "label": "Accu HPW-M3-A2-BL washer",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpw-m3-a2-bl"
+   "model": "accu-hpw-m3-a2-bl",
+   "what": "Flat washers. Each one spreads the grip of an M3 screw or nut across the rail slot.",
+   "recognise": "Thin black metal rings 7 mm across, with a 3.2 mm hole, 0.55 mm thick.",
+   "tell_apart": "The screen spacers are black too, but they are plastic, smaller (4 mm across) and much thicker (2 mm)."
   },
   {
    "id": "rail-screen-nut",
    "label": "Accu HPN-M3-A2 nut",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "rail-lens-screw",
    "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
-   "model": "unbrako-400509"
+   "model": "unbrako-400509",
+   "what": "M3 × 14 screws. They fasten the holders to the rail and the link to the clamp. One is a spare.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 14 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 14 mm: this screw. 12 mm: an M3 × 12 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "rail-lens-washer",
    "label": "Accu HPW-M3-A2-BL washer",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpw-m3-a2-bl"
+   "model": "accu-hpw-m3-a2-bl",
+   "what": "Flat washers. Each one spreads the grip of an M3 screw or nut across the rail slot.",
+   "recognise": "Thin black metal rings 7 mm across, with a 3.2 mm hole, 0.55 mm thick.",
+   "tell_apart": "The screen spacers are black too, but they are plastic, smaller (4 mm across) and much thicker (2 mm)."
   },
   {
    "id": "rail-lens-nut",
    "label": "Accu HPN-M3-A2 nut",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "rail-plate-screw",
    "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
-   "model": "unbrako-400509"
+   "model": "unbrako-400509",
+   "what": "M3 × 14 screws. They fasten the holders to the rail and the link to the clamp. One is a spare.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 14 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 14 mm: this screw. 12 mm: an M3 × 12 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "rail-plate-washer",
    "label": "Accu HPW-M3-A2-BL washer",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpw-m3-a2-bl"
+   "model": "accu-hpw-m3-a2-bl",
+   "what": "Flat washers. Each one spreads the grip of an M3 screw or nut across the rail slot.",
+   "recognise": "Thin black metal rings 7 mm across, with a 3.2 mm hole, 0.55 mm thick.",
+   "tell_apart": "The screen spacers are black too, but they are plastic, smaller (4 mm across) and much thicker (2 mm)."
   },
   {
    "id": "rail-plate-nut",
    "label": "Accu HPN-M3-A2 nut",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "link-rail-screw",
    "label": "Unbrako 120870 M3 × 12 socket screw",
    "qty": 1,
    "shape": "model",
-   "model": "unbrako-120870"
+   "model": "unbrako-120870",
+   "what": "The shorter M3 screws (12 mm long). One fastens the rail to the link and two hold the lens cap.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 12 mm: this screw. 14 mm: an M3 × 14 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "link-rail-washer",
    "label": "Accu HPW-M3-A2-BL washer",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpw-m3-a2-bl"
+   "model": "accu-hpw-m3-a2-bl",
+   "what": "Flat washers. Each one spreads the grip of an M3 screw or nut across the rail slot.",
+   "recognise": "Thin black metal rings 7 mm across, with a 3.2 mm hole, 0.55 mm thick.",
+   "tell_apart": "The screen spacers are black too, but they are plastic, smaller (4 mm across) and much thicker (2 mm)."
   },
   {
    "id": "link-rail-nut",
    "label": "Accu HPN-M3-A2 nut",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "clamp-nut",
    "label": "Accu HPN-M3-A2 nut",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "clamp-washer",
    "label": "Accu HPW-M3-A2-BL washer",
    "qty": 1,
    "shape": "model",
-   "model": "accu-hpw-m3-a2-bl"
+   "model": "accu-hpw-m3-a2-bl",
+   "what": "Flat washers. Each one spreads the grip of an M3 screw or nut across the rail slot.",
+   "recognise": "Thin black metal rings 7 mm across, with a 3.2 mm hole, 0.55 mm thick.",
+   "tell_apart": "The screen spacers are black too, but they are plastic, smaller (4 mm across) and much thicker (2 mm)."
   },
   {
    "id": "clamp-screw",
    "label": "Unbrako 400509 M3 × 14 socket screw",
    "qty": 1,
    "shape": "model",
-   "model": "unbrako-400509"
+   "model": "unbrako-400509",
+   "what": "M3 × 14 screws. They fasten the holders to the rail and the link to the clamp. One is a spare.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 14 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 14 mm: this screw. 12 mm: an M3 × 12 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "spare-m3-screw",
@@ -410,7 +500,10 @@
     -100
    ],
    "model": "unbrako-400509",
-   "end_state": "removed"
+   "end_state": "removed",
+   "what": "M3 × 14 screws. They fasten the holders to the rail and the link to the clamp. One is a spare.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 14 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 14 mm: this screw. 12 mm: an M3 × 12 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "spare-m3-washer",
@@ -423,7 +516,10 @@
     -100
    ],
    "model": "accu-hpw-m3-a2-bl",
-   "end_state": "removed"
+   "end_state": "removed",
+   "what": "Flat washers. Each one spreads the grip of an M3 screw or nut across the rail slot.",
+   "recognise": "Thin black metal rings 7 mm across, with a 3.2 mm hole, 0.55 mm thick.",
+   "tell_apart": "The screen spacers are black too, but they are plastic, smaller (4 mm across) and much thicker (2 mm)."
   },
   {
    "id": "spare-m3-nut",
@@ -436,7 +532,10 @@
     -100
    ],
    "model": "accu-hpn-m3-a2",
-   "end_state": "removed"
+   "end_state": "removed",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "screen-screw-2",
@@ -448,7 +547,10 @@
     -1,
     -60
    ],
-   "model": "unbrako-104159"
+   "model": "unbrako-104159",
+   "what": "The smallest screws. Four of them hold the screen to its holder.",
+   "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+   "tell_apart": "These are the thinnest screws in the kit: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
   },
   {
    "id": "screen-spacer-2",
@@ -460,7 +562,10 @@
     -1,
     -60
    ],
-   "model": "wuerth-960020010"
+   "model": "wuerth-960020010",
+   "what": "Spacers that hold the screen board off its holder, clear of the raised glass and solder joints.",
+   "recognise": "Small black plastic sleeves 4 mm across and 2 mm tall, with a 2.2 mm hole.",
+   "tell_apart": "The washers are black too, but they are metal, wider (7 mm) and thin (0.55 mm)."
   },
   {
    "id": "screen-nut-2",
@@ -472,7 +577,10 @@
     -1,
     -60
    ],
-   "model": "accu-hpn-m2-a2"
+   "model": "accu-hpn-m2-a2",
+   "what": "Small nuts for the M2 screen screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+   "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
   },
   {
    "id": "screen-screw-3",
@@ -484,7 +592,10 @@
     -1,
     -60
    ],
-   "model": "unbrako-104159"
+   "model": "unbrako-104159",
+   "what": "The smallest screws. Four of them hold the screen to its holder.",
+   "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+   "tell_apart": "These are the thinnest screws in the kit: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
   },
   {
    "id": "screen-spacer-3",
@@ -496,7 +607,10 @@
     -1,
     -60
    ],
-   "model": "wuerth-960020010"
+   "model": "wuerth-960020010",
+   "what": "Spacers that hold the screen board off its holder, clear of the raised glass and solder joints.",
+   "recognise": "Small black plastic sleeves 4 mm across and 2 mm tall, with a 2.2 mm hole.",
+   "tell_apart": "The washers are black too, but they are metal, wider (7 mm) and thin (0.55 mm)."
   },
   {
    "id": "screen-nut-3",
@@ -508,7 +622,10 @@
     -1,
     -60
    ],
-   "model": "accu-hpn-m2-a2"
+   "model": "accu-hpn-m2-a2",
+   "what": "Small nuts for the M2 screen screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+   "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
   },
   {
    "id": "screen-screw-4",
@@ -520,7 +637,10 @@
     -1,
     -60
    ],
-   "model": "unbrako-104159"
+   "model": "unbrako-104159",
+   "what": "The smallest screws. Four of them hold the screen to its holder.",
+   "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+   "tell_apart": "These are the thinnest screws in the kit: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
   },
   {
    "id": "screen-spacer-4",
@@ -532,7 +652,10 @@
     -1,
     -60
    ],
-   "model": "wuerth-960020010"
+   "model": "wuerth-960020010",
+   "what": "Spacers that hold the screen board off its holder, clear of the raised glass and solder joints.",
+   "recognise": "Small black plastic sleeves 4 mm across and 2 mm tall, with a 2.2 mm hole.",
+   "tell_apart": "The washers are black too, but they are metal, wider (7 mm) and thin (0.55 mm)."
   },
   {
    "id": "screen-nut-4",
@@ -544,19 +667,26 @@
     -1,
     -60
    ],
-   "model": "accu-hpn-m2-a2"
+   "model": "accu-hpn-m2-a2",
+   "what": "Small nuts for the M2 screen screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+   "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
   },
   {
    "id": "lens-cap",
    "label": "Two-screw lens rim cap",
    "shape": "model",
-   "model": "mount-lens-cap"
+   "model": "mount-lens-cap",
+   "what": "Printed cap that clamps the lens rim into the lens ring.",
+   "recognise": "A small printed cap with two screw holes that sits on the lens ring's ears."
   },
   {
    "id": "plate-gate",
    "label": "Splitter end gate",
    "shape": "model",
-   "model": "screwless-plate-gate"
+   "model": "screwless-plate-gate",
+   "what": "Printed gate that closes the ends of the splitter channels so the glass cannot slide out.",
+   "recognise": "A printed bar with a long springy arm, a hook and a thumb grip."
   },
   {
    "id": "xiao-pocket",
@@ -567,43 +697,63 @@
     77,
     34,
     0
-   ]
+   ],
+   "what": "Printed cradle that holds the XIAO steady on the bench.",
+   "recognise": "A printed tray with vents, two wells for the pin rows, an open front and two flat ears at the base."
   },
   {
    "id": "xiao-left",
    "label": "XIAO left edge tab",
    "shape": "model",
-   "model": "mount-xiao-left"
+   "model": "mount-xiao-left",
+   "what": "Printed tab that locks the XIAO's left edge into the cradle.",
+   "recognise": "A small printed tab with a hook.",
+   "tell_apart": "The left and right tabs are mirror images. Mark each one with a pen as it comes off the printer so you do not mix them up."
   },
   {
    "id": "xiao-right",
    "label": "XIAO right edge tab",
    "shape": "model",
-   "model": "mount-xiao-right"
+   "model": "mount-xiao-right",
+   "what": "Printed tab that locks the XIAO's right edge into the cradle.",
+   "recognise": "A small printed tab with a hook.",
+   "tell_apart": "The left and right tabs are mirror images. Mark each one with a pen as it comes off the printer so you do not mix them up."
   },
   {
    "id": "lens-cap-screw-1",
    "label": "M3 × 12 lens cap screw",
    "shape": "model",
-   "model": "unbrako-120870"
+   "model": "unbrako-120870",
+   "what": "The shorter M3 screws (12 mm long). One fastens the rail to the link and two hold the lens cap.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 12 mm: this screw. 14 mm: an M3 × 14 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "lens-cap-nut-1",
    "label": "M3 lens cap nut",
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "lens-cap-screw-2",
    "label": "M3 × 12 lens cap screw",
    "shape": "model",
-   "model": "unbrako-120870"
+   "model": "unbrako-120870",
+   "what": "The shorter M3 screws (12 mm long). One fastens the rail to the link and two hold the lens cap.",
+   "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+   "tell_apart": "Lay each M3 screw on a ruler and measure from under the head to the tip. 12 mm: this screw. 14 mm: an M3 × 14 screw. Keep the two lengths in separate piles."
   },
   {
    "id": "lens-cap-nut-2",
    "label": "M3 lens cap nut",
    "shape": "model",
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "what": "Nuts for the M3 screws.",
+   "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+   "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
   },
   {
    "id": "coupon",
@@ -615,52 +765,86 @@
     2,
     0
    ],
-   "end_state": "removed"
+   "end_state": "removed",
+   "what": "A test print of the locking joints (the splitter gate and cradle tabs). It proves your printer makes the hooks well before you print the real parts.",
+   "recognise": "A small printed test piece with hooks. You print it first."
   }
  ],
  "steps": [
   {
    "title": "Print and measure the calibration piece",
    "do": [
-    "Print the Sunday calibration coupon in the same material and settings as the mount.",
-    "Measure the marked holes, slots and bars after cooling. Enter the repeated readings in the project printer profile.",
-    "Print the locking joint coupon and try the splitter and cradle tabs. Check each hook returns after release."
+    "Print the Sunday calibration coupon (a small test print with marked holes, slots and bars). It must use the same filament and settings as the mount.",
+    "When it has cooled, measure each marked hole, slot and bar with the calipers.",
+    "Measure each one more than once.",
+    "Save each reading in the printer profile for this project.",
+    "Print the locking joint coupon. It has the same hooks as the splitter gate and the XIAO cradle tabs.",
+    "Try the coupon's splitter and cradle tabs in their joints.",
+    "Check that each hook springs back after you let go."
    ],
    "add": [
     "coupon"
    ],
    "prints": [
     "coupon"
-   ]
+   ],
+   "action": [
+    "print",
+    "measure",
+    "test"
+   ],
+   "teach": [
+    "printing",
+    "calipers"
+   ],
+   "more": "How to use calipers: switch them on, close the jaws fully and press zero. Open the jaws, place the part between them and close them gently until they just touch; do not squeeze. Read the number in mm. The thin rod at the end measures depths and the small top jaws measure inside a hole. Measure each feature two or three times and write every reading down.\n\nHow to print a part (first time): download the part file from Print files. Open it in your slicer, the free program that turns a 3D file into printer instructions (for example PrusaSlicer, Cura or Bambu Studio). Choose your printer and PLA filament, then slice and send the file to the printer. Each file is already turned to its print position and resting on the bed, so do not rotate it. Watch the first layer: it should stick flat to the bed. Let the print cool before you take it off."
   },
   {
-   "title": "Measure these parts",
+   "title": "Measure your glasses, screen and lens",
    "do": [
-    "Use padded calipers at each end and the middle of the temple. Record glasses:temple_width and glasses:temple_height.",
-    "Gauge the screen holes, flex and lit centre and height at the fixing axes. Record the OLED readings in the project measurements.",
-    "Measure lens:rim_thickness and lens:rim_bearing_height at the lip before printing.",
-    "Lay out the rail feet at full size. Mark the focus travel and measure across the outer edges of the end screws at their farthest positions.",
-    "Open Checks for the complete list of measurements, instruments and record keys."
+    "Cover the caliper jaws with something soft so they cannot scratch your glasses.",
+    "Measure the right temple (the arm from the hinge to your ear) at each end and in the middle.",
+    "Record the readings as glasses:temple_width and glasses:temple_height.",
+    "Measure the screen's four fixing holes and its flex (the thin ribbon at one edge).",
+    "Measure the centre and height of its lit area along the lines through the fixing holes.",
+    "Write these screen readings into the project records.",
+    "Measure the lens rim at its lip for lens:rim_thickness and lens:rim_bearing_height. Do this before you print.",
+    "Lay out the rail (the long slotted bar) feet at full size.",
+    "Mark the focus travel: how far the screen slides to focus.",
+    "Measure across the outer edges of the two end screws, with both at their farthest positions.",
+    "Open the Checks tab for the full list. It gives each measurement, its tool and the key to save it under."
    ],
    "remove": [
     "coupon"
    ],
    "measures": [
     "*"
+   ],
+   "action": [
+    "measure"
    ]
   },
   {
-   "title": "Measure the cable and find the eye position",
+   "title": "Measure the cord and wires and find your eye position",
    "do": [
-    "Gauge the sealed cord and measure each seated wire housing. Enter the tether and jumper measurements.",
-    "Use an empty frame and a scaled photo to locate your pupil. Confirm the plate-to-pupil distance before mounting the optic.",
-    "Check both header strips in the delivered board before soldering.",
-    "Print the XIAO cradle and its two edge tabs."
+    "Measure the thickness of the safety cord where its end is sealed.",
+    "Push each jumper (a wire with a plastic socket on each end) onto a pin.",
+    "Measure the plastic socket on each jumper while it sits on the pin.",
+    "Write down the cord and jumper sizes.",
+    "Find your pupil's centre with an empty frame and a scaled photo (a photo with a ruler in it).",
+    "Confirm the distance from the reflecting plate to your pupil. Do this before you mount any glass parts.",
+    "Push both header strips (rows of pins in a plastic bar) into the XIAO's holes to check they fit. Do not solder yet.",
+    "Print the cradle for the XIAO and its two edge tabs."
    ],
    "prints": [
     "xiao-pocket",
     "xiao-left",
     "xiao-right"
+   ],
+   "action": [
+    "print",
+    "measure",
+    "test"
    ]
   },
   {
@@ -693,9 +877,12 @@
     }
    ],
    "do": [
-    "With USB unplugged, trial-fit both strips from the flat back of the board.",
-    "Seat the plastic bars flat and leave the long pins facing up. Solder the short ends on the shield side.",
-    "Inspect the joints for bridges before connecting power."
+    "With the USB cable unplugged, turn the XIAO so its flat back faces up. The pin names are printed on this side.",
+    "Push the short ends of both pin strips into the two rows of holes from this side.",
+    "Press each plastic bar flat against the board. The long pins point straight up.",
+    "Turn the board over while you hold the strips in place.",
+    "Solder every short pin end on the shield side (the side with the metal cover).",
+    "Look at each joint for bridges (solder joining two pins) before you connect power."
    ],
    "arrows": [
     {
@@ -714,7 +901,28 @@
      "expect": "Both rows stand straight with gaps between joints"
     }
    ],
-   "more": "The XIAO pin names are on its reverse. The middle holes of the two rows locate the strips in the drawing."
+   "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish.\n\nThe XIAO pin names are on its reverse. The middle holes of the two rows locate the strips in the drawing.",
+   "action": [
+    "solder"
+   ],
+   "targets": [
+    "xiao",
+    "row-a",
+    "row-b"
+   ],
+   "teach": [
+    "soldering"
+   ],
+   "callouts": [
+    {
+     "at": "row-b:pin_4",
+     "text": "Long ends on the back"
+    },
+    {
+     "at": "xiao:usb_c",
+     "text": "USB-C end"
+    }
+   ]
   },
   {
    "title": "Trim the ends of the screen’s pin strip",
@@ -729,8 +937,11 @@
     -20
    ],
    "do": [
-    "Before soldering, file both ends of the black bar on the supplied eight-pin strip until the bar measures 19.0 to 19.3 mm end to end. Keep the end pins seated in the bar.",
-    "Measure the trimmed bar with calipers and record it as **oled:header_strip_length**."
+    "Take the eight-pin strip that came with the screen. Do not solder it yet.",
+    "File both ends of its black plastic bar with the small flat file.",
+    "Stop when the bar measures 19.0 to 19.3 mm from end to end. The two end pins must stay firmly in the bar.",
+    "Measure the filed bar with the calipers.",
+    "Record the length as **oled:header_strip_length**."
    ],
    "checks": [
     {
@@ -738,7 +949,12 @@
      "expect": "The black bar measures 19.0 to 19.3 mm"
     }
    ],
-   "more": "The M2 screw heads at the two holes beside the strip need room. Hole centres sit 12.065 mm either side of the strip centre (Adafruit 326 Eagle board, 24.13 mm pitch). The screw head is up to 3.8 mm across (Unbrako 104159). The pins can shift 0.255 mm sideways in their 1.0 mm holes (0.49 mm minimum pin, Würth 61300811121). An untrimmed bar can be 20.67 mm long and would overlap the heads by 0.17 mm. A 19.3 mm bar leaves 12.065 − 1.9 − 9.65 − 0.255 = 0.26 mm, above the 0.2 mm assembly clearance. CALCULATED from sheet values."
+   "more": "The M2 screw heads at the two holes beside the strip need room. Hole centres sit 12.065 mm either side of the strip centre (Adafruit 326 Eagle board, 24.13 mm pitch). The screw head is up to 3.8 mm across (Unbrako 104159). The pins can shift 0.255 mm sideways in their 1.0 mm holes (0.49 mm minimum pin, Würth 61300811121). An untrimmed bar can be 20.67 mm long and would overlap the heads by 0.17 mm. A 19.3 mm bar leaves 12.065 − 1.9 − 9.65 − 0.255 = 0.26 mm, above the 0.2 mm assembly clearance. CALCULATED from sheet values.",
+   "action": [
+    "measure",
+    "cut",
+    "file"
+   ]
   },
   {
    "title": "Solder the screen’s pin strip",
@@ -756,8 +972,12 @@
     -20
    ],
    "do": [
-    "Find the row of holes beside **VIN** on the glass side. Feed the short ends of the trimmed strip through from the back, beside the white sockets.",
-    "Hold the black bar flat against the back. Solder the short ends on the glass side. If the strip arrived soldered, inspect those joints."
+    "Turn the screen glass side up.",
+    "Find the row of eight holes next to the label **VIN** (power in).",
+    "Feed the short ends of the filed strip into those holes from the back, next to the two white sockets.",
+    "Hold the black bar flat against the back of the board.",
+    "Solder each short end on the glass side.",
+    "If the strip came already soldered, inspect those joints instead."
    ],
    "arrows": [
     {
@@ -786,6 +1006,12 @@
       0
      ]
     }
+   ],
+   "action": [
+    "solder"
+   ],
+   "targets": [
+    "oled"
    ]
   },
   {
@@ -809,11 +1035,11 @@
    ],
    "do": [
     {
-     "text": "Red wire. Push one socket onto screen **VIN** and the other onto XIAO **3V3**.",
+     "text": "Red wire. Push one socket onto screen **VIN** and the other onto XIAO **3V3** (its 3.3 V power pin).",
      "color": "#d1242f"
     },
     {
-     "text": "Black wire. Push one socket onto screen **GND** and the other onto XIAO **GND**.",
+     "text": "Black wire. Push one socket onto screen **GND** (ground) and the other onto XIAO **GND**.",
      "color": "#1f2328"
     },
     {
@@ -821,7 +1047,7 @@
      "color": "#1f6feb"
     },
     {
-     "text": "Yellow wire. Push one socket onto screen **Clk** and the other onto XIAO **D5**.",
+     "text": "Yellow wire. Push one socket onto screen **Clk** (clock) and the other onto XIAO **D5**.",
      "color": "#bf8700"
     }
    ],
@@ -975,7 +1201,10 @@
     }
    ],
    "why_topic": "common_ground",
-   "more": "Keep USB disconnected. Choose leads that reach both bench positions and the fitted frame with slack. The loose jumper is a parts sample. The coloured paths represent the four installed wires."
+   "more": "Keep USB disconnected. Choose leads that reach both bench positions and the fitted frame with slack. The loose jumper is a parts sample. The coloured paths represent the four installed wires.",
+   "action": [
+    "wire"
+   ]
   },
   {
    "title": "Check for a short with power off",
@@ -996,8 +1225,11 @@
     -20
    ],
    "do": [
-    "Leave the USB cable out. Set the multimeter to its beep setting and touch the probes together to check the sound.",
-    "Hold the probes on XIAO **3V3** and **GND**. If the sound stays on, inspect the solder and wiring before connecting USB."
+    "Leave the USB cable out.",
+    "Turn the multimeter (a meter for volts that also beeps) to its beep setting.",
+    "Touch the two probe tips together. The meter should beep.",
+    "Hold one probe on the XIAO's **3V3** pin and the other on its **GND** pin.",
+    "If the beep stays on, inspect the solder joints and wires before you connect USB."
    ],
    "checks": [
     {
@@ -1016,7 +1248,14 @@
      "text": "GND",
      "color": "black"
     }
-   ]
+   ],
+   "action": [
+    "test"
+   ],
+   "teach": [
+    "multimeter"
+   ],
+   "more": "How to use the multimeter: plug the black lead into the socket marked COM and the red lead into the socket for volts (usually marked V). The beep setting beeps when the two probe tips touch the same piece of metal. A beep that stops at once between power and ground is normal; a steady beep means power and ground are joined (a short), so do not plug in USB."
   },
   {
    "title": "Set the wired XIAO in its cradle",
@@ -1032,9 +1271,10 @@
     }
    ],
    "do": [
-    "Lower the board so the two header rows enter the open wells.",
-    "The four corner pads support the board. Lead the four wires out through the open front, under the USB end.",
-    "Tape or clamp both floor ears to the bench before you plug in USB."
+    "Hold the XIAO so its USB socket faces the cradle's open end.",
+    "Lower the board so the two rows of long pins drop into the open wells. It rests on the four corner supports.",
+    "Lead the four wires out through the open front, under the USB end.",
+    "Tape or clamp both floor ears (the flat tabs at the base) to the bench before you plug in USB."
    ],
    "insert_dir": {
     "xiao": [
@@ -1100,8 +1340,12 @@
     "xiao-right": 5
    },
    "do": [
-    "Flex the two outer hooks away from the cradle. Insert the tabs over the bare board edges and let both hooks return.",
-    "Fit edge pads and check less than 0.12 mm of board travel. Flex the hooks outward to undo the tabs."
+    "Flex the two outer hooks gently away from the cradle.",
+    "Insert the left tab and the right tab over the bare edges of the board.",
+    "Let both hooks spring back over the tabs.",
+    "Fit soft edge pads to fill any gaps around the board.",
+    "The board must move less than 0.12 mm along its length and across its width.",
+    "To undo the tabs later, flex the hooks outward."
    ],
    "wrong": [
     {
@@ -1125,6 +1369,12 @@
    ],
    "uses": [
     "edge-pads"
+   ],
+   "callouts": [
+    {
+     "at": "xiao-right:slide",
+     "text": "Right tab goes this side"
+    }
    ]
   },
   {
@@ -1153,7 +1403,8 @@
     }
    ],
    "do": [
-    "Hold the cradle down by its taped or clamped ears. Push the USB-C plug straight into the socket on the end of the XIAO.",
+    "Hold the cradle down by its taped or clamped ears.",
+    "Push the USB-C plug (the small oval plug) straight into the socket on the end of the XIAO.",
     "Plug the other end of the data cable into your computer."
    ],
    "arrows": [
@@ -1173,7 +1424,10 @@
      "expect": "Both plugs are fully seated"
     }
    ],
-   "more": "Why the ears are taped down: the cradle and board weigh about 12.5 g (cradle 7.69 cm³ × 1.23 g/cm³ = 9.5 g solid, plus about 3 g for the XIAO), about 0.12 N. The USB plug axis is 35.6 mm above the bench. Standing free, the cradle tips at F = W × b / h = 0.12 N × 13.3 mm / 35.6 mm ≈ 0.045 N along the plug, and 0.12 N × 23.4 mm / 35.6 mm ≈ 0.08 N sideways across the ears. A USB-C plug needs roughly 5 to 20 N to insert and 8 to 20 N to pull out (ESTIMATED from the USB Type-C connector specification; neither the XIAO nor the cable sheet gives a force). No practical base width resists that: 5 N would need a 1.5 m lever. So the 12 mm ears exist to take a strip of tape or a small clamp, and your hand takes the plug force. ESTIMATED."
+   "more": "Why the ears are taped down: the cradle and board weigh about 12.5 g (cradle 7.69 cm³ × 1.23 g/cm³ = 9.5 g solid, plus about 3 g for the XIAO), about 0.12 N. The USB plug axis is 35.6 mm above the bench. Standing free, the cradle tips at F = W × b / h = 0.12 N × 13.3 mm / 35.6 mm ≈ 0.045 N along the plug, and 0.12 N × 23.4 mm / 35.6 mm ≈ 0.08 N sideways across the ears. A USB-C plug needs roughly 5 to 20 N to insert and 8 to 20 N to pull out (ESTIMATED from the USB Type-C connector specification; neither the XIAO nor the cable sheet gives a force). No practical base width resists that: 5 N would need a 1.5 m lever. So the 12 mm ears exist to take a strip of tape or a small clamp, and your hand takes the plug force. ESTIMATED.",
+   "action": [
+    "power"
+   ]
   },
   {
    "title": "Measure the voltage at the screen",
@@ -1191,9 +1445,12 @@
     -20
    ],
    "do": [
-    "Switch the meter to DC volts and plug its black lead into COM.",
-    "Touch the black probe to screen **GND** and the red probe to **VIN**. Keep the tips on separate joints.",
-    "If the reading is near zero or has a minus sign, unplug USB and trace both wires before continuing."
+    "Turn the meter dial to DC volts.",
+    "Plug the black lead into the meter socket marked COM.",
+    "Touch the black probe to the screen's **GND** joint.",
+    "Touch the red probe to its **VIN** joint. The two tips must not touch each other.",
+    "If the reading is near zero or has a minus sign, unplug USB.",
+    "In that case, trace both wires from end to end before you go on."
    ],
    "arrows": [
     {
@@ -1211,6 +1468,9 @@
      "icon": "multimeter",
      "expect": "About 3.3 V at the screen"
     }
+   ],
+   "action": [
+    "measure"
    ]
   },
   {
@@ -1230,9 +1490,14 @@
     -20
    ],
    "do": [
-    "In Arduino IDE choose the board XIAO_ESP32S3 and the port for this USB cable.",
-    "In Library Manager install Adafruit SSD1306 with its dependencies. Open a new sketch and paste the program from Details.",
-    "Choose Upload. Leave the word TEST on screen for the focus check."
+    "On your computer, open Arduino IDE (the free program that sends code to the board).",
+    "In the Tools menu, choose the board XIAO_ESP32S3.",
+    "Choose the port (the computer's name for this USB cable) under Tools > Port.",
+    "Open the Library Manager (the place to add extra code).",
+    "Install Adafruit SSD1306. Say yes when it asks to add the other code it needs.",
+    "Open a new sketch (an Arduino program file) and paste in the program from Details.",
+    "Choose Upload.",
+    "Leave the word TEST on the screen for the focus check."
    ],
    "checks": [
     {
@@ -1240,7 +1505,14 @@
      "expect": "TEST appears on the bare screen"
     }
    ],
-   "more": "For the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}"
+   "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for the XIAO ESP32-S3 by following Seeed's getting-started page (link below). Plug the XIAO in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is the data cable from the kit.\n\nFor the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}",
+   "action": [
+    "flash",
+    "test"
+   ],
+   "teach": [
+    "firmware"
+   ]
   },
   {
    "title": "Print the clamp and link and trial the screw",
@@ -1260,10 +1532,15 @@
     20
    ],
    "do": [
-    "Print the clamp and link together. Clear the screw and lacing holes.",
-    "Hold the clamp off the frame with the side boss up. Slide the nut into the hex pocket.",
-    "Fit the actual link, washer and M3 × 14 clamp screw. Check full thread reach and tip clearance through the hinge sweep.",
-    "Hold the nut with a fitted shim or driver. Remove the link after the trial."
+    "Print the clamp and link together.",
+    "Clear loose plastic from the screw hole and the lacing holes (the small holes the cord passes through).",
+    "Hold the clamp off the glasses, with the side boss (the raised round block) facing up.",
+    "Slide an M3 nut (a nut for a 3 mm screw) into the six-sided pocket.",
+    "Fit the link, a washer and the M3 × 14 clamp screw, using the 2.5 mm hex key.",
+    "Hold the nut still with a fitted shim (a thin strip cut from the shim stock) or a driver.",
+    "Check that the screw thread reaches through the whole nut.",
+    "Check that the screw tip stays clear as the glasses hinge swings through its full sweep.",
+    "Remove the link after this trial."
    ],
    "checks": [
     {
@@ -1304,6 +1581,10 @@
    ],
    "uses": [
     "fit-shims"
+   ],
+   "action": [
+    "print",
+    "test"
    ]
   },
   {
@@ -1326,9 +1607,13 @@
     }
    ],
    "do": [
-    "Set the open glasses on the bench. Lower the saddle onto the measured straight section.",
-    "Thread the lacing through the four side holes and under the temple. Pull it snug and check for slip.",
-    "Fit soft pads to the measured space at the sides and roof. Lace the clamp closed and check for movement on the bench."
+    "Set the open glasses on the bench.",
+    "Lower the clamp's saddle (the slotted part) onto the straight part of the temple you measured.",
+    "Thread the lacing cord through the four side holes and under the temple.",
+    "Pull the cord snug. The clamp must not slip along the arm.",
+    "Fit soft pads into the measured gaps at the sides and roof of the clamp.",
+    "Lace the clamp closed.",
+    "Make sure on the bench that the clamp does not move."
    ],
    "arrows": [
     {
@@ -1387,10 +1672,12 @@
    ],
    "do": [
     "Print the rail, screen holder, lens ring and angled plate holder. The clamp and link are already printed.",
-    "Print the pieces and clear support from the slot, holes and optical openings.",
-    "Clear each screw hole. At the angled holder, make sure the screw head sits below the surface that supports the glass.",
     "Print the lens rim cap and the splitter end gate.",
-    "Measure and record each printed opening and thickness listed in Checks."
+    "Break off the support material (props the printer adds) from the slot, the holes and the see-through parts.",
+    "Clear each screw hole of loose plastic.",
+    "On the angled holder, check that a screw head sits below the surface that holds the glass.",
+    "Measure each printed opening and thickness listed in Checks.",
+    "Record each reading under the key shown in Checks."
    ],
    "checks": [
     {
@@ -1415,6 +1702,10 @@
     "clamp:*",
     "arm:*",
     "lens-cap:*"
+   ],
+   "action": [
+    "print",
+    "measure"
    ]
   },
   {
@@ -1473,9 +1764,12 @@
     }
    ],
    "do": [
-    "Lay the rail flat. Stand the windowed holder near the end shown, with its window facing along the slot.",
-    "Line up the hole in the foot with the slot. Put a screw through the foot and rail, with a washer spanning the slot and a nut on the other side.",
-    "Leave the nut just loose enough for the holder to slide when you focus."
+    "Lay the rail flat on the bench.",
+    "Stand the screen holder (the piece with a window) near the end shown. Its window faces along the slot.",
+    "Line up the hole in its foot with the rail slot.",
+    "Put an M3 × 14 screw through the foot and the rail.",
+    "Fit a washer across the slot on the other side, then a nut.",
+    "Tighten it with the 2.5 mm hex key, but only until the holder can still slide for focusing."
    ],
    "arrows": [
     {
@@ -1546,7 +1840,8 @@
     }
    ],
    "do": [
-    "Place a spacer in each round seat on the back of the holder."
+    "Find the four round seats on the back of the screen holder.",
+    "Place one spacer (a small black plastic sleeve) in each seat."
    ],
    "arrows": [
     {
@@ -1630,7 +1925,14 @@
     }
    ],
    "do": [
-    "Hold the screen flat on all four spacers with its glass facing the window."
+    "Turn the screen so its glass faces the holder's window.",
+    "Hold it flat on all four spacers, one corner hole over each spacer."
+   ],
+   "callouts": [
+    {
+     "at": "oled:display",
+     "text": "Glass faces the window"
+    }
    ]
   },
   {
@@ -1692,7 +1994,9 @@
     }
    ],
    "do": [
-    "Pass each screw from behind the screen, through the board, spacer and holder."
+    "Take the four M2 × 10 screws, the smallest screws in the kit.",
+    "Pass each screw from behind the screen through the board, the spacer and the holder.",
+    "No screw may touch the glass or the ribbon."
    ],
    "checks": [
     {
@@ -1760,14 +2064,20 @@
     }
    ],
    "do": [
-    "Fit the four nuts on the front of the holder. Tighten them evenly while holding the screw heads.",
-    "Centre each nut around its hole before tightening. Check that every flat sits on the printed face."
+    "Fit an M2 nut (the smaller nut, 4 mm across) on each screw at the front of the holder.",
+    "Centre each nut around its hole.",
+    "Hold the screw heads still with the 1.5 mm hex key.",
+    "Tighten the four nuts evenly, a little at a time each.",
+    "Check that every nut sits flat on the printed face."
    ],
    "checks": [
     {
      "icon": "eye",
      "expect": "The entire lit word is visible through the window"
     }
+   ],
+   "action": [
+    "test"
    ]
   },
   {
@@ -1830,8 +2140,12 @@
     }
    ],
    "do": [
-    "Stand the ring over the middle of the slot. Face its opening toward the screen and its retaining lip toward the empty end.",
-    "Pass a mount screw through the ring foot and rail. Fit the washer and nut and snug them so the ring stays upright."
+    "Stand the lens ring over the middle of the rail slot.",
+    "Turn it so its opening faces the screen.",
+    "The retaining lip (the inner rim that stops the lens) then faces the empty end.",
+    "Pass an M3 × 14 mount screw through the ring's foot and the rail.",
+    "Fit a washer and a nut on the other side.",
+    "Snug the nut (tighten until it just stops) so the ring stays upright."
    ],
    "arrows": [
     {
@@ -1878,8 +2192,11 @@
     }
    ],
    "do": [
-    "Slide the lens in by the rim and centre it with equal soft pads.",
-    "Keep the clear aperture clean. Check that the lens sits evenly against the fixed lip."
+    "Hold the lens by its rim only.",
+    "Slide it into the ring until it rests against the fixed lip.",
+    "Centre it with soft pads of equal thickness around the rim.",
+    "Keep the clear middle of the lens free of fingerprints.",
+    "Check that the lens sits evenly against the lip all the way round."
    ],
    "arrows": [
     {
@@ -1900,6 +2217,9 @@
    ],
    "uses": [
     "edge-pads"
+   ],
+   "action": [
+    "test"
    ]
   },
   {
@@ -1915,7 +2235,8 @@
     }
    ],
    "do": [
-    "Fit the soft rim backing and seat the cap flat on both ears."
+    "Fit the soft rim backing over the lens rim.",
+    "Seat the cap flat on both ears of the lens ring."
    ],
    "wrong": [
     {
@@ -2002,8 +2323,13 @@
     }
    ],
    "do": [
-    "Gauge the chamfers. Start both screws and nuts by hand. Snug the cap on the ears.",
-    "Loosen both screws to release the cap."
+    "Measure the chamfers (the angled edges around the screw holes).",
+    "Start both M3 × 12 screws into their nuts by hand.",
+    "Snug the cap down on the ears.",
+    "To take the cap off later, loosen both screws."
+   ],
+   "action": [
+    "measure"
    ]
   },
   {
@@ -2071,8 +2397,11 @@
     }
    ],
    "do": [
-    "Put the holder at the free end of the rail, with its diagonal jaws crossing the line from the screen through the lens.",
-    "Pass the mount screw through the recessed seat in the foot and down through the rail. Fit the washer and nut underneath. Run a straightedge across the glass seat to check that the screw head sits below it."
+    "Put the angled plate holder at the free end of the rail.",
+    "Turn it so its slanted jaws cross the line from the screen through the lens.",
+    "Pass an M3 × 14 mount screw through the sunken seat in its foot and on through the rail.",
+    "Fit a washer and a nut underneath.",
+    "Lay a straightedge across the glass seat. The screw head must sit below it."
    ],
    "arrows": [
     {
@@ -2131,8 +2460,11 @@
     }
    ],
    "do": [
-    "Point the S1 coating toward the lens. Slide the plate by its edges into both channels.",
-    "Fit soft pads outside the marked clear area. Leave the coating dry and uncovered."
+    "Find the S1 coating side of the beam splitter (the glass plate) from the supplier's mark.",
+    "Point the S1 coating side toward the lens.",
+    "Slide the plate into both channels, holding it only by its edges.",
+    "Fit soft pads only outside the marked clear area.",
+    "Leave the coating dry and uncovered."
    ],
    "arrows": [
     {
@@ -2181,8 +2513,11 @@
     "plate-gate": 40
    },
    "do": [
-    "Flex the long outer spring away from the channel. Slide the bar across the open ends and release the hook.",
-    "Fit soft edge pads. Flex the spring again and slide the gate out to undo."
+    "Flex the gate's long outer spring (its bendy printed arm) away from the channel.",
+    "Slide the gate's bar across the open ends of the channels.",
+    "Let go of the spring so its hook catches.",
+    "Fit soft edge pads.",
+    "To undo, flex the spring again and slide the gate out."
    ],
    "wrong": [
     {
@@ -2229,8 +2564,11 @@
     -60
    ],
    "do": [
-    "Put a camera at the pupil position. Lock its focus on a target two metres away.",
-    "Slide the screen until a test pattern looks sharp from centre to corners. Tighten the holder and repeat the test."
+    "Put a camera where your pupil will be.",
+    "Lock its focus on something two metres away.",
+    "Slide the screen holder along the rail until the test pattern looks sharp from centre to corners.",
+    "Tighten the holder's nut.",
+    "Look at the test pattern again: it must still be sharp."
    ],
    "arrows": [
     {
@@ -2263,7 +2601,10 @@
      "expect": "Letter edges stay sharp after tightening"
     }
    ],
-   "more": "The lens focal length gives a starting gap. Readability determines the final position. A single reflection can reverse the writing. Use a horizontally mirrored test image in the program if needed."
+   "more": "The lens focal length gives a starting gap. Readability determines the final position. A single reflection can reverse the writing. Use a horizontally mirrored test image in the program if needed.",
+   "action": [
+    "test"
+   ]
   },
   {
    "title": "Attach the link to the clamp",
@@ -2312,8 +2653,13 @@
     }
    ],
    "do": [
-    "With the glasses on the bench, lay one end hole of the link over the raised boss on the clamp. Swing the free end forward and slightly inward, clear of the hinge.",
-    "Pass the screw through the washer and link into the clamp’s captive nut. Snug it and open and close the glasses arm to check hinge clearance."
+    "With the glasses on the bench, lay one end hole of the link over the raised boss on the clamp.",
+    "Swing the link's free end forward and slightly inward, clear of the hinge.",
+    "Pass the M3 × 14 clamp screw through the washer and the link.",
+    "Turn it into the captive nut (the nut held in the six-sided pocket) with the 2.5 mm hex key.",
+    "Snug the screw.",
+    "Swing the glasses arm open and shut.",
+    "The hinge must move freely past the link."
    ],
    "arrows": [
     {
@@ -2389,9 +2735,12 @@
     }
    ],
    "do": [
-    "Support the whole rail and turn it over. Set the slot onto the free end of the link so the holders hang down and the plate sits in front of the right glasses lens.",
-    "Pass the mount screw up through the free link hole and the rail slot. Fit the washer and nut above the rail and snug them while holding the rail.",
-    "Keep the XIAO on the bench. Leave slack in the four screen wires so the sockets carry no pull."
+    "Turn the whole rail over, supporting it with both hands.",
+    "Set the rail slot onto the free end of the link. The holders now hang down and the plate sits in front of the right lens.",
+    "Pass the M3 × 12 screw up through the free link hole and the rail slot.",
+    "Fit the washer and nut above the rail.",
+    "Snug them while you hold the rail.",
+    "Keep the XIAO on the bench, with slack in the four screen wires so their sockets are not pulled."
    ],
    "arrows": [
     {
@@ -2452,8 +2801,11 @@
     }
    ],
    "do": [
-    "Hold the glasses open over the bench and look through the right lens from the eye marker’s side.",
-    "Look for the reflected word and the scene beyond the plate. If the word is clipped, reposition the rail on the link over the bench and recheck its fixing."
+    "Hold the glasses open over the bench.",
+    "Look through the right lens from the eye marker's side.",
+    "Look for the reflected word and the scene beyond the plate.",
+    "If the word is cut off at an edge, move the rail on the link over the bench.",
+    "After any move, check the rail's screw is snug again."
    ],
    "arrows": [
     {
@@ -2482,7 +2834,10 @@
      "expect": "Word visible with the scene still in view"
     }
    ],
-   "more": "Keep brightness low. The eye is a viewing marker and is excluded from the parts count. Eye position, frame dimensions and clearances vary by wearer."
+   "more": "Keep brightness low. The eye is a viewing marker and is excluded from the parts count. Eye position, frame dimensions and clearances vary by wearer.",
+   "action": [
+    "test"
+   ]
   },
   {
    "title": "Check how much the rail bends",
@@ -2504,8 +2859,10 @@
    ],
    "forceScale": 40,
    "do": [
-    "Support the glasses over the bench. Apply the upper trial force shown in Checks at the screen end of the rail.",
-    "Look at the clamp and screw joints while the rail carries the optics. Stop if a joint slips or the print cracks."
+    "Support the glasses over the bench.",
+    "Press down at the screen end of the rail with the upper trial force shown in Checks.",
+    "Watch the clamp and the screw joints while the rail carries the glass parts.",
+    "Stop at once if a joint slips or the print cracks."
    ],
    "checks": [
     {
@@ -2518,7 +2875,10 @@
     }
    ],
    "why_topic": "cantilever",
-   "more": "Load case (ESTIMATED). The XIAO and USB cable stay on the bench. The checks show the current load envelope for each joint. The hanging parts are treated as solid PLA at the sheet density. The model includes the three holders, rail, link and nominal screen mass. The optics, fixings and carried leads have trial mass allowances. Weigh the complete rail and link. The assumed load ranges from their weight to three times their weight during handling. A drop or a taut cord needs a separate test.\n\nBending (ESTIMATED). For the rail and link, the weakest section is the material left beside the slot or screw hole. The PLA sheet gives typical tensile modulus and strength across the printed layers for solid coupons. F = m × g × load factor. The fixed support balances force and moment (ΣF = 0, ΣM = 0). Weight beyond each member’s end adds a moment. For a conservative end-bend estimate use F_eq = F + 1.5 × M_end/L, I = b × h³/12, root stress = F_eq × L × h/(2I), and end bend = F_eq × L³/(3EI). The strength margin is layer strength divided by root stress. Measure bending and twisting on the actual print.\n\nSteel screw (ESTIMATED). Each mount joint has one screw and one shear plane. The rail-to-link joint uses one M3 × 12 screw. The clamp joint uses one M3 × 14 screw. A screw pulling against a contact land gives T = F + M/d. The assumed minimum contact lever d is 2 mm. The sideways clamp reaction bounds shear V. Pull margin = stress area × proof strength / T. Shear margin = stress area × shear strength / V. The tool evaluates the two modes separately. The Unbrako US Product Guide, pp. 17 and 19, lists class 12.9 parts 120870 (12 mm) and 400509 (14 mm). Its M3 table gives no 18 mm part number. The replay uses the current mass for the 12 mm rail-to-link screw and the 14 mm clamp screw.\n\nOpen bench tests. Over a padded bench, proof-load the fitted mount off the face. Record the applied load and direction, rail and link movement, clamp slip or twist, plastic crushing around each hole, and nut or head pull-through. Check engagement, joint opening and residual movement after unloading. Verify the longer screws and their mating hardware. Label the observations MEASURED only after the test.\n\nScreen wires (CALCULATED). R = ρ × 2L/A, voltage drop = I × R, and wire heating = I² × R. This uses the 20 °C conductor-resistance limit, nominal XIAO supply and the OLED maker’s typical current. Lit pixels change the current. Measure the voltage at both ends and the current at the brightest intended setting to include connector losses.\n\nTwo-support beam check (WAIVED). The glasses arm clip is the only frame support. The link carries the rail at its free end. The screen window, lens ring and angled plate holder each hang from one rail screw. The OLED is a plate secured on four corner spacers, the lens bears on a ring, and the reflecting plate sits in a jaw. None is a beam spanning two independent supports. The slack retention cord only catches a detached mount."
+   "more": "Load case (ESTIMATED). The XIAO and USB cable stay on the bench. The checks show the current load envelope for each joint. The hanging parts are treated as solid PLA at the sheet density. The model includes the three holders, rail, link and nominal screen mass. The optics, fixings and carried leads have trial mass allowances. Weigh the complete rail and link. The assumed load ranges from their weight to three times their weight during handling. A drop or a taut cord needs a separate test.\n\nBending (ESTIMATED). For the rail and link, the weakest section is the material left beside the slot or screw hole. The PLA sheet gives typical tensile modulus and strength across the printed layers for solid coupons. F = m × g × load factor. The fixed support balances force and moment (ΣF = 0, ΣM = 0). Weight beyond each member’s end adds a moment. For a conservative end-bend estimate use F_eq = F + 1.5 × M_end/L, I = b × h³/12, root stress = F_eq × L × h/(2I), and end bend = F_eq × L³/(3EI). The strength margin is layer strength divided by root stress. Measure bending and twisting on the actual print.\n\nSteel screw (ESTIMATED). Each mount joint has one screw and one shear plane. The rail-to-link joint uses one M3 × 12 screw. The clamp joint uses one M3 × 14 screw. A screw pulling against a contact land gives T = F + M/d. The assumed minimum contact lever d is 2 mm. The sideways clamp reaction bounds shear V. Pull margin = stress area × proof strength / T. Shear margin = stress area × shear strength / V. The tool evaluates the two modes separately. The Unbrako US Product Guide, pp. 17 and 19, lists class 12.9 parts 120870 (12 mm) and 400509 (14 mm). Its M3 table gives no 18 mm part number. The replay uses the current mass for the 12 mm rail-to-link screw and the 14 mm clamp screw.\n\nOpen bench tests. Over a padded bench, proof-load the fitted mount off the face. Record the applied load and direction, rail and link movement, clamp slip or twist, plastic crushing around each hole, and nut or head pull-through. Check engagement, joint opening and residual movement after unloading. Verify the longer screws and their mating hardware. Label the observations MEASURED only after the test.\n\nScreen wires (CALCULATED). R = ρ × 2L/A, voltage drop = I × R, and wire heating = I² × R. This uses the 20 °C conductor-resistance limit, nominal XIAO supply and the OLED maker’s typical current. Lit pixels change the current. Measure the voltage at both ends and the current at the brightest intended setting to include connector losses.\n\nTwo-support beam check (WAIVED). The glasses arm clip is the only frame support. The link carries the rail at its free end. The screen window, lens ring and angled plate holder each hang from one rail screw. The OLED is a plate secured on four corner spacers, the lens bears on a ring, and the reflecting plate sits in a jaw. None is a beam spanning two independent supports. The slack retention cord only catches a detached mount.",
+   "action": [
+    "test"
+   ]
   },
   {
    "title": "Tie the safety cord",
@@ -2548,8 +2908,10 @@
     }
    ],
    "do": [
-    "Thread a slack safety cord through the separate rail eyelet and tie it to a fixed point on the glasses.",
-    "Pull the cord away from the display and check that it clears the hinge through the full sweep."
+    "Thread the safety cord through the eyelet (the separate small hole) on the rail.",
+    "Tie the cord to a fixed point on the glasses, leaving it slack.",
+    "Pull the cord away from the display.",
+    "Fold the arm all the way. The cord must clear the hinge."
    ],
    "arrows": [
     {
@@ -4363,7 +4725,9 @@
    "gate": "none",
    "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits.",
    "supply": "cut",
-   "from": "Sterling AN20040001 cord, the same cord as the safety tether"
+   "from": "Sterling AN20040001 cord, the same cord as the safety tether",
+   "what": "A length of the black safety cord, used to lace the clamp onto the glasses arm.",
+   "recognise": "Black cord 2 mm thick: the same cord as the safety cord."
   },
   {
    "id": "fit-shims",
@@ -4372,7 +4736,9 @@
    "gate": "none",
    "gate_reason": "Cut to the delivered joint gaps and check the grip on dummy optics and the unloaded frame. No stock shim dimension is assumed.",
    "supply": "cut",
-   "from": "shim stock, cut to the delivered joint gaps"
+   "from": "shim stock, cut to the delivered joint gaps",
+   "what": "Thin strips that fill small gaps at the joints, back the parts and hold a nut still.",
+   "recognise": "Thin sheet shim stock that you cut to the gaps you measure."
   },
   {
    "id": "lens-cap",
@@ -4441,7 +4807,9 @@
    "gate": "none",
    "gate_reason": "Trim pads to take up the measured free play. The printed shoulders carry the retention loads.",
    "supply": "cut",
-   "from": "soft pad material, trimmed to take up the measured free play"
+   "from": "soft pad material, trimmed to take up the measured free play",
+   "what": "Soft pads that cushion the lens rim, the glass edges and the XIAO board.",
+   "recognise": "Soft pad material that you trim to fill the free play you measure."
   }
  ],
  "screw_engagement": [
@@ -5766,5 +6134,56 @@
     "xiao"
    ]
   }
- ]
+ ],
+ "glossary": {
+  "XIAO": "The Seeed XIAO ESP32-S3: the stamp-sized controller board that drives the screen.",
+  "USB": "The standard computer plug. The kit cable has a big USB-A plug for the computer and a small USB-C plug for the XIAO.",
+  "OLED": "The type of small screen used here: each dot makes its own light.",
+  "header": "A row of metal pins in a plastic bar, soldered to a board so wires can plug on. Also called a pin strip.",
+  "pin strip": "A row of metal pins in a plastic bar (a header).",
+  "jumper": "A jumper wire: a short wire with a small plastic socket on each end that pushes onto a pin.",
+  "GND": "Ground: the 0 V return pin.",
+  "3V3": "The XIAO's 3.3 V power output pin.",
+  "VIN": "Voltage in: the screen's power input pin.",
+  "short": "A short circuit: power joined straight to ground. It can damage the board.",
+  "bridge": "A blob of solder joining two pins that should be separate.",
+  "pad": "A soft pad: a small piece of the soft pad material, cut to fill a gap.",
+  "multimeter": "A meter that measures voltage and beeps when two points are connected.",
+  "calipers": "A sliding measuring tool with jaws that reads lengths to 0.01 mm.",
+  "temple": "The arm of your glasses that runs from the hinge back to your ear.",
+  "rail": "The long printed bar with a slot. The screen, lens and plate holders fasten to it.",
+  "beam splitter": "A glass plate that reflects the screen into your eye while you still see through it.",
+  "coating": "The thin reflecting layer on one face (S1) of the beam splitter. Keep it clean and dry.",
+  "flex": "The thin ribbon cable at one edge of the screen.",
+  "M3": "Metric screw size: M3 means a 3 mm thread, M2 a 2 mm thread. M3 × 14 means 14 mm long under the head.",
+  "boss": "A raised round block on a printed part, with a hole for a screw.",
+  "lacing": "The cord that ties the clamp to the glasses arm, cut from the safety cord.",
+  "shim": "A thin strip cut from the shim stock to fill a gap or hold a nut still.",
+  "saddle": "The slotted part of the clamp that sits over the glasses arm.",
+  "captive nut": "A nut held in a six-sided pocket so it cannot turn.",
+  "spring": "A thin printed arm that bends and springs back when you let go.",
+  "eyelet": "A small separate hole for a cord to pass through.",
+  "coupon": "A small test print that checks your printer before you print the real parts.",
+  "port": "The name your computer gives the USB connection to the board (Tools > Port in Arduino IDE).",
+  "sketch": "An Arduino program file.",
+  "library manager": "The Arduino IDE window that installs add-on code (libraries).",
+  "USB-C": "The small oval USB plug that fits the XIAO.",
+  "supports": "Throw-away scaffolding the printer adds under overhangs. You break it off after printing.",
+  "aperture": "The clear middle of the lens that light passes through.",
+  "chamfer": "An angled edge around a hole.",
+  "hex key": "An L-shaped six-sided key (Allen key) that turns socket screws.",
+  "snug": "Tighten until it just stops turning easily. Do not force it."
+ },
+ "lint_waivers": [
+  {
+   "rule": "P104",
+   "target": [
+    "bom clamp-lace",
+    "bom fit-shims",
+    "bom edge-pads"
+   ],
+   "reason": "Cut from stock (cord, shim sheet, soft pad sheet) to sizes measured during the build, so there is no single product picture. Adding parts would change the checked scene; the what/recognise lines describe them instead."
+  }
+ ],
+ "beginner_ready": true
 }

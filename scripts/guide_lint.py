@@ -2,8 +2,8 @@
 
 The reader has never soldered and owns no calipers or multimeter unless the guide
 tells them to get one. Structural problems (parts, counts, tools, undefined
-references) are ERROR; readability, jargon, orientation cues and skill teaching
-are WARN for now.
+references) are ERROR; part hints, readability, jargon, orientation cues and
+skill teaching are WARN, and ERROR in a guide that sets `"beginner_ready": true`.
 
     python scripts/guide_lint.py [--strict] [--json] <guide.json>...
 
@@ -508,6 +508,9 @@ def check_references(g):
                                        "Use a known skill: " + ", ".join(sorted(set(SKILLS) | set(SKILL_TOOLS)))))
     if "glossary" in g.doc and not isinstance(g.doc["glossary"], dict):
         out.append(finding("X401", ERROR, "guide", "glossary", "Make `glossary` an object of term -> plain explanation."))
+    if "beginner_ready" in g.doc and not isinstance(g.doc["beginner_ready"], bool):
+        out.append(finding("X401", ERROR, "guide", f"beginner_ready: {g.doc['beginner_ready']!r}",
+                           "Make `beginner_ready` true or false."))
     return out
 
 
@@ -526,7 +529,22 @@ def lint(doc, path="<spec>"):
                                    "Give each concept part a recognizable `label`."))
         return apply_waivers(doc, out)
     out = check_parts(g) + check_counts(g) + check_tools(g) + check_readability(g) + check_references(g)
-    return apply_waivers(doc, out)
+    return promote_beginner_rules(doc, apply_waivers(doc, out))
+
+
+# Part hints, readability, jargon, orientation cues and skill teaching. They warn while a guide is being
+# rewritten for beginners; a guide that sets `"beginner_ready": true` has been rewritten, so for it they block.
+BEGINNER_RULES = {"P104", "P105", "P106", "P107", "R301", "R302", "R303", "R304", "R305", "R306", "R307", "R308"}
+
+
+def promote_beginner_rules(doc, findings):
+    if doc.get("beginner_ready") is not True:
+        return findings
+    for f in findings:
+        if f["level"] == WARN and f["rule"] in BEGINNER_RULES:
+            f["level"] = ERROR
+            f["fix"] += " This guide sets `beginner_ready`, so this blocks: fix it or add a `lint_waivers` entry with a reason."
+    return findings
 
 
 def main(argv=None):

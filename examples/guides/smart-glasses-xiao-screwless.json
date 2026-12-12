@@ -92,7 +92,9 @@
         -252.79983246643752,
         48.5,
         60
-      ]
+      ],
+      "what": "The printed rail: the backbone that carries the lens, the splitter and the screen in a line.",
+      "recognise": "The longest printed part: a bar with a dovetail track (a slide with slanted sides) and a small eye for the safety cord."
     },
     {
       "id": "coupon",
@@ -104,97 +106,135 @@
         -48,
         -20
       ],
-      "end_state": "removed"
+      "end_state": "removed",
+      "what": "A test print of five locking joints. It proves your printer makes the hooks and keys well before you print the real parts.",
+      "recognise": "A small printed test piece with hooks. You print it first."
     },
     {
       "id": "lens-housing",
       "label": "Fixed lens housing",
       "shape": "model",
-      "model": "screwless-lens"
+      "model": "screwless-lens",
+      "what": "Printed housing that holds the lens. The bezel twists onto it.",
+      "recognise": "A printed round housing with lugs (small tabs) around its rim and a peg (tenon) that goes into the rail."
     },
     {
       "id": "lens",
       "label": "OptoSigma SLB-25B-35P lens",
       "shape": "model",
-      "model": "lens-biconvex-25-f36"
+      "model": "lens-biconvex-25-f36",
+      "what": "The magnifying lens. It makes the tiny screen look bigger and farther away so your eye can focus on it.",
+      "recognise": "A clear glass lens 25 mm across, about the size of a large coin. Both faces bulge out: 6.4 mm thick in the middle, 2 mm at the edge."
     },
     {
       "id": "bezel",
       "label": "Twist-on lens bezel",
       "shape": "model",
-      "model": "screwless-bezel"
+      "model": "screwless-bezel",
+      "what": "A twist-on ring that holds the lens in its housing.",
+      "recognise": "A printed ring with two entry windows and shelves on the inside."
     },
     {
       "id": "splitter-housing",
       "label": "Fixed splitter edge channels",
       "shape": "model",
-      "model": "screwless-splitter"
+      "model": "screwless-splitter",
+      "what": "Printed housing with two edge channels that hold the glass plate (beam splitter).",
+      "recognise": "A printed block with two grooves for the glass edges and a peg (tenon) that goes into the rail."
     },
     {
       "id": "splitter",
       "label": "Knight Optical BAE2507 splitter",
       "shape": "model",
-      "model": "beamsplitter-25x15x3"
+      "model": "beamsplitter-25x15x3",
+      "what": "The beam splitter: a glass plate that reflects the screen into your eye while you still see through it.",
+      "recognise": "A small clear glass rectangle, 25 mm × 15 mm and 3 mm thick. One face (S1) carries the reflecting coating. The glass itself may not show which face that is, so keep the supplier's paperwork."
     },
     {
       "id": "plate-gate",
       "label": "Splitter sliding gate",
       "shape": "model",
-      "model": "screwless-plate-gate"
+      "model": "screwless-plate-gate",
+      "what": "Printed gate that closes the ends of the splitter channels so the glass cannot slide out.",
+      "recognise": "A printed bar with a long springy arm, a hook and a thumb grip."
     },
     {
       "id": "lens-key",
       "label": "Lens tusk key",
       "shape": "model",
-      "model": "screwless-cross-key"
+      "model": "screwless-cross-key",
+      "what": "A tusk key: a tapered printed wedge that slides through a joint and locks it. Its long spring drops behind the far side.",
+      "recognise": "A small tapered printed bar, thin at one end and thick at the other, with a long springy arm.",
+      "tell_apart": "All three tusk keys are the same print, so any one fits any of the three joints."
     },
     {
       "id": "splitter-key",
       "label": "Splitter tusk key",
       "shape": "model",
-      "model": "screwless-cross-key"
+      "model": "screwless-cross-key",
+      "what": "A tusk key: a tapered printed wedge that slides through a joint and locks it. Its long spring drops behind the far side.",
+      "recognise": "A small tapered printed bar, thin at one end and thick at the other, with a long springy arm.",
+      "tell_apart": "All three tusk keys are the same print, so any one fits any of the three joints."
     },
     {
       "id": "arm-key",
       "label": "Rail tusk key",
       "shape": "model",
-      "model": "screwless-cross-key"
+      "model": "screwless-cross-key",
+      "what": "A tusk key: a tapered printed wedge that slides through a joint and locks it. Its long spring drops behind the far side.",
+      "recognise": "A small tapered printed bar, thin at one end and thick at the other, with a long springy arm.",
+      "tell_apart": "All three tusk keys are the same print, so any one fits any of the three joints."
     },
     {
       "id": "screen",
       "label": "OLED dovetail carriage",
       "shape": "model",
-      "model": "screwless-screen"
+      "model": "screwless-screen",
+      "what": "Printed carriage that holds the screen and slides along the rail to focus it.",
+      "recognise": "A printed frame with four corner posts for the screen board, made to slide on the rail's dovetail."
     },
     {
       "id": "oled-left",
       "label": "Left OLED ear clip",
       "shape": "model",
-      "model": "screwless-oled-left"
+      "model": "screwless-oled-left",
+      "what": "Printed clip that holds the screen board's left ear down.",
+      "recognise": "A small printed tab with a long spring.",
+      "tell_apart": "The left and right ear clips are mirror images. Mark each one with a pen as it comes off the printer so you do not mix them up."
     },
     {
       "id": "oled-right",
       "label": "Right OLED ear clip",
       "shape": "model",
-      "model": "screwless-oled-right"
+      "model": "screwless-oled-right",
+      "what": "Printed clip that holds the screen board's right ear down.",
+      "recognise": "A small printed tab with a long spring.",
+      "tell_apart": "The left and right ear clips are mirror images. Mark each one with a pen as it comes off the printer so you do not mix them up."
     },
     {
       "id": "oled",
       "label": "Adafruit 326 OLED",
       "shape": "model",
-      "model": "adafruit-326"
+      "model": "adafruit-326",
+      "what": "The screen: a 0.96-inch display that lights up in white and shows the picture you see in the glasses.",
+      "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
+      "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display."
     },
     {
       "id": "focus-key",
       "label": "Focus wedge",
       "shape": "model",
-      "model": "screwless-focus-key"
+      "model": "screwless-focus-key",
+      "what": "A tapered printed wedge that locks the screen carriage once the picture is sharp.",
+      "recognise": "A small tapered printed wedge with a loop at one end."
     },
     {
       "id": "focus-keeper",
       "label": "Focus wedge keeper",
       "shape": "model",
-      "model": "screwless-focus-keeper"
+      "model": "screwless-focus-keeper",
+      "what": "A small printed keeper that stops the focus wedge from sliding out.",
+      "recognise": "A small printed piece with a springy arm."
     },
     {
       "id": "glasses",
@@ -211,19 +251,25 @@
         "eye_y": 0.02763819095477,
         "eye_z": 30,
         "clamp_z": 60
-      }
+      },
+      "what": "Your own glasses. The mount clamps to the right arm.",
+      "recognise": "The glasses you will wear the display on. Use a pair with a straight section on the right arm."
     },
     {
       "id": "saddle",
       "label": "Lined temple saddle and link",
       "shape": "model",
-      "model": "screwless-saddle"
+      "model": "screwless-saddle",
+      "what": "Printed saddle that sits over the arm of your glasses and carries the rail.",
+      "recognise": "A printed piece with a slot that fits over the glasses arm, joined to a short link."
     },
     {
       "id": "temple-gate",
       "label": "Temple sliding gate",
       "shape": "model",
-      "model": "screwless-temple-gate"
+      "model": "screwless-temple-gate",
+      "what": "Printed gate that closes the saddle under the glasses arm.",
+      "recognise": "A printed slider with a side spring, a raised lip (flange) and a wide stop."
     },
     {
       "id": "xiao-pocket",
@@ -234,31 +280,44 @@
         150,
         5,
         -70
-      ]
+      ],
+      "what": "Printed pocket that holds the XIAO steady on the bench.",
+      "recognise": "A printed tray with four corner pads for the board to rest on."
     },
     {
       "id": "xiao-left",
       "label": "Left XIAO edge tab",
       "shape": "model",
-      "model": "screwless-xiao-left"
+      "model": "screwless-xiao-left",
+      "what": "Printed tab that locks the XIAO's left edge into the pocket.",
+      "recognise": "A small printed tab with a hook.",
+      "tell_apart": "The left and right tabs are mirror images. Mark each one with a pen as it comes off the printer so you do not mix them up."
     },
     {
       "id": "xiao-right",
       "label": "Right XIAO edge tab",
       "shape": "model",
-      "model": "screwless-xiao-right"
+      "model": "screwless-xiao-right",
+      "what": "Printed tab that locks the XIAO's right edge into the pocket.",
+      "recognise": "A small printed tab with a hook.",
+      "tell_apart": "The left and right tabs are mirror images. Mark each one with a pen as it comes off the printer so you do not mix them up."
     },
     {
       "id": "xiao",
       "label": "Seeed XIAO ESP32-S3",
       "shape": "model",
-      "model": "xiao-esp32s3"
+      "model": "xiao-esp32s3",
+      "what": "The controller: a tiny computer board that sends the picture to the screen.",
+      "recognise": "A small board 21 mm × 17.8 mm, about the size of a postage stamp, with a USB-C socket at one end and a metal cover (shield) on top. The pin names are printed on its flat back.",
+      "tell_apart": "The screen board is bigger (29.2 mm × 31.75 mm) and has a glass display and a hole in each corner. The XIAO has the USB-C socket and no display."
     },
     {
       "id": "usb",
       "label": "USB-C data cable",
       "shape": "model",
-      "model": "tensility-10-03675"
+      "model": "tensility-10-03675",
+      "what": "The data cable that joins the XIAO to your computer, for power and for uploading code.",
+      "recognise": "A 1 m cable with a flat rectangular USB-A plug on one end and a small oval USB-C plug on the other."
     },
     {
       "id": "eye",
@@ -272,29 +331,58 @@
       "id": "bezel-catch",
       "label": "Sliding bezel catch",
       "shape": "model",
-      "model": "screwless-bezel-catch"
+      "model": "screwless-bezel-catch",
+      "what": "A sliding catch that stops the bezel from turning loose.",
+      "recognise": "A small printed slider with a springy tip, a hook and a short tooth."
     }
   ],
   "steps": [
     {
       "title": "Measure your printer and parts",
       "do": [
-        "Use Print files to print the calibration coupon in the mount material and orientation. Measure the marked holes, slots and bars after it cools and save the printer profile.",
-        "Measure compressed felt, OLED ears and holes, lens rim and bevel, splitter edges, XIAO edge and the dressed cord. The defaults are measure-before-printing placeholders.",
-        "Open Checks to find the measurement keys, what to measure, and which tools to use."
+        "From Print files, print the calibration coupon (a small test print with marked holes, slots and bars).",
+        "Print it in the mount's filament and in the position the file sets.",
+        "When it has cooled, measure each marked hole, slot and bar with the calipers.",
+        "Save the readings as the printer profile for this project.",
+        "Measure the felt liner while it is pressed flat.",
+        "Measure the screen's mounting ears and holes.",
+        "Measure the lens rim and its bevel (the sloped edge).",
+        "Measure the edges of the beam splitter (the glass plate) and the edge of the XIAO board.",
+        "Measure the safety cord after you have cut and sealed it.",
+        "The values already filled in are only placeholders. Replace them with your own readings before you print.",
+        "Open the Checks tab for each measurement key, what to measure and which tool to use."
       ],
       "measures": [
         "*"
-      ]
+      ],
+      "action": [
+        "print",
+        "measure"
+      ],
+      "prints": [
+        "coupon"
+      ],
+      "teach": [
+        "printing",
+        "calipers"
+      ],
+      "more": "How to use calipers: switch them on, close the jaws fully and press zero. Open the jaws, place the part between them and close them gently until they just touch; do not squeeze. Read the number in mm. The thin rod at the end measures depths and the small top jaws measure inside a hole. Measure each feature two or three times and write every reading down.\n\nHow to print a part (first time): download the part file from Print files. Open it in your slicer, the free program that turns a 3D file into printer instructions (for example PrusaSlicer, Cura or Bambu Studio). Choose your printer and PLA filament, then slice and send the file to the printer. Each file is already turned to its print position and resting on the bed, so do not rotate it. Watch the first layer: it should stick flat to the bed. Let the print cool before you take it off."
     },
     {
       "title": "Print and prove the locking joints",
       "do": [
-        "Print the small coupon and the removable test pieces in the stated orientations. Test the dummy optics and the saddle on a spare frame.",
-        "Slide every gate and wedge. Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
-        "Measure release force and permanent set after repeated cycles and warm dwell. Reject damaged or loose samples.",
-        "Prepare removable edge shims. Dry-fit the joints and check the keys, clips and stops with the widest gaps on the coupon.",
-        "Print the hooked keys and keeper with the coupon. Flex each to its travel mark. Check that each springs back and holds against both end stops.",
+        "Print the small proof coupon and the test pieces. Each file sets its own print position.",
+        "Print the hooked tusk keys and the keeper with the coupon.",
+        "Try the dummy optics and the saddle (the part that sits over the glasses arm) on a spare frame.",
+        "Slide every gate and wedge in and out.",
+        "Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
+        "Flex each key and the keeper to its travel mark.",
+        "Check that each one springs back and holds against both end stops.",
+        "Cut removable edge shims from the shim stock.",
+        "Dry-fit the joints (fit them without locking) at the widest gaps on the coupon.",
+        "Check the keys, clips and stops at those gaps.",
+        "Measure the release force and the lasting bend after many cycles and after a warm rest.",
+        "Throw away any test piece that is damaged or loose.",
         "When every joint passes, print the remaining mount parts from Print files."
       ],
       "add": [
@@ -325,14 +413,29 @@
       ],
       "uses": [
         "fit-shims"
+      ],
+      "action": [
+        "print",
+        "measure",
+        "test"
       ]
     },
     {
       "title": "Solder the screen strip and the four XIAO leads",
       "do": [
-        "Keep both USB ends disconnected. Feed the short ends of the supplied eight-pin strip through the OLED header holes from the back. Hold the black bar flat and solder all eight pins on the glass side.",
-        "Use four female jumpers. Keep the socket ends for the OLED and cut the other ends. Tin and solder each bare end onto XIAO GND, 3V3, D4 and D5.",
-        "Do this on the bench before either board goes into a printed part, so the iron never touches PLA. Check for bridges between neighbouring pads."
+        "Keep both USB ends disconnected.",
+        "Feed the short ends of the screen's eight-pin strip into its header holes from the back.",
+        "Hold the black bar flat against the back.",
+        "Solder all eight pins on the glass side.",
+        "Take four female jumper wires (wires with a plastic socket on each end).",
+        "Cut the other end off each jumper wire, keeping one socket end on each for the screen.",
+        "Strip a short length of insulation from each cut end.",
+        "Tin each bare end (coat it with a thin layer of solder).",
+        "Solder the red wire to the XIAO's **3V3** pad (its 3.3 V power pin).",
+        "Solder the black wire to its **GND** (ground) pad.",
+        "Solder the blue wire to **D4** and the yellow wire to **D5**.",
+        "Do all the soldering now, before either board goes into a printed part. Then the hot iron never touches the PLA.",
+        "Look for bridges (solder joining two neighbouring pads)."
       ],
       "remove": [
         "coupon"
@@ -343,12 +446,28 @@
           "qty": 4
         },
         "oled-header"
-      ]
+      ],
+      "action": [
+        "cut",
+        "solder",
+        "test"
+      ],
+      "targets": [
+        "oled",
+        "xiao"
+      ],
+      "teach": [
+        "soldering"
+      ],
+      "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish."
     },
     {
       "title": "Set the XIAO in its pocket",
       "do": [
-        "Set the soldered XIAO on the four pads with its four leads trailing clear of the pocket walls. Keep the USB socket open. Lift the board to undo after removing the clips."
+        "Set the soldered XIAO on the four corner pads of the pocket.",
+        "Let its four wires trail out clear of the pocket walls.",
+        "Keep the USB socket open and easy to reach.",
+        "To undo, remove the clips first, then lift the board out."
       ],
       "add": [
         "xiao-pocket",
@@ -361,14 +480,27 @@
           "to": "xiao-pocket:board",
           "offset": 0
         }
+      ],
+      "callouts": [
+        {
+          "at": "xiao:usb_c",
+          "text": "USB socket stays open"
+        }
       ]
     },
     {
       "title": "Fit the XIAO edge tabs",
       "do": [
-        "Flex the two outer hooks away from the cradle. Insert the tabs over the bare board edges and let both hooks return.",
-        "Fit edge pads and check less than 0.12 mm of board travel. Flex the hooks outward to undo the tabs.",
-        "Plug in the XIAO end of the USB cable with the other end free. Check the board stays put and unplug the cable."
+        "Flex the two outer hooks gently away from the pocket.",
+        "Insert the left tab and the right tab over the bare edges of the board.",
+        "Let both hooks spring back over the tabs.",
+        "Fit soft edge pads to fill any gaps around the board.",
+        "The board must move less than 0.12 mm along its length and across its width.",
+        "Plug the USB-C end of the USB cable into the XIAO.",
+        "Leave the other end free.",
+        "Check that the board stays put.",
+        "Unplug the cable again.",
+        "To undo the tabs later, flex the hooks outward."
       ],
       "insert_dir": {
         "xiao-left": [
@@ -405,14 +537,32 @@
       "measures": [
         "xiao:locked_length_play",
         "xiao:locked_width_play"
+      ],
+      "action": [
+        "unpower",
+        "test"
+      ],
+      "callouts": [
+        {
+          "at": "xiao-left:slide",
+          "text": "Left tab"
+        },
+        {
+          "at": "xiao-right:slide",
+          "text": "Right tab"
+        }
       ]
     },
     {
       "title": "Seat the two empty optical housings",
       "do": [
-        "Support the two empty housings side by side. Hold them in a temporary jig so both tenons line up with the rail.",
-        "Lower the rail straight onto both tenons together until both shoulders touch. Keep them supported as you fit the keys.",
-        "Fit hard backing at the tenons if needed. Leave room for each key shoulder and spring to seat fully."
+        "Stand the empty lens housing and splitter housing side by side.",
+        "Hold them steady in a temporary jig (a simple holder) so both tenons (pegs) line up with the rail.",
+        "Lower the rail straight onto both tenons at once.",
+        "Stop when both shoulders (the flat ledges at the base of each peg) touch the rail.",
+        "Keep both housings supported while you fit the keys.",
+        "If needed, fit hard backing at the tenons.",
+        "Leave room for each key's shoulder and spring to seat fully."
       ],
       "insert_dir": {
         "splitter-housing": [
@@ -457,8 +607,10 @@
     {
       "title": "Key the splitter housing",
       "do": [
-        "Lift the long spring over the tenon. Slide the thin end through until the spring drops behind the far cheek.",
-        "Support the joint. Lift the spring and slide the key back to release."
+        "Hold the splitter tusk key (the tapered locking wedge) thin end first.",
+        "Lift its long spring over the tenon.",
+        "Slide the thin end through the keyway until the spring drops behind the far cheek (the far side wall).",
+        "To release it later, support the joint, lift the spring and slide the key back."
       ],
       "insert_dir": {
         "splitter-key": [
@@ -501,7 +653,10 @@
     {
       "title": "Slide the plate into the edge channels",
       "do": [
-        "Check the S1 coating direction. Raise the plate by its edges to the fixed stop. Lower it after opening the gate."
+        "Find the S1 coating side of the beam splitter (the glass plate) from the supplier's mark.",
+        "Turn the plate so the S1 coating faces the lens.",
+        "Raise the plate into the channels up to the fixed stop, holding it only by its edges.",
+        "To take it out later, open the gate first and then lower the plate."
       ],
       "insert_dir": {
         "splitter": [
@@ -523,13 +678,25 @@
           "to": "splitter-housing:optic",
           "fit": "inside"
         }
+      ],
+      "action": [
+        "test"
+      ],
+      "callouts": [
+        {
+          "at": "splitter:coated_face",
+          "text": "S1 coating faces the lens"
+        }
       ]
     },
     {
       "title": "Close the splitter gate",
       "do": [
-        "Flex the long outer spring away from the channel. Slide the bar across the open ends and release the hook.",
-        "Fit soft edge pads. Flex the spring again and slide the gate out to undo."
+        "Flex the gate's long outer spring (its bendy printed arm) away from the channel.",
+        "Slide the gate's bar across the open ends of the channels.",
+        "Let go of the spring so its hook catches.",
+        "Fit soft edge pads.",
+        "To undo, flex the spring again and slide the gate out."
       ],
       "insert_dir": {
         "plate-gate": [
@@ -573,18 +740,24 @@
     {
       "title": "Check the lens housing shoulder",
       "do": [
-        "Keep supporting the lens housing. Confirm the shoulder sits flat under the rail before feeding its key."
+        "Keep supporting the lens housing.",
+        "Make sure its shoulder sits flat under the rail before you feed in its key."
       ],
       "highlight": [
         "lens-housing",
         "rail"
+      ],
+      "action": [
+        "test"
       ]
     },
     {
       "title": "Key the lens housing",
       "do": [
-        "Lift the long spring over the tenon. Slide the thin end through until the spring drops behind the far cheek.",
-        "Support the joint. Lift the spring and slide the key back to release."
+        "Hold the lens tusk key (the tapered locking wedge) thin end first.",
+        "Lift its long spring over the tenon.",
+        "Slide the thin end through the keyway until the spring drops behind the far cheek (the far side wall).",
+        "To release it later, support the joint, lift the spring and slide the key back."
       ],
       "insert_dir": {
         "lens-key": [
@@ -627,7 +800,9 @@
     {
       "title": "Seat the lens by its rim",
       "do": [
-        "Seat only the lens rim on the edge pads. Lift it by the rim after removing the bezel."
+        "Hold the lens by its rim only.",
+        "Seat the lens so only its rim touches the edge pads.",
+        "To remove it later, take off the bezel first, then lift the lens by its rim."
       ],
       "insert_dir": {
         "lens": [
@@ -653,10 +828,13 @@
       ]
     },
     {
-      "title": "Enter the bezel windows",
+      "title": "Push the bezel on through its entry windows",
       "do": [
-        "Align the two entry windows and push the bezel to its housing stops. The bezel contacts the housing around the rim.",
-        "Fit soft pads at the lens rim to hold it against the fixed stop. Use the dummy lens first and turn it over to check capture."
+        "Try the dummy lens first.",
+        "Line up the two entry windows of the bezel.",
+        "Push the bezel on until it reaches the housing stops. It touches the housing all round the rim.",
+        "Fit soft pads at the lens rim to hold the lens against the fixed stop.",
+        "Turn the housing over to check that the lens cannot fall out."
       ],
       "insert_dir": {
         "bezel": [
@@ -683,7 +861,8 @@
     {
       "title": "Turn the bezel to its stop",
       "do": [
-        "Turn the bezel so its shelves catch the lugs. Reverse the turn to align the windows before pulling the bezel off."
+        "Turn the bezel until it stops. Its inner shelves now catch the lugs (the small tabs on the housing).",
+        "To take it off later, turn it back until the windows line up, then pull it off."
       ],
       "mates": [
         {
@@ -698,9 +877,11 @@
     {
       "title": "Lock the bezel turn",
       "do": [
-        "Pull the spring tip out to the side and slide the catch into its slot. Let the hook return behind the shoulder.",
-        "Pull the spring tip sideways again before sliding the catch out and turning the bezel.",
-        "Gauge the full radial play with the three rim shims fitted."
+        "Pull the bezel catch's spring tip out to the side.",
+        "Slide the catch into its slot.",
+        "Let the hook spring back behind the shoulder.",
+        "With the three rim shims fitted, measure the full radial play (how far the lens can shift sideways).",
+        "To undo, pull the spring tip sideways again, slide the catch out and turn the bezel."
       ],
       "add": [
         "bezel-catch"
@@ -741,12 +922,17 @@
       ],
       "measures": [
         "bezel:locked_radial_play"
+      ],
+      "action": [
+        "measure"
       ]
     },
     {
       "title": "Slide in the empty carriage",
       "do": [
-        "Slide the carriage onto the parallel dovetail from the open end. The flanks capture it vertically. Slide it off the same end to undo."
+        "Slide the screen carriage onto the rail's dovetail (the track with slanted sides) from the open end.",
+        "Its slanted sides stop it from lifting off.",
+        "To undo, slide it off the same end."
       ],
       "insert_dir": {
         "screen": [
@@ -772,7 +958,10 @@
     {
       "title": "Set the OLED on its posts",
       "do": [
-        "Lower the PCB, strip already soldered, onto the four corner posts from the lens side. Leave the glass and ribbon clear. The ear clips remove first."
+        "Take the screen board with its strip already soldered.",
+        "Lower it onto the four corner posts from the lens side.",
+        "Keep the glass and the ribbon clear of the posts.",
+        "To remove it later, take the ear clips off first."
       ],
       "insert_dir": {
         "oled": [
@@ -796,13 +985,21 @@
           "twist": -90,
           "fit": "inside"
         }
+      ],
+      "callouts": [
+        {
+          "at": "oled:display",
+          "text": "Glass faces the lens"
+        }
       ]
     },
     {
       "title": "Capture the OLED mounting ears",
       "do": [
-        "Flex each long spring toward the outside. Slide its tab over the bare board ears and let the spring catch beneath the lower guide.",
-        "Pull each spring away from its guide and lift the tab before removing the OLED."
+        "Flex the long spring of each ear clip toward the outside.",
+        "Slide its tab over the bare ear of the board.",
+        "Let the spring catch under the lower guide.",
+        "To remove the screen later, pull each spring away from its guide and lift the tab first."
       ],
       "insert_dir": {
         "oled-left": [
@@ -837,13 +1034,26 @@
           "to": "screen:clip_right",
           "fit": "inside"
         }
+      ],
+      "callouts": [
+        {
+          "at": "oled-left:slide",
+          "text": "Left clip"
+        },
+        {
+          "at": "oled-right:slide",
+          "text": "Right clip"
+        }
       ]
     },
     {
       "title": "Fit the focus wedge and keeper",
       "do": [
-        "Slide the narrow end of the wedge through its carriage. Lift the keeper spring outboard and push the keeper through the loop.",
-        "Release the spring under the carriage cheek. Flex it outboard and lift the keeper to free the wedge."
+        "Slide the narrow end of the focus wedge through the carriage.",
+        "Lift the keeper's spring outward, away from the rail.",
+        "Push the keeper through the wedge's loop.",
+        "Let go of the spring so it sits under the carriage cheek (side wall).",
+        "To free the wedge, flex the spring outward and lift the keeper."
       ],
       "insert_dir": {
         "focus-key": [
@@ -913,9 +1123,14 @@
     {
       "title": "Line and seat the temple saddle",
       "do": [
-        "Fold removable felt over the saddle contact faces and tuck the ends under the gate. Set the saddle over the measured temple with the hinge open.",
-        "Lift the saddle off after removing the gate and rail. Check the frame for marks and hinge freedom.",
-        "Fit the felt and any backing against the roof and sides. Close the gate and check that the saddle cannot rock or slide."
+        "Fold the removable felt over the faces of the saddle that touch the glasses.",
+        "Tuck the felt ends under the gate.",
+        "Set the saddle over the temple where you measured it, with the hinge open.",
+        "Fit the felt and any backing against the roof and sides of the saddle.",
+        "Close the gate.",
+        "Check that the saddle cannot rock or slide.",
+        "To remove it, take off the gate and the rail, then lift the saddle off.",
+        "Check the frame for marks and that the hinge still moves freely."
       ],
       "insert_dir": {
         "saddle": [
@@ -940,13 +1155,18 @@
       ],
       "uses": [
         "liner"
+      ],
+      "action": [
+        "test"
       ]
     },
     {
       "title": "Close the temple gate",
       "do": [
-        "Hold the side spring out. Slide the gate beneath the temple until the flange seats, then release the spring.",
-        "Flex the spring sideways and slide the gate out to undo."
+        "Hold the temple gate's side spring out.",
+        "Slide the gate under the temple until the flange (its raised lip) seats.",
+        "Let go of the spring.",
+        "To undo, flex the spring sideways and slide the gate out."
       ],
       "insert_dir": {
         "temple-gate": [
@@ -989,8 +1209,8 @@
     {
       "title": "Seat the rail assembly",
       "do": [
-        "Lower the rail straight onto both saddle bearing lands.",
-        "Support the rail and lift it to remove it after pulling the key."
+        "Lower the rail straight down onto both bearing lands (flat resting faces) of the saddle.",
+        "To remove it later, pull the key first, then lift the rail while you support it."
       ],
       "insert_dir": {
         "rail": [
@@ -1013,8 +1233,10 @@
     {
       "title": "Key the complete rail",
       "do": [
-        "Lift the long spring over the tenon. Slide the thin end through until the spring drops behind the far cheek.",
-        "Support the joint. Lift the spring and slide the key back to release."
+        "Hold the rail tusk key (the tapered locking wedge) thin end first.",
+        "Lift its long spring over the tenon.",
+        "Slide the thin end through the keyway until the spring drops behind the far cheek (the far side wall).",
+        "To release it later, support the joint, lift the spring and slide the key back."
       ],
       "add": [
         "arm-key"
@@ -1055,10 +1277,13 @@
       ]
     },
     {
-      "title": "Tie the independent cord",
+      "title": "Tie the separate safety cord",
       "do": [
-        "Pass the cord through the rail eye and tie it around a fixed frame feature. Keep slack for hinge travel and test the catch over padding.",
-        "Untie the cord to take the assembly off."
+        "Pass the safety cord through the cord eye on the rail.",
+        "Tie it around a fixed part of the glasses frame.",
+        "Leave enough slack for the hinge to fold.",
+        "Over a padded surface, test that the cord catches the mount.",
+        "To take the mount off, untie the cord."
       ],
       "callouts": [
         {
@@ -1068,14 +1293,23 @@
       ],
       "uses": [
         "tether"
+      ],
+      "action": [
+        "test"
       ]
     },
     {
       "title": "Wire and power the display",
       "do": [
-        "Keep both USB ends disconnected. Push each jumper socket onto its OLED strip pin. Match XIAO GND, 3V3, D4 and D5 to OLED GND, VIN, Data and Clk.",
-        "Route the leads with slack and strain relief away from the clips.",
-        "Check for shorts, then connect USB and use the test-word sketch in Details."
+        "Keep both USB ends disconnected.",
+        "Push the black wire's socket onto the screen's **GND** pin.",
+        "Push the red wire's socket onto the screen's **VIN** pin (power in).",
+        "Push the blue wire's socket onto **Data**.",
+        "Push the yellow wire's socket onto **Clk** (clock).",
+        "Route the wires with slack, away from the clips, so a tug cannot pull on the joints.",
+        "Look over every joint for shorts (solder or bare wire touching a neighbour).",
+        "Then connect USB: plug the cable into the XIAO and into your computer.",
+        "Upload the test-word sketch from Details, as described there."
       ],
       "connect": [
         {
@@ -1109,14 +1343,27 @@
           "to": "xiao:usb_c"
         }
       ],
-      "more": "For the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}"
+      "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for the XIAO ESP32-S3 by following Seeed's getting-started page (link below). Plug the XIAO in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is the data cable from the kit. Then in Arduino IDE: choose the board XIAO_ESP32S3 under Tools > Board, and this cable's entry under Tools > Port. Open the Library Manager and install Adafruit SSD1306, saying yes to the other libraries it needs. Open a new sketch, paste the program below over everything in it, and click Upload. The word should appear on the screen.\n\nFor the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}",
+      "action": [
+        "wire",
+        "power",
+        "flash",
+        "test"
+      ],
+      "teach": [
+        "firmware"
+      ]
     },
     {
       "title": "Focus, lock, and recheck the view",
       "do": [
-        "Pull the wedge to unlock. Slide only the display, focus the test word, then press the wedge home.",
-        "PLA can creep. Check focus after warming and reseat the smooth wedge if it drifts.",
-        "Check the image, visible field, frame marks, hinge and slack on a padded bench before wear."
+        "Pull the focus wedge out to unlock the carriage.",
+        "Slide only the screen carriage until the test word looks sharp.",
+        "Press the wedge back in all the way.",
+        "PLA can slowly creep. Check the focus again once the mount has warmed up.",
+        "If the focus drifts, reseat the smooth wedge.",
+        "Over a padded bench, check the image and the visible area.",
+        "Check the frame for marks, the hinge for free movement and the cord for slack. Do this before you wear it."
       ],
       "add": [
         "eye"
@@ -1128,7 +1375,10 @@
           "to": "glasses:right_eye"
         }
       ],
-      "more": "Use the smooth wedge with the default printer profile. The optional 0.24 mm rack needs a separate process coupon. Measure the printed tooth and pocket, confirm free engagement and no more than 0.12 mm backlash at the nearest tooth and no more than 0.08 mm of other carriage error, and rerun the focus check before installing it. The dial-indicator limits apply after lock. Fit opposed shims to the lens and splitter, and register the emitting area with the carriage locked."
+      "more": "Use the smooth wedge with the default printer profile. The optional 0.24 mm rack needs a separate process coupon. Measure the printed tooth and pocket, confirm free engagement and no more than 0.12 mm backlash at the nearest tooth and no more than 0.08 mm of other carriage error, and rerun the focus check before installing it. The dial-indicator limits apply after lock. Fit opposed shims to the lens and splitter, and register the emitting area with the carriage locked.",
+      "action": [
+        "test"
+      ]
     }
   ],
   "bom": [
@@ -1329,7 +1579,9 @@
         }
       ],
       "supply": "cut",
-      "from": "clean felt sheet"
+      "from": "clean felt sheet",
+      "what": "Felt strips that line the saddle so it grips the glasses arm without marking it.",
+      "recognise": "Clean felt sheet, cut to the faces of the saddle. No glue."
     },
     {
       "id": "tether",
@@ -1338,7 +1590,9 @@
       "gate": "none",
       "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits.",
       "maker": "Sterling",
-      "part_number": "AN20040001"
+      "part_number": "AN20040001",
+      "what": "A safety cord that catches the mount if it ever comes loose from the glasses.",
+      "recognise": "Black cord 2 mm thick, sold by the metre."
     },
     {
       "id": "bezel-catch",
@@ -1353,13 +1607,17 @@
       "gate": "none",
       "gate_reason": "Cut to the delivered joint gaps and prove retention on the dummy assembly. No stock shim dimension is assumed.",
       "supply": "cut",
-      "from": "shim stock, cut to the delivered joint gaps"
+      "from": "shim stock, cut to the delivered joint gaps",
+      "what": "Thin strips that fill small gaps at the joints and back the parts.",
+      "recognise": "Thin sheet shim stock that you cut to the gaps you measure."
     },
     {
       "id": "jumpers",
       "part": "Schmartboard 920-0112-50 female jumper",
       "qty": 4,
-      "sheet": "schmartboard-920-0112-50"
+      "sheet": "schmartboard-920-0112-50",
+      "what": "Jumper wires: short wires with a plastic socket on each end. One end plugs onto the screen; you cut off the other.",
+      "recognise": "Thin wires 7 inches (177.8 mm) long in assorted colours, with a small plastic socket on each end. This guide uses red, black, blue and yellow."
     },
     {
       "id": "oled-header",
@@ -1368,7 +1626,9 @@
       "gate": "none",
       "gate_reason": "The eight-pin strip comes in the counted display package.",
       "supply": "supplied",
-      "from": "the Adafruit 326 OLED package"
+      "from": "the Adafruit 326 OLED package",
+      "what": "The pin strip (header) that comes with the screen. You solder it to the screen so the wires can plug on.",
+      "recognise": "Eight metal pins 2.54 mm apart in a black plastic bar, packed with the screen."
     }
   ],
   "display_path": {
@@ -2686,6 +2946,52 @@
         "bom tether"
       ],
       "reason": "The four jumpers are drawn as wires and the safety cord is not drawn, so neither appears on the parts page. Adding parts would change the checked scene; left for the guide author."
+    },
+    {
+      "rule": "P104",
+      "target": [
+        "bom liner",
+        "bom fit-shims",
+        "bom oled-header"
+      ],
+      "reason": "The felt liner and shims are cut from sheet stock to measured sizes, and the eight-pin strip comes in the screen's bag, so none has its own product picture. Adding parts would change the checked scene; the what/recognise lines describe them instead."
     }
-  ]
+  ],
+  "glossary": {
+    "XIAO": "The Seeed XIAO ESP32-S3: the stamp-sized controller board that drives the screen.",
+    "USB": "The standard computer plug. The kit cable has a big USB-A plug for the computer and a small USB-C plug for the XIAO.",
+    "OLED": "The type of small screen used here: each dot makes its own light.",
+    "PLA": "The plastic the mount is printed in.",
+    "calipers": "A sliding measuring tool with jaws that reads lengths to 0.01 mm.",
+    "USB-C": "The small oval USB plug that fits the XIAO.",
+    "coupon": "A small test print that checks your printer before you print the real parts.",
+    "beam splitter": "A glass plate that reflects the screen into your eye while you still see through it.",
+    "coating": "The thin reflecting layer on one face (S1) of the beam splitter. Keep it clean and dry.",
+    "saddle": "The printed part that sits over the arm of your glasses.",
+    "tenon": "A peg on one printed part that fits into a hole in another.",
+    "tusk key": "A tapered printed wedge pushed through a hole (the keyway) in a tenon to lock the joint.",
+    "shoulder": "The flat ledge where a peg meets its part. Parts stop against it.",
+    "bezel": "The twist-on ring that holds the lens in its housing.",
+    "lug": "A small tab that a twist-on part hooks behind.",
+    "dovetail": "A track with slanted sides. A part slides along it but cannot lift off.",
+    "keeper": "A small part that stops another part from sliding out.",
+    "spring": "A thin printed arm that bends and springs back when you let go.",
+    "shim": "A thin strip cut from the shim stock to fill a gap.",
+    "rail": "The long printed bar that carries the lens, the splitter and the screen.",
+    "temple": "The arm of your glasses that runs from the hinge back to your ear.",
+    "header": "A row of metal pins in a plastic bar, soldered to a board so wires can plug on. Also called a pin strip.",
+    "pin strip": "A row of metal pins in a plastic bar (a header).",
+    "jumper": "A jumper wire: a short wire with a small plastic socket on each end that pushes onto a pin.",
+    "GND": "Ground: the 0 V return pin.",
+    "3V3": "The XIAO's 3.3 V power output pin.",
+    "VIN": "Voltage in: the screen's power input pin.",
+    "tin": "Coat a bare wire end with a thin layer of solder before you solder it in place.",
+    "bridge": "A blob of solder joining two pins or pads that should be separate.",
+    "pad": "On a board: a metal spot you solder to. On a printed part: a small raised rest. A soft pad is a cut piece of soft material.",
+    "short": "A short circuit: power joined straight to ground. It can damage the board.",
+    "sketch": "An Arduino program file.",
+    "flange": "A raised lip around the edge of a part.",
+    "bevel": "A sloped edge."
+  },
+  "beginner_ready": true
 }

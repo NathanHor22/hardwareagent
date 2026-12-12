@@ -70,7 +70,9 @@
     "motor_pitch_z": 9,
     "stack_pitch": 30,
     "thickness": 3
-   }
+   },
+   "what": "The frame: the one-piece X-shaped body that everything bolts onto.",
+   "recognise": "A flat X-shaped plate with four arms and a hole pattern at the end of each arm."
   },
   {
    "id": "motor-M1",
@@ -92,7 +94,9 @@
     "1404",
     "~3800 KV",
     "4S"
-   ]
+   ],
+   "what": "A small brushless motor that spins one propeller.",
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
   },
   {
    "id": "prop-M1",
@@ -117,7 +121,10 @@
    "color": "#1f2328",
    "badges": [
     "3\""
-   ]
+   ],
+   "what": "A 3-inch propeller that spins clockwise (CW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
   },
   {
    "id": "motor-M2",
@@ -139,7 +146,9 @@
     "1404",
     "~3800 KV",
     "4S"
-   ]
+   ],
+   "what": "A small brushless motor that spins one propeller.",
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
   },
   {
    "id": "prop-M2",
@@ -164,7 +173,10 @@
    "color": "#db2777",
    "badges": [
     "3\""
-   ]
+   ],
+   "what": "A 3-inch propeller that spins counter-clockwise (CCW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CCW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
   },
   {
    "id": "motor-M3",
@@ -186,7 +198,9 @@
     "1404",
     "~3800 KV",
     "4S"
-   ]
+   ],
+   "what": "A small brushless motor that spins one propeller.",
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
   },
   {
    "id": "prop-M3",
@@ -211,7 +225,10 @@
    "color": "#db2777",
    "badges": [
     "3\""
-   ]
+   ],
+   "what": "A 3-inch propeller that spins counter-clockwise (CCW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CCW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
   },
   {
    "id": "motor-M4",
@@ -233,7 +250,9 @@
     "1404",
     "~3800 KV",
     "4S"
-   ]
+   ],
+   "what": "A small brushless motor that spins one propeller.",
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
   },
   {
    "id": "prop-M4",
@@ -258,7 +277,10 @@
    "color": "#1f2328",
    "badges": [
     "3\""
-   ]
+   ],
+   "what": "A 3-inch propeller that spins clockwise (CW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
   },
   {
    "id": "so--15--15",
@@ -279,7 +301,9 @@
    "badges": [
     "M2",
     "20 mm"
-   ]
+   ],
+   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
   },
   {
    "id": "so--15-15",
@@ -300,7 +324,9 @@
    "badges": [
     "M2",
     "20 mm"
-   ]
+   ],
+   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
   },
   {
    "id": "so-15--15",
@@ -321,7 +347,9 @@
    "badges": [
     "M2",
     "20 mm"
-   ]
+   ],
+   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
   },
   {
    "id": "so-15-15",
@@ -342,7 +370,9 @@
    "badges": [
     "M2",
     "20 mm"
-   ]
+   ],
+   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
   },
   {
    "id": "fc",
@@ -451,7 +481,9 @@
     "ELRS RX",
     "20–25 A ESC",
     "Betaflight"
-   ]
+   ],
+   "what": "The flight board (AIO, all-in-one): the controller that keeps the drone level and drives the four motors.",
+   "recognise": "A square green circuit board (drawn 25.5 mm across) with a hole in each corner and an arrow printed on it that must point forward."
   },
   {
    "id": "cap",
@@ -477,7 +509,9 @@
     "35 V",
     "220–470 µF",
     "low ESR"
-   ]
+   ],
+   "what": "A capacitor: a small part that smooths sudden voltage spikes from the battery.",
+   "recognise": "A small black cylinder (drawn 12 mm long) with two legs and a stripe down one side that marks the GND leg."
   },
   {
    "id": "xt30",
@@ -496,7 +530,9 @@
    "color": "#e3b341",
    "badges": [
     "XT30"
-   ]
+   ],
+   "what": "The battery plug lead: the drone's half of the battery connector, with a red and a black wire.",
+   "recognise": "A small yellow plastic plug (drawn 10 mm wide) with a red and a black wire."
   },
   {
    "id": "camera",
@@ -520,7 +556,9 @@
    "color": "#2b2b2b",
    "badges": [
     "analog"
-   ]
+   ],
+   "what": "The FPV camera: the small camera whose live picture you see on the phone.",
+   "recognise": "A small cube-shaped camera (drawn 14 mm) with a lens on the front and a yellow, a red and a black wire."
   },
   {
    "id": "vtx",
@@ -540,7 +578,9 @@
    "badges": [
     "5.8 GHz",
     "25–200 mW"
-   ]
+   ],
+   "what": "The video transmitter (VTX): it sends the camera picture by radio to the phone receiver.",
+   "recognise": "A small square board (drawn 20 mm across) with an antenna socket."
   },
   {
    "id": "ant",
@@ -565,7 +605,9 @@
    "color": "#444c56",
    "badges": [
     "5.8 GHz"
-   ]
+   ],
+   "what": "The video antenna: it sends the radio signal from the video transmitter.",
+   "recognise": "A thin antenna with a connector that matches the socket on the video transmitter."
   },
   {
    "id": "ant-tip",
@@ -599,7 +641,9 @@
     24.5,
     0
    ],
-   "color": "#2b2b2b"
+   "color": "#2b2b2b",
+   "what": "The top plate: a flat cover that protects the electronics and carries the battery.",
+   "recognise": "A flat square plate (drawn 42 mm across) with a screw hole near each corner."
   },
   {
    "id": "battery",
@@ -620,7 +664,9 @@
    "badges": [
     "4S",
     "450–650 mAh"
-   ]
+   ],
+   "what": "The LiPo flight battery that powers the drone.",
+   "recognise": "A rectangular battery pack (drawn 60 mm long) with a power lead and plug."
   },
   {
    "id": "strap",
@@ -636,7 +682,9 @@
     46.7,
     4
    ],
-   "color": "#db2777"
+   "color": "#db2777",
+   "what": "A strap that holds the battery on the top plate.",
+   "recognise": "A short strap (drawn pink, 10 mm wide) that goes round the battery."
   },
   {
    "id": "phone",
@@ -661,7 +709,9 @@
    "badges": [
     "USB-C",
     "OTG"
-   ]
+   ],
+   "what": "Your Android phone, used as the video screen.",
+   "recognise": "Your own phone."
   },
   {
    "id": "otg",
@@ -687,7 +737,9 @@
    "badges": [
     "5.8 GHz",
     "USB-C"
-   ]
+   ],
+   "what": "A 5.8 GHz video receiver that plugs into the phone (OTG means it plugs straight into the phone's USB socket).",
+   "recognise": "A small grey box (drawn 24 mm × 30 mm) with a stubby antenna and a USB plug for the phone."
   },
   {
    "id": "otg-ant",
@@ -734,7 +786,10 @@
     "Set the one-piece X frame flat with two arms pointing forward.",
     "Check the motor and stack hole patterns against your parts before installing them."
    ],
-   "say": "Set the one-piece X frame on the bench. Check the motor and stack holes against your parts."
+   "say": "Set the one-piece X frame on the bench. Check the motor and stack holes against your parts.",
+   "action": [
+    "test"
+   ]
   },
   {
    "title": "Screw on the 4 motors",
@@ -819,6 +874,10 @@
       -16
      ],
      "text": "▲ arrow → FRONT"
+    },
+    {
+     "at": "fc",
+     "text": "Arrow points to the front"
     }
    ],
    "more": "Mount the AIO board on its soft grommets with the arrow forward. If it must face another way, set Board orientation in Betaflight.",
@@ -1184,13 +1243,22 @@
      "expect": "A gap separates each pair of solder joints"
     }
    ],
-   "more": "Cut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram.",
+   "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish.\n\nCut each motor's 3 wires to length and solder them to that motor's pads. Wire order within the 3 doesn't matter — direction is fixed in software. Pad positions differ between boards: follow your flight controller's wiring diagram.",
    "why_topic": "common_ground",
    "do": [
-    "Heat the iron to 350 °C. Add a little solder to every motor pad first.",
+    "Heat the iron to 350 °C.",
+    "Add a little solder to every motor pad first.",
     "Cut each motor's 3 wires so they just reach its corner of the board.",
-    "Solder each motor’s wires to its own group of three pads, marked **M1**, **M2**, **M3** or **M4**.",
-    "Keep the bare ends inside their pads. You’ll check which way each motor turns later."
+    "Solder each motor's wires to its own group of three pads, marked **M1**, **M2**, **M3** or **M4**.",
+    "Keep the bare ends inside their pads. You'll check which way each motor turns later."
+   ],
+   "action": [
+    "cut",
+    "solder",
+    "wire"
+   ],
+   "teach": [
+    "soldering"
    ]
   },
   {
@@ -1289,13 +1357,18 @@
    "why_topic": "common_ground",
    "do": [
     {
-     "text": "Solder the battery plug’s red wire to **BAT+**.",
+     "text": "Solder the red wire of the battery plug to **BAT+** (the plus pad).",
      "color": "#d1242f"
     },
     {
-     "text": "Solder its black wire to **GND**. Leave the battery unplugged.",
+     "text": "Solder its black wire to **GND** (ground).",
      "color": "#1f2328"
-    }
+    },
+    "Leave the battery unplugged."
+   ],
+   "action": [
+    "solder",
+    "wire"
    ]
   },
   {
@@ -1348,7 +1421,8 @@
     }
    ],
    "do": [
-    "Find the stripe on the side of the capacitor. Trace it to the leg on that side.",
+    "Find the stripe on the side of the capacitor.",
+    "Follow the stripe down to the leg on that side.",
     "Solder the striped-side leg to **GND** and the other leg to **BAT+**."
    ],
    "checks": [
@@ -1358,7 +1432,10 @@
     }
    ],
    "why_topic": "decoupling_capacitor",
-   "more": "Use this step for a board that needs an external capacitor. If the board already carries the required capacitor, use the board maker’s instructions."
+   "more": "Use this step for a board that needs an external capacitor. If the board already carries the required capacitor, use the board maker’s instructions.",
+   "action": [
+    "solder"
+   ]
   },
   {
    "title": "Seat the camera at the front",
@@ -1385,6 +1462,9 @@
    "do": [
     "Press the camera into the front mount with its lens looking out between the arms.",
     "Tilt it up 20–30°. Check that the frame clears the lens."
+   ],
+   "action": [
+    "test"
    ]
   },
   {
@@ -1479,7 +1559,11 @@
      "color": "#1f2328"
     }
    ],
-   "more": "The drawing shows the video and power leads. Identify the ground lead from the camera wiring diagram. Confirm the camera’s supply voltage before making the power joint."
+   "more": "The drawing shows the video and power leads. Identify the ground lead from the camera wiring diagram. Confirm the camera’s supply voltage before making the power joint.",
+   "action": [
+    "solder",
+    "wire"
+   ]
   },
   {
    "title": "Fit the video transmitter",
@@ -1498,7 +1582,13 @@
    ],
    "do": [
     "Seat the transmitter in its mount above the flight board.",
-    "Secure it with the antenna socket facing the rear opening."
+    "Fix it so the antenna socket faces the rear gap."
+   ],
+   "callouts": [
+    {
+     "at": "vtx",
+     "text": "Antenna socket to the rear"
+    }
    ]
   },
   {
@@ -1610,11 +1700,15 @@
    ],
    "do": [
     {
-     "text": "Solder the yellow video input lead to the flight board’s **VTX** pad.",
+     "text": "Solder the yellow video input lead to the flight board's **VTX** (video out) pad.",
      "color": "#bf8700"
     },
     {
-     "text": "Check that the transmitter accepts the **9V** supply shown, then solder its red wire there.",
+     "text": "Check that the transmitter accepts the **9V** supply shown.",
+     "color": "#d1242f"
+    },
+    {
+     "text": "Then solder its red wire to that **9V** pad.",
      "color": "#d1242f"
     },
     {
@@ -1626,7 +1720,12 @@
      "color": "#e6edf3"
     }
    ],
-   "more": "Use the pad diagram for your board. The control lead may be called SmartAudio or Tramp. Its port must match the setting in the flight software."
+   "more": "Use the pad diagram for your board. The control lead may be called SmartAudio or Tramp. Its port must match the setting in the flight software.",
+   "action": [
+    "solder",
+    "wire",
+    "test"
+   ]
   },
   {
    "title": "Attach the transmitter antenna",
@@ -1647,8 +1746,9 @@
     -5
    ],
    "do": [
-    "Line up the antenna connector with its matching socket on the transmitter.",
-    "Seat the connector straight and secure it using its own fitting before applying power."
+    "Line up the antenna plug with the matching socket on the transmitter.",
+    "Push the plug on straight.",
+    "Fix it with its own fitting before you power up."
    ],
    "checks": [
     {
@@ -1697,11 +1797,20 @@
      "expect": "No steady beep between BAT+ and GND"
     }
    ],
-   "more": "A capacitor may cause a brief beep as it charges. A sustained tone needs investigation.",
+   "more": "How to use the multimeter: plug the black lead into the socket marked COM and the red lead into the socket for volts (usually marked V). The beep setting beeps when the two probe tips touch the same piece of metal. A beep that stops at once between power and ground is normal; a steady beep means power and ground are joined (a short), so do not plug in the battery or USB.\n\nA capacitor may cause a brief beep as it charges. A sustained tone needs investigation.",
    "do": [
-    "Leave the battery and USB cable unplugged. Keep the propellers off.",
-    "Set the meter to its beep setting. Touch the probes together to hear the test tone.",
-    "Place one probe on **BAT+** and one on **GND**. If the tone stays on, find the short before connecting power."
+    "Leave the battery and USB cable unplugged.",
+    "Keep the propellers off.",
+    "Set the meter to its beep setting.",
+    "Touch the probes together to hear the test tone.",
+    "Place one probe on **BAT+** and one on **GND**.",
+    "If the tone stays on, find the short before connecting power."
+   ],
+   "action": [
+    "test"
+   ],
+   "teach": [
+    "multimeter"
    ]
   },
   {
@@ -1715,8 +1824,10 @@
     "xt30"
    ],
    "do": [
-    "With the propellers off and the antenna attached, put a current-limiting plug between the battery and the drone’s power lead.",
-    "Listen for the normal start-up tones. Disconnect the battery after the check, or immediately if the limiter trips."
+    "Keep the propellers off and the antenna on.",
+    "Put a smoke stopper plug (it limits the current) between the battery and the drone.",
+    "Listen for the normal start-up tones.",
+    "Disconnect the battery after the check, or at once if the limiter trips."
    ],
    "checks": [
     {
@@ -1729,6 +1840,10 @@
     {
      "label": "Battery and current-limiting plug"
     }
+   ],
+   "action": [
+    "power",
+    "unpower"
    ]
   },
   {
@@ -1746,7 +1861,9 @@
    ],
    "do": [
     "Plug the flight board into the computer using the USB data cable.",
-    "In Betaflight Configurator select the firmware for the exact board and install it using the board maker’s settings."
+    "Start the setup app on the computer. Its name is Betaflight Configurator.",
+    "Pick the firmware (flight software) for your exact board.",
+    "Install it with the settings from the board maker."
    ],
    "checks": [
     {
@@ -1758,7 +1875,14 @@
      "expect": "USB-C to computer"
     }
    ],
-   "more": "Use the board maker’s configuration for your hardware. Keep the propellers off throughout setup. Follow the board maker’s port assignments for Serial RX and the video control lead, and load the video transmitter table for that transmitter. Check the voltage display against a meter before relying on its battery warning."
+   "more": "Installing flight software for the first time: download Betaflight Configurator (free) and install it on your computer. Plug the board in with a USB data cable; a charge-only cable will not show up. Use the Firmware Flasher tab: pick your board's exact name as the board maker gives it, then load and flash the firmware. When it finishes, click Connect to open the setup tabs.\n\nUse the board maker’s configuration for your hardware. Keep the propellers off throughout setup. Follow the board maker’s port assignments for Serial RX and the video control lead, and load the video transmitter table for that transmitter. Check the voltage display against a meter before relying on its battery warning.",
+   "action": [
+    "power",
+    "flash"
+   ],
+   "teach": [
+    "firmware"
+   ]
   },
   {
    "title": "Set the board’s level position",
@@ -1772,7 +1896,8 @@
    ],
    "do": [
     "Set the frame on a level surface with the front arrow pointing forward.",
-    "In Betaflight Configurator choose Calibrate Accelerometer and hold the frame still. The picture of the level frame should sit flat."
+    "Click Calibrate Accelerometer in the app. This tells the board which way is level.",
+    "Hold the frame still. The picture of the frame should sit flat."
    ]
   },
   {
@@ -1786,7 +1911,7 @@
     40
    ],
    "do": [
-    "Use the pairing procedure for the radio and the ExpressLRS receiver on your board.",
+    "Follow the pairing steps for your radio and the ExpressLRS (radio link) receiver on your board.",
     "On the Receiver page move each stick in turn. Watch the matching control move on screen."
    ],
    "checks": [
@@ -1864,7 +1989,8 @@
     }
    ],
    "do": [
-    "Keep the propellers off. With the frame secured, connect motor power for this test.",
+    "Keep the propellers off.",
+    "With the frame secured, connect motor power for this test.",
     "In the Motors tab run one motor at a time. Match its number and direction to the arrow on screen.",
     "Stop the motors and disconnect power before touching the frame."
    ],
@@ -1874,7 +2000,12 @@
      "expect": "No propellers on"
     }
    ],
-   "more": "The arrows show the default inward rotation for Betaflight’s Quad X layout. If your board is configured for outward rotation, all four arrows reverse. Match the diagram on your Motors tab. Use the motor signal type specified for your speed controllers (DShot300 in this example)."
+   "more": "The arrows show the default inward rotation for Betaflight’s Quad X layout. If your board is configured for outward rotation, all four arrows reverse. Match the diagram on your Motors tab. Use the motor signal type specified for your speed controllers (DShot300 in this example).",
+   "action": [
+    "power",
+    "unpower",
+    "test"
+   ]
   },
   {
    "title": "Screw on the top plate",
@@ -1888,7 +2019,11 @@
    ],
    "do": [
     "Lay the top plate across the posts with the wires clear of the screw holes.",
-    "Screw the plate down evenly. Check that no wire is trapped at an edge."
+    "Screw the plate down evenly.",
+    "Make sure no wire is trapped at an edge."
+   ],
+   "action": [
+    "test"
    ]
   },
   {
@@ -1910,8 +2045,11 @@
    ],
    "more": "Fit the top plate, then the battery with its strap. Always charge LiPos in a fire bag and never unattended.",
    "do": [
-    "Pass the strap under the top plate. Keep the battery unplugged.",
-    "Centre the battery on the plate, pull the strap over it and fasten the strap.",
+    "Pass the strap under the top plate.",
+    "Keep the battery unplugged.",
+    "Centre the battery on the plate.",
+    "Pull the strap over the battery.",
+    "Fasten the strap.",
     "Gently tug the battery. It should stay in place."
    ],
    "highlight": [
@@ -1942,9 +2080,16 @@
    ],
    "more": "Plug the OTG receiver into the phone, open its app and scan to the VTX channel. You should see the camera image with the OSD overlay. Mostly Android; iPhone support is limited.",
    "do": [
-    "With the propellers still off and the antenna fitted, power the video system on its lowest setting (25 mW).",
-    "Plug the video receiver into the phone. Open its app and scan for the camera picture.",
-    "Cover the camera lens briefly to identify your own feed. Disconnect drone power after the check."
+    "Keep the propellers off and the antenna fitted.",
+    "Power the video system on its lowest setting (25 mW).",
+    "Plug the video receiver into the phone.",
+    "Open its app and scan for the camera picture.",
+    "Cover the camera lens for a moment to find your own picture.",
+    "Disconnect drone power after the check."
+   ],
+   "action": [
+    "power",
+    "unpower"
    ]
   },
   {
@@ -2004,9 +2149,32 @@
    ],
    "more": "Each prop must match its motor's spin direction. Tighten the nuts. Props go on last, only after the motor test.",
    "do": [
-    "Disconnect the battery. Match each propeller’s marked direction to its motor’s spin arrow.",
+    "Disconnect the battery.",
+    "Match each propeller's marked direction (CW or CCW) to its motor's spin arrow.",
     "Press the propeller onto that shaft with the correct face up according to its markings.",
-    "Tighten the retaining nut. Turn the propeller by hand to check clearance."
+    "Tighten the retaining nut.",
+    "Turn the propeller by hand to check it clears everything."
+   ],
+   "action": [
+    "unpower"
+   ],
+   "callouts": [
+    {
+     "at": "prop-M1",
+     "text": "CW"
+    },
+    {
+     "at": "prop-M2",
+     "text": "CCW"
+    },
+    {
+     "at": "prop-M3",
+     "text": "CCW"
+    },
+    {
+     "at": "prop-M4",
+     "text": "CW"
+    }
    ]
   },
   {
@@ -2028,9 +2196,16 @@
    ],
    "more": "Open field, nobody nearby, ANGLE mode. Hover 1 m for 30 s, land, touch the motors. Hot motors or a twitchy sound: stop and check before flying again. Store batteries at about 3.8 V per cell.",
    "do": [
-    "Take the drone to an open field clear of people. Use the level flight mode (ANGLE).",
-    "Lift gently and hold the first hover at about 1 m for up to 30 seconds.",
-    "Land sooner if the battery reaches 3.5 V per cell or the drone shakes. Disconnect power after landing."
+    "Take the drone to an open field clear of people.",
+    "Use the level flight mode (ANGLE).",
+    "Lift off gently.",
+    "Hold the first hover at about 1 m for up to 30 seconds.",
+    "Land sooner if the battery reaches 3.5 V per cell (each battery cell) or the drone shakes.",
+    "Disconnect power after landing."
+   ],
+   "action": [
+    "unpower",
+    "test"
    ]
   },
   {
@@ -2044,14 +2219,18 @@
     230
    ],
    "do": [
-    "Leave the battery disconnected and wait for every propeller to stop.",
-    "Check each motor for heat before flying again. A hot motor needs investigation."
+    "Leave the battery out.",
+    "Wait until every propeller stops.",
+    "Feel each motor for heat before flying again. A hot motor needs a closer look."
    ],
    "checks": [
     {
      "icon": "temp",
      "expect": "Motors only warm"
     }
+   ],
+   "action": [
+    "test"
    ]
   },
   {
@@ -2155,7 +2334,10 @@
     }
    ],
    "more": "Hover means equilibrium: ΣF_y = T1+T2+T3+T4 − W = 0 and ΣM about the centre of gravity = 0.\nW = m·g = 1.77–2.26 N for an all-up mass of 180–230 g (estimate).\nThe battery sits 4 mm rearward, so the rear motors (T1, T3) push harder than the front (T2, T4) to balance the moment.\nThrust-to-weight = 4·T_max/W = 7.09–13.6 (max thrust 4–6 N per motor is an estimate; use your motor's thrust table).\nHover needs 0.0799–0.153 of maximum thrust.\nLabel: ESTIMATED — becomes CALCULATED once mass is weighed and thrust comes from the motor datasheet.",
-   "why_topic": "multirotor_statics"
+   "why_topic": "multirotor_statics",
+   "action": [
+    "test"
+   ]
   },
   {
    "physics": true,
@@ -2221,7 +2403,10 @@
     }
    ],
    "more": "Each arm is a cantilever: fixed at the body, pushed up at the motor by thrust.\nBending moment M = F·L = (4–6 N)(45 mm) = 0.18–0.27 N·m.\nSection 9 × 3 mm: I = b·h³/12 = 20.2 mm⁴; stress σ = M·c/I = 13.3–20 MPa.\nCarbon fibre (E 50–70 GPa, strength 400–600 MPa, estimates): SF 20–45, tip deflection 0.0857–0.18 mm.\nSame arm printed in PLA (E 2–3.5 GPa, 40–60 MPa, estimates): SF 2–4.5, deflection 1.71–4.5 mm — too flexible and below SF 3 for printed parts, so print a thicker arm or use carbon.\nCrashes add impact loads far above thrust; static SF is a minimum, not a crash rating.",
-   "why_topic": "cantilever"
+   "why_topic": "cantilever",
+   "action": [
+    "test"
+   ]
   },
   {
    "physics": true,
@@ -2308,7 +2493,10 @@
     }
    ],
    "more": "A spinning prop stores angular momentum L = I·ω.\nWith I = 1500–2000 g·mm² and 20–30k rpm (estimates): L = 0.00314–0.00628 N·m·s.\nFlipping the drone at Ω = 1000°/s tilts that momentum, which needs a gyroscopic moment M = L·Ω = 0.0548–0.11 N·m.\nThe motor's two bearings, 5–7 mm apart, react it as an opposite pair of radial forces F_r = M/s = 7.83–21.9 N each, on top of the axial thrust 4–6 N.\nThat is several times the hover thrust, which is why bearings wear and shafts bend in hard freestyle. Bearing life (L10) needs the bearing's C and C0 ratings from its datasheet.",
-   "why_topic": "gyroscopic_bearing_load"
+   "why_topic": "gyroscopic_bearing_load",
+   "action": [
+    "test"
+   ]
   }
  ],
  "forceScale": 30,
@@ -2318,5 +2506,26 @@
    "target": "*",
    "reason": "Legacy demo guide: parts are named by type, not by an exact maker and part number. Choose exact parts before building; left for the guide author."
   }
- ]
+ ],
+ "glossary": {
+  "FPV": "First-person view: you fly by watching the drone's camera picture live.",
+  "M1": "Motor 1. The four motors are numbered M1 to M4 in Betaflight's layout. (On a screw, M2 means a 2 mm thread.)",
+  "pad": "A metal spot on a circuit board that you solder a wire to.",
+  "BAT+": "The positive battery pad on the flight board.",
+  "GND": "Ground: the negative (0 V) side.",
+  "capacitor": "A small part that smooths sudden voltage spikes from the battery.",
+  "VTX": "Video transmitter: it sends the camera picture by radio.",
+  "short": "A short circuit: battery positive joined straight to ground. It can burn the board.",
+  "firmware": "The software that runs on the flight board itself.",
+  "Betaflight": "The free flight software used on this board, and the computer program (Betaflight Configurator) that sets it up.",
+  "accelerometer": "The sensor on the flight board that feels which way is down.",
+  "ExpressLRS": "The radio system that links your hand controller to the receiver on the drone.",
+  "cell": "One unit inside a LiPo battery. The pack voltage is the per-cell voltage times the number of cells.",
+  "LiPo": "A lithium-polymer battery: light and powerful, but a fire risk if damaged or overcharged.",
+  "AIO": "All-in-one: a flight board that also drives the motors.",
+  "CW/CCW": "Clockwise / counter-clockwise: the direction a propeller is made to spin.",
+  "standoff": "A threaded post that holds a board above the frame.",
+  "OTG": "On-the-go: a USB device that plugs straight into a phone."
+ },
+ "beginner_ready": true
 }
