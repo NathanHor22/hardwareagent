@@ -334,7 +334,16 @@ class ManufacturerBoardTests(unittest.TestCase):
         self.assertEqual([20.975, 17.8], recipe["outline_mm"])
         self.assertAlmostEqual(17.8, recipe["bbox"]["max"][2] - recipe["bbox"]["min"][2])
         self.assertEqual(14, len(recipe["pieces"][0]["circles"]))
-        self.assertGreater(recipe["ports"]["usb_c"]["at"][0], 10.55)
+        edge = max(x for x, _ in recipe["pieces"][0]["outline"])
+        mouth = recipe["ports"]["usb_c"]["at"]
+        shell = next(p for p in recipe["pieces"] if p.get("name") == "USB-C shell")
+        self.assertAlmostEqual(1.8, mouth[0] - edge)
+        self.assertAlmostEqual(3.21 / 2, mouth[1])
+        self.assertAlmostEqual(0, math.dist(shell["at"], mouth))
+        self.assertEqual({.475}, {r for _, _, r in recipe["pieces"][0]["circles"]})
+        self.assertLessEqual(triangle_budget_used(recipe), 80000)
+        self.assertLessEqual({"D0", "D4", "D5", "VUSB", "GND", "3V3"},
+                             {op.get("text") for op in recipe["textures"]["pcb_bottom"]["ops"]})
         self.assertEqual([1, 0, 0], recipe["ports"]["usb_c"]["dir"])
         self.assertLessEqual({*(f"D{i}" for i in range(11)), "3V3_OUT", "GND", "VBUS", "BOOT", "RESET", "antenna"},
                              set(recipe["ports"]))
@@ -356,6 +365,16 @@ class ManufacturerBoardTests(unittest.TestCase):
         self.assertGreater(len(recipe["pieces"][0]["outline"]), 25)
         self.assertGreaterEqual(len(recipe["pieces"][0]["circles"]), 14)
         self.assertEqual(2, sum(p.get("name") == "JST SH housing" for p in recipe["pieces"]))
+        self.assertLessEqual(triangle_budget_used(recipe), 52000)
+        for name, sign in (("CONN1", -1), ("CONN4", 1)):
+            pins = [recipe["ports"][name + "_" + net] for net in ("GND", "VCC", "SDA", "SCL")]
+            for pin in pins:
+                self.assertEqual(name, pin["group"])
+                self.assertAlmostEqual(sign, pin["dir"][0])
+                self.assertAlmostEqual(recipe["ports"][name]["at"][0], pin["at"][0])
+            self.assertAlmostEqual(-3 * sign, pins[-1]["at"][2] - pins[0]["at"][2])
+        self.assertLessEqual({"VIN", "GND", "Clk", "Data", "DC", "A0", "3Vo", "Rst", "CS"},
+                             {op.get("text") for op in recipe["textures"]["pcb_top"]["ops"]})
         for name in ("GND", "VIN", "3Vo", "CS", "Rst", "DC/A0", "Data", "Clk"):
             self.assertEqual([0, -1, 0], recipe["ports"][name]["dir"])
             self.assertEqual([0, 1, 0], recipe["ports"][name + "@front"]["dir"])

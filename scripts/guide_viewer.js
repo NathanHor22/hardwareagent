@@ -164,7 +164,7 @@ function faceMaterial(texture, mask) {
   color.width = finish.width = Math.ceil(w * scale);
   color.height = finish.height = Math.ceil(h * scale);
   const ctx = color.getContext("2d"), pbr = finish.getContext("2d");
-  const palette = {copper:"#353739", mask:"#42403a", silk:"#e5e3d9", pad:"#d2a751", hole:"#292728"};
+  const palette = {copper:"#30343b", mask:"#363942", silk:"#faf9f0", pad:"#dea948", hole:"#202831"};
   for (const [c, base] of [[ctx, presets[mask]?.[0] || "#25272c"], [pbr, "#006c24"]]) {
     c.fillStyle = base;
     c.fillRect(0, 0, color.width, color.height);
@@ -181,10 +181,16 @@ function faceMaterial(texture, mask) {
         c.translate(...op.at);
         c.rotate((op.angle || 0) * D2R);
         c.scale(op.mirror ? -1 : 1, -1);
-        c.font = `bold ${op.size * 1.26}px "Segoe UI", sans-serif`;
+        // At sub-mm sizes browsers round font metrics to whole CSS pixels.
+        // Typeset at canvas resolution, then scale the glyphs back to mm.
+        c.scale(1 / scale, 1 / scale);
+        c.font = `bold ${op.size * scale * 1.18}px "Segoe UI", sans-serif`;
         c.textAlign = op.align || "center";
         c.textBaseline = op.baseline || "middle";
-        op.text.split("\n").forEach((text, i) => c.fillText(text, 0, i * op.size * 1.3));
+        const lines = op.text.split("\n");
+        const base = op.baseline === "bottom" ? lines.length - 1 : 0;
+        lines.forEach((text, i) => c.fillText(text, 0, (i - base) * op.size * scale * 1.3,
+          (op.max_width || w) * scale));
         c.restore();
       } else {
         c.beginPath();
@@ -265,19 +271,17 @@ function extruded(p, textures) {
   geo.addGroup(start, caps.start + caps.count - start, previous);
   if (p.plated?.length) {
     const plateIndex = materials.push(pieceMaterial({color:"#b58b4a", metal:.72, rough:.42})) - 1;
-    start = rim.start;
-    previous = undefined;
-    for (let i = start; i < rim.start + rim.count; i += 3) {
+    // Contiguous batches prevent a draw call per castellation.
+    const laminate = [], barrels = [];
+    for (let i = rim.start; i < rim.start + rim.count; i += 3) {
       const isPlate = p.plated.some(([x, y, r]) => [i, i + 1, i + 2].every(j =>
         Math.abs(Math.hypot(position.getX(j) - x, position.getY(j) - y) - r) < .004));
-      const index = isPlate ? plateIndex : 1;
-      if (i > rim.start && previous !== index) {
-        geo.addGroup(start, i - start, previous);
-        start = i;
-      }
-      previous = index;
+      (isPlate ? barrels : laminate).push(i, i + 1, i + 2);
     }
-    geo.addGroup(start, rim.start + rim.count - start, previous);
+    const indices = Array.from({length:rim.start}, (_, i) => i);
+    geo.setIndex(indices.concat(laminate, barrels));
+    geo.addGroup(rim.start, laminate.length, 1);
+    geo.addGroup(rim.start + laminate.length, barrels.length, plateIndex);
   } else {
     geo.addGroup(rim.start, rim.count, 1);
   }
@@ -460,7 +464,17 @@ function recipeMesh(recipe, sharedMaterials=false) {
   if (!root) {
     root = new THREE.Group();
     const textures = Object.values(recipe.textures || {});
+    const batches = new Map();
     for (const p of recipe.pieces) {
+      // Equal packages and repeated contacts share one GPU buffer and draw.
+      // Keep the printable mesh, textures and transparent layers independent.
+      if (!recipe.printable && p.t === "box" && !p.name && !p.repeat?.polar &&
+          (p.mat?.alpha ?? presets[p.mat]?.[3] ?? 1) === 1) {
+        const key = JSON.stringify([p.size, p.radius, p.mat]);
+        if (!batches.has(key)) batches.set(key, []);
+        batches.get(key).push(p);
+        continue;
+      }
       const mesh = pieceMesh(p, textures.filter(t => t.piece === p.name && p.name));
       mesh.name = p.name || p.t;
       mesh.position.set(...p.at);
@@ -479,6 +493,25 @@ function recipeMesh(recipe, sharedMaterials=false) {
           root.add(pivot);
         } else root.add(copy);
       }
+    }
+    for (const boxes of batches.values()) {
+      const source = pieceMesh(boxes[0], []);
+      const count = boxes.reduce((n, p) => n + (p.repeat?.linear || 1), 0);
+      const mesh = count === 1 ? source : new THREE.InstancedMesh(source.geometry, source.material, count);
+      mesh.name = boxes[0].name || "box";
+      mesh.castShadow = mesh.receiveShadow = true;
+      let i = 0;
+      for (const p of boxes) {
+        source.rotation.set(...p.rot.map(a => a * D2R));
+        source.position.set(...p.at);
+        const repeat = p.repeat;
+        for (let j=0; j<(repeat?.linear || 1); j++) {
+          if (j) source.position.add(new THREE.Vector3(...repeat.step));
+          source.updateMatrix();
+          if (mesh.isInstancedMesh) mesh.setMatrixAt(i++, source.matrix);
+        }
+      }
+      root.add(mesh);
     }
     recipeMeshes.set(recipe, root);
   }

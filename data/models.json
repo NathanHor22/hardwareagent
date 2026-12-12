@@ -4,6 +4,12 @@
  "models": {
   "xiao-esp32s3": {
    "label": "Seeed Studio XIAO ESP32-S3",
+   "sheet": "seeed-xiao-esp32s3",
+   "sheet_dims": {
+    "usb_overhang": "mechanical.usb.overhang",
+    "shell_height": "mechanical.usb.shell_height_cad",
+    "header_drill": "mechanical.header.through_hole_diameter"
+   },
    "source": {
     "type": "kicad_footprint",
     "url": "https://files.seeedstudio.com/wiki/XIAO-KiCad-Library/New_XIAO_Series_Footprints.zip",
@@ -11,10 +17,11 @@
     "attribution": "Seeed Studio",
     "approximate": [
      "The PCB is 1.60 mm in the official KiCad project and 1.25 mm in the official mechanical STEP. The recipe uses the KiCad value.",
-     "USB-C shell height, wall, tongue, contacts and retention marks are representative. Outline and connector placement use the published footprint and connector dimensions.",
+     "USB-C shell height is the nominal STEP exterior. Installed height is unknown. Opening and tongue use the family drawing. Contact layout, retention marks and wall finish are representative.",
+     "The sheet's nominal header drill differs from both KiCad projects. Finished hole limits remain unknown.",
      "Shield bends, tabs and marking layout are representative. The can envelope is measured from Seeed’s STEP in the part-family references.",
-     "Package heights and surface finishes are representative where the maker’s package drawing gives no value.",
-     "Silkscreen uses a canvas font. The plated castellations and drill barrels are simplified."
+     "Package heights, pin 1 dots and surface finishes are representative where the maker’s package drawing gives no value.",
+     "Silkscreen uses a canvas font. Header and test legends are aligned and fitted to clear the pads. The plated castellations and drill barrels are simplified."
     ]
    },
    "pins": {
@@ -52,7 +59,7 @@
     "attribution": "Designed by Limor Fried/Ladyada for Adafruit Industries",
     "approximate": [
      "OLED active-area finish and flex cable wrap thickness",
-     "Surface mount component heights and package finish, connector housing shape and internal contacts",
+     "Surface mount component heights and finish, JST SH inner housing and contact heights. Pin order and signal names follow the Eagle pads and nets.",
      "Installed header strip modeled using a standard 2.54 mm header drawing",
      "Eagle vector text approximated with a canvas font and stock Eagle via annulus where unspecified"
     ]

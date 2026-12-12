@@ -2978,6 +2978,9 @@ def _xiao(footprint_data, symbol_data, entry, project_data):
     radius = abs(_xy(arcs[0], "start")[0] - _xy(arcs[0], "end")[0])
     outline = [(x + cx, z + cz) for x, z in _round_rect(x1 - x0, z1 - z0, radius)]
     surfaces = {"top": [], "bottom": []}
+    # The DIP library describes the *carrier* footprint. Use the board
+    # drawing for the finished board's drill nominal and USB projection.
+    board_dims = _sheet_dimensions(entry)
     drills, solids, ports = [], [], {}
     by_number = {}
     for pad in _fields(fp, "pad"):
@@ -2985,7 +2988,7 @@ def _xiao(footprint_data, symbol_data, entry, project_data):
         x, z = _xy(pad, "at")
         w, h = map(float, _field(pad, "size"))
         if pad[2] == "thru_hole":
-            r = float(_field(pad, "drill")[0]) / 2
+            r = board_dims["header_drill"]["value"] / 2
             drills.append((x, z, r))
             by_number[number] = (x, z)
             for ops in surfaces.values():
@@ -3048,6 +3051,31 @@ def _xiao(footprint_data, symbol_data, entry, project_data):
         ports[key + "@back"] = _port((x, -depth, z), DOWN, "pad", key, group)
         if not project_data:
             surfaces["bottom"].append(_operation("text", "silk", at=(x, z * .79), text=display, size=.77, angle=90))
+    if project_data:
+        # Canvas glyph advances differ from KiCad's vector font. Anchor
+        # short legends to their own pads and leave the battery lands clear.
+        aliases = {"VBUS": "VUSB", "3V3_OUT": "3V3"}
+        pins = {aliases.get(names[n], names[n]): pt for n, pt in by_number.items()}
+        tests = {"MTDI", "MTDO", "MTMS", "MTCK", "EN", "USB_D+", "USB_D-", "GND_TEST"}
+        pitch = dims["pin_pitch"]
+        for op in surfaces["bottom"]:
+            text = op.get("text")
+            key = {"D+": "USB_D+", "D-": "USB_D-"}.get(text, text)
+            if text == "GND" and abs(op["at"][1]) < pitch:
+                key = "GND_TEST"
+            if key in tests and key in ports:
+                x, _, z = ports[key]["at"]
+                op.update(at=(x, z + math.copysign(pitch * .3, z)), baseline="middle",
+                          align="right" if z < 0 else "left", max_width=pitch * .8)
+                if key == "USB_D-":
+                    # The battery polarity mark occupies the outer margin.
+                    op.update(at=(x, 0), align="center", max_width=pitch * .4)
+            elif text in pins:
+                x, z = pins[text]
+                op.update(at=(x, z - math.copysign(pitch / 2, z)), baseline="middle",
+                          align="left" if z < 0 else "right")
+                if text in ("D2", "D3"):
+                    op["max_width"] = op["size"] * 1.2
     for key in ("MTDO", "GND_TEST", "MTCK", "USB_D+", "MTDI", "EN", "MTMS", "USB_D-", "BAT-", "BAT+"):
         if project_data or key not in ports:
             continue
@@ -3060,9 +3088,13 @@ def _xiao(footprint_data, symbol_data, entry, project_data):
                                for label, z in (("R", -7.3), ("B", 7.3)))
     if not any(op["op"] == "text" and "XIAO" in op["text"] for op in surfaces["bottom"]):
         surfaces["bottom"].append(_operation("text", "silk", at=(-6, 0), text="seeed studio\nXIAO ESP32S3", size=.94, angle=90))
-    lip = max(_xy(node, "end")[0] for node in _fields(fp, "fp_line"))
-    w, h, length = dims.get("usb_body_width", 8.99), 3.16, dims.get("usb_body_depth", 7.55)
-    solids.extend(_rotate_pieces(_usb(w, h, length), (lip - length / 2, 0, 0), (0, -90, 0)))
+    lip = x1 + board_dims["usb_overhang"]["value"]
+    w, length = dims["usb_body_width"], dims["usb_body_depth"]
+    h = board_dims["shell_height"]["value"]
+    socket = _source_dims(refs["usb_c_receptacle"])
+    shell = _usb(w, h, length, socket["opening_width"], socket["opening_height"],
+                 socket["tongue_width"], socket["tongue_depth"], socket["tongue_thickness"])
+    solids.extend(_rotate_pieces(shell, (lip - length / 2, 0, 0), (0, -90, 0)))
     shield_w, shield_d, shield_h = (dims.get(k, default) for k, default in
                                      (("shield_width", 12.5), ("shield_length", 10.5), ("shield_height", 1.66)))
     z = (dims.get("shield_min_x", 2.59) + dims.get("shield_max_x", 15.19)) / 2 - z1
@@ -3099,9 +3131,11 @@ def _eagle(data, entry):
 
     surfaces = {"top": [], "bottom": []}
     top_file, bottom_file = ("bottom", "top") if flip else ("top", "bottom")
+    # tNames/bNames contain assembly designators. Printing them over the
+    # actual tPlace/bPlace legend hides the bus and address instructions.
     layers = {k: (side, style) for side, entries in (
-        (top_file, (("1", "copper"), ("21", "silk"), ("25", "silk"), ("29", "mask"))),
-        (bottom_file, (("16", "copper"), ("22", "silk"), ("26", "silk"), ("30", "mask"))))
+        (top_file, (("1", "copper"), ("21", "silk"), ("29", "mask"))),
+        (bottom_file, (("16", "copper"), ("22", "silk"), ("30", "mask"))))
         for k, style in entries}
     refs = _references()
     oled = _source_dims(refs.get("adafruit_326_oled", {}))
@@ -3142,12 +3176,12 @@ def _eagle(data, entry):
             op = _operation("poly", style, points=[transform(p) for p in points])
         elif tag == "text":
             value = (node.text or "") if value is None else value
-            if not value:
+            if not value or value.startswith(">"):
                 return
             align = node.get("align", "bottom-left")
             op = _operation("text", style, at=transform(xy(node)), size=float(node.get("size")), text=value,
                             angle=(-1 if flip else 1) * (angle(node) + rotation), mirror=face == "top",
-                            align="center" if "center" in align else "left",
+                            align="center" if "center" in align else "right" if flip and face == "bottom" else "left",
                             baseline="middle" if align == "center" else "bottom")
         else:
             return
@@ -3163,9 +3197,12 @@ def _eagle(data, entry):
         paint(node, world)
         if node.tag == "hole":
             drill(xy(node), float(node.get("drill")) / 2)
+    nets = {}
     for sig in board.findall("signals/signal"):
         for node in sig:
-            if node.tag == "via":
+            if node.tag == "contactref":
+                nets[node.get("element"), node.get("pad")] = sig.get("name")
+            elif node.tag == "via":
                 r = float(node.get("drill")) / 2
                 outer = float(node.get("diameter", 2 * r + .35)) / 2
                 pt = world(xy(node))
@@ -3269,11 +3306,21 @@ def _eagle(data, entry):
         if name == header:
             local = _header(header_cells, 2.54, header_dims.get("pin_square", .64), base, reach, tail)
         elif package == "JST_SH4":
-            local = _jst(4, 1, 6.1, 2.9, 4.25)
+            sh = _source_dims(refs["jst_sh_4pin"])
+            height, depth = sh["body_height"], sh["body_depth"]
+            local = _jst(4, sh["pin_pitch"], sh["body_width"], height, depth)
             m = _matrix(rotation)
             direction = [_dot(row, FRONT) for row in m]
-            x, z = place((0, -2.125))
-            ports[name] = _port((x, y + norm[1] * 1.45, z), direction, "socket", f"STEMMA QT {name[-1]}")
+            x, z = place((0, -depth / 2))
+            ports[name] = _port((x, y + norm[1] * height / 2, z), direction, "socket", f"STEMMA QT {name[-1]}")
+            for pad in body_pads:
+                number = pad.get("name")
+                net = nets.get((name, number))
+                if not number.isdecimal() or not net:
+                    continue
+                x, z = place((xy(pad)[0], -depth / 2))
+                ports[f"{name}_{net}"] = _port((x, y + norm[1] * height * .38, z), direction,
+                                               "pin", f"{name} · {number} {net}", name)
         elif "WRAPAROUND" in package:
             def bounds(lines):
                 xvals, yvals = zip(*(q for ln in lines for q in (xy(ln, "x1", "y1"), xy(ln, "x2", "y2"))))
@@ -3393,12 +3440,14 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
         thickness_source = {"value": thickness, "unit": "mm", "source": entry["pcb_thickness_source"],
                             "url": entry.get("project", provenance["url"])}
         provenance.update(recipe_revision=RECIPE_REVISION, reference_sha256=reference_digest,
+                          sheet_dimensions=_sheet_dimensions(entry),
                           pcb_thickness=thickness_source)
         if cache_file and cache_file.is_file():
             cached = json.loads(cache_file.read_text(encoding="utf-8"))
             saved = cached.get("provenance", {})
             if (cached.get("schema") == SCHEMA and saved.get("recipe_revision") == RECIPE_REVISION
                     and saved.get("reference_sha256") == reference_digest and saved.get("url") == model_source.get("url")
+                    and saved.get("sheet_dimensions") == provenance["sheet_dimensions"]
                     and saved.get("pcb_thickness") == thickness_source and not saved.get("project_missing")):
                 return cached
         if source_type == "kicad_footprint":
