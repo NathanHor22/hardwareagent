@@ -1,5 +1,6 @@
 from pathlib import Path
 import copy
+import importlib.util
 import json
 import sys
 import tempfile
@@ -47,6 +48,12 @@ PAGES = ["LDO-33 Low dropout regulator", "Absolute maximum VIN 16 V\nVOUT 3.234 
          "Dropout .5 V at 800 mA\nQuiescent current 5 mA"]
 
 
+PDF_READER = importlib.util.find_spec('pypdf') is not None
+
+
+NEEDS_PDF_READER = unittest.skipUnless(PDF_READER, 'Optional pypdf absent (requirements-mcp.txt); PDF text not tested')
+
+
 class CitationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -65,11 +72,13 @@ class CitationTests(unittest.TestCase):
         self.assertFalse(c._found(5, "15 mA"))
         self.assertFalse(c._found(1.2, "1.25 V"))
 
+    @NEEDS_PDF_READER
     def test_correct_sheet_verifies(self):
         r = c.verify_sheet(SHEET, {"src-1": self.pdf})
         self.assertTrue(r["passed"], r["problems"])
         self.assertEqual({"verified": 4}, r["counts"])  # derived values are not page checks
 
+    @NEEDS_PDF_READER
     def test_wrong_number_and_wrong_page_are_caught(self):
         bad = copy.deepcopy(SHEET)
         bad["electrical"]["IQ"]["typ"] = 50
@@ -80,6 +89,7 @@ class CitationTests(unittest.TestCase):
         self.assertEqual("not_found", status["electrical.IQ"])
         self.assertEqual("page_mismatch", status["electrical.dropout"])
 
+    @NEEDS_PDF_READER
     def test_page_offset_and_citation_note(self):
         shifted = copy.deepcopy(SHEET)
         for v in (shifted["absolute_maximum"]["VIN"], shifted["electrical"]["VOUT"]):
@@ -94,11 +104,13 @@ class CitationTests(unittest.TestCase):
         self.assertTrue(r["passed"])
         self.assertEqual(1, r["counts"]["explained"])
 
+    @NEEDS_PDF_READER
     def test_extract_marks_pages_and_finds_terms(self):
         out = c.extract(self.pdf, find=["Quiescent"])
         self.assertEqual([3], out["pages"])
         self.assertIn("=== PDF page 3 ===", out["text"])
 
+    @NEEDS_PDF_READER
     def test_submit_rejects_miscited_sheet_and_stamps_good_one(self):
         agent = HardwareAgent(ROOT, self.tmp.name)
         bad = copy.deepcopy(SHEET)

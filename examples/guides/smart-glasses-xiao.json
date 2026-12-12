@@ -1,6 +1,95 @@
 {
  "title": "Build the Sunday smart glasses mount",
  "project": "smart-glasses-xiao",
+ "tools": [
+  {
+   "id": "3d-printer",
+   "label": "3D printer"
+  },
+  {
+   "id": "filament",
+   "label": "PLA printer filament (the printed parts' material sheet: Polymaker PolyLite PLA Pro)"
+  },
+  {
+   "id": "calipers",
+   "label": "Digital calipers"
+  },
+  {
+   "id": "depth-gauge",
+   "label": "Depth gauge (calipers can stand in where the guide says so)"
+  },
+  {
+   "id": "thickness-gauge",
+   "label": "Low-force thickness gauge"
+  },
+  {
+   "id": "optical-comparator",
+   "label": "Optical comparator"
+  },
+  {
+   "id": "transition-gauge",
+   "label": "3.60 mm transition gauge"
+  },
+  {
+   "id": "contour-gauge",
+   "label": "Contour gauge"
+  },
+  {
+   "id": "angle-gauge",
+   "label": "Angle gauge"
+  },
+  {
+   "id": "ruler",
+   "label": "Ruler"
+  },
+  {
+   "id": "camera",
+   "label": "Camera or phone camera that can lock its focus"
+  },
+  {
+   "id": "soldering-iron",
+   "label": "Soldering iron"
+  },
+  {
+   "id": "solder",
+   "label": "Solder wire"
+  },
+  {
+   "id": "file",
+   "label": "Small flat file"
+  },
+  {
+   "id": "multimeter",
+   "label": "Multimeter with a beep setting"
+  },
+  {
+   "id": "tape",
+   "label": "Masking tape or a small clamp",
+   "covers": [
+    "clamp"
+   ]
+  },
+  {
+   "id": "computer",
+   "label": "Computer with Arduino IDE"
+  },
+  {
+   "id": "pliers",
+   "label": "Small pliers to hold the nuts"
+  },
+  {
+   "id": "hex-key-1.5",
+   "label": "1.5 mm hex key (M2 socket screws)"
+  },
+  {
+   "id": "hex-key-2.5",
+   "label": "2.5 mm hex key (M3 socket screws)"
+  },
+  {
+   "id": "straightedge",
+   "label": "Straightedge"
+  }
+ ],
  "floor": -1,
  "forceScale": 40,
  "features": [
@@ -57,7 +146,8 @@
     1,
     -10
    ],
-   "model": "schmartboard-920-0112-50"
+   "model": "schmartboard-920-0112-50",
+   "end_state": "wired"
   },
   {
    "id": "usb",
@@ -319,7 +409,8 @@
     -1,
     -100
    ],
-   "model": "unbrako-400509"
+   "model": "unbrako-400509",
+   "end_state": "removed"
   },
   {
    "id": "spare-m3-washer",
@@ -331,7 +422,8 @@
     -1,
     -100
    ],
-   "model": "accu-hpw-m3-a2-bl"
+   "model": "accu-hpw-m3-a2-bl",
+   "end_state": "removed"
   },
   {
    "id": "spare-m3-nut",
@@ -343,7 +435,8 @@
     -1,
     -100
    ],
-   "model": "accu-hpn-m3-a2"
+   "model": "accu-hpn-m3-a2",
+   "end_state": "removed"
   },
   {
    "id": "screen-screw-2",
@@ -521,7 +614,8 @@
     0,
     2,
     0
-   ]
+   ],
+   "end_state": "removed"
   }
  ],
  "steps": [
@@ -533,6 +627,9 @@
     "Print the locking joint coupon and try the splitter and cradle tabs. Check each hook returns after release."
    ],
    "add": [
+    "coupon"
+   ],
+   "prints": [
     "coupon"
    ]
   },
@@ -547,6 +644,9 @@
    ],
    "remove": [
     "coupon"
+   ],
+   "measures": [
+    "*"
    ]
   },
   {
@@ -554,7 +654,13 @@
    "do": [
     "Gauge the sealed cord and measure each seated wire housing. Enter the tether and jumper measurements.",
     "Use an empty frame and a scaled photo to locate your pupil. Confirm the plate-to-pupil distance before mounting the optic.",
-    "Check both header strips in the delivered board before soldering."
+    "Check both header strips in the delivered board before soldering.",
+    "Print the XIAO cradle and its two edge tabs."
+   ],
+   "prints": [
+    "xiao-pocket",
+    "xiao-left",
+    "xiao-right"
    ]
   },
   {
@@ -1012,6 +1118,13 @@
      ],
      "text": "The hooks point toward the board edge."
     }
+   ],
+   "measures": [
+    "xiao:locked_length_play",
+    "xiao:locked_width_play"
+   ],
+   "uses": [
+    "edge-pads"
    ]
   },
   {
@@ -1184,7 +1297,14 @@
      1,
      0
     ]
-   }
+   },
+   "prints": [
+    "clamp",
+    "arm"
+   ],
+   "uses": [
+    "fit-shims"
+   ]
   },
   {
    "title": "Seat the clamp on the right temple",
@@ -1241,7 +1361,11 @@
    },
    "insert_travel": {
     "clamp": 12
-   }
+   },
+   "uses": [
+    "clamp-lace",
+    "edge-pads"
+   ]
   },
   {
    "title": "Print the rail and its fittings",
@@ -1264,7 +1388,9 @@
    "do": [
     "Print the rail, screen holder, lens ring and angled plate holder. The clamp and link are already printed.",
     "Print the pieces and clear support from the slot, holes and optical openings.",
-    "Clear each screw hole. At the angled holder, make sure the screw head sits below the surface that supports the glass."
+    "Clear each screw hole. At the angled holder, make sure the screw head sits below the surface that supports the glass.",
+    "Print the lens rim cap and the splitter end gate.",
+    "Measure and record each printed opening and thickness listed in Checks."
    ],
    "checks": [
     {
@@ -1272,7 +1398,24 @@
      "expect": "Rail slot and holes are open end to end"
     }
    ],
-   "more": "Print files saves each part already turned to its print orientation and resting on the bed. The screen holder, lens ring and angled plate holder need supports in every orientation: under the screen holder's two prong-notch ledges, under the lens bore roof and lower ear, and under the plate holder's bridge and jaws. Keep supports off the glass-facing lands. Check the frame clearance and keep the optics over a padded bench."
+   "more": "Print files saves each part already turned to its print orientation and resting on the bed. The screen holder, lens ring and angled plate holder need supports in every orientation: under the screen holder's two prong-notch ledges, under the lens bore roof and lower ear, and under the plate holder's bridge and jaws. Keep supports off the glass-facing lands. Check the frame clearance and keep the optics over a padded bench.",
+   "prints": [
+    "rail",
+    "screen-holder",
+    "lens-ring",
+    "plate-holder",
+    "lens-cap",
+    "plate-gate"
+   ],
+   "measures": [
+    "rail:*",
+    "screen-holder:*",
+    "lens-ring:*",
+    "plate-holder:*",
+    "clamp:*",
+    "arm:*",
+    "lens-cap:*"
+   ]
   },
   {
    "title": "Fasten the screen holder to the rail",
@@ -1754,6 +1897,9 @@
      "icon": "eye",
      "expect": "The rim stays against the lip when the rail tilts"
     }
+   ],
+   "uses": [
+    "edge-pads"
    ]
   },
   {
@@ -1796,7 +1942,10 @@
    },
    "insert_travel": {
     "lens-cap": 12
-   }
+   },
+   "uses": [
+    "edge-pads"
+   ]
   },
   {
    "title": "Lock the lens cap with both screws",
@@ -2009,7 +2158,10 @@
      -1,
      0
     ]
-   }
+   },
+   "uses": [
+    "edge-pads"
+   ]
   },
   {
    "title": "Close the splitter end gate",
@@ -2054,7 +2206,10 @@
      0,
      0.70710678
     ]
-   }
+   },
+   "uses": [
+    "edge-pads"
+   ]
   },
   {
    "title": "Focus the test word on the bench",
@@ -3891,7 +4046,7 @@
  "bom": [
   {
    "id": "xiao",
-   "part": "Seeed XIAO ESP32-S3",
+   "part": "Seeed XIAO ESP32-S3 controller board",
    "qty": 1,
    "sheet": "seeed-xiao-esp32s3"
   },
@@ -4017,7 +4172,9 @@
    "part": "Sterling AN20040001 2 mm accessory cord",
    "qty": 1,
    "gate": "none",
-   "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
+   "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits.",
+   "maker": "Sterling",
+   "part_number": "AN20040001"
   },
   {
    "id": "screen-screws",
@@ -4204,14 +4361,18 @@
    "part": "Sterling AN20040001 clamp lacing, cut from the same cord",
    "qty": 1,
    "gate": "none",
-   "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
+   "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits.",
+   "supply": "cut",
+   "from": "Sterling AN20040001 cord, the same cord as the safety tether"
   },
   {
    "id": "fit-shims",
    "qty": 1,
    "part": "Removable backing and edge shim stock",
    "gate": "none",
-   "gate_reason": "Cut to the delivered joint gaps and check the grip on dummy optics and the unloaded frame. No stock shim dimension is assumed."
+   "gate_reason": "Cut to the delivered joint gaps and check the grip on dummy optics and the unloaded frame. No stock shim dimension is assumed.",
+   "supply": "cut",
+   "from": "shim stock, cut to the delivered joint gaps"
   },
   {
    "id": "lens-cap",
@@ -4278,7 +4439,9 @@
    "part": "Soft rim, glass-edge and board pads",
    "qty": 1,
    "gate": "none",
-   "gate_reason": "Trim pads to take up the measured free play. The printed shoulders carry the retention loads."
+   "gate_reason": "Trim pads to take up the measured free play. The printed shoulders carry the retention loads.",
+   "supply": "cut",
+   "from": "soft pad material, trimmed to take up the measured free play"
   }
  ],
  "screw_engagement": [

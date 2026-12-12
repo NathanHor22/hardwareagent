@@ -126,3 +126,36 @@ Use `replay_physics(checks_file, project="")` to recompute checks and log each r
 `sheet` references preserve confidence and evidence. Include `condition` when the sheet offers multiple values at the same path. Fit and screw sheet references require finite, explicit min/max. Optics and the legacy checks also accept `{"part":"registered-model-id","dim":"dimension-name"}`. Fit, screw and display tools resolve `{"measurement":"part-id:dimension"}` in the replay project. On the CLI, run `python scripts/hardware_agent.py call replay_physics --args-file replay-args.json` with `{"checks_file":"my-project.checks.json"}` in the arguments file.
 
 Optional cantilever `anchors` use the beam occurrence ID and resolved world points or `part:port` references for the support, tip and load. Give the original one-based `step` to show the case there. `load.dir` is a nonzero world direction. Replaying also saves the formulas, source-labelled inputs, results and margins for the guide's Physics tab.
+
+## Beginner checks
+
+`python scripts/guide_lint.py [--strict] [--json] [--markdown] guide.json` checks a guide for a reader who has never soldered and owns no calipers or multimeter unless the guide asks them to get one. Structural rules (parts, counts, tools, references) are ERROR and fail CI. Readability, jargon, orientation cues and skill teaching are WARN for now. Each finding gives the rule, step or part, the offending text and a plain fix.
+
+| Field | Where | Use |
+|---|---|---|
+| `tools` | guide | Up-front list of tools and consumables, `[{"id":"soldering-iron","label":"Soldering iron"}]`. Use the ids from the keyword table in `scripts/guide_common.py` (`calipers`, `multimeter`, `hex-key-2.5`, `3d-printer`, `filament`, `computer`…). `covers` lists alternatives one entry satisfies. A part or BOM line can also supply a tool, such as a USB cable. |
+| `glossary` | guide | Term → plain explanation. A jargon word is explained by the glossary or inline at first use as `GND (ground)`. |
+| `what`, `recognise` | part or BOM line | One line saying what it is, and how to spot it in the box. |
+| `tell_apart` | part or BOM line | Required on look-alikes: different models of one family (M3 × 12 vs M3 × 14 screws, M2 vs M3 nuts) and printed left/right pairs. |
+| `maker`, `part_number` | part or BOM line | Exact source when there is no `sheet`. |
+| `supply`, `from` | part or BOM line | Otherwise classify it: `own` (the reader's glasses), `printed`, `cut` (`from` names the stock) or `supplied` (`from` names the part it comes with). Registry models with `printable: true` count as printed. |
+| `picture` | BOM line | Image URL for a BOM line with no part on the parts page. |
+| `uses` | step | BOM lines with no part that this step consumes, as ids or `{"id","qty"}`. Discrete lines must add up to the BOM quantity. |
+| `teach`, `lessons` | step | Skills this step teaches in its `more` (`soldering`, `printing`, `firmware`, `calipers`, `multimeter`), or `[{"skill","ref":"L012"}]` lesson links. A skill counts as taught from that step on. |
+| `orientation_sensitive` | part | Overrides the default (boards, headers, splitters, CW/CCW props, printed left/right parts). A step that adds one needs `wrong`, `flip`, or an `arrows`/`callouts` cue on it. |
+| `lint_waivers` | guide | `[{"rule","target","reason"}]`. Matching findings become WAIVED: reported with the reason, never blocking. `target` is `*`, a `where` string such as `bom jumpers`, or a list. |
+
+Rules: P101 plain name, P102 quantity, P103 maker and part number or `supply`, P104 picture, P105 `what`, P106 `recognise`, P107 `tell_apart`, P108 BOM and parts counts, P109 every part and BOM line used, P110 known references, P111 `uses` totals, T201 tools list, T202 every needed tool declared up front, T205 tool labels, R301 sentence length, R302 reading grade, R303 one action per line, R304 jargon, R305 orientation cue, R306 skill taught, R307 units, R308 abbreviations in titles, X401 unknown `why_topic`, `teach` or glossary shape. A spec without steps is a concept and only gets label warnings. Other JSON files, such as physics replays, are skipped.
+
+## Build simulation
+
+`python scripts/build_sim.py [--json] [--verbose] guide.json` walks the steps in order as a builder would. State: each part is in the kit, unprinted, in the build or removed, with what it is mated to; wires record both ends; preparations record printing, measuring, soldering and uploads; power is on or off; tools in hand are the `tools` list. It flags a printed part used before a step prints it (S101), a mate onto a part not yet added (S102) or removed (S103), parts removed and never put back or left loose (S104), soldering after a board sits in a printed part or after wires were plugged on (S105), wiring or soldering while powered (S106), an upload with no power (S107, WARN), a required measurement never taken, an inspection before its part is printed, or a fit input taken after the print (S108), a promised result with no upload or power step (S109), more BOM items used than bought (S110), double adds (S112, WARN), removing an absent part (S113), an access zone checked only on the finished build (S114, WARN) and tools fetched mid-build (S115). Geometry stays with `review_build`.
+
+| Field | Where | Use |
+|---|---|---|
+| `action` | step | `print`, `measure`, `solder`, `cut`, `file`, `wire`, `power`, `flash`, `unpower`, `test` (string or list). Without it the simulation infers actions from the title and `do` lines and reports them as INFO `inferred`. Sentences starting with "If" are ignored. Within a step the order is: remove, add, mates, wiring, soldering, power, upload, power off. |
+| `prints` | step | Printed part ids made in this step. Without it, a print step's text that names a part counts. |
+| `measures` | step | Measurement keys taken in this step, with `*` patterns such as `rail:*`. A key written in the step text also counts. Keys come from `measurement_needs`, BOM `measurements`, `{"measurement": key}` references, `finished_measurements` and `measurement_limits`. |
+| `targets` | step | Parts a soldering step works on. Default: the parts it adds, highlights or names. |
+| `end_state` | part | `installed` (default), `removed` (test piece or spare), `wired` (shown as wires) or `bench` (stays on the bench). A qty-0 copy with the same label shows a moved part. |
+| `sim_waivers` | guide | Same form as `lint_waivers`, for simulation findings. |

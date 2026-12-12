@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-mcp.txt
+
+      # The guide checks, validate and almost all tests are standard library only. The citation tests read
+      # PDF text with pypdf, so install just that line of requirements-mcp.txt (pure Python, same pin).
+      # The MCP SDK and OpenCV (requirements-camera.txt) stay optional: their tests skip without them.
+      - name: Install pypdf for the citation tests
+        run: python -m pip install $(grep -E '^pypdf[<>=]' requirements-mcp.txt)
+
+      - name: Validate catalogue and sheets
+        run: python scripts/hardware_agent.py validate
+
+      - name: Lint guides (blocking on ERROR)
+        run: python scripts/guide_lint.py examples/guides/*.json
+
+      - name: Guide warnings to job summary
+        if: always() && matrix.python-version == '3.12'
+        run: |
+          {
+            echo "### Guide lint warnings"
+            echo
+            python scripts/guide_lint.py --markdown examples/guides/*.json || true
+            echo
+            echo "Run \`python scripts/guide_lint.py <guide.json>\` locally for every finding and its fix."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Simulate guides (blocking on ERROR)
+        run: python scripts/build_sim.py examples/guides/*.json
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests

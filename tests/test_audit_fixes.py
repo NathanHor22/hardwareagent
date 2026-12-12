@@ -237,10 +237,13 @@ class AuditRegressionTests(unittest.TestCase):
 def _printable_models():
     """Every printable recipe in both glasses guides plus the calibration coupon."""
     found = {}
+    registry = parts3d.registry()
     for name in (SCREW, SCREWLESS):
         for part in guide(name)["parts"]:
             key = part.get("model")
-            if key in parts3d.registry() and key not in found:
+            # Build only registry-printable models: boards fetch their official sources, which need the
+            # private download cache or the network, and are never printable.
+            if key in registry and registry[key].get("printable") and key not in found:
                 recipe = parts3d.build(key)
                 if recipe.get("printable"):
                     found[key] = recipe

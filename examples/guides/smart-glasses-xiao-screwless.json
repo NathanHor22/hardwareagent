@@ -1,6 +1,80 @@
 {
   "title": "Smart glasses with screwless joinery",
   "project": "smart-glasses-xiao-screwless",
+  "tools": [
+    {
+      "id": "3d-printer",
+      "label": "3D printer"
+    },
+    {
+      "id": "filament",
+      "label": "PLA printer filament (the printed parts' material sheet: Polymaker PolyLite PLA Pro)"
+    },
+    {
+      "id": "calipers",
+      "label": "Digital calipers"
+    },
+    {
+      "id": "depth-gauge",
+      "label": "Depth gauge (calipers can stand in where the guide says so)"
+    },
+    {
+      "id": "micrometer",
+      "label": "Micrometer"
+    },
+    {
+      "id": "pin-gauges",
+      "label": "Pin gauges"
+    },
+    {
+      "id": "thickness-gauge",
+      "label": "Low-force thickness gauge"
+    },
+    {
+      "id": "dial-comparator",
+      "label": "Dial comparator"
+    },
+    {
+      "id": "optical-comparator",
+      "label": "Optical comparator"
+    },
+    {
+      "id": "contour-gauge",
+      "label": "Contour gauge"
+    },
+    {
+      "id": "angle-gauge",
+      "label": "Angle gauge"
+    },
+    {
+      "id": "ruler",
+      "label": "Ruler"
+    },
+    {
+      "id": "camera",
+      "label": "Camera or phone camera for the scaled photographs"
+    },
+    {
+      "id": "soldering-iron",
+      "label": "Soldering iron"
+    },
+    {
+      "id": "solder",
+      "label": "Solder wire"
+    },
+    {
+      "id": "wire-cutters",
+      "label": "Wire cutters"
+    },
+    {
+      "id": "wire-stripper",
+      "label": "Wire stripper"
+    },
+    {
+      "id": "computer",
+      "label": "Computer with Arduino IDE"
+    }
+  ],
   "floor": -55,
   "features": [
     "holds_load",
@@ -29,7 +103,8 @@
         -60,
         -48,
         -20
-      ]
+      ],
+      "end_state": "removed"
     },
     {
       "id": "lens-housing",
@@ -207,6 +282,9 @@
         "Use Print files to print the calibration coupon in the mount material and orientation. Measure the marked holes, slots and bars after it cools and save the printer profile.",
         "Measure compressed felt, OLED ears and holes, lens rim and bevel, splitter edges, XIAO edge and the dressed cord. The defaults are measure-before-printing placeholders.",
         "Open Checks to find the measurement keys, what to measure, and which tools to use."
+      ],
+      "measures": [
+        "*"
       ]
     },
     {
@@ -216,12 +294,38 @@
         "Slide every gate and wedge. Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
         "Measure release force and permanent set after repeated cycles and warm dwell. Reject damaged or loose samples.",
         "Prepare removable edge shims. Dry-fit the joints and check the keys, clips and stops with the widest gaps on the coupon.",
-        "Print the hooked keys and keeper with the coupon. Flex each to its travel mark. Check that each springs back and holds against both end stops."
+        "Print the hooked keys and keeper with the coupon. Flex each to its travel mark. Check that each springs back and holds against both end stops.",
+        "When every joint passes, print the remaining mount parts from Print files."
       ],
       "add": [
         "coupon"
       ],
-      "more": "Print the coupon and XIAO pocket with the floor on the bed. Print the rail broad top down. Lay the temple link on its side so the tenon axis lies in the bed plane. Lay each cross-key and focus wedge on its broad face. Print the focus keeper on its side. Print the carriage on its long side, the lens housing on its bezel face, and the splitter housing on a channel side. Print the bezel, temple and splitter gates, OLED clips and XIAO clips flat. Check that the slicer leaves continuous roads through every loaded key, root and lip. Print files saves each part already turned to this orientation and resting on the bed. The lens housing, bezel, splitter housing, carriage, saddle, XIAO pocket and coupon need supports in every orientation: support the overhangs named on each part (hover its Print files button) and keep support scars away from bearing surfaces, sliding faces and glass. The keys, keeper, gates, catch and clips print without supports."
+      "more": "Print the coupon and XIAO pocket with the floor on the bed. Print the rail broad top down. Lay the temple link on its side so the tenon axis lies in the bed plane. Lay each cross-key and focus wedge on its broad face. Print the focus keeper on its side. Print the carriage on its long side, the lens housing on its bezel face, and the splitter housing on a channel side. Print the bezel, temple and splitter gates, OLED clips and XIAO clips flat. Check that the slicer leaves continuous roads through every loaded key, root and lip. Print files saves each part already turned to this orientation and resting on the bed. The lens housing, bezel, splitter housing, carriage, saddle, XIAO pocket and coupon need supports in every orientation: support the overhangs named on each part (hover its Print files button) and keep support scars away from bearing surfaces, sliding faces and glass. The keys, keeper, gates, catch and clips print without supports.",
+      "prints": [
+        "coupon",
+        "lens-key",
+        "splitter-key",
+        "arm-key",
+        "focus-keeper",
+        "rail",
+        "lens-housing",
+        "bezel",
+        "bezel-catch",
+        "splitter-housing",
+        "plate-gate",
+        "screen",
+        "oled-left",
+        "oled-right",
+        "focus-key",
+        "saddle",
+        "temple-gate",
+        "xiao-pocket",
+        "xiao-left",
+        "xiao-right"
+      ],
+      "uses": [
+        "fit-shims"
+      ]
     },
     {
       "title": "Solder the screen strip and the four XIAO leads",
@@ -232,6 +336,13 @@
       ],
       "remove": [
         "coupon"
+      ],
+      "uses": [
+        {
+          "id": "jumpers",
+          "qty": 4
+        },
+        "oled-header"
       ]
     },
     {
@@ -290,6 +401,10 @@
           "port": "slide",
           "to": "xiao-pocket:tab_right"
         }
+      ],
+      "measures": [
+        "xiao:locked_length_play",
+        "xiao:locked_width_play"
       ]
     },
     {
@@ -623,6 +738,9 @@
           ],
           "text": "The short tooth faces the bezel window."
         }
+      ],
+      "measures": [
+        "bezel:locked_radial_play"
       ]
     },
     {
@@ -819,6 +937,9 @@
           "port": "temple",
           "to": "glasses:right_temple_mid"
         }
+      ],
+      "uses": [
+        "liner"
       ]
     },
     {
@@ -944,6 +1065,9 @@
           "at": "rail:cord_eye",
           "text": "Independent cord eye"
         }
+      ],
+      "uses": [
+        "tether"
       ]
     },
     {
@@ -1094,7 +1218,7 @@
     },
     {
       "id": "oled",
-      "part": "Adafruit 326 OLED",
+      "part": "Adafruit 326 OLED display board",
       "qty": 1,
       "sheet": "adafruit-326-stemma-qt"
     },
@@ -1181,7 +1305,7 @@
     },
     {
       "id": "xiao",
-      "part": "Seeed XIAO ESP32-S3",
+      "part": "Seeed XIAO ESP32-S3 controller board",
       "qty": 1,
       "sheet": "seeed-xiao-esp32s3"
     },
@@ -1203,14 +1327,18 @@
           "what": "installed felt thickness under light contact pressure",
           "tool": "low-force thickness gauge"
         }
-      ]
+      ],
+      "supply": "cut",
+      "from": "clean felt sheet"
     },
     {
       "id": "tether",
       "part": "Sterling AN20040001 cord",
       "qty": 1,
       "gate": "none",
-      "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits."
+      "gate_reason": "The flexible cord is a consumable. The installed cord envelope is measured separately for its eyelet and lacing fits.",
+      "maker": "Sterling",
+      "part_number": "AN20040001"
     },
     {
       "id": "bezel-catch",
@@ -1223,7 +1351,9 @@
       "qty": 1,
       "part": "Removable backing and edge shim stock",
       "gate": "none",
-      "gate_reason": "Cut to the delivered joint gaps and prove retention on the dummy assembly. No stock shim dimension is assumed."
+      "gate_reason": "Cut to the delivered joint gaps and prove retention on the dummy assembly. No stock shim dimension is assumed.",
+      "supply": "cut",
+      "from": "shim stock, cut to the delivered joint gaps"
     },
     {
       "id": "jumpers",
@@ -1236,7 +1366,9 @@
       "part": "Eight-pin 2.54 mm header strip supplied with Adafruit 326",
       "qty": 1,
       "gate": "none",
-      "gate_reason": "The eight-pin strip comes in the counted display package."
+      "gate_reason": "The eight-pin strip comes in the counted display package.",
+      "supply": "supplied",
+      "from": "the Adafruit 326 OLED package"
     }
   ],
   "display_path": {
@@ -2544,6 +2676,16 @@
         "screen",
         "oled"
       ]
+    }
+  ],
+  "lint_waivers": [
+    {
+      "rule": "P104",
+      "target": [
+        "bom jumpers",
+        "bom tether"
+      ],
+      "reason": "The four jumpers are drawn as wires and the safety cord is not drawn, so neither appears on the parts page. Adding parts would change the checked scene; left for the guide author."
     }
   ]
 }
