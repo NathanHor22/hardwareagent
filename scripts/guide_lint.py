@@ -414,7 +414,7 @@ def check_readability(g):
                                                          sent.lower()) if m.group(1) in VERBS])
             if actions > 1:
                 out.append(finding("R303", WARN, where, line, f"{actions} actions on one line: give each action its own `do` line."))
-            for m in re.finditer(r"(?<![\w.\-+:/])(\d+(?:\.\d+)?)(?![\w.\-:])", line):
+            for m in re.finditer(r"(?<![\w.\-+:/])(\d+(?:\.\d+)?)(?![\w\-:]|\.\d)", line):
                 tail = line[m.end(): m.end() + 14].lower()
                 head = line[max(0, m.start() - 12): m.start()].lower()
                 if re.match(r"\s?" + UNITS + r"(?![a-z])", tail):
