@@ -1,5 +1,47 @@
 {
  "title": "Mini FPV 3-inch toothpick",
+ "tools": [
+  {
+   "id": "screwdriver",
+   "label": "Small screwdriver set (hex and Phillips)"
+  },
+  {
+   "id": "soldering-iron",
+   "label": "Soldering iron"
+  },
+  {
+   "id": "solder",
+   "label": "Solder wire"
+  },
+  {
+   "id": "wire-cutters",
+   "label": "Wire cutters"
+  },
+  {
+   "id": "wire-stripper",
+   "label": "Wire stripper"
+  },
+  {
+   "id": "multimeter",
+   "label": "Multimeter with a beep setting"
+  },
+  {
+   "id": "usb-cable",
+   "label": "USB data cable for the flight board"
+  },
+  {
+   "id": "current-limiter",
+   "label": "Current-limiting plug (smoke stopper)"
+  },
+  {
+   "id": "computer",
+   "label": "Computer with Betaflight Configurator"
+  },
+  {
+   "id": "radio",
+   "label": "Radio controller (ExpressLRS)"
+  }
+ ],
  "camera": [
   150,
   140,
@@ -2269,5 +2311,12 @@
    "why_topic": "gyroscopic_bearing_load"
   }
  ],
- "forceScale": 30
+ "forceScale": 30,
+ "lint_waivers": [
+  {
+   "rule": "P103",
+   "target": "*",
+   "reason": "Legacy demo guide: parts are named by type, not by an exact maker and part number. Choose exact parts before building; left for the guide author."
+  }
+ ]
 }

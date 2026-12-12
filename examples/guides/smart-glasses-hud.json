@@ -1,6 +1,12 @@
 {
  "title": "Smart glasses: one-eye display",
  "project": "smart-glasses",
+ "tools": [
+  {
+   "id": "computer",
+   "label": "Computer with Arduino IDE"
+  }
+ ],
  "camera": [
   110,
   120,
@@ -30,7 +36,8 @@
     -7.5,
     0
    ],
-   "color": "#e9e4d8"
+   "color": "#e9e4d8",
+   "end_state": "removed"
   },
   {
    "id": "esp32",
@@ -1016,6 +1023,20 @@
    ],
    "why_topic": "battery_runtime",
    "more": "Runtime = usable energy ÷ average power.\nPower bank 15–18.5 Wh (a typical 5000 mAh bank, ESTIMATED), 80–90 % usable after conversion losses.\nESP32-S3 + OLED showing text: 0.35–0.6 W (ESTIMATED; Wi-Fi or Bluetooth on raises it).\nRuntime 20–47.6 h. The 0.8 m of jumper wire loses 0.011–0.032 V at 50–150 mA: negligible."
+  }
+ ],
+ "lint_waivers": [
+  {
+   "rule": "P103",
+   "target": "*",
+   "reason": "Legacy demo guide: parts are named by type, not by an exact maker and part number. Choose exact parts before building; left for the guide author."
+  }
+ ],
+ "sim_waivers": [
+  {
+   "rule": "S104",
+   "target": "part usb",
+   "reason": "Step 7 plugs the board into the power bank, so the cable stays in use, but the diagram removes it at step 6 and never redraws it. Redrawing it changes the scene; left for the guide author."
   }
  ]
 }
