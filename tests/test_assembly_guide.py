@@ -1,6 +1,8 @@
 from pathlib import Path
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,6 +15,71 @@ EXAMPLE = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(enco
 
 
 class AssemblyGuideTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node is optional for Python-only installations")
+    def test_connected_wires_follow_navigation_and_visible_waypoints(self):
+        viewer = (ROOT / "scripts/guide_viewer.js").read_text(encoding="utf-8")
+        functions = viewer[viewer.index("function activeConnections"):viewer.index("function addWire")]
+        # Exercise the viewer's actual history and routing functions without
+        # loading the CDN. Scalar doubles stand in for collinear positions.
+        script = functions + """
+            const assert = require("node:assert/strict");
+            const cable = {from:"a:pin",to:"b:pin",cable:"jumper",via:[
+              {port:"a:pin",offset_mm:3},"p:slot",{port:"b:pin",offset_mm:-4}]};
+            const shown = new Set(["a","b"]);
+            const steps = [{wires:[{points:[]}]},{connect:[cable]}, {remove:["jumper"]}];
+            assert.deepEqual(activeConnections(steps, shown), [cable]);
+            assert.deepEqual(activeConnections(steps.slice(0,1), shown), []);
+            assert.deepEqual(activeConnections(steps, new Set(["a"])), []);
+            const reverse = {from:"b:pin",to:"a:pin"};
+            assert.deepEqual(activeConnections([...steps,{connect:[reverse]}],shown), [reverse]);
+            const parts = {a:{obj:{visible:true}}, b:{obj:{visible:true}}, p:{obj:{visible:false}}};
+            const anchorWorld = ref => ({x:{"a:pin":0,"b:pin":20,"p:slot":10}[ref],
+              addScaledVector(dir, offset){this.x+=dir*offset; return this;}});
+            const portDirection = ref => 1;
+            const THREE = {CatmullRomCurve3:class {constructor(ps){ this.path=ps.map(p=>p.x); }}};
+            assert.deepEqual(wireCurve(cable).path,[0,3,16,20]);
+            parts.p.obj.visible = true;
+            assert.deepEqual(wireCurve(cable).path,[0,3,10,16,20]);
+            const leads = [cable, {...cable}, {...cable}, {...cable}];
+            assert.deepEqual(leads.map(w=>wireLane(w,"p:slot",leads,.5)), [1.5,.5,-.5,-1.5]);
+            assert.equal(wireLane(cable,"a:pin",leads,.5),0);
+        """
+        subprocess.run(["node", "-e", script], check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is optional for Python-only installations")
+    def test_wiring_camera_frames_the_plug_and_keeps_both_boards_in_view(self):
+        viewer = (ROOT / "scripts/guide_viewer.js").read_text(encoding="utf-8")
+        function = viewer[viewer.index("function stepFocus"):viewer.index("function chooseView")]
+        script = function + """
+            const assert = require("node:assert/strict");
+            class Vector3 {
+              constructor(x) { this.x=x; }
+              clone() { return new Vector3(this.x); }
+              applyQuaternion() { return this; }
+              add(point) { this.x += point.x; return this; }
+            }
+            const THREE={Vector3}, modelFor=spec=>spec, portInfo=()=>null;
+            const partCorners=obj=>[new Vector3(obj.extent)];
+            const part=(x,extent=0)=>({obj:{userData:{home:new Vector3(x)},extent}});
+            const parts={oled:part(10), mcu:part(20), cord:part(20,900), frame:part(0)};
+            parts.cord.spec={family:"usb_cable",ports:{plug:{at:[1,0,0]}}};
+            const connect=[{from:"oled:VIN",to:"mcu:3V3"}];
+            const plug={connect,mates:[{part:"cord",port:"plug",to:"mcu:usb"}]}, finish={};
+            const SPEC={steps:[plug,finish]}, shown=new Set(Object.keys(parts));
+            const xs=(st,id)=>stepFocus(st,shown,[id],{},connect).points.map(p=>p.x);
+            assert.deepEqual(xs(plug,"cord"),[10,20,21]);
+            assert.deepEqual(xs(finish,"frame"),[10,20,0]);
+            assert.deepEqual(xs({},"cord"),[920]);
+        """
+        subprocess.run(["node", "-e", script], check=True)
+
+    def test_parts_grid_reserves_full_captions_and_a_pager(self):
+        page, _ = assembly_guide.render_html(EXAMPLE, "embed", 560)
+        self.assertIn('aria-label="Parts pages"', page)
+        self.assertIn("captions.map(el => el.offsetHeight)", page)
+        self.assertNotIn("line-clamp", page)
+        self.assertNotIn("label.split(/[(,]/)", page)
+
     def test_example_validates_and_renders_self_contained_html(self):
         summary = assembly_guide.validate_spec(EXAMPLE)
         self.assertEqual(len(EXAMPLE['steps']), summary['steps'])
