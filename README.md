@@ -143,7 +143,7 @@ Research and wiring workflows are in [skills/hardware-agent/SKILL.md](skills/har
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request, on Ubuntu with Python 3.11 and 3.12. It installs nothing: the checks use the standard library, and the MCP and OpenCV tests skip when those optional packages are absent. In order it runs `hardware_agent.py validate`, the guide lint (blocking on ERROR, with a warning table in the job summary), the build simulation (blocking on ERROR) and the unit tests.
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request, on Ubuntu with Python 3.11 and 3.12. The checks use only the standard library. CI installs just `pypdf` from `requirements-mcp.txt` so the citation tests run. The MCP and OpenCV tests skip when those optional packages are absent. In order it runs `hardware_agent.py validate`, the guide lint (blocking on ERROR, with a warning table in the job summary), the build simulation (blocking on ERROR) and the unit tests.
 
 Run the two guide checks locally:
 
