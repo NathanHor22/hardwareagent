@@ -282,6 +282,12 @@ class Modes(unittest.TestCase):
                 guide_lint.main(["--json", str(bad)])
             report = json.loads(buf.getvalue())
             self.assertIn("T201", [f["rule"] for f in report[str(bad)]])
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                guide_lint.main(["--markdown", str(warned), str(ok)])
+            table = buf.getvalue().splitlines()
+            self.assertEqual(3, len(table))                     # header, rule, one row: clean guides are omitted
+            self.assertIn("| `warn.json` | 0 | 1 | 0 | R303", table[2])
 
     def test_example_guides_have_no_errors(self):
         for path in sorted((ROOT / "examples" / "guides").glob("*.json")):

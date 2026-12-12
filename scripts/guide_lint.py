@@ -533,6 +533,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--strict", action="store_true", help="also fail on WARN")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
+    ap.add_argument("--markdown", action="store_true", help="print a short Markdown summary table (for a CI job summary)")
     ap.add_argument("guides", nargs="+")
     args = ap.parse_args(argv)
     failed = False
@@ -551,10 +552,35 @@ def main(argv=None):
     if args.json:
         json.dump(report, sys.stdout, indent=1, ensure_ascii=False)
         print()
+    elif args.markdown:
+        print(markdown_summary(report))
     else:
         for path, findings in report.items():
             print(render_text(path, findings))
     return 1 if failed else 0
+
+
+RULE_NAMES = {
+    "P101": "plain part name", "P102": "quantity", "P103": "maker and part number or supply", "P104": "picture",
+    "P105": "what it is", "P106": "how to recognise it", "P107": "how to tell look-alikes apart", "P108": "BOM counts",
+    "P109": "part never used", "P110": "unknown reference", "P111": "uses count", "T201": "tools list", "T202": "tool not declared",
+    "T205": "tool label", "R301": "long sentence", "R302": "reading grade", "R303": "several actions on one line",
+    "R304": "unexplained jargon", "R305": "orientation cue", "R306": "skill not taught", "R307": "missing unit",
+    "R308": "abbreviation in title", "X401": "undefined reference",
+}
+
+
+def markdown_summary(report):
+    from collections import Counter
+    lines = ["| Guide | Errors | Warnings | Waived | Most common warnings |", "|---|---:|---:|---:|---|"]
+    for path, findings in report.items():
+        n = Counter(f["level"] for f in findings)
+        if not (n["ERROR"] or n["WARN"] or n["WAIVED"]):
+            continue
+        top = Counter(f["rule"] for f in findings if f["level"] == "WARN").most_common(3)
+        top_text = ", ".join(f"{r} {RULE_NAMES.get(r, '')} ×{c}" for r, c in top)
+        lines.append(f"| `{Path(path).name}` | {n['ERROR']} | {n['WARN']} | {n['WAIVED']} | {top_text} |")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":

@@ -141,6 +141,19 @@ Research and wiring workflows are in [skills/hardware-agent/SKILL.md](skills/har
 .\.venv\Scripts\python.exe tests\mcp_buffer_smoke.py
 ```
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request, on Ubuntu with Python 3.11 and 3.12. It installs nothing: the checks use the standard library, and the MCP and OpenCV tests skip when those optional packages are absent. In order it runs `hardware_agent.py validate`, the guide lint (blocking on ERROR, with a warning table in the job summary), the build simulation (blocking on ERROR) and the unit tests.
+
+Run the two guide checks locally:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\guide_lint.py examples\guides\smart-glasses-xiao.json
+.\.venv\Scripts\python.exe scriptsuild_sim.py examples\guides\smart-glasses-xiao.json
+```
+
+`guide_lint.py` checks that a first-time builder can buy, recognise and use every part and tool, and flags hard-to-read steps (`--strict` also fails on warnings, `--json` gives machine-readable findings). `build_sim.py` follows the steps in order and flags parts used before they exist, soldering after mounting, wiring while powered and measurements that are never taken (`--verbose` shows the actions it inferred). The fields and rule ids are in [references/build-guide-spec.md](references/build-guide-spec.md#beginner-checks).
+
 Camera tests use synthetic images or injected workers and do not open a physical webcam. Existing snapshot capture and a spoken inspection loop were tested on the development Windows setup. The new buffered session, capture sound and physical shutdown behavior still need an end-to-end webcam test on that setup. They are not established by software tests.
 
 No remote webcam endpoint, continuous background model, automatic firmware flasher or EasyEDA placement/routing adapter is included. A remote web chat cannot access your local USB camera merely from a filesystem path.
