@@ -24,13 +24,13 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "ec888ca5bf0ff107d6b8d4f2e88fdc41619b0df31357df30364d4359fb7d932d",
-      "bytes": 624
+      "sha256": "7192d1a424d20fc56e93351bc0aa6064e146765598daa13bffba16a72724a3a7",
+      "bytes": 663
     },
     {
       "path": "AGENTS.md",
-      "sha256": "ba461a84f0d9845778d9b92fff1273e8d383b67fa276dbff1cba1329a9726a22",
-      "bytes": 3848
+      "sha256": "db5c039f0894fbd4c56b5135b60a0ca5a5ca2c5c0b46534df7ce6036fccb5f95",
+      "bytes": 3949
     },
     {
       "path": "CLAUDE.md",
@@ -359,8 +359,8 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "efeb737dc2db815cd71e36804d53a09e603903e311ae96a9b0eca3c25c67971a",
-      "bytes": 34665
+      "sha256": "0e22e5f46f1ca417f77956a1020787a3503801fbcb16dd5e951b2b36c61eb49f",
+      "bytes": 35580
     },
     {
       "path": "docs/design/capability-sheet.md",
@@ -674,8 +674,8 @@
     },
     {
       "path": "scripts/geometry.py",
-      "sha256": "c0708c70ad14a0a63f9c701f4878b8cef9d7b76dc3ed69bd29f4402dd2602245",
-      "bytes": 69040
+      "sha256": "532452fbada7ffa231740ef842bdd0f6d569394f5ac956bb193215b2fc3c9d67",
+      "bytes": 74164
     },
     {
       "path": "scripts/guide_viewer.js",
@@ -684,8 +684,8 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "a81959df49eaa7117b71ff72878b1be9cc428ba100d747043747bb557e6a379d",
-      "bytes": 169101
+      "sha256": "442c8cbdf19e2465b63bfb1809061ce0fdf3de570f3f78078ed830e3b01d29f5",
+      "bytes": 170451
     },
     {
       "path": "scripts/mates.py",
@@ -704,8 +704,8 @@
     },
     {
       "path": "scripts/optics.py",
-      "sha256": "6449056e2ae91b8a73df1c9a9c12141007c44b4219e5535f1eb27e7109117be4",
-      "bytes": 35333
+      "sha256": "b6fc9b7b1382c672123138ba48a2d2d650938fa3a1d1d14e2c094ffce5608717",
+      "bytes": 36226
     },
     {
       "path": "scripts/parts3d.py",
@@ -721,6 +721,11 @@
       "path": "scripts/rebuild_index.py",
       "sha256": "a69442628d89b67faffe767ab1c7bc6e787bd29d5c552973f680e52685b65b22",
       "bytes": 8283
+    },
+    {
+      "path": "scripts/review_cache.py",
+      "sha256": "0fe8b89c8d71f1644acb97b79c357b58bc28d93f66293c46dcee85e4f9003438",
+      "bytes": 5296
     },
     {
       "path": "scripts/server_instructions.txt",
@@ -911,6 +916,11 @@
       "path": "tests/test_physics_ledger.py",
       "sha256": "44f0bd589ddd84d80c00b187274245103e02aac09d8fd94f775e0fb8d93be350",
       "bytes": 6328
+    },
+    {
+      "path": "tests/test_review_cache.py",
+      "sha256": "dd55f57a31a583f0e875620c3a68f62ed9bcd135a29988efbd1ff88c0ab1ffbd",
+      "bytes": 6053
     },
     {
       "path": "tests/test_session_camera.py",

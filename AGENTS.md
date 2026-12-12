@@ -19,6 +19,7 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `scripts/geometry.py` | Piece geometry for collision, clearance, insertion, access and sight checks |
 | `scripts/guide_viewer.js` | WebGL viewer inlined into the assembly guide |
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
+| `scripts/review_cache.py` | Content-addressed review gate results in the private state directory |
 | `scripts/mcp_server.py` | MCP adapter exposing 77 tools in 0.20.0 |
 | `data/sheets/` | Sourced part sheets (`sunday.component-sheet/v1`) for published ratings, dimensions and tolerances |
 | `data/part-families.json` | Manufacturer-sourced dimensions for standard part families |
