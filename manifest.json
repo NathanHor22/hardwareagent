@@ -114,8 +114,8 @@
     },
     {
       "path": "data/models.json",
-      "sha256": "a72e60f6bba19b0668009f9934b201d9b03b4bea8a71e69fd2e4ed58d4f83909",
-      "bytes": 18683
+      "sha256": "30fd22e2419f16d84603fa11eda9bc693178b2f3ac3c064b2921485894fc1969",
+      "bytes": 19696
     },
     {
       "path": "data/part-families.json",
@@ -378,6 +378,11 @@
       "bytes": 12190
     },
     {
+      "path": "docs/design/model-detail-review.md",
+      "sha256": "68bf0fc9daf239f8f3d227f1e14cee181ffb7866a8d5f6c61b377822835fbecf",
+      "bytes": 9292
+    },
+    {
       "path": "docs/design/system-design.md",
       "sha256": "d58942ece48e40fb82b1db1187992c333871699ddc26d36b9ec88fb4faed4dfa",
       "bytes": 24505
@@ -634,8 +639,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "1d18ac6f2ba48033ac3480b18591d171bc1b2aedf5a869c4f7cd68239bb3cf14",
-      "bytes": 30801
+      "sha256": "65baf71df7ad502bffc9a3e927f69f1344914d6f9b77135b232739d1309d9cdc",
+      "bytes": 31230
     },
     {
       "path": "scripts/bench_camera.py",
@@ -699,13 +704,13 @@
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "c470968f598986e6ad956dc2c82fd71d96c24963db26667a7d0062f43318b539",
-      "bytes": 127180
+      "sha256": "9f7fdd51cbd7b70f7b3958c45ab3cac356b813613ae9cd8ba14f11079801eb8f",
+      "bytes": 135721
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "442c8cbdf19e2465b63bfb1809061ce0fdf3de570f3f78078ed830e3b01d29f5",
-      "bytes": 170451
+      "sha256": "1119798214955dd1350853d47982959cee87beeda86733e87a17b6eb07374ca3",
+      "bytes": 170513
     },
     {
       "path": "scripts/mates.py",
@@ -729,8 +734,8 @@
     },
     {
       "path": "scripts/parts3d.py",
-      "sha256": "0ef0d338e29adea7c1467465439afba6956ea53d69781c348bbfcc366556ec25",
-      "bytes": 197868
+      "sha256": "586181a1bd7a235f7aa3bfebe8c92c8cc2583629cd90f1cc8bde10cdbed9a402",
+      "bytes": 202877
     },
     {
       "path": "scripts/physics_ledger.py",
@@ -824,8 +829,8 @@
     },
     {
       "path": "tests/test_assembly_guide.py",
-      "sha256": "009c8c30405e7dd56d9780d33d1ee1a08a9664bdad3af01dbca228e7b96aa65e",
-      "bytes": 8704
+      "sha256": "27c0d9dfe2038ec13362e1df6e57b49879bbe1f65c64bb5fcae5c4df2405fdaa",
+      "bytes": 12884
     },
     {
       "path": "tests/test_audit_fixes.py",
@@ -849,8 +854,8 @@
     },
     {
       "path": "tests/test_build_flow.py",
-      "sha256": "3289403e64b351619a8a79aa083f3f2eb08d55205490c693200a6b23661f179c",
-      "bytes": 28412
+      "sha256": "917867bb43ec0549b3fdfc103a34c2f15098d001fe5a5d99646c8e96d9b4afe4",
+      "bytes": 28497
     },
     {
       "path": "tests/test_build_sim.py",
@@ -939,8 +944,8 @@
     },
     {
       "path": "tests/test_parts3d.py",
-      "sha256": "7d9ef58ed962de9382e54724fa5cc0035c73bdd7ad198517e61946bfadf6d451",
-      "bytes": 22943
+      "sha256": "024f29e97cb801387509532c7cbb932ca740e8152e8d66a46a02cd048c617494",
+      "bytes": 28440
     },
     {
       "path": "tests/test_physics_ledger.py",

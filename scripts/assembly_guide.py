@@ -369,8 +369,11 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 #kitlist .kitfits{margin:0 0 4px 0;padding:2px 5px;font-size:12px}
 #kitlist .kitfits ul{margin:4px 0;padding-left:16px}
 #printlist button{display:block;text-align:left;border:0;background:transparent;color:var(--ink);font:inherit;padding:4px 0;cursor:pointer}
-.kit-label{position:absolute;color:var(--ink);text-align:center;font-size:12px;line-height:14px;font-weight:650;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;pointer-events:auto}
+.kit-label{position:absolute;color:var(--ink);text-align:center;font-size:12px;line-height:14px;font-weight:650;overflow-wrap:anywhere;pointer-events:auto}
 .kit-label b{color:var(--accent)}
+#kitpages{position:absolute;display:flex;align-items:center;justify-content:center;gap:10px;z-index:2;font-size:13px;font-weight:650}
+#kitpages button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit;padding:4px 10px}
+#kitpages button:disabled{opacity:.5;cursor:default}
 #gizmo{position:absolute;right:var(--inset);bottom:var(--nav-space);width:87px;height:60px;pointer-events:none;z-index:2}
 #portbtn{width:auto!important;padding:0 8px;font-size:12px!important}
 #portbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
@@ -439,6 +442,7 @@ __ALTERNATIVE__
 <section id="inspection" aria-labelledby="inspection-title" hidden>
 <header><h2 id="inspection-title">Checks</h2><button id="inspection-close" aria-label="Close checks">Close</button></header>
 <div id="inspection-tabs" role="group" aria-label="Check views"></div><div id="inspection-body"></div></section></aside>
+<nav id="kitpages" hidden aria-label="Parts pages"><button type="button">Previous parts</button><span aria-live="polite"></span><button type="button">More parts</button></nav>
 <div id="kittools" hidden><details id="kitparts"><summary>Parts list</summary><div id="kitlist"></div></details>
 <details id="printmenu"><summary>Print files</summary><div id="printlist"></div></details></div>
 <nav id="nav" aria-label="Guide steps"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots" hidden></div><span id="stepcounter" aria-live="polite"></span><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button><button id="portbtn" class="tool" aria-pressed="false">Ports</button><button id="auditbtn" class="tool" aria-controls="inspection" aria-expanded="false" hidden>Checks</button></nav></div>

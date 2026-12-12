@@ -111,12 +111,13 @@ const presets = {
   soldermask_green:["#154828", .15, .51], soldermask_black:["#25272c", .12, .55],
   soldermask_blue:["#234581", .17, .5], soldermask_red:["#8b2634", .17, .5], soldermask_purple:["#5d3975", .18, .51],
   fr4_edge:["#756657", .03, .77], gold:["#dbac4e", .72, .31], tin:["#aeb8c1", .77, .34],
-  steel:["#a4b1c0", .82, .25], steel_brushed:["#b6bec7", .76, .35], aluminium:["#9faaba", .68, .35],
+  steel:["#a4b1c0", .82, .25], steel_brushed:["#b6bec7", .76, .35], steel_black:["#485261", .8, .36],
+  aluminium:["#9faaba", .68, .35],
   copper:["#c77950", .69, .33], plastic_black:["#252832", .03, .52], plastic_white:["#e7e4d9", .02, .51],
   plastic_grey:["#646c76", .06, .53], rubber:["#242730", .01, .86], glass:["#78a7d2", .18, .08, .43, .94],
-  glass_coated:["#a575dc", .54, .13, .53, .85], oled_glass:["#26313e", .35, .27, 1, .75],
-  oled_active:["#26394f", .37, .24, 1, .82], pla_red:["#d24843", .06, .52], pla_grey:["#88919b", .03, .58],
-  pla_white:["#e4e4e1", .03, .56], pla_black:["#292727", .05, .57], pla_purple:["#ba79e0", .03, .37],
+  glass_coated:["#a575dc", .54, .13, .53, .85], oled_glass:["#151b25", .18, .36, 1, .25],
+  oled_active:["#1d3043", .23, .33, 1, .34], pla_red:["#b33132", .02, .62], pla_grey:["#747f8e", .02, .63],
+  pla_white:["#b8bcc0", .01, .63], pla_black:["#292727", .05, .57], pla_purple:["#ba79e0", .03, .37],
   kapton:["#b77431", .12, .46, 1, .3]
 };
 function pieceMaterial(value) {
@@ -128,6 +129,8 @@ function pieceMaterial(value) {
   const [color, metalness, roughness, alpha=1, clearcoat=0] = presets[value] ||
     [value?.startsWith("wire_") ? "#" + value.slice(5).replace(/^#/, "") : "#8c959f", .08, .5];
   return mat(color, {metalness, roughness, opacity:alpha, transparent:alpha < 1, depthWrite:alpha === 1,
+    // Tin end caps share the ceramic body's end planes.
+    polygonOffset:value === "tin", polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     clearcoat, clearcoatRoughness:.22});
 }
 function cyl(r, h, color, seg=32) { return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat(color)); }
@@ -140,7 +143,11 @@ function textSprite(text, color="#1f2328", px=48) {
   s.scale.set(c.width/c.height*4, 4, 1); return s;
 }
 function outline(points, Shape = THREE.Shape) {
-  const shape = new Shape(points.map(p => new THREE.Vector2(...p)));
+  const vertices = points.map(p => new THREE.Vector2(...p));
+  // r160 only rewinds holes when it also reverses the outer boundary.
+  // Give both windings explicitly, including boards drawn from the back.
+  if (THREE.ShapeUtils.isClockWise(vertices) !== (Shape === THREE.Shape)) vertices.reverse();
+  const shape = new Shape(vertices);
   shape.closePath();
   return shape;
 }
@@ -157,7 +164,7 @@ function faceMaterial(texture, mask) {
   color.width = finish.width = Math.ceil(w * scale);
   color.height = finish.height = Math.ceil(h * scale);
   const ctx = color.getContext("2d"), pbr = finish.getContext("2d");
-  const palette = {copper:"#353739", mask:"#42403a", silk:"#e5e3d9", pad:"#d2a751", hole:"#292728"};
+  const palette = {copper:"#30343b", mask:"#363942", silk:"#faf9f0", pad:"#dea948", hole:"#202831"};
   for (const [c, base] of [[ctx, presets[mask]?.[0] || "#25272c"], [pbr, "#006c24"]]) {
     c.fillStyle = base;
     c.fillRect(0, 0, color.width, color.height);
@@ -174,10 +181,16 @@ function faceMaterial(texture, mask) {
         c.translate(...op.at);
         c.rotate((op.angle || 0) * D2R);
         c.scale(op.mirror ? -1 : 1, -1);
-        c.font = `bold ${op.size * 1.26}px "Segoe UI", sans-serif`;
+        // At sub-mm sizes browsers round font metrics to whole CSS pixels.
+        // Typeset at canvas resolution, then scale the glyphs back to mm.
+        c.scale(1 / scale, 1 / scale);
+        c.font = `bold ${op.size * scale * 1.18}px "Segoe UI", sans-serif`;
         c.textAlign = op.align || "center";
         c.textBaseline = op.baseline || "middle";
-        op.text.split("\n").forEach((text, i) => c.fillText(text, 0, i * op.size * 1.3));
+        const lines = op.text.split("\n");
+        const base = op.baseline === "bottom" ? lines.length - 1 : 0;
+        lines.forEach((text, i) => c.fillText(text, 0, (i - base) * op.size * scale * 1.3,
+          (op.max_width || w) * scale));
         c.restore();
       } else {
         c.beginPath();
@@ -202,12 +215,33 @@ function extruded(p, textures) {
   for (const points of p.holes || []) shape.holes.push(outline(points, THREE.Path));
   for (const [x, y, r] of p.circles || []) {
     const circle = new THREE.Path();
-    circle.absarc(x, y, r, 0, 2 * Math.PI, true);
+    circle.absarc(x, y, r, 0, 2 * Math.PI, false);
     shape.holes.push(circle);
   }
   const bevel = p.bevel || 0;
   const geo = new THREE.ExtrudeGeometry(shape, {depth:p.depth, bevelEnabled:bevel > 0,
     bevelThickness:bevel, bevelSize:bevel, bevelSegments:2, curveSegments:16});
+  if (p.mat === "carbon_fibre") {
+    // The weave is a finish. Use surface UVs, never extra laminate solids.
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const ctx = c.getContext("2d");
+    for (let i=0; i<4; i++) for (let j=0; j<4; j++) {
+      const x=i*16, y=j*16, over=(i+j)%4 < 2;
+      const band=ctx.createLinearGradient(x,y,x+(over?16:0),y+(over?0:16));
+      band.addColorStop(0, "#20252d");
+      band.addColorStop(.55, over ? "#363e47" : "#2a3038");
+      band.addColorStop(1, "#20252d");
+      ctx.fillStyle=band;
+      ctx.fillRect(x,y,16,16);
+    }
+    const map=canvasTexture(c);
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    map.repeat.setScalar(1 / p.depth);
+    map.rotation=Math.PI / 4;
+    return new THREE.Mesh(geo, [mat("#ffffff", {map, roughness:.46, clearcoat:.28}),
+      mat("#59616b", {roughness:.78, metalness:0})]);
+  }
   if (!textures.length) return new THREE.Mesh(geo, pieceMaterial(p.mat));
   const materials = [pieceMaterial(p.mat), pieceMaterial("fr4_edge")];
   const face = {};
@@ -237,19 +271,17 @@ function extruded(p, textures) {
   geo.addGroup(start, caps.start + caps.count - start, previous);
   if (p.plated?.length) {
     const plateIndex = materials.push(pieceMaterial({color:"#b58b4a", metal:.72, rough:.42})) - 1;
-    start = rim.start;
-    previous = undefined;
-    for (let i = start; i < rim.start + rim.count; i += 3) {
+    // Contiguous batches prevent a draw call per castellation.
+    const laminate = [], barrels = [];
+    for (let i = rim.start; i < rim.start + rim.count; i += 3) {
       const isPlate = p.plated.some(([x, y, r]) => [i, i + 1, i + 2].every(j =>
         Math.abs(Math.hypot(position.getX(j) - x, position.getY(j) - y) - r) < .004));
-      const index = isPlate ? plateIndex : 1;
-      if (i > rim.start && previous !== index) {
-        geo.addGroup(start, i - start, previous);
-        start = i;
-      }
-      previous = index;
+      (isPlate ? barrels : laminate).push(i, i + 1, i + 2);
     }
-    geo.addGroup(start, rim.start + rim.count - start, previous);
+    const indices = Array.from({length:rim.start}, (_, i) => i);
+    geo.setIndex(indices.concat(laminate, barrels));
+    geo.addGroup(rim.start, laminate.length, 1);
+    geo.addGroup(rim.start + laminate.length, barrels.length, plateIndex);
   } else {
     geo.addGroup(rim.start, rim.count, 1);
   }
@@ -369,6 +401,23 @@ function pieceMesh(p, textures) {
     const meshGeometry = p.t === "solid" || p.t === "box" || p.t === "extrude"
       ? geometry.toNonIndexed() : geometry;
     meshGeometry.computeVertexNormals();
+    if (p.t === "lathe" && p.rim) {
+      // The equator has the only constant-radius strip. Give that strip
+      // its own radial normals without smoothing across the optical edge.
+      const flat = meshGeometry.toNonIndexed(), {position, normal} = flat.attributes;
+      const radius = Math.max(...p.profile.map(([r]) => r));
+      const onRim = i => Math.abs(Math.hypot(position.getX(i), position.getZ(i)) - radius) < 1e-5;
+      const glass = [], edge = [];
+      for (let i=0; i<position.count; i+=3) {
+        const rim = onRim(i) && onRim(i+1) && onRim(i+2);
+        (rim ? edge : glass).push(i, i+1, i+2);
+        if (rim) for (let j=i; j<i+3; j++) normal.setXYZ(j, position.getX(j)/radius, 0, position.getZ(j)/radius);
+      }
+      flat.setIndex(glass.concat(edge));
+      flat.addGroup(0, glass.length, 0);
+      flat.addGroup(glass.length, edge.length, 1);
+      return new THREE.Mesh(flat, [pieceMaterial(p.mat), pieceMaterial(p.rim)]);
+    }
     return new THREE.Mesh(meshGeometry, pieceMaterial(p.mat));
   }
   if (p.t === "extrude") return extruded(p, textures);
@@ -415,7 +464,17 @@ function recipeMesh(recipe, sharedMaterials=false) {
   if (!root) {
     root = new THREE.Group();
     const textures = Object.values(recipe.textures || {});
+    const batches = new Map();
     for (const p of recipe.pieces) {
+      // Equal packages and repeated contacts share one GPU buffer and draw.
+      // Keep the printable mesh, textures and transparent layers independent.
+      if (!recipe.printable && p.t === "box" && !p.name && !p.repeat?.polar &&
+          (p.mat?.alpha ?? presets[p.mat]?.[3] ?? 1) === 1) {
+        const key = JSON.stringify([p.size, p.radius, p.mat]);
+        if (!batches.has(key)) batches.set(key, []);
+        batches.get(key).push(p);
+        continue;
+      }
       const mesh = pieceMesh(p, textures.filter(t => t.piece === p.name && p.name));
       mesh.name = p.name || p.t;
       mesh.position.set(...p.at);
@@ -434,6 +493,25 @@ function recipeMesh(recipe, sharedMaterials=false) {
           root.add(pivot);
         } else root.add(copy);
       }
+    }
+    for (const boxes of batches.values()) {
+      const source = pieceMesh(boxes[0], []);
+      const count = boxes.reduce((n, p) => n + (p.repeat?.linear || 1), 0);
+      const mesh = count === 1 ? source : new THREE.InstancedMesh(source.geometry, source.material, count);
+      mesh.name = boxes[0].name || "box";
+      mesh.castShadow = mesh.receiveShadow = true;
+      let i = 0;
+      for (const p of boxes) {
+        source.rotation.set(...p.rot.map(a => a * D2R));
+        source.position.set(...p.at);
+        const repeat = p.repeat;
+        for (let j=0; j<(repeat?.linear || 1); j++) {
+          if (j) source.position.add(new THREE.Vector3(...repeat.step));
+          source.updateMatrix();
+          if (mesh.isInstancedMesh) mesh.setMatrixAt(i++, source.matrix);
+        }
+      }
+      root.add(mesh);
     }
     recipeMeshes.set(recipe, root);
   }
@@ -573,19 +651,56 @@ function clearExtras() {
   movingExtras = [];
 }
 function addExtra(obj) { scene.add(obj); extras.push(obj); return obj; }
-function wireCurve(w) {
+function activeConnections(steps, shown) {
+  // Navigation may skip steps or go backwards. A cable removed from the
+  // parts tray is still connected. Hide it while either endpoint is away.
+  const connections = new Map();
+  for (const st of steps) for (const wire of st.connect || []) {
+    if (![wire.from, wire.to].every(ref => shown.has(ref.split(":")[0]))) continue;
+    connections.set(JSON.stringify([wire.from, wire.to].sort()), wire);
+  }
+  return [...connections.values()];
+}
+function wireLane(w, ref, connected, radius) {
+  // A shared waypoint describes the centre of a bundle. Draw equal
+  // leads side by side, without changing their pin or route references.
+  if (!w.cable || ref === w.from || ref === w.to) return 0;
+  const peers = connected.filter(other => other.cable === w.cable &&
+    other.via?.some(p => (typeof p === "string" ? p : p?.port) === ref));
+  const i = peers.indexOf(w);
+  return i < 0 ? 0 : (peers.length - 1 - 2 * i) * radius;
+}
+function wireCurve(w, connected = [], radius = 0) {
   if (w.points) return new THREE.CatmullRomCurve3(w.points.map(p => new THREE.Vector3(...resolvePt(p))));
   const a = anchorWorld(w.from), b = anchorWorld(w.to);
+  if (Array.isArray(w.via)) {
+    const points = [a];
+    for (const waypoint of w.via) {
+      const ref = typeof waypoint === "string" ? waypoint : waypoint?.port;
+      const obj = ref && parts[ref.split(":")[0]]?.obj;
+      if (!obj?.visible) continue;
+      const dir = portDirection(ref);
+      const point = anchorWorld(ref).addScaledVector(dir, waypoint.offset_mm || 0);
+      const lane = wireLane(w, ref, connected, radius);
+      if (lane) {
+        const up = new THREE.Vector3(0, 1, 0).transformDirection(obj.matrixWorld);
+        point.addScaledVector(dir.cross(up).normalize(), lane);
+      }
+      points.push(point);
+    }
+    if (points.length > 1) return new THREE.CatmullRomCurve3([...points, b]);
+  }
   const reach = THREE.MathUtils.clamp(a.distanceTo(b) * .43, 2, 25);
   return new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(portDirection(w.from), reach),
     b.clone().addScaledVector(portDirection(w.to), reach), b);
 }
-function addWire(w) {
-  const radius = w.radius ?? (w.points ? .7 : .48);
+function addWire(w, connected) {
+  const cable = parts[w.cable] && modelFor(parts[w.cable].spec);
+  const radius = w.radius ?? cable?.pieces?.find(p => p.t === "tube")?.r ?? (w.points ? .7 : .48);
   const mesh = addExtra(new THREE.Mesh(new THREE.BufferGeometry(), mat(w.color || "#d1242f", {roughness:.61})));
   const label = w.label ? {at:[0,0,0], text:w.label} : null;
   const update = () => {
-    const curve = wireCurve(w);
+    const curve = wireCurve(w, connected, radius);
     mesh.geometry.dispose();
     mesh.geometry = new THREE.TubeGeometry(curve, 48, radius, 9);
     mesh.userData.wirePoints = curve.getSpacedPoints(16);
@@ -675,7 +790,10 @@ function stepState(i) {
   return shown;
 }
 // Kit coordinates are screen pixels, with a dedicated row under each mesh for its caption.
-let kit;
+let kit, kitPage = 0;
+const kitPages = document.getElementById("kitpages");
+kitPages.firstElementChild.onclick = () => { kitPage--; resize(true); };
+kitPages.lastElementChild.onclick = () => { kitPage++; resize(true); };
 function kitOrientation(spec, size) {
   const recipe = modelFor(spec);
   if (recipe?.kit_view?.rot) {
@@ -683,6 +801,14 @@ function kitOrientation(spec, size) {
   }
   const axes = ["x", "y", "z"].sort((a, b) => size[a] - size[b]);
   const board = ["dev_board", "oled_panel"].includes(recipe?.family) || ["board", "phone"].includes(spec.shape);
+  if (recipe?.family === "dev_board") {
+    // Put the OLED's labeled edge at the top. Show the XIAO shield
+    // upright with the USB-C opening facing the viewer.
+    const tilt = new THREE.Euler(-.37, -.24, 0);
+    return new THREE.Quaternion().setFromEuler(tilt)
+      .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,
+        recipe.ports.usb_c ? -Math.PI/2 : Math.PI, 0)));
+  }
   const front = ["glasses"].includes(recipe?.family) || spec.shape === "camera";
   const normal = new THREE.Vector3();
   normal[board ? "y" : front ? "z" : axes[0]] = front ? -1 : 1;
@@ -747,17 +873,33 @@ function layoutKit(w, h) {
   const top = Math.max(headBottom, kitTools.offsetTop + closedTools) + 5;
   const bottom = nav.offsetTop - 8;
   const width = right - left, height = Math.max(1, bottom - top);
-  const quiet = document.body.classList.contains("quiet"), caption = quiet ? 15 : 29;
-  const count = kit.length;
-  let columns = 1, score = -Infinity;
-  for (let cols = 1; cols <= count; cols++) {
-    const cellW = width / cols, cellH = height / Math.ceil(count / cols);
-    if (cols > 1 && cellW < 70) break;
-    const fit = Math.min(cellW * .83, cellH - caption - 5);
-    if (fit > score) { score = fit; columns = cols; }
-  }
-  const cw = width / columns, ch = height / Math.max(1, Math.ceil(count / columns));
-  labels.innerHTML = kit.map(({label, qty, poses, box}, i) => {
+  const quiet = document.body.classList.contains("quiet");
+  // Measure the actual wrapped names at the host font size. Reserve room
+  // for the tallest caption before scaling the meshes, even on later pages.
+  const columns = Math.max(1, Math.min(kit.length, Math.floor(width / (quiet ? 85 : 136))));
+  const cw = width / columns;
+  labels.innerHTML = kit.map(({label, qty}) =>
+    `<div class="kit-label" title="${escape(label)}" style="width:${cw-8}px"><b>${qty}×</b>${quiet ? "" : " " + escape(label)}</div>`).join("");
+  const captions = [...labels.children];
+  const caption = Math.max(0, ...captions.map(el => el.offsetHeight));
+  const rows = Math.ceil(kit.length / columns), rowMin = caption + 70;
+  const paged = rows > 1 && rows * rowMin > height;
+  const available = height - (paged ? 34 : 0);
+  const perPage = columns * (paged ? Math.max(1, Math.floor(available / rowMin)) : rows);
+  const pages = Math.ceil(kit.length / (perPage || 1));
+  kitPage = Math.max(0, Math.min(kitPage, pages - 1));
+  kitPages.hidden = !paged;
+  kitPages.style.cssText = `top:${bottom-30}px;left:${left}px;width:${width}px`;
+  kitPages.firstElementChild.disabled = kitPage === 0;
+  kitPages.lastElementChild.disabled = kitPage + 1 >= pages;
+  kitPages.querySelector("span").textContent = `${kitPage+1} / ${pages}`;
+  const first = kitPage * perPage, count = Math.min(perPage, kit.length - first);
+  const ch = available / Math.max(1, Math.ceil(count / columns));
+  kit.forEach(({poses, box}, index) => {
+    const i = index - first;
+    const hidden = captions[index].hidden = i < 0 || i >= count;
+    for (const {obj} of poses) obj.visible = !hidden;
+    if (hidden) return;
     const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
     const col = i % columns, row = Math.floor(i / columns), inRow = Math.min(columns, count - row * columns);
     const x = left + (col + .5 + (columns - inRow) / 2) * cw, y = top + row * ch;
@@ -771,9 +913,9 @@ function layoutKit(w, h) {
       obj.position.x += x;
       obj.position.y -= y + heroH / 2;
     }
-    const short = label.split(/[(,]/)[0].trim() || label;
-    return `<div class="kit-label" title="${escape(label)}" style="left:${x - cw / 2 + 2}px;top:${y + heroH + 3}px;width:${cw - 4}px"><b>${qty}×</b>${quiet ? "" : " " + escape(short)}</div>`;
-  }).join("");
+    captions[index].style.left = `${x - cw / 2 + 4}px`;
+    captions[index].style.top = `${y + heroH + 3}px`;
+  });
   Object.assign(kitCamera, {right:w, bottom:-h});
   kitCamera.updateProjectionMatrix();
   labelsDirty = true;
@@ -810,8 +952,15 @@ function go(i) {
   kitTools.hidden = !st.kit && !printOnly;
   kitTools.classList.toggle("print-only", printOnly);
   document.getElementById("kitparts").hidden = !st.kit;
+  kitPages.hidden = true;
   if (st.kit) { goKit(st); return; }
   const shown = stepState(step), fresh = new Set(addedParts(st)), hi = new Set([...fresh, ...expand(st.highlight)]);
+  const connected = activeConnections(SPEC.steps.slice(0, step + 1), shown);
+  for (const {cable} of connected) {
+    // Count a new lead in the instructions, but don't draw a second,
+    // loose cable at its staging position or frame the camera around it.
+    if (cable) { shown.delete(cable); hi.delete(cable); }
+  }
   const poses = Object.assign(Object.create(null), ...SPEC.steps.slice(0, step + 1).map(s => s.poses || {}));
   const now = performance.now();
   anim = [];
@@ -839,9 +988,9 @@ function go(i) {
   clearExtras();
   st._forceLabels = [];
   for (const {obj} of Object.values(parts)) obj.updateMatrixWorld(true);
-  for (const w of [...(st.wires || []), ...(st.connect || [])]) {
-    const label = addWire(w);
-    if (label) st._forceLabels.push(label);
+  for (const w of [...(st.wires || []), ...connected]) {
+    const label = addWire(w, connected);
+    if (label && (st.wires?.includes(w) || st.connect?.includes(w))) st._forceLabels.push(label);
   }
   for (const a of st.arrows || []) {
     const dir = new THREE.Vector3(...(a.dir || [0, 1, 0])).normalize(), len = a.len || DEFAULT_ARROW_LENGTH;
@@ -904,7 +1053,7 @@ function go(i) {
   showMore(st);
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
-  focus = stepFocus(st, shown, hi, poses);
+  focus = stepFocus(st, shown, hi, poses, connected);
   refreshInspection(st, false);
   resize(true, go.started);
   go.started = true;
@@ -1739,7 +1888,7 @@ function corners({min, max}) {
 function partCorners(obj) {
   return obj.userData.corners ||= corners(obj.userData.bounds);
 }
-function stepFocus(st, shown, highlighted, poses) {
+function stepFocus(st, shown, highlighted, poses, connected) {
   const ids = new Set(highlighted), normals = [];
   const refPart = ref => typeof ref === "string" && ref.split(":")[0];
   for (const mate of st.mates || []) {
@@ -1754,7 +1903,9 @@ function stepFocus(st, shown, highlighted, poses) {
     }
   }
   for (const c of [...(st.callouts || []), ...(st.arrows || [])]) if (refPart(c.at)) ids.add(refPart(c.at));
-  for (const w of st.connect || []) { ids.add(refPart(w.from)); ids.add(refPart(w.to)); }
+  // Keep both ends of the installed wiring in the final automatic view.
+  const wires = !st.camera && st === SPEC.steps.at(-1) ? connected : (st.connect || []);
+  for (const w of wires) { ids.add(refPart(w.from)); ids.add(refPart(w.to)); }
   for (const wrong of st.wrong || []) ids.add(wrong.part);
   function finalPoint(id, point) {
     const {obj} = parts[id], pose = poses[id];
@@ -1763,8 +1914,16 @@ function stepFocus(st, shown, highlighted, poses) {
     return point.clone().applyQuaternion(q).add(pos);
   }
   const primary = [...shown].filter(id => ids.has(id));
-  const points = (primary.length ? primary : [...shown]).flatMap(id =>
-    partCorners(parts[id].obj).map(point => finalPoint(id, point)));
+  const points = (primary.length ? primary : [...shown]).flatMap(id => {
+    // A full-length cable can dwarf both boards. Frame its mated end
+    // while wiring, leaving the free length available to pan and zoom.
+    const recipe = modelFor(parts[id].spec);
+    if (!st.camera && wires.length && recipe?.family === "usb_cable") {
+      const ends = (st.mates || []).filter(m => m.part === id && recipe.ports[m.port]);
+      if (ends.length) return ends.map(m => finalPoint(id, new THREE.Vector3(...recipe.ports[m.port].at)));
+    }
+    return partCorners(parts[id].obj).map(point => finalPoint(id, point));
+  });
   for (const arrow of [...(st.arrows || []), ...(st.forces || [])]) {
     let start;
     if (typeof arrow.at === "string") {

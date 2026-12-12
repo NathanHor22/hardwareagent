@@ -1404,7 +1404,8 @@ class HardwareAgent:
         models = {}
         for ident, entry in parts3d.registry().items():
             source = entry.get("source") or {}
-            models[ident] = {"label": entry["label"], "source": source.get("type"), "licence": source.get("licence"),
+            models[ident] = {"label": entry["label"], "lod": parts3d.model_lod(entry),
+                             "source": source.get("type"), "licence": source.get("licence"),
                              "cached": (cache / f"{ident}.json").is_file()}
         return {"models": models, "families": parts3d.families(),
                 "instruction": "Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'."}
