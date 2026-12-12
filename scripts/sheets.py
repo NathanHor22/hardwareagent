@@ -376,7 +376,8 @@ def printable_wall(recipe, profile):
     values = [row.get("value_mm") for row in (nozzle, layer)]
     if not all(type(v) in (int, float) and math.isfinite(v) and v > 0 for v in values):
         return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "Supply nozzle and layer height."}
-    result = geometry.minimum_wall(geometry.tessellate(recipe), *values)
+    up = (recipe.get("orientation") or {}).get("print_up") or (0, 1, 0)
+    result = geometry.minimum_wall(geometry.tessellate(recipe), *values, up=up)
     if result is None:
         return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "No thickness chord was found."}
     return {**result, "label": computed_label(nozzle["label"], layer["label"]),
@@ -384,6 +385,37 @@ def printable_wall(recipe, profile):
 
 
 SINGLE_BODY_OPEN_MM = .01
+# A print must stand on at least this much flat face in its stated orientation.
+PRINT_BED_MIN_MM2 = 20
+
+
+def print_orientation(recipe):
+    """Bed contact, height and overhang of a printable recipe in its stated print_up.
+
+    FAIL without a machine-readable print_up or with less than PRINT_BED_MIN_MM2
+    on the bed. Overhang is reported; a recipe with no support-free orientation
+    must say where to support in orientation.supports.
+    """
+    if __package__:
+        from . import geometry
+    else:
+        import geometry
+
+    orientation = recipe.get("orientation") or {}
+    up = orientation.get("print_up")
+    if not (isinstance(up, (list, tuple)) and len(up) == 3 and all(type(v) in (int, float) for v in up)
+            and math.hypot(*up) > 0):
+        return {"verdict": "FAIL", "label": "UNKNOWN", "detail": "no machine-readable print_up orientation"}
+    row = geometry.print_footprint(geometry.tessellate(recipe), up)
+    row.update(label="CALCULATED", supports=orientation.get("supports"), print=orientation.get("print"))
+    if row["bed_contact_mm2"] < PRINT_BED_MIN_MM2:
+        row.update(verdict="FAIL", detail=f"only {row['bed_contact_mm2']:.1f} mm² on the bed "
+                   f"(minimum {PRINT_BED_MIN_MM2} mm²) in the stated orientation")
+    else:
+        row.update(verdict="PASS", detail=f"{row['bed_contact_mm2']:.0f} mm² on the bed, {row['height_mm']:.1f} mm tall, "
+                   + (f"{row['overhang_mm2']:.0f} mm² overhang; supports: {row['supports']}" if row["supports"]
+                      else f"{row['overhang_mm2']:.0f} mm² overhang"))
+    return row
 
 
 def printable_body(recipe):

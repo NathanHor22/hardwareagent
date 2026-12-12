@@ -355,6 +355,207 @@ class ModelAuditTests(unittest.TestCase):
         self.assertIn("ears", usb["do"][0])
 
 
+class ProfileRegenerationTests(unittest.TestCase):
+    def test_printed_openings_regenerate_from_the_saved_profile(self):
+        # The glasses fixture has the same worst-case tight-side envelope as the
+        # default (hole offset+minus 0.70 mm, scale 0.995), so its mortise matches.
+        measured = guide("fixtures/glasses-printer")
+        fixture = fits.profile_from_measurements(measured)
+        for feature in ("hole", "slot_x", "pin", "outer_x"):
+            model = fixture["features"][feature]
+            self.assertAlmostEqual(.70 if feature in ("hole", "slot_x") else .50,
+                                   model["minus_mm" if feature in ("hole", "slot_x") else "plus_mm"]
+                                   - (model["offset_mm"] if feature in ("hole", "slot_x") else -model["offset_mm"]))
+        tight = json.loads(json.dumps(fixture))
+        for model in tight["features"].values():
+            model["minus_mm"] = model["plus_mm"] = .02
+        ref = {"family": "screwless_mount", "params": {"part": "rail"}}
+        with tempfile.TemporaryDirectory() as cache:
+            built = [parts3d.build(ref, cache, printer_profile=p) for p in (None, fixture, tight)]
+        mortise = [next(f["drawn_mm"] for f in r["fits"] if f["feature"] == "mortise width") for r in built]
+        self.assertAlmostEqual(mortise[0], mortise[1], places=6)
+        self.assertLess(mortise[2], mortise[1] - .05)
+        span = lambda recipe: geometry.material_intervals(geometry.tessellate(recipe), (-10, -2, 0), (10, -2, 0))
+        self.assertNotEqual(span(built[1]), span(built[2]))
+
+
+class BezelLugTests(unittest.TestCase):
+    def test_lug_bearing_area_is_the_meshed_overlap_with_the_bezel_lip(self):
+        lens, bezel = parts3d.build("screwless-lens"), parts3d.build("screwless-bezel")
+        skin = parts3d._BAY_LUG - bezel["dims"]["radial_capture"]["value"]
+        # Two 32-gon sectors per lug between the bezel skirt bore and the lug tip.
+        expected = math.sin(math.tau / 32) * (parts3d._BAY_LUG ** 2 - skin ** 2)
+        area = lens["dims"]["lug_bearing_area"]["value"]
+        self.assertAlmostEqual(expected, area, places=6)
+        self.assertLess(area, 7)  # was 10.80 from the housing body radius
+        self.assertGreaterEqual(6 * area / 3, 2)  # 6 MPa cap, 3 N pull, safety factor 2
+
+
+class PrintOrientationTests(unittest.TestCase):
+    def test_every_printable_recipe_stands_on_its_bed_in_its_print_orientation(self):
+        for key, recipe in _printable_models().items():
+            row = sheets.print_orientation(recipe)
+            with self.subTest(model=key):
+                self.assertEqual("PASS", row["verdict"], row["detail"])
+                self.assertGreaterEqual(row["bed_contact_mm2"], sheets.PRINT_BED_MIN_MM2)
+                self.assertTrue(recipe["orientation"]["print"])
+                # A part that overhangs states where to support it.
+                if (row["worst_overhang"] or {}).get("area_mm2", 0) > 20:
+                    self.assertTrue(row["supports"], row)
+
+    def test_springs_flex_and_tenons_lie_in_the_bed_plane(self):
+        for key, recipe in _printable_models().items():
+            up = recipe["orientation"]["print_up"]
+            if "snap_insertion" in recipe:
+                rest = [p for f in recipe["pieces"][0]["faces"] for loop in f for p in loop]
+                bent = [p for f in recipe["snap_insertion"][0][0]["faces"] for loop in f for p in loop]
+                moves = [geometry._sub(b, a) for a, b in zip(rest, bent) if math.dist(a, b) > .5]
+                with self.subTest(spring=key):
+                    self.assertTrue(moves)
+                    self.assertLess(max(abs(geometry._dot(m, up)) / math.hypot(*m) for m in moves), .05)
+            # The coupon's tenon is a fit trial for the real key, not a loaded joint.
+            if "tenon_net_area" in recipe.get("dims", {}) and key != "screwless-coupon":
+                with self.subTest(tenon=key):
+                    self.assertAlmostEqual(0, up[1])  # the tenon runs along model Y
+
+    def test_footprint_and_rule_on_a_plain_block(self):
+        block = box((10, 2, 4))
+        flat = geometry.print_footprint(block, (0, 1, 0))
+        self.assertAlmostEqual(40, flat["bed_contact_mm2"])
+        self.assertAlmostEqual(2, flat["height_mm"])
+        self.assertAlmostEqual(0, flat["overhang_mm2"])
+        ledge = parts3d._block_faces([((0, 0, 0), (2, 6, 2)), ((2, 4, 0), (6, 6, 2))])
+        tee = geometry.print_footprint(geometry.tessellate({"pieces": [{"t": "solid", "faces": ledge}]}), (0, 1, 0))
+        self.assertAlmostEqual(4, tee["bed_contact_mm2"])
+        self.assertAlmostEqual(8, tee["worst_overhang"]["area_mm2"])
+        self.assertAlmostEqual(4, tee["worst_overhang"]["height_mm"])
+        recipe = {"pieces": [{"t": "box", "size": [10, 2, 4]}]}
+        self.assertEqual("FAIL", sheets.print_orientation(recipe)["verdict"])
+        recipe["orientation"] = {"print": "on edge", "print_up": [1, 0, 0]}
+        self.assertEqual("FAIL", sheets.print_orientation(recipe)["verdict"])  # 8 mm² on the bed
+        recipe["orientation"]["print_up"] = [0, -1, 0]
+        self.assertEqual("PASS", sheets.print_orientation(recipe)["verdict"])
+
+
+class RayClearanceTests(unittest.TestCase):
+    def test_segment_distance_measures_near_misses_and_crossings(self):
+        cube = box((2, 2, 2))
+        self.assertAlmostEqual(.5, geometry.segment_distance(cube, (-5, 1.5, 0), (5, 1.5, 0)).mm)
+        self.assertEqual(0, geometry.segment_distance(cube, (-5, 0, 0), (5, 0, 0)).mm)
+        self.assertIsNone(geometry.segment_distance(cube, (-5, 3, 0), (5, 3, 0), limit=1))
+
+    def test_review_needs_allowance_and_ray_play_beyond_the_printed_surface(self):
+        part = {"id": "land", "shape": "model", "model": "land", "position": [0, 0, 0]}
+        recipe = {"printable": True, "pieces": [{"t": "box", "size": [4, 2, 4]}]}
+        resolved = {"parts": [part], "steps": []}
+        profile = fits.default_printer_profile()
+        guard = max(HardwareAgent._print_changes(profile, 4, grow=True)) / 2
+        def row(gap, play):
+            ray = {"points_mm": [[-9, 1 + gap, 0], [9, 1 + gap, 0]], "sweep_deviation_mm": [play, play]}
+            return HardwareAgent._review_ray_clearance([ray], resolved, {"land": (part, recipe)}, profile)["land"]
+        need = HardwareAgent.RAY_CLEARANCE_MIN_MM + guard + .2
+        self.assertEqual("FAIL", row(need - .02, .2)["verdict"])
+        self.assertEqual("PASS", row(need + .02, .2)["verdict"])
+        self.assertEqual("FAIL", row(need + .02, .3)["verdict"])  # swept ray play counts
+
+    def test_sweep_reports_each_rays_largest_displacement(self):
+        config = guide(SCREWLESS)["display_path"]["config"]
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"HARDWARE_AGENT_STATE": folder}):
+            nominal = HardwareAgent()._dimension_inputs(config, "sweep-test", strict=False)
+        swept = optics.check_display_path({**nominal, "tolerance_sweep": {"lens_xy_mm": [.05, 0]}})
+        rays = swept["results"]["tolerance_sweep"]["rays"]
+        self.assertEqual(len([r for r in swept["rays"] if r.get("sampling") == "pupil_target" and r["verdict"] == "PASS"]),
+                         len(rays))
+        # A 0.05 mm lens shift moves the rays after the lens by about that much or more.
+        self.assertGreater(max(r["sweep_deviation_mm"][-2] for r in rays), .02)
+
+    def test_splitter_lands_end_short_of_the_bundle_and_still_capture_the_glass(self):
+        self.assertLessEqual(parts3d._SPLITTER_LAND_END, -5.6)
+        for key in ("screwless-splitter", "mount-splitter-holder"):
+            recipe = parts3d.build(key)
+            capture = next(f["mesh_capture"] for f in recipe["fits"] if "mesh_capture" in f)
+            with self.subTest(part=key):
+                self.assertEqual("PASS", capture["verdict"])
+                self.assertEqual("PASS", sheets.printable_body(recipe)["verdict"])
+
+
+def _final_meshes(name, ids):
+    """Posed meshes of named parts in a guide's final assembly, boards as boxes."""
+    spec = guide(name)
+    with tempfile.TemporaryDirectory() as cache:
+        models, _ = parts3d.load_for_spec(spec, cache, offline_ok=True)
+    resolved, _ = mates.resolve(spec, models, exact=False)
+    model_parts = {p["id"]: (p, models.get(mates.model_key(p), {})) for p in resolved["parts"] if p.get("qty", 1)}
+    poses, _ = HardwareAgent._final_poses(resolved, model_parts)
+    return {i: geometry.posed(geometry.tessellate(model_parts[i][1]), *poses[i]) for i in ids}, poses
+
+
+class KeeperTiltTests(unittest.TestCase):
+    # The audit's escape: shift, tilt 5.2 degrees about local X, then lift along local +Y.
+    PRE, PIVOT, ANGLE = (-0.5536, -0.0821, 0.3284), (1.3, -1.3964, -2.15), -5.1994
+
+    def _escape(self, hook, lift):
+        with patch.object(parts3d, "_KEEPER_HOOK_X", hook), patch.object(parts3d, "_KEEPER_LIFT", lift):
+            meshes, poses = _final_meshes(SCREWLESS, ("focus-keeper", "screen", "focus-key"))
+        at, q = poses["focus-keeper"]
+        world = lambda v: geometry._rotate(q, v)
+        motion = {"shift": world(self.PRE), "pivot": geometry._add(at, world(geometry._add(self.PIVOT, self.PRE))),
+                  "axis": world((1, 0, 0)), "angle_deg": self.ANGLE, "direction": world((0, 1, 0))}
+        row = geometry.escape_directions(meshes["focus-keeper"], [meshes["screen"], meshes["focus-key"]], [],
+                                         .05, held_guard=0, motions=[motion], fill=True)[0]
+        return row
+
+    def test_longer_hook_meets_the_rib_on_the_audited_tilt_and_lift(self):
+        self.assertFalse(self._escape(4.5, 2.55)["blocked"])  # the audited hook comes out
+        self.assertTrue(self._escape(parts3d._KEEPER_HOOK_X, parts3d._KEEPER_LIFT)["blocked"])
+
+    def test_tilt_motions_rock_the_far_corner_by_the_play(self):
+        held = box((10, 2, 2))
+        motions = geometry.tilt_motions(held, geometry.AXES, [(1, 0, 0), (0, 1, 0)], .5)
+        self.assertEqual(3 * 2 * 2, len(motions))
+        about_z = {round(m["angle_deg"], 6) for m in motions if m["axis"] == (0, 0, 1)}
+        angle = math.degrees(math.asin(.5 / math.hypot(5, 1)))
+        self.assertEqual({round(-angle, 6), round(angle, 6)}, about_z)
+
+
+class LedgerSupersedeTests(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, {"HARDWARE_AGENT_STATE": folder}))
+        self.agent = HardwareAgent()
+
+    def test_newer_run_of_a_named_check_supersedes_the_older_row(self):
+        ledger = self.agent.physics
+        old = ledger.record("p", "fastener_joint", {"area": 5}, {"verdicts": [{"check": "shear", "pass": False}]}, "tenon")
+        unnamed = ledger.record("p", "fastener_joint", {"area": 1}, {"verdicts": [{"check": "shear", "pass": False}]})
+        new = ledger.record("p", "fastener_joint", {"area": 9}, {"verdicts": [{"check": "shear", "pass": True}]}, "tenon")
+        coverage = ledger.coverage("p", ["fastener_joint"])
+        self.assertEqual([unnamed["id"], new["id"]], coverage["done"]["fastener_joint"])
+        self.assertEqual([unnamed["id"]], [row["id"] for row in coverage["failing"]])
+        self.assertIn(old["id"], [e["id"] for e in ledger.load("p")["entries"]])  # history is kept
+
+    def test_calibrated_replay_replaces_the_default_profile_rows(self):
+        checks = GUIDES / f"{SCREWLESS}.checks.json"
+        self.agent.replay_physics(str(checks))
+        before = {e["id"] for e in self.agent.physics.load(SCREWLESS)["entries"]}
+        self.agent.save_printer_profile(guide("fixtures/glasses-printer"), project=SCREWLESS)
+        for row in AuditRegressionTests._fixture(SCREWLESS)[0]:
+            self.agent.record_measurement(row, project=SCREWLESS)
+        replay = self.agent.replay_physics(str(checks))
+        self.assertFalse([row for row in replay["rows"] if row["error"]])
+        fresh = {row["id"] for row in replay["rows"]}
+        history = self.agent.physics.load(SCREWLESS)["entries"]
+        self.assertTrue(before - fresh)  # the calibrated profile changed some inputs
+        replayed = {(e["check"], e["part"]) for e in history if e["id"] in fresh and e["part"]}
+        coverage = self.agent.physics_coverage(SCREWLESS, guide(SCREWLESS))
+        in_force = {cid for ids in coverage["done"].values() for cid in ids}
+        stale = {e["id"] for e in history if e["id"] not in fresh and (e["check"], e["part"]) in replayed}
+        self.assertTrue(stale)
+        self.assertFalse(stale & in_force)
+        self.assertLessEqual(stale, {e["id"] for e in history})  # history is kept
+        self.assertEqual([], [row for row in coverage["failing"] if row["id"] in stale])
+
+
 class WireReachGuideTests(unittest.TestCase):
     """Needs the official board sources from the private model cache."""
 

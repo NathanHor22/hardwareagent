@@ -1329,6 +1329,7 @@ class HardwareAgent:
                         raise ValueError("Beam anchors belong on a cantilever run")
                     resolved["anchors"] = self._beam_anchors(run["anchors"])
                 result = self.call(tool, {**resolved, "project": project})
+                row["id"] = result["id"] if tool == "waive_physics_check" else result["ledger"]["id"]
                 row["label"] = "WAIVED" if tool == "waive_physics_check" else result["ledger"]["label"]
                 row["verdicts"] = physics_ledger._verdicts(result)
             except (ValueError, TypeError, KeyError, ArithmeticError, OSError) as exc:
@@ -1979,6 +1980,7 @@ class HardwareAgent:
             result = self.check_display_path(path["config"], project)
             nominal = self._dimension_inputs(path["config"], project, strict=False)
             installed = nominal
+            swept_rays = None
             stock = path.get("adjustment_basis")
             if stock is not None:
                 if not isinstance(stock, dict) or not {"center_thickness_mm", "focal_length_mm"} <= stock.keys():
@@ -2059,6 +2061,7 @@ class HardwareAgent:
                     verdict = "UNKNOWN"
                 else:
                     swept = optics.check_display_path({**installed, "tolerance_sweep": sweep_config})["results"]
+                    swept_rays = swept.get("tolerance_sweep", {}).pop("rays", [])
                     result["results"]["tolerance_sweep"] = swept.get("tolerance_sweep")
                     verdict = swept.get("tolerance_sweep_verdict", "UNKNOWN")
                 result["results"]["tolerance_sweep_verdict"] = verdict
@@ -2076,6 +2079,13 @@ class HardwareAgent:
             details.append("Display path fails " + ", ".join(failed or ["the declared optical limits"]) + ".")
         try:
             report["rays"] = assembly_guide.place_optical_rays(result["rays"], path.get("frame"), resolved)
+            # Printed-part clearance uses the swept bundle when the sweep ran,
+            # else the nominal required rays with no installed play.
+            required = swept_rays if swept_rays else [
+                {**ray, "sweep_deviation_mm": [0.] * len(ray["points_mm"])} for ray in result["rays"]
+                if ray.get("sampling") == "pupil_target" and ray["verdict"] == "PASS"]
+            report["clearance_rays"] = assembly_guide.place_optical_rays(required, path.get("frame"), resolved)
+            report["clearance_basis"] = "tolerance sweep" if swept_rays else "nominal"
         except ValueError as exc:
             details.append(str(exc))
             if report["verdict"] == "PASS":
@@ -2152,11 +2162,9 @@ class HardwareAgent:
                 if part.get("shape") == "model" and (key := mates.model_key(part)) in models}
 
     @staticmethod
-    def _review_retention(spec, resolved, model_parts, profile, fit_rows):
-        import geometry
+    def _final_poses(resolved, model_parts):
         import mates
 
-        rows = {}
         parts = {ident: part for ident, (part, _) in model_parts.items()}
         poses = {ident: mates._pose(part) for ident, part in parts.items()}
         visible = set() if any("add" in step for step in resolved["steps"]) else set(poses)
@@ -2164,6 +2172,73 @@ class HardwareAgent:
             poses.update((ident, mates._pose(pose)) for ident, pose in step.get("poses", {}).items())
             visible.update(mates._step_refs(step, "add", parts, [], number))
             visible.difference_update(mates._step_refs(step, "remove", parts, [], number))
+        return poses, visible
+
+    @staticmethod
+    def _print_changes(profile, size, *, grow=False):
+        """Per printer feature, the largest loss of material (outer shrinks, openings grow),
+        or with grow=True the largest gain (outer grows, openings shrink)."""
+        pairs = [(fits._profile_feature(profile, f"outer_{axis}"), "outer") for axis in "xyz"]
+        pairs += [(fits._profile_feature(profile, name), "opening") for name in ("hole", "slot_x", "slot_y")]
+        if any(model is None for model, _ in pairs):
+            raise ValueError("Bound printer dimensions before checking retention.")
+        changes = []
+        for model, kind in pairs:
+            low, high = fits.printed_bounds(model, size)
+            changes.append(size - low if (kind == "outer") != grow else high - size)
+        return changes
+
+    # Required display rays must clear every printed surface by this much
+    # beyond the printed-surface allowance and the swept ray displacement.
+    RAY_CLEARANCE_MIN_MM = .1
+
+    @classmethod
+    def _review_ray_clearance(cls, rays, resolved, model_parts, profile):
+        """Distance from each swept required ray segment to the installed printed parts."""
+        import geometry
+
+        poses, visible = cls._final_poses(resolved, model_parts)
+        rows = {}
+        for ident, (part, recipe) in model_parts.items():
+            if ident not in visible or not recipe.get("printable") or poses.get(ident) is None:
+                continue
+            local = geometry.tessellate(recipe)
+            if local.bounds is None:
+                continue
+            mesh = geometry.posed(local, *poses[ident])
+            size = max(hi - lo for lo, hi in zip(*local.bounds))
+            try:
+                # Each printed surface can stand proud by half the largest size gain.
+                guard = max(geometry.EPS, max(cls._print_changes(profile, size, grow=True)) / 2)
+            except ValueError as exc:
+                rows[ident] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
+                continue
+            worst = None
+            for ray in rays:
+                points, moved = ray["points_mm"], ray["sweep_deviation_mm"]
+                for i in range(len(points) - 1):
+                    need = cls.RAY_CLEARANCE_MIN_MM + guard + max(moved[i], moved[i + 1])
+                    limit = need + (min(worst["margin_mm"], 2.) if worst else 2.)
+                    if limit <= 0:
+                        continue
+                    hit = geometry.segment_distance(mesh, points[i], points[i + 1], limit=limit)
+                    if hit is None:
+                        continue
+                    margin = hit.mm - need
+                    if worst is None or margin < worst["margin_mm"]:
+                        worst = {"margin_mm": margin, "distance_mm": hit.mm, "required_mm": need,
+                                 "allowance_mm": guard, "ray_displacement_mm": need - guard - cls.RAY_CLEARANCE_MIN_MM,
+                                 "point": list(hit.b), "field_mm": ray.get("field_mm"), "sample": ray.get("sample")}
+            rows[ident] = {"verdict": "PASS" if worst is None or worst["margin_mm"] >= -geometry.EPS else "FAIL",
+                           "label": "ESTIMATED", "worst": worst, "minimum_mm": cls.RAY_CLEARANCE_MIN_MM}
+        return rows
+
+    @classmethod
+    def _review_retention(cls, spec, resolved, model_parts, profile, fit_rows):
+        import geometry
+
+        rows = {}
+        poses, visible = cls._final_poses(resolved, model_parts)
         meshes = {}
         directions = [tuple(sign * x for x in axis) for axis in geometry.AXES for sign in (-1, 1)]
 
@@ -2197,14 +2272,7 @@ class HardwareAgent:
                 # Use process uncertainty once at each side of the contact.
                 # The relative registration bound is additional to that error.
                 size = max(hi - lo for stop in stops for lo, hi in zip(*stop.local_bounds))
-                pairs = [(fits._profile_feature(profile, f"outer_{axis}"), "outer") for axis in "xyz"]
-                pairs += [(fits._profile_feature(profile, name), "opening") for name in ("hole", "slot_x", "slot_y")]
-                if any(model is None for model, _ in pairs):
-                    raise ValueError("Bound printer dimensions before checking retention.")
-                changes = []
-                for model, kind in pairs:
-                    low, high = fits.printed_bounds(model, size)
-                    changes.append(size - low if kind == "outer" else high - size)
+                changes = cls._print_changes(profile, size)
                 guard = max(geometry.EPS, max(changes) / 2)
                 stock = not model_parts[ident][1].get("printable")
                 held_guard = 0. if stock else max(0., *changes[:3]) / 2
@@ -2225,12 +2293,22 @@ class HardwareAgent:
                     for axis in (geometry._rotate(poses[frame][1], direction) for direction in directions):
                         if all(math.dist(axis, other) > 1e-7 for other in axes):
                             axes.append(axis)
-                results = geometry.escape_directions(held, stops, axes, guard, held_guard=held_guard)
+                # A printed latch can also rock before it lifts: tilt about its
+                # own axes until its far corner moves by the full allowance, then
+                # translate. Stock parts sit in seats and use translations only.
+                motions = [] if stock else geometry.tilt_motions(
+                    held, [geometry._rotate(poses[ident][1], axis) for axis in geometry.AXES], axes, guard)
+                results = geometry.escape_directions(held, stops, axes, guard, held_guard=held_guard, motions=motions,
+                                                     fill=not stock)
                 for direction in results:
                     if witness := direction["witness"]:
                         witness["stop"] = against[witness.pop("stop_index")]
+                translations, tilts = results[:len(axes)], results[len(axes):]
                 rows[ident] = {"verdict": "PASS" if all(x["blocked"] for x in results) else "FAIL",
-                               "directions": results, "guard_mm": guard, "against": against, "label": "ESTIMATED"}
+                               "directions": translations, "guard_mm": guard, "against": against, "label": "ESTIMATED",
+                               "tilts": {"tried": len(tilts),
+                                         "angles_deg": sorted({round(abs(x["tilt"]["angle_deg"]), 3) for x in tilts}),
+                                         "escapes": [x for x in tilts if not x["blocked"]]}}
             except (KeyError, ArithmeticError, TypeError, ValueError) as exc:
                 rows[ident] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
         return rows
@@ -2297,6 +2375,22 @@ class HardwareAgent:
         profile = fits.load_printer_profile(self._printer_dir(project))
         retention = self._review_retention(spec, resolved, model_parts, profile, fit_rows)
         escape = [ident for ident, row in retention.items() if row["verdict"] != "PASS"]
+        ray_clearance = {}
+        if optical and optical.get("clearance_rays"):
+            basis = optical.pop("clearance_basis")
+            ray_clearance = self._review_ray_clearance(optical.pop("clearance_rays"), resolved, model_parts, profile)
+            for row in ray_clearance.values():
+                row["basis"] = basis
+            blocked = [f"{key} {row['worst']['distance_mm']:.3f} mm from a required ray, needs {row['worst']['required_mm']:.3f} mm"
+                       if row.get("worst") else f"{key}: {row.get('detail')}"
+                       for key, row in ray_clearance.items() if row["verdict"] != "PASS"]
+            if blocked:
+                optics_check = ("FAIL", f"Printed parts too close to the {basis} display bundle: " + "; ".join(blocked)
+                                + f" (minimum {self.RAY_CLEARANCE_MIN_MM} mm beyond print allowance and ray play). "
+                                + (optics_check[1] if optics_check[0] != "PASS" else ""))
+        elif optical:
+            optical.pop("clearance_rays", None)
+            optical.pop("clearance_basis", None)
         printable = {key: recipe for key, recipe in models.items() if recipe.get("printable")}
         if printable and any("calibration coupon" in warning for warning in warnings):
             coupon = fits.calibration_coupon()
@@ -2310,6 +2404,14 @@ class HardwareAgent:
                 walls[key]["single_body"] = body
                 if body["verdict"] == "FAIL":
                     walls[key] = {**walls[key], "verdict": "FAIL", "detail": f"split or open: {body['detail']}"}
+                # The exported STL rests on the bed in the recipe's print_up orientation.
+                bed = part_sheets.print_orientation(recipe)
+                walls[key]["print_orientation"] = bed
+                if bed["verdict"] == "FAIL":
+                    walls[key] = {**walls[key], "verdict": "FAIL",
+                                  "detail": "; ".join(filter(None, [walls[key].get("detail"), f"print orientation: {bed['detail']}"]))}
+                elif bed.get("supports"):
+                    warnings.append(f"Print {key} with supports: {bed['supports']}")
             except ValueError as exc:
                 walls[key] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
         wall_status = "FAIL" if any(row["verdict"] == "FAIL" for row in walls.values()) else (
@@ -2329,6 +2431,7 @@ class HardwareAgent:
         payload["wire_reach"] = wires
         payload["measurement_inspections"] = inspections
         payload["retention"] = retention
+        payload["ray_clearance"] = ray_clearance
         return findings, report, payload
 
     def review_build(self, spec=None, spec_file="", bom=None, project=""):
