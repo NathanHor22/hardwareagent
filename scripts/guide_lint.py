@@ -1,0 +1,563 @@
+"""Deterministic checks that a build guide works for a first-time builder.
+
+The reader has never soldered and owns no calipers or multimeter unless the guide
+tells them to get one. Structural problems (parts, counts, tools, undefined
+references) are ERROR; readability, jargon, orientation cues and skill teaching
+are WARN for now.
+
+    python scripts/guide_lint.py [--strict] [--json] <guide.json>...
+
+Exit 1 on any ERROR (with --strict, also on any WARN). Files that are not guides,
+such as `sunday.physics-replay/v1` checks files, are skipped with an INFO line.
+Rules are documented in references/build-guide-spec.md ("Beginner checks").
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from guide_common import (  # noqa: E402
+    ERROR, INFO, WARN, Guide, apply_waivers, as_list, do_lines, explanation_topics, find_any, finding, guide_kind,
+    load_json, measurement_tool_needs, plain, ref_part, render_text, sentences, step_actions, step_text,
+    tool_declared, tool_label, tool_needs_in_text, words, HEX_KEY_MM, SKILLS, SKILL_TOOLS,
+)
+
+SOURCES = {"own", "printed", "cut", "supplied"}
+
+# Jargon a first-time builder will not know. term -> pattern. The first use in a guide
+# must be explained by the guide's `glossary` or inline as "TERM (plain words)".
+JARGON = {
+    "header": r"\bheaders?\b", "pin strip": r"\bpin strips?\b", "jumper": r"\bjumpers?\b", "GND": r"\bgnd\b",
+    "3V3": r"\b3v3\b", "VIN": r"\bvin\b", "VCC": r"\bvcc\b", "I2C": r"\bi(?:2|²)c\b", "SDA": r"\bsda\b", "SCL": r"\bscl\b",
+    "flux": r"\bflux\b", "tin": r"\btin (?:and|the|each)\b|\btinned\b", "cold joint": r"\bcold joints?\b",
+    "continuity": r"\bcontinuity\b", "short": r"\b(?:a|for|the) short\b(?! (?:ends?|screws?|wires?|side|bar))|\bshorts\b",
+    "bridge": r"\bbridges?\b", "pad": r"\bpads?\b", "pitch": r"\bpitch\b", "standoff": r"\bstandoffs?\b",
+    "counterbore": r"\bcounterbores?\b", "tenon": r"\btenons?\b", "mortise": r"\bmortises?\b", "dovetail": r"\bdovetails?\b",
+    "bezel": r"\bbezels?\b", "chamfer": r"\bchamfers?\b", "datum": r"\bdatums?\b", "shim": r"\bshims?\b",
+    "M2/M3 screw size": r"\bm[1-6](?:\.\d)?\b", "hex key": r"\bhex key\b", "AWG": r"\bawg\b", "PLA": r"\bpla\b",
+    "STL": r"\bstl\b", "slicer": r"\bslic(?:er|ing)\b", "supports": r"\bsupports?\b(?= (?:under|in|from))", "brim": r"\bbrim\b",
+    "firmware": r"\bfirmware\b", "flash": r"\bflash(?:ing)?\b", "port": r"\bport\b", "boot mode": r"\bboot mode\b",
+    "OLED": r"\boled\b", "STEMMA QT": r"\bstemma qt\b", "USB-C": r"\busb-c\b", "sketch": r"\bsketch\b",
+    "library manager": r"\blibrary manager\b", "coupon": r"\bcoupons?\b", "tusk key": r"\btusk keys?\b|\bkeyway\b",
+    "temple": r"\btemples?\b", "beam splitter": r"\bsplitter\b", "coating": r"\bcoat(?:ing|ed)\b", "aperture": r"\baperture\b",
+    "focal length": r"\bfocal length\b", "captive nut": r"\bcaptive nut\b", "eyelet": r"\beyelet\b", "lug": r"\blugs?\b",
+    "flex": r"\bflex\b(?! the| each| it| both| the)", "LiPo": r"\blipo\b", "VTX": r"\bvtx\b", "ExpressLRS": r"\bexpresslrs\b|\belrs\b",
+    "Betaflight": r"\bbetaflight\b", "capacitor": r"\bcapacitors?\b", "BAT+": r"\bbat\+", "XT30": r"\bxt30\b",
+    "accelerometer": r"\baccelerometer\b", "OTG": r"\botg\b", "CW/CCW": r"\bc?cw\b", "cell": r"\bper cell\b",
+    "multimeter": r"\bmulti-?meter\b", "calipers": r"\bcall?ipers?\b", "AIO": r"\baio\b", "FPV": r"\bfpv\b",
+    "breadboard": r"\bbreadboard\b", "combiner": r"\bcombiner\b", "shoulder": r"\bshoulders?\b", "spring": r"\bspring\b",
+    "keeper": r"\bkeeper\b", "saddle": r"\bsaddle\b", "rail": r"\brail\b", "boss": r"\bboss\b", "lacing": r"\blacing\b",
+}
+
+# One-action-per-line check: imperative verbs that start a sentence or follow ", then"/"and".
+VERBS = set("""put push pull slide lift lower hold press solder measure print check fit set seat insert plug unplug turn tighten
+loosen screw cut strip tin file place lay line pass thread tie open close choose install upload paste select find touch switch
+keep leave use record enter gauge inspect flex release clear mark run move look stop support apply route connect disconnect
+match trace cover power take land wait tug centre center align feed lead tape clamp remove repeat confirm prepare reject test
+try fold tuck reverse reseat refit snug start swing stand face point raise drop guide trial-fit dry-fit add lock unlock pair
+cool heat cut trim feed fasten attach secure lace untie gently""".split())
+
+UNITS = r"(?:mm|cm|m|km|µm|um|°c|°|deg|v|mv|a|ma|mah|w|mw|g|kg|n|s|ms|min|h|%|hz|khz|mhz|ghz|ω|ohm|ohms|in|\"|×|x|g/cm³|cm³|n·m)"
+LABEL_WORDS = r"(?:pin|pins|pad|pads|step|steps|motor|address|number|row|hole|holes|cell|rev|revision|version|level|channel|gpio|d|a|l|m)"
+ORIENTED_FAMILIES = {"dev_board", "pin_header", "plate_beamsplitter", "oled_panel"}
+ORIENTED_SHAPES = {"board", "camera"}
+ORIENTED_PORTS = re.compile(r"coated|front|back|top|bottom|left|right|usb", re.I)
+
+
+def syllables(word):
+    w = re.sub(r"[^a-z]", "", word.lower())
+    if not w:
+        return 1
+    groups = re.findall(r"[aeiouy]+", w)
+    n = len(groups)
+    if w.endswith("e") and n > 1 and not w.endswith("le"):
+        n -= 1
+    return max(1, n)
+
+
+def grade(text):
+    sents = max(1, len(sentences(text)))
+    ws = words(text)
+    if not ws:
+        return 0.0
+    syl = sum(syllables(w) for w in ws)
+    return 0.39 * len(ws) / sents + 11.8 * syl / len(ws) - 15.59
+
+
+def human_name(name, branded=False):
+    """Not just a part number: some plain word must remain once the maker (the first word of a
+    branded name), all-caps model codes and tokens with digits are set aside."""
+    if not isinstance(name, str) or not name.strip():
+        return False
+    ws = words(name)
+    if branded and len(ws) > 1:
+        ws = ws[1:]
+    return any(re.fullmatch(r"[A-Za-z][a-z\-’']{2,}", w) for w in ws)
+
+
+def has_exact_source(entry):
+    return bool(entry.get("sheet")) or bool(entry.get("maker") and entry.get("part_number"))
+
+
+def source_class(g, pid, bom):
+    """-> 'exact', 'printed', 'own', 'cut', 'supplied' or None."""
+    for e in (bom or {}, g.part.get(pid, {})):
+        if e.get("source") in SOURCES:
+            return e["source"]
+    if pid in g.part and g.is_printed(pid):
+        return "printed"
+    for e in (bom or {}, g.part.get(pid, {})):
+        if has_exact_source(e):
+            return "exact"
+    name = (bom or {}).get("part") or g.part.get(pid, {}).get("label") or ""
+    if re.match(r"\s*your\b", str(name), re.I) or (bom or {}).get("gate") == "measure" and re.match(r"\s*your\b", str(name), re.I):
+        return "own"
+    return None
+
+
+# =========================================================================== parts
+
+def check_parts(g):
+    out = []
+    for pid in g.duplicate_parts:
+        out.append(finding("P108", ERROR, f"part {pid}", pid, "Give every part a unique `id`."))
+    seen_bom = set()
+    for b in g.bom:
+        if b.get("id") in seen_bom:
+            out.append(finding("P108", ERROR, f"bom {b.get('id')}", str(b.get("id")), "Give every BOM line a unique `id`."))
+        seen_bom.add(b.get("id"))
+
+    # Entries the reader buys: BOM lines when there is a BOM, else the parts list.
+    entries = []
+    if g.bom:
+        for b in g.bom:
+            entries.append((b.get("id"), b, b.get("part"), b.get("qty")))
+    else:
+        for p in g.parts:
+            if g.qty(p.get("id")) > 0:
+                entries.append((p.get("id"), None, p.get("label"), p.get("qty", 1)))
+
+    for pid, bom, name, qty in entries:
+        where = f"{'bom' if bom is not None else 'part'} {pid}"
+        part = g.part.get(pid, {})
+        names = [n for n in (name, part.get("label")) if n]
+        branded = bool(has_exact_source(bom or {}) or has_exact_source(part))
+        if not any(human_name(n, branded) for n in names):
+            out.append(finding("P101", ERROR, where, str(name or "(no name)"),
+                               "Name it in plain words a beginner recognises, e.g. 'Seeed XIAO ESP32-S3 controller board', "
+                               "not only the maker and part number."))
+        if bom is not None and not (isinstance(qty, int) and qty > 0):
+            out.append(finding("P102", ERROR, where, f"qty={qty!r}", "Give a whole-number `qty` of at least 1."))
+        src = source_class(g, pid, bom)
+        consumable = (bom or {}).get("gate") == "none"
+        if src is None:
+            out.append(finding("P103", ERROR, where, str(name),
+                               "Give the exact maker and part number (`sheet`, or `maker` + `part_number`) or classify it "
+                               "with `source`: \"own\", \"printed\", \"cut\" (say what from in `from`) or \"supplied\" "
+                               "(say with which part in `from`)."))
+        has_picture = bool(part.get("shape") or part.get("model") or part.get("family")) or bool((bom or {}).get("picture"))
+        if not has_picture:
+            lvl = ERROR if src in ("exact", "printed") else WARN
+            out.append(finding("P104", lvl, where, str(name),
+                               "Add a part with a `model` (so it appears on the parts page) or a `picture` URL on the BOM line."))
+        merged = {**part, **(bom or {})}
+        if not merged.get("what"):
+            out.append(finding("P105", WARN, where, str(name), "Add `what`: one line saying what it is and what it does."))
+        if not merged.get("recognise"):
+            out.append(finding("P106", WARN, where, str(name),
+                               "Add `recognise`: how to spot it in the box (colour, size, markings)."))
+        if src in ("cut", "supplied") and not merged.get("from"):
+            out.append(finding("P103", ERROR, where, str(name), f"`source: \"{src}\"` needs `from` naming the stock or the part it comes with."))
+
+    # Look-alikes: different models in the same non-printed family, or printed left/right mirror pairs.
+    by_family = {}
+    for p in g.parts:
+        pid = p.get("id")
+        if g.qty(pid) <= 0:
+            continue
+        fam = g.family(pid)
+        if not fam:
+            continue
+        if g.is_printed(pid):
+            stem = re.sub(r"\b(left|right)\b", "", re.sub(r"[-_]", " ", pid)).strip()
+            if stem != re.sub(r"[-_]", " ", pid).strip():
+                by_family.setdefault(("mirror", stem), {}).setdefault(pid, pid)
+            continue
+        by_family.setdefault(("family", fam), {}).setdefault(p.get("model") or pid, pid)
+    for (kind, fam), variants in by_family.items():
+        if len(variants) < 2:
+            continue
+        for variant, pid in variants.items():
+            ids = [q for q in g.part if (g.part[q].get("model") or q) == variant] if kind == "family" else [pid]
+            for q in ids:
+                merged = {**g.part.get(q, {}), **g.bom_by_id.get(q, {})}
+                if not merged.get("tell_apart"):
+                    others = sorted(set(variants) - {variant})
+                    out.append(finding("P107", WARN, f"part {q}", g.label(q),
+                                       f"Add `tell_apart`: how to tell it from the look-alike {', '.join(map(str, others))} "
+                                       "(length, thread size, markings)."))
+    return out
+
+
+def check_counts(g):
+    out = []
+    used = {}
+    uses = {}
+    unknown = []
+    for i, s in enumerate(g.steps, 1):
+        ids, unk = g.expand(s.get("add"))
+        for pid in ids:
+            used.setdefault(pid, i)
+        unknown += [(i, "add", n) for n in unk]
+        for field, name in g.step_refs(s):
+            if field == "add":
+                continue
+            if name not in g.part and name not in g.groups:
+                unknown.append((i, field, name))
+        for u in as_list(s.get("uses")):
+            uid, q = (u, None) if isinstance(u, str) else (u.get("id"), u.get("qty")) if isinstance(u, dict) else (None, None)
+            if uid not in g.bom_by_id and uid not in g.part:
+                unknown.append((i, "uses", uid))
+                continue
+            uses.setdefault(uid, []).append((i, q))
+    for i, field, name in unknown:
+        out.append(finding("P110", ERROR, f"step {i}", f"{field}: {name}",
+                           "Refer only to part ids or groups in `parts` (and BOM ids in `uses`)."))
+    for p in g.parts:
+        pid = p.get("id")
+        if g.qty(pid) > 0 and pid not in used:
+            out.append(finding("P109", ERROR, f"part {pid}", g.label(pid),
+                               "Add this part in the step where the reader fits it, or remove it from the parts list."))
+    if g.bom:
+        for p in g.parts:
+            pid = p.get("id")
+            if g.qty(pid) <= 0:
+                continue
+            b = g.bom_by_id.get(pid)
+            if b is None:
+                out.append(finding("P108", ERROR, f"part {pid}", g.label(pid),
+                                   "Add a BOM line with this id and quantity, so the shopping list matches the build."))
+            elif isinstance(b.get("qty"), int) and b["qty"] != g.qty(pid):
+                out.append(finding("P108", ERROR, f"part {pid}", f"BOM qty {b['qty']} vs parts qty {g.qty(pid)}",
+                                   "Make the BOM quantity equal the quantity the steps fit."))
+        for b in g.bom:
+            bid = b.get("id")
+            if bid in g.part:
+                continue
+            rows = uses.get(bid)
+            if not rows:
+                out.append(finding("P109", ERROR, f"bom {bid}", str(b.get("part")),
+                                   "No step uses this BOM line. Add a part for it, or list it in the step's `uses` "
+                                   "(e.g. \"uses\": [{\"id\": \"%s\", \"qty\": %s}])." % (bid, b.get("qty", 1))))
+                continue
+            total = sum(q if isinstance(q, int) else b.get("qty", 1) for _, q in rows)
+            if isinstance(b.get("qty"), int) and b.get("gate") != "none" and total != b["qty"]:
+                out.append(finding("P111", ERROR, f"bom {bid}", f"steps use {total}, BOM lists {b['qty']}",
+                                   "Make the counts in `uses` add up to the BOM quantity."))
+    return out
+
+
+# =========================================================================== tools
+
+def tool_needs(g):
+    """-> list of (step number or 0, alternatives, why)."""
+    needs = []
+    printed = [p.get("id") for p in g.parts if g.qty(p.get("id")) > 0 and g.is_printed(p.get("id"))]
+    first_print = None
+    for i, s in enumerate(g.steps, 1):
+        text = step_text(s)
+        for alts, why in tool_needs_in_text(text):
+            needs.append((i, alts, f"'{why}'"))
+        acts, _, _ = step_actions(s)
+        if "solder" in acts:
+            needs.append((i, ("soldering-iron",), "soldering step"))
+            needs.append((i, ("solder",), "soldering step"))
+        if "flash" in acts:
+            needs.append((i, ("computer",), "uploading code"))
+        if "print" in acts or s.get("prints"):
+            first_print = first_print or i
+        for item in as_list(s.get("bring")):
+            label = item.get("label") if isinstance(item, dict) else item
+            if label:
+                needs.append((i, ("bring:" + str(label),), "`bring` in this step"))
+        for t in as_list(s.get("tools")):
+            needs.append((i, (t,), "step `tools`"))
+    if printed:
+        step = first_print or 1
+        needs.append((step, ("3d-printer",), "printed parts " + ", ".join(printed[:3]) + ("…" if len(printed) > 3 else "")))
+        needs.append((step, ("filament",), "printed parts"))
+    # Socket screws need the matching hex key.
+    for p in g.parts:
+        pid = p.get("id")
+        label = g.label(pid)
+        if g.family(pid) == "screw" or re.search(r"\bsocket screw\b", label, re.I):
+            m = re.search(r"\b(M\d(?:\.\d)?)\b", label)
+            if m and m.group(1) in HEX_KEY_MM:
+                step = next((i for i, s in enumerate(g.steps, 1) if pid in g.expand(s.get("add"))[0]), 1)
+                needs.append((step, (f"hex-key-{HEX_KEY_MM[m.group(1)]}",), f"{label}"))
+        if g.family(pid) == "nut":
+            step = next((i for i, s in enumerate(g.steps, 1) if pid in g.expand(s.get("add"))[0]), 1)
+            needs.append((step, ("pliers",), f"holding {label}"))
+    for row in g.doc.get("measurement_needs") or []:
+        if isinstance(row, dict) and row.get("tool"):
+            step = _first_step_naming(g, row.get("key")) or 1
+            for alts, why in measurement_tool_needs(str(row["tool"])):
+                needs.append((step, alts, f"measuring {row.get('key')}"))
+    for b in g.bom:
+        for row in b.get("measurements") or []:
+            if isinstance(row, dict) and row.get("tool"):
+                step = _first_step_naming(g, row.get("key")) or 1
+                for alts, why in measurement_tool_needs(str(row["tool"])):
+                    needs.append((step, alts, f"measuring {row.get('key')}"))
+    return needs
+
+
+def _first_step_naming(g, key):
+    if not key:
+        return None
+    for i, s in enumerate(g.steps, 1):
+        if key in step_text(s, include_more=True) or key in as_list(s.get("measures")):
+            return i
+    return None
+
+
+def _bring_declared(g, label):
+    low = label.lower()
+    names = [str(e.get("label", "") if isinstance(e, dict) else e).lower() for e in g.tools or []]
+    names += [str(e.get("id", "")).lower() for e in g.tools or [] if isinstance(e, dict)]
+    names += [g.label(p).lower() for p in g.part] + [str(b.get("part", "")).lower() for b in g.bom]
+    if any(n and (n in low or low in n) for n in names):
+        return True
+    # Same canonical tool as a declared entry ("USB-C cable" ~ "USB data cable").
+    for alts, _ in tool_needs_in_text(label):
+        if any(tool_declared(g, t) for t in alts):
+            return True
+    return False
+
+
+def check_tools(g):
+    out = []
+    if g.tools is not None:
+        for n, entry in enumerate(g.tools, 1):
+            if isinstance(entry, dict) and not entry.get("label"):
+                out.append(finding("T205", ERROR, f"tools[{n}]", json.dumps(entry, ensure_ascii=False),
+                                   "Give each tool a plain `label`."))
+            elif not isinstance(entry, (dict, str)):
+                out.append(finding("T205", ERROR, f"tools[{n}]", repr(entry), "Use {\"id\", \"label\"} objects."))
+    reported = set()
+    needs = sorted(tool_needs(g), key=lambda x: x[0])
+    missing = []
+    for step, alts, why in needs:
+        key = alts
+        if key in reported:
+            continue
+        if alts[0].startswith("bring:"):
+            label = alts[0][6:]
+            ok = _bring_declared(g, label)
+            name = label
+        else:
+            ok = any(tool_declared(g, t) for t in alts)
+            name = " or ".join(tool_label(t) for t in alts)
+        reported.add(key)
+        if not ok:
+            missing.append((step, name, why))
+    if missing and g.tools is None:
+        steps = sorted({s for s, _, _ in missing})
+        out.append(finding("T201", ERROR, "guide", f"no `tools` list; steps {', '.join(map(str, steps[:8]))} need tools",
+                           "Add a top-level `tools` list (before step 1 on the parts page) with every tool and consumable: "
+                           + "; ".join(sorted({n for _, n, _ in missing}))[:400]))
+    for step, name, why in missing:
+        out.append(finding("T202", ERROR, f"step {step}", f"{name} ({why})",
+                           f"Declare '{name}' in the up-front `tools` list so the reader has it before starting."))
+    return out
+
+
+# =========================================================================== readability
+
+def explained(g, term, text, match):
+    if term.lower() in g.glossary or match.lower() in g.glossary:
+        return True
+    for k in g.glossary:
+        if re.fullmatch(JARGON.get(term, re.escape(k)), k, re.I):
+            return True
+    # Inline: "GND (ground)" or "ground (GND)" or "GND, the ..." right at the term.
+    idx = text.lower().find(match.lower())
+    after = text[idx + len(match): idx + len(match) + 4]
+    before = text[max(0, idx - 1): idx]
+    return bool(re.match(r"\s*\(|,\s*(?:the|a|an)\b|\s+—|\s+-\s", after)) or before == "("
+
+
+def check_readability(g):
+    out = []
+    first_seen = set()
+    taught = set()
+    for i, s in enumerate(g.steps, 1):
+        where = f"step {i}"
+        title = plain(s.get("title", ""))
+        lines = do_lines(s)
+        for n, line in enumerate(lines, 1):
+            for sent in sentences(line):
+                if len(words(sent)) > 20:
+                    out.append(finding("R301", WARN, where, sent, f"Split this {len(words(sent))}-word sentence (limit 20)."))
+            gr = grade(line)
+            if gr > 8 and len(words(line)) >= 6:
+                out.append(finding("R302", WARN, where, line, f"Reading grade {gr:.1f} (limit 8): use shorter words and sentences."))
+            actions = 0
+            for sent in sentences(line):
+                first = re.sub(r"^(?:if [^,]+,|with [^,]+,|then|now|next|finally|gently)\s*", "", sent.strip(), flags=re.I)
+                ws = words(first)
+                if ws and ws[0].lower() in VERBS:
+                    actions += 1
+                actions += len([m for m in re.finditer(r"(?:,\s*then|\band then|\band)\s+([a-z\-]+)\s+(?:the|each|it|both|its|them|a|an|one|all)\b",
+                                                         sent.lower()) if m.group(1) in VERBS])
+            if actions > 1:
+                out.append(finding("R303", WARN, where, line, f"{actions} actions on one line: give each action its own `do` line."))
+            for m in re.finditer(r"(?<![\w.\-+:/])(\d+(?:\.\d+)?)(?![\w.\-:])", line):
+                tail = line[m.end(): m.end() + 14].lower()
+                head = line[max(0, m.start() - 12): m.start()].lower()
+                if re.match(r"\s?" + UNITS + r"(?![a-z])", tail):
+                    continue
+                if re.match(r"\s*(?:to|–|-)\s*\d+(?:\.\d+)?\s?" + UNITS + r"(?![a-z])", tail):
+                    continue
+                if re.search(r"\b" + LABEL_WORDS + r"\s*$", head) or re.search(r"[×x]\s*$", head):
+                    continue
+                if "." not in m.group(1) and re.match(r"\s+[a-z“\"(]", tail):
+                    continue   # a count: "4 wires"
+                out.append(finding("R307", WARN, where, line, f"Write the unit after {m.group(1)} (mm, V, °C, g...)."))
+        # Jargon: first use in the guide needs a plain explanation.
+        for text in [title] + lines:
+            low = text.lower()
+            for term, pat in JARGON.items():
+                if term in first_seen:
+                    continue
+                m = re.search(pat, low)
+                if not m:
+                    continue
+                first_seen.add(term)
+                if not explained(g, term, text, text[m.start(): m.end()]):
+                    out.append(finding("R304", WARN, where, f"'{text[m.start(): m.end()]}' in: {text}",
+                                       f"Explain '{term}' at first use: add it to the guide `glossary` or write it as "
+                                       f"\"{text[m.start(): m.end()]} (plain words)\"."))
+        for tok in re.findall(r"\b[A-Z][A-Z0-9+]{1,}\b", title):
+            if tok.lower() not in g.glossary and not re.search(re.escape(tok) + r"\s*\(", title):
+                out.append(finding("R308", WARN, where, title, f"Spell out '{tok}' in the title or add it to the `glossary`."))
+        out += check_orientation(g, s, i)
+        # Skills: soldering, printing, firmware, calipers, multimeter.
+        for t in as_list(s.get("teach")):
+            taught.add(t)
+        for lesson in as_list(s.get("lessons")):
+            if isinstance(lesson, dict):
+                if not lesson.get("ref"):
+                    out.append(finding("R306", ERROR, where, json.dumps(lesson, ensure_ascii=False),
+                                       "Each `lessons` entry needs `ref` naming the lesson (e.g. 'L012')."))
+                if lesson.get("skill"):
+                    taught.add(lesson["skill"])
+        acts, _, _ = step_actions(s)
+        text = step_text(s)
+        needed = [sk for sk, act in SKILLS.items() if act in acts]
+        needed += [sk for sk, tool in SKILL_TOOLS.items() if any(tool in alts for alts, _ in tool_needs_in_text(text))]
+        for sk in needed:
+            if sk not in taught:
+                taught.add(sk)   # report once, at first need
+                out.append(finding("R306", WARN, where, f"needs {sk}: {title}",
+                                   f"Teach {sk} in this step's `more` and list it in `teach`, or link a lesson with "
+                                   f"\"lessons\": [{{\"skill\": \"{sk}\", \"ref\": \"L###\"}}]."))
+    return out
+
+
+def oriented(g, pid):
+    p = g.part.get(pid, {})
+    if p.get("orientation_sensitive") is not None:
+        return bool(p["orientation_sensitive"])
+    if g.family(pid) in ORIENTED_FAMILIES or p.get("shape") in ORIENTED_SHAPES or p.get("arrow"):
+        return True
+    if re.search(r"\b(left|right)\b", str(pid).replace("-", " ")) and g.is_printed(pid):
+        return True
+    return bool(re.search(r"\bc?cw\b", g.label(pid), re.I))
+
+
+def check_orientation(g, s, i):
+    out = []
+    ids, _ = g.expand(s.get("add"))
+    cued = {x.get("part") for k in ("wrong", "flip") for x in as_list(s.get(k)) if isinstance(x, dict)}
+    cued |= {ref_part(x.get("at")) for k in ("arrows", "callouts") for x in as_list(s.get(k)) if isinstance(x, dict)}
+    for m in as_list(s.get("mates")):
+        if isinstance(m, dict) and m.get("part") in ids and ORIENTED_PORTS.search(str(m.get("port", ""))) \
+                and m.get("part") not in cued and m.get("part") not in [x for x in ids if oriented(g, x)]:
+            ids.append(m.get("part"))
+    for pid in dict.fromkeys(ids):
+        if g.qty(pid) > 0 and oriented(g, pid) and pid not in cued:
+            out.append(finding("R305", WARN, f"step {i}", f"{g.label(pid)} can go in the wrong way round",
+                               f"Add `wrong` (a ghost of the wrong way), `flip` or an `arrows` cue at '{pid}:<port>'."))
+    return out
+
+
+def check_references(g):
+    out = []
+    topics = explanation_topics()
+    for i, s in enumerate(g.steps, 1):
+        t = s.get("why_topic")
+        if t and topics is not None and t not in topics:
+            out.append(finding("X401", ERROR, f"step {i}", f"why_topic: {t}", "Use a topic from `list_explanations`."))
+        for key in ("teach",):
+            for sk in as_list(s.get(key)):
+                if sk not in SKILLS and sk not in SKILL_TOOLS:
+                    out.append(finding("X401", ERROR, f"step {i}", f"teach: {sk}",
+                                       "Use a known skill: " + ", ".join(sorted(set(SKILLS) | set(SKILL_TOOLS)))))
+    if "glossary" in g.doc and not isinstance(g.doc["glossary"], dict):
+        out.append(finding("X401", ERROR, "guide", "glossary", "Make `glossary` an object of term -> plain explanation."))
+    return out
+
+
+# =========================================================================== driver
+
+def lint(doc, path="<spec>"):
+    kind = guide_kind(doc)
+    if kind == "other":
+        return [finding("I000", INFO, "file", "not a build guide (no `parts`)", "Nothing to check.")]
+    g = Guide(doc, path)
+    if kind == "concept":
+        out = [finding("I001", INFO, "guide", "concept spec (no steps)", "Only part names are checked until steps exist.")]
+        for p in g.parts:
+            if not human_name(p.get("label") or ""):
+                out.append(finding("P101", WARN, f"part {p.get('id')}", str(p.get("label") or "(no label)"),
+                                   "Give each concept part a recognizable `label`."))
+        return apply_waivers(doc, out)
+    out = check_parts(g) + check_counts(g) + check_tools(g) + check_readability(g) + check_references(g)
+    return apply_waivers(doc, out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--strict", action="store_true", help="also fail on WARN")
+    ap.add_argument("--json", action="store_true", help="print findings as JSON")
+    ap.add_argument("guides", nargs="+")
+    args = ap.parse_args(argv)
+    failed = False
+    report = {}
+    for path in args.guides:
+        try:
+            doc = load_json(path)
+        except (OSError, ValueError) as exc:
+            findings = [finding("I002", "ERROR", "file", str(exc), "Fix the JSON so it parses as UTF-8.")]
+        else:
+            findings = lint(doc, path)
+        report[path] = findings
+        levels = {f["level"] for f in findings}
+        if "ERROR" in levels or (args.strict and "WARN" in levels):
+            failed = True
+    if args.json:
+        json.dump(report, sys.stdout, indent=1, ensure_ascii=False)
+        print()
+    else:
+        for path, findings in report.items():
+            print(render_text(path, findings))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.exit(main())
