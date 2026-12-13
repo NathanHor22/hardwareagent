@@ -269,6 +269,11 @@ _MAKER_FILLER = {"industries", "inc", "ltd", "electronics", "elektronik", "corpo
                  "semiconductor", "incorporated", "the", "and", "formerly", "company", "studio", "tech", "technology"}
 
 
+
+def _name_key(name):
+    """Normalised product name without its parenthesised note: 'Pico W (adds wireless)' -> 'picow'."""
+    return re.sub(r"[^a-z0-9]", "", str(name).split("(")[0].lower())
+
 def _ascii(text):
     """Lower-case ASCII folding, so 'Würth' matches 'Wurth'."""
     import unicodedata
@@ -537,6 +542,17 @@ class SheetStore:
                   for o in self.sheets[sid]["identity"].get("not_the_same_as", [])]
         if key in others:  # the sheet itself says this name is a different part
             return "partial"
+        # Whole names the sheet rules out, e.g. 'Pico W (adds wireless)' -> 'picow', matched at the end of the query.
+        ruled_out = [_name_key(o) for o in self.sheets[sid]["identity"].get("not_the_same_as", [])]
+        if any(len(o) >= 4 and key.endswith(o) for o in ruled_out):
+            return "partial"
+        # A multi-word product name followed by more text names a variant ('Raspberry Pi Pico W', 'XIAO ESP32S3
+        # Sense'), not a package suffix: the maker must confirm it. Single-token part numbers keep the prefix rule.
+        ident = self.sheets[sid]["identity"]
+        for name in [ident.get("part_number", "")] + list(ident.get("orderable", [])):
+            base = _name_key(name)
+            if len(name.split("(")[0].split()) > 1 and len(base) >= 4 and key.startswith(base) and key != base:
+                return "partial"
         if any((c.startswith(key) and len(key) >= 0.6 * len(c)) or (len(c) >= 4 and key.startswith(c)) for c in cores):
             return "prefix"
         return "partial"

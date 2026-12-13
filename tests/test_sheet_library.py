@@ -46,6 +46,15 @@ class LibraryTests(unittest.TestCase):
         for part in ('IRFZ44N', 'BMP280', 'NEMA 17 stepper', 'SG90 servo'):
             self.assertEqual('BLOCKED_NEEDS_DATASHEET', self.agent.require_part_sheet(part, 'generic')['status'], part)
 
+    def test_variant_names_ask_for_the_exact_part(self):
+        # A multi-word product name with more after it is a different board, not a package suffix.
+        for part in ('Raspberry Pi Pico W', 'Raspberry Pi Pico 2', 'XIAO ESP32S3 Sense'):
+            r = self.agent.require_part_sheet(part, 'dev_board')
+            self.assertEqual('CONFIRM_EXACT_PART', r['status'], part)
+        for part, sid in [('Raspberry Pi Pico', 'raspberrypi-pico'), ('XIAO ESP32S3', 'seeed-xiao-esp32s3')]:
+            r = self.agent.require_part_sheet(part, 'dev_board')
+            self.assertEqual(('OK', sid, 'exact'), (r['status'], r.get('sheet_id'), r.get('match')), part)
+
     def test_mechanical_units_parse(self):
         self.assertAlmostEqual(1e6, sheets.parse_unit('MPa')[0])
         self.assertAlmostEqual(3.6, sheets.parse_unit('mAh')[0])

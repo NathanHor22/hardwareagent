@@ -19,8 +19,8 @@
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "21c178a3eaefb992fb10bf9caaf8f11a36e4f19ea6a894c7e49e5756ce6e9759",
-      "bytes": 1089
+      "sha256": "bfc26a740ab173700fa1cd77b81232a180a08a224b237c5fc3473cd256c8ef90",
+      "bytes": 1078
     },
     {
       "path": ".github/workflows/ci.yml",
@@ -43,9 +43,14 @@
       "bytes": 11
     },
     {
+      "path": "LICENSE",
+      "sha256": "0e3dd7a842e2596e36fb197fbce179aeaedff153ca802d7da01e4e40f75233e5",
+      "bytes": 1091
+    },
+    {
       "path": "README.md",
-      "sha256": "3c891745d6f2a6f6cd84a473ccea6a6ecd37a18a6665331b94993357495da067",
-      "bytes": 15488
+      "sha256": "60c845e4c3c5d995ceb9478e071484971deaf70fb64e199c4d6ca0e9eea02b3d",
+      "bytes": 16044
     },
     {
       "path": "START-HERE.md",
@@ -759,8 +764,8 @@
     },
     {
       "path": "scripts/sheets.py",
-      "sha256": "862afbbc55f0c696b26ede4a6d595b427b60e04f9faaa68edf31e113e9deaa05",
-      "bytes": 49856
+      "sha256": "025833179ed9a3186e34f7b0f0b0fb78efe5deeb69899389f9be3d8a1117b326",
+      "bytes": 50906
     },
     {
       "path": "scripts/stl_check.py",
@@ -964,8 +969,8 @@
     },
     {
       "path": "tests/test_sheet_library.py",
-      "sha256": "1f5bc2f577c30e4ab4a23d19f4cf359c8ff9b96604db1ba2d668925968c185a4",
-      "bytes": 2973
+      "sha256": "7657faac803ec6cc5f715dce26e24a1beb400c6522fc52537368c03bc8f11211",
+      "bytes": 3637
     },
     {
       "path": "tests/test_sheets.py",
