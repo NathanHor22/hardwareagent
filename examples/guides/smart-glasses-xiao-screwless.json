@@ -71,6 +71,14 @@
       "label": "Wire stripper"
     },
     {
+      "id": "scissors",
+      "label": "Sharp scissors"
+    },
+    {
+      "id": "multimeter",
+      "label": "Multimeter with a beep setting"
+    },
+    {
       "id": "computer",
       "label": "Computer with Arduino IDE"
     }
@@ -378,7 +386,7 @@
         "Check both splitter limits, the bezel turn, the tenon pull-out stop and each latch return.",
         "Flex each key and the keeper to its travel mark.",
         "Check that each one springs back and holds against both end stops.",
-        "Cut removable edge shims from the shim stock.",
+        "Cut removable edge shims from the shim stock with the scissors.",
         "Dry-fit the joints (fit them without locking) at the widest gaps on the coupon.",
         "Check the keys, clips and stops at those gaps.",
         "Measure the release force and the lasting bend after many cycles and after a warm rest.",
@@ -416,6 +424,7 @@
       ],
       "action": [
         "print",
+        "cut",
         "measure",
         "test"
       ]
@@ -1123,14 +1132,13 @@
     {
       "title": "Line and seat the temple saddle",
       "do": [
-        "Fold the removable felt over the faces of the saddle that touch the glasses.",
-        "Tuck the felt ends under the gate.",
+        "Cut strips from the felt sheet with the scissors.",
+        "Make them wide enough to cover each face of the saddle that touches the glasses.",
+        "Fold the felt strips over those faces.",
+        "Leave the felt ends loose. The gate traps them in the next step.",
         "Set the saddle over the temple where you measured it, with the hinge open.",
         "Fit the felt and any backing against the roof and sides of the saddle.",
-        "Close the gate.",
-        "Check that the saddle cannot rock or slide.",
-        "To remove it, take off the gate and the rail, then lift the saddle off.",
-        "Check the frame for marks and that the hinge still moves freely."
+        "Hold the saddle in place while you fit the gate."
       ],
       "insert_dir": {
         "saddle": [
@@ -1157,16 +1165,19 @@
         "liner"
       ],
       "action": [
-        "test"
+        "cut"
       ]
     },
     {
       "title": "Close the temple gate",
       "do": [
         "Hold the temple gate's side spring out.",
-        "Slide the gate under the temple until the flange (its raised lip) seats.",
+        "Slide the gate under the temple, over the felt ends, until the flange (its raised lip) seats.",
         "Let go of the spring.",
-        "To undo, flex the spring sideways and slide the gate out."
+        "Check that the saddle cannot rock or slide.",
+        "Check the frame for marks and that the hinge still moves freely.",
+        "To undo, flex the spring sideways and slide the gate out.",
+        "To remove the saddle later, take off the gate and the rail, then lift the saddle off."
       ],
       "insert_dir": {
         "temple-gate": [
@@ -1204,6 +1215,9 @@
           ],
           "text": "The wide stop remains toward your hand."
         }
+      ],
+      "action": [
+        "test"
       ]
     },
     {
@@ -1299,18 +1313,7 @@
       ]
     },
     {
-      "title": "Wire and power the display",
-      "do": [
-        "Keep both USB ends disconnected.",
-        "Push the black wire's socket onto the screen's **GND** pin.",
-        "Push the red wire's socket onto the screen's **VIN** pin (power in).",
-        "Push the blue wire's socket onto **Data**.",
-        "Push the yellow wire's socket onto **Clk** (clock).",
-        "Route the wires with slack, away from the clips, so a tug cannot pull on the joints.",
-        "Look over every joint for shorts (solder or bare wire touching a neighbour).",
-        "Then connect USB: plug the cable into the XIAO and into your computer.",
-        "Upload the test-word sketch from Details, as described there."
-      ],
+      "title": "Wire the display",
       "connect": [
         {
           "from": "xiao:GND",
@@ -1333,6 +1336,60 @@
           "color": "#db9629"
         }
       ],
+      "do": [
+        "Keep both USB ends disconnected.",
+        "Push the black wire's socket onto the screen's **GND** pin.",
+        "Push the red wire's socket onto the screen's **VIN** pin (power in).",
+        "Push the blue wire's socket onto **Data**.",
+        "Push the yellow wire's socket onto **Clk** (clock).",
+        "Route the wires with slack, away from the clips, so a tug cannot pull on the joints.",
+        "Look over every joint for shorts (solder or bare wire touching a neighbour)."
+      ],
+      "action": [
+        "wire"
+      ]
+    },
+    {
+      "title": "Check for a short with power off",
+      "highlight": [
+        "xiao"
+      ],
+      "do": [
+        "Leave both USB ends unplugged.",
+        "Turn the multimeter (a meter for volts that also beeps) to its beep setting.",
+        "Touch the two probe tips together. The meter should beep.",
+        "Hold one probe on the red wire's joint at the XIAO's **3V3** pad.",
+        "Hold the other probe on the black wire's joint at its **GND** pad.",
+        "If the beep stays on, inspect the solder joints and wires before you connect USB."
+      ],
+      "checks": [
+        {
+          "icon": "multimeter",
+          "expect": "No steady beep between 3V3 and GND"
+        }
+      ],
+      "callouts": [
+        {
+          "at": "xiao:3V3",
+          "text": "3V3",
+          "color": "red"
+        },
+        {
+          "at": "xiao:GND",
+          "text": "GND",
+          "color": "black"
+        }
+      ],
+      "action": [
+        "test"
+      ],
+      "teach": [
+        "multimeter"
+      ],
+      "more": "How to use the multimeter: plug the black lead into the socket marked COM and the red lead into the socket for volts (usually marked V). The beep setting beeps when the two probe tips touch the same piece of metal. A beep that stops at once between power and ground is normal; a steady beep means power and ground are joined (a short), so do not plug in USB."
+    },
+    {
+      "title": "Plug in and show the test word",
       "add": [
         "usb"
       ],
@@ -1343,16 +1400,27 @@
           "to": "xiao:usb_c"
         }
       ],
-      "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for the XIAO ESP32-S3 by following Seeed's getting-started page (link below). Plug the XIAO in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is the data cable from the kit. Then in Arduino IDE: choose the board XIAO_ESP32S3 under Tools > Board, and this cable's entry under Tools > Port. Open the Library Manager and install Adafruit SSD1306, saying yes to the other libraries it needs. Open a new sketch, paste the program below over everything in it, and click Upload. The word should appear on the screen.\n\nFor the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}",
+      "do": [
+        "Plug the USB-C plug (the small oval plug) into the XIAO.",
+        "Plug the other end of the cable into your computer.",
+        "Upload the test-word sketch from Details, as described there.",
+        "The word TEST appears on the screen."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "TEST shows on the screen"
+        }
+      ],
       "action": [
-        "wire",
         "power",
         "flash",
         "test"
       ],
       "teach": [
         "firmware"
-      ]
+      ],
+      "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for the XIAO ESP32-S3 by following Seeed's getting-started page (link below). Plug the XIAO in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is the data cable from the kit. Then in Arduino IDE: choose the board XIAO_ESP32S3 under Tools > Board, and this cable's entry under Tools > Port. Open the Library Manager and install Adafruit SSD1306, saying yes to the other libraries it needs. Open a new sketch, paste the program below over everything in it, and click Upload. The word should appear on the screen.\n\nFor the STEMMA QT revision. The sketch tries the two addresses supported by this display and leaves a static word on screen. It has not been tested on this physical build. Board setup: https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/  Display: https://www.adafruit.com/product/326\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin(D4, D5);\n  const uint8_t addresses[] = {0x3C, 0x3D};\n  for (uint8_t address : addresses) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() != 0) continue;\n    if (!screen.begin(SSD1306_SWITCHCAPVCC, address, false, false)) return;\n    screen.clearDisplay();\n    screen.setTextColor(SSD1306_WHITE);\n    screen.setCursor(screen.width() / 2, screen.height() / 2);\n    screen.print(\"TEST\");\n    screen.display();\n    return;\n  }\n}\nvoid loop() {}"
     },
     {
       "title": "Focus, lock, and recheck the view",
@@ -1899,6 +1967,9 @@
       ],
       "ignore": [
         "usb"
+      ],
+      "steps": [
+        27
       ]
     },
     {

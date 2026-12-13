@@ -20,8 +20,8 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `scripts/guide_viewer.js` | WebGL viewer inlined into the assembly guide |
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
 | `scripts/review_cache.py` | Content-addressed review gate results in the private state directory |
-| `scripts/guide_lint.py`, `scripts/build_sim.py`, `scripts/guide_common.py` | Beginner guide lint and step-by-step build simulation, run in CI (`.github/workflows/ci.yml`) |
-| `scripts/mcp_server.py` | MCP adapter exposing 77 tools in 0.20.0 |
+| `scripts/guide_lint.py`, `scripts/build_sim.py`, `scripts/guide_common.py` | Beginner guide lint and step-by-step build simulation, run in CI (`.github/workflows/ci.yml`) and by `review_build` (`beginner_guide`, `build_order`), `lint_guide` and `simulate_build` |
+| `scripts/mcp_server.py` | MCP adapter exposing 79 tools in 0.21.0 |
 | `data/sheets/` | Sourced part sheets (`sunday.component-sheet/v1`) for published ratings, dimensions and tolerances |
 | `data/part-families.json` | Manufacturer-sourced dimensions for standard part families |
 | `data/*.json` | Catalogue, circuit blocks, board profiles, checklists |
@@ -41,3 +41,4 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 7. Before committing, run: `python scripts/hardware_agent.py validate` and `python -m unittest discover -s tests`.
 8. Assembly positions come from port mates. Reserve hand-entered coordinates for staging and visual annotations.
 9. **Printed fits come from tolerance chains and exact assembly checks.** Gate each fit input with published min/max or a bounded `record_measurement` observation. Use `solve_fit` for the tightest clearance and loosest permitted play. Print and measure the calibration coupon before relying on the profile. Run `review_build` against the full geometry. Only a measured print confirms the physical fit.
+10. **Every guide shown to a user meets the beginner standard** (references/build-guide-spec.md, "Beginner standard"): written for someone who has never touched a circuit board, with plain part hints, tools up front, one action per line, jargon explained, skills taught and wrong-way cues. `review_build` enforces it with its `beginner_guide` and `build_order` rows (`lint_guide`, `simulate_build` for drafts); encode new beginner checks in `scripts/guide_lint.py` or `scripts/build_sim.py`, with tests.

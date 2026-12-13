@@ -360,6 +360,22 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 [hidden]{display:none!important}
 #draft{background:#fff0c5;color:#5e4000;border-color:#e4c46b;padding:3px 7px}
 #app.kit #sidebar{width:auto;right:min(42%,230px);bottom:auto;pointer-events:none}
+.gloss{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:help;border-radius:3px}
+.gloss:focus-visible,.kit-label:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pop{position:absolute;z-index:6;width:max-content;max-width:min(300px,calc(100% - 28px));background:var(--panel);color:var(--ink);border:1.5px solid var(--accent);border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px #0006;overflow-wrap:anywhere}
+.pop b{font-weight:800}.pop p{margin:4px 0 0}.pop .k{color:var(--muted);font-weight:750}
+.teach,#toolsbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:13px}
+.teach{border-color:var(--accent)}#teachbox{display:grid;gap:6px;justify-self:stretch}#teachbox:empty{display:none}
+.teach summary,#toolsbox summary,#kitneeds summary{cursor:pointer;font-weight:750}.teach summary{color:var(--accent)}
+.teach>div{margin-top:6px;white-space:pre-wrap;max-height:190px;overflow:auto}
+.toollist{margin:5px 0 2px;padding-left:18px;max-height:200px;overflow:auto}.toollist li{margin:2px 0}
+#glossarypanel{position:absolute;right:var(--inset);bottom:var(--nav-space);width:min(340px,calc(100% - 28px));max-height:62%;overflow:auto;z-index:5;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 11px;box-shadow:0 4px 14px #0005;font-size:13px}
+#glossarypanel header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+#glossarypanel header button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:2px 8px;cursor:pointer}
+#glossarypanel dl{margin:6px 0 0}#glossarypanel dt{font-weight:800}#glossarypanel dd{margin:0 0 6px 0;color:var(--muted)}
+.kit-label.info{cursor:pointer}.kit-label.info span{text-decoration:underline dotted;text-underline-offset:3px}
+.kit-hint{font-size:12px;color:var(--muted);font-weight:650}
+#kitlist .also{margin-top:6px;font-weight:750;font-size:12px;color:var(--muted)}#kitlist .what{margin:0 0 4px 28px;font-size:12px;color:var(--muted)}
 #kittools{position:absolute;top:var(--inset);right:var(--inset);max-width:min(220px,40%);z-index:4}
 #kittools.print-only{top:var(--inset)}
 #kittools details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-bottom:4px}
@@ -380,7 +396,7 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 #porttip,#portdots{pointer-events:none;z-index:2}
 #portdots{position:absolute;inset:0;overflow:hidden}
 #portdots span{position:absolute;width:8px;height:8px;border:1px solid #fff;background:#db2777;border-radius:50%;transform:translate(-50%,-50%)}
-#auditbtn{width:auto!important;padding:0 8px;font-size:12px!important}
+#auditbtn,#glossbtn{width:auto!important;padding:0 8px;font-size:12px!important}#glossbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 #app.inspect{--sidebar-width:min(43%, 430px)}
 #app.inspect #sidebar{width:var(--sidebar-width);right:auto;bottom:var(--nav-space);pointer-events:auto}
 #app.inspect #sidebar>:not(#inspection){display:none}
@@ -433,7 +449,8 @@ __BASECSS__
 <div id="portdots" hidden></div><div class="callout" id="porttip" role="status" hidden></div>
 <canvas id="gizmo" width="174" height="120" role="img" aria-label="Up and front directions" hidden></canvas>
 <aside id="sidebar"><div id="instructions">
-<div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><div id="draft" class="badge" hidden></div><ol id="do"></ol></div>
+<div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><div id="draft" class="badge" hidden></div><div id="kithint" class="kit-hint" hidden>Tap a part's name to see what it is and how to spot it.</div><div id="teachbox"></div><ol id="do"></ol></div>
+<details id="toolsbox" hidden><summary>Tools you need</summary><ul class="toollist"></ul></details>
 <div id="partsbox"></div>
 <details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>
 <div id="inspection-links"></div>
@@ -443,9 +460,11 @@ __ALTERNATIVE__
 <header><h2 id="inspection-title">Checks</h2><button id="inspection-close" aria-label="Close checks">Close</button></header>
 <div id="inspection-tabs" role="group" aria-label="Check views"></div><div id="inspection-body"></div></section></aside>
 <nav id="kitpages" hidden aria-label="Parts pages"><button type="button">Previous parts</button><span aria-live="polite"></span><button type="button">More parts</button></nav>
-<div id="kittools" hidden><details id="kitparts"><summary>Parts list</summary><div id="kitlist"></div></details>
+<div id="kittools" hidden><details id="kitneeds" hidden><summary>Tools you need</summary><ul class="toollist"></ul></details><details id="kitparts"><summary>Parts list</summary><div id="kitlist"></div></details>
 <details id="printmenu"><summary>Print files</summary><div id="printlist"></div></details></div>
-<nav id="nav" aria-label="Guide steps"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots" hidden></div><span id="stepcounter" aria-live="polite"></span><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button><button id="portbtn" class="tool" aria-pressed="false">Ports</button><button id="auditbtn" class="tool" aria-controls="inspection" aria-expanded="false" hidden>Checks</button></nav></div>
+<nav id="nav" aria-label="Guide steps"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots" hidden></div><span id="stepcounter" aria-live="polite"></span><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button><button id="portbtn" class="tool" aria-pressed="false">Ports</button><button id="auditbtn" class="tool" aria-controls="inspection" aria-expanded="false" hidden>Checks</button><button id="glossbtn" class="tool" aria-controls="glossarypanel" aria-expanded="false" hidden>Glossary</button></nav>
+<section id="glossarypanel" aria-label="Glossary" hidden><header>Glossary<button type="button" id="glossclose">Close</button></header><dl></dl></section>
+<div id="glosstip" class="pop" role="tooltip" hidden></div><div id="kitcard" class="pop" role="dialog" aria-label="Part details" hidden></div></div>
 <script type="module">
 __VIEWER__
 </script></body></html>

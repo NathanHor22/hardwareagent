@@ -213,7 +213,8 @@ class AuditRegressionTests(unittest.TestCase):
         wiring = next(step for step in spec["steps"] if step.get("connect"))
         self.assertEqual(bom["jumpers"]["qty"], len(wiring["connect"]))
         self.assertEqual(1, bom["oled-header"]["qty"])
-        self.assertIn("Adafruit_SSD1306", wiring["more"])
+        upload = next(step for step in spec["steps"] if "flash" in step.get("action", []))   # after the short check
+        self.assertIn("Adafruit_SSD1306", upload["more"])
         tabs = next(step for step in spec["steps"] if step["title"] == "Fit the XIAO edge tabs")
         self.assertIn("other end free", " ".join(tabs["do"]))
 

@@ -19,15 +19,22 @@ Show the HTML immediately. Publish the `layout="embed"` file as an artifact on c
 
 1. Once the concept opens, dispatch **all three roles in parallel before replying, on every build prompt**. This includes drones and wiring-only requests. In Claude Code issue three Agent (Task) calls with `subagent_type` set to `sunday:parts-scout`, `sunday:physics-checker` and `sunday:model-builder`. Give each its matching `next` brief, returned spec file, current BOM and project.
 2. On hosts without subagents, run the parts-scout, physics-checker and model-builder briefs in that order from the plugin root’s `agents/` directory. Only the orchestrator talks to the user. Send `[Open guide](URI)` as the entire build reply on one line. Use the returned URI or path. After showing the guide, put all follow-up progress, questions, pin mappings and findings in the guide itself.
-3. Call `review_build(spec=..., bom=..., project=...)`. For a large spec pass `spec_file` instead of `spec`. Send each TODO or FAIL and its detail to the `send_to` owner. Handle orchestrator findings yourself. Review again after corrections.
+3. Call `review_build(spec=..., bom=..., project=...)`. For a large spec pass `spec_file` instead of `spec`. Send each TODO or FAIL and its detail to the `send_to` owner (`beginner_guide` and `build_order` name each problem and its fix). Handle orchestrator findings yourself. Review again after corrections.
 4. When `ready` is true, call `render_assembly_guide(stage="final", ...)` with the reviewed spec, BOM and project. Use the final guide on success. If blocked, keep the concept available and show open checks there.
 
-## Write steps a first-time builder can follow
+## Write for someone who has never touched a circuit board
 
-- Call `list_part_models`. Give each real part a quantity and `shape: "model"` with a `model` ID or `family` plus `params`. Call `describe_part(ref, project=...)` for port names, directions and level of detail (LOD).
-- Use `mates` for physical placement and `connect` for wires between `partId:port` endpoints. Use LOD ≥ 2 for boards, displays, optics, motors and batteries, or record the missing detail and reason.
-- Title each step with an instruction. Add 1–4 parts per assembly action. Write 2–5 short `do` lines with plain words, visible landmarks, wire colours and printed pin labels. Show `arrows`, `flip` or a `wrong` ghost wherever a part can go in backwards.
-- Put formulas, caveats and optional code in `more`. Fix plain-language warnings. Read `build-guide-spec` for all fields and call `get_assembly_guide_example` for a worked spec.
+The reader may know what an Arduino is, nothing more: never soldered, owns no meter or calipers unless the guide says to get them. Every guide you show must meet this standard (full checklist: `build-guide-spec`, "Beginner standard"; wording reference: `get_assembly_guide_example`).
+
+- **Parts.** Each part or BOM line gets a plain `label`, `qty`, the exact maker part number (`sheet`, or `maker` + `part_number`) or `supply` (`own`, `printed`, `cut` + `from`, `supplied` + `from`), a `what` line and a `recognise` line. Look-alikes also get `tell_apart`. Take every size, colour and marking from sheets, models or data; never invent one.
+- **Tools.** List every tool and consumable up front in `tools` (solder, filament, tape, scissors…).
+- **Steps.** Title each step with an instruction. One physical action per `do` line, short sentences, the same name for the same object every time. Name visible landmarks, wire colours and printed pin labels. Explain each technical word at first use, inline as `GND (ground)` or in `glossary`.
+- **Skills.** Teach every skill the reader lacks (soldering, calipers, multimeter, slicing/printing, uploading code) in the step that needs it, via `teach` with a "How to…" in `more`, or a linked lesson.
+- **Cues and results.** Put a wrong-way cue (`wrong`, `flip`, `arrows` or `callouts`) on anything that can go in backwards. Every step says what "done right" looks or feels like (`checks` or a closing `do` line). Check for a short with a meter, power off, before first power after soldering.
+- **Machine-readable order.** Set each step's `action` (`print`, `measure`, `cut`, `solder`, `wire`, `test`, `power`, `flash`, `unpower`), plus `prints`, `measures` and `uses`, so the simulation can follow.
+- **Models.** Use `list_part_models` and `describe_part(ref, project=...)`; place with `mates`, wire with `connect`. Formulas, caveats and code go in `more`.
+
+Run `lint_guide` and `simulate_build` on the draft (or `review_build`, whose `beginner_guide` and `build_order` rows run both) and fix every finding before showing the final guide.
 
 ## Gates for a checked build
 

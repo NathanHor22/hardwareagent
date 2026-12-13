@@ -14,7 +14,9 @@ from tests.test_optics import bench_fixture, glasses_fixture
 
 
 PLATE = {"sheet": "knight-optical-bae2507", "path": "mechanical.thickness"}
-BOM = [{"id": "plate-stock", "sheet": PLATE["sheet"], "category": "plate_beamsplitter"}]
+BOM = [{"id": "plate-stock", "part": "Knight Optical BAE2507 glass", "sheet": PLATE["sheet"], "category": "plate_beamsplitter", "qty": 1,
+        "what": "The glass the slot holds.", "recognise": "A thin clear glass rectangle.",
+        "picture": "https://example.com/plate.jpg"}]
 
 
 def record(key, value=3):
@@ -24,8 +26,12 @@ def record(key, value=3):
 
 def spec():
     return {"title": "Test block", "floor": 0, "kit": False,
-            "parts": [{"id": "base", "shape": "box", "size": [4, 2, 4], "position": [0, 1, 0]}],
-            "steps": [{"title": "Set the block down", "add": ["base"], "do": ["Set it flat."]}]}
+            "parts": [{"id": "base", "label": "Test block", "shape": "box", "size": [4, 2, 4], "position": [0, 1, 0],
+                       "supply": "own", "what": "The block under test.", "recognise": "A small grey block."}],
+            "steps": [{"title": "Set the block down", "add": ["base"], "do": ["Set it flat."], "uses": ["plate-stock"],
+                       "measures": ["plate:*"]}],
+            "tools": [{"id": "micrometer", "label": "Micrometer"}, {"id": "calipers", "label": "Calipers"}],
+            "lint_waivers": [{"rule": "P108", "target": "part base", "reason": "The test block is the fixture, not a bought part."}]}
 
 
 def checks(review):

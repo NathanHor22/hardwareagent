@@ -858,7 +858,9 @@ function buildKit() {
     const approximate = items.some(({spec}) =>
       (modelFor(spec)?.lod ?? (!["box", "model"].includes(spec.shape) && spec.size ? 1 : 0)) === 0);
     const fits = [...new Set(items.map(({spec}) => modelFor(spec)))].filter(recipe => recipe?.printable && recipe.fits?.length);
-    entries.push({label, qty, poses, box, approximate, fits});
+    const hint = key => items.map(({spec}) => spec[key]).find(v => typeof v === "string" && v.trim()) || "";
+    const info = {what:hint("what"), recognise:hint("recognise"), tell_apart:hint("tell_apart")};
+    entries.push({label, qty, poses, box, approximate, fits, info:info.what || info.recognise || info.tell_apart ? info : null});
   }
   return entries;
 }
@@ -878,8 +880,10 @@ function layoutKit(w, h) {
   // for the tallest caption before scaling the meshes, even on later pages.
   const columns = Math.max(1, Math.min(kit.length, Math.floor(width / (quiet ? 85 : 136))));
   const cw = width / columns;
-  labels.innerHTML = kit.map(({label, qty}) =>
-    `<div class="kit-label" title="${escape(label)}" style="width:${cw-8}px"><b>${qty}×</b>${quiet ? "" : " " + escape(label)}</div>`).join("");
+  hidePop(kitCard);
+  labels.innerHTML = kit.map(({label, qty, info}, index) => info
+    ? `<div class="kit-label info" data-kit="${index}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${escape(label)}: what it is" style="width:${cw-8}px"><b>${qty}×</b>${quiet ? "" : " <span>" + escape(label) + "</span>"}</div>`
+    : `<div class="kit-label" title="${escape(label)}" style="width:${cw-8}px"><b>${qty}×</b>${quiet ? "" : " " + escape(label)}</div>`).join("");
   const captions = [...labels.children];
   const caption = Math.max(0, ...captions.map(el => el.offsetHeight));
   const rows = Math.ceil(kit.length / columns), rowMin = caption + 70;
@@ -940,6 +944,7 @@ function go(i) {
   if (step !== next) raysVisible = accessVisible = false;
   step = next;
   const st = SPEC.steps[step];
+  hidePop(glossTip); hidePop(kitCard);
   pinnedFit = hoveredFit = null;
   bendVisible = false;
   app.classList.toggle("kit", !!st.kit);
@@ -1035,14 +1040,22 @@ function go(i) {
   document.getElementById("stepname").textContent = st.title || "";
   // "do": the numbered how-to for this step. **bold** marks pad/part names; {#color} puts a wire-colour dot.
   const dol = document.getElementById("do"); dol.innerHTML = "";
+  const glossed = new Set();      // each glossary term is marked at its first use in the step
   for (const item of st.do || []) {
     const li = document.createElement("li"), text = typeof item === "string" ? item : item.text;
     if (item.color) { const w = document.createElement("span"); w.className = "wire"; w.style.background = item.color; li.appendChild(w); }
     text.split(/(\*\*[^*]+\*\*)/).forEach(part => { if (!part) return;
-      const n = part.startsWith("**") ? document.createElement("b") : document.createTextNode(part.replace(/\*\*/g, ""));
-      if (part.startsWith("**")) n.textContent = part.slice(2, -2); li.appendChild(n); });
+      if (part.startsWith("**")) { const b = document.createElement("b"); appendGlossed(b, part.slice(2, -2), glossed); li.appendChild(b); }
+      else appendGlossed(li, part.replace(/\*\*/g, ""), glossed); });
     dol.appendChild(li);
   }
+  const teaching = teachBlocks(st);
+  document.getElementById("teachbox").innerHTML = teaching.blocks.map(({name, text}) =>
+    `<details class="teach"><summary>How to do this: ${escape(name)}</summary><div>${escape(text)}</div></details>`).join("");
+  st._more = teaching.rest;
+  const toolsBox = document.getElementById("toolsbox");
+  if (!kitOffset && step === 0) fillTools(toolsBox); else toolsBox.hidden = true;   // no parts page: tools before step 1
+  document.getElementById("kithint").hidden = true;
   const box = document.getElementById("partsbox"), counts = new Map();
   for (const id of fresh) { const p = parts[id].spec, key = p.label || p.id; const c = counts.get(key) || {n:0, p}; c.n += p.qty ?? 1; counts.set(key, c); }
   for (const b of st.bring||[]) counts.set(b.label, {n:b.qty||1, p:{color:b.color||"#8c959f", badges:b.badges}});
@@ -1072,11 +1085,14 @@ function goKit(st) {
       escape(g.fits.length > 1 ? recipe.label + " print clearances" : "Print clearances") +
       '</summary><ul>' + recipe.fits.map(f =>
         `<li>${escape(f.feature)} for ${escape(f.mates_with)} · ${f.nominal_mm} → ${f.drawn_mm} mm (${escape(f.fit)})</li>`
-      ).join("") + "</ul></details>").join("")).join("");
+      ).join("") + "</ul></details>").join("")).join("") + alsoNeeded();
+  fillTools(document.getElementById("kitneeds"));
+  document.getElementById("kithint").hidden = !kit.some(g => g.info) || document.body.classList.contains("quiet");
   st.say ||= "Here is everything you need. " + kit.map(g => `${g.qty} ${g.label}`).join(", ") + ".";
   document.getElementById("stepno").textContent = "";
   document.getElementById("stepname").textContent = st.title || "What you need";
   document.getElementById("do").innerHTML = ""; document.getElementById("partsbox").hidden = true;
+  document.getElementById("teachbox").innerHTML = ""; document.getElementById("toolsbox").hidden = true;
   document.getElementById("checks").innerHTML = ""; showMore(st);
   updateNavigation();
   refreshInspection(st, false);
@@ -1084,6 +1100,127 @@ function goKit(st) {
   go.started = true;
   if (!EMBED) location.hash = "step-" + (step + 1);
   speak();
+}
+// ---- beginner material: glossary terms, how-to blocks, tools, part cards. Missing fields show nothing.
+const GLOSSARY = SPEC.glossary && typeof SPEC.glossary === "object" && !Array.isArray(SPEC.glossary) ? SPEC.glossary : {};
+const glossKeys = new Map(Object.entries(GLOSSARY).filter(([k, v]) => k && typeof v === "string").map(([k, v]) => [k.toLowerCase(), [k, v]]));
+const glossPattern = glossKeys.size ? new RegExp(`(?<![A-Za-z0-9])(${[...glossKeys.keys()].sort((a, b) => b.length - a.length)
+  .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?:s|es)?(?![A-Za-z0-9])`, "gi") : null;   // plurals: "pin strips", "bridges"
+// Everyday senses that are not the glossary term ("short ends" is not a short circuit).
+const GLOSS_SKIP = {short:/^\s+(?:ends?|side|screws?|wires?|bar|length|piece|pins?|strip)\b/i};
+function appendGlossed(parent, text, seen) {
+  if (!glossPattern) { parent.append(text); return; }
+  let last = 0;
+  for (const m of text.matchAll(glossPattern)) {
+    const key = m[1].toLowerCase();
+    if (seen.has(key) || GLOSS_SKIP[key]?.test(text.slice(m.index + m[0].length))) continue;
+    seen.add(key);
+    parent.append(text.slice(last, m.index));
+    const term = document.createElement("span");
+    term.className = "gloss"; term.tabIndex = 0; term.dataset.term = key; term.textContent = m[0];
+    term.setAttribute("aria-describedby", "glosstip");
+    parent.append(term);
+    last = m.index + m[0].length;
+  }
+  parent.append(text.slice(last));
+}
+const SKILL_NAMES = {soldering:"Soldering", printing:"Printing a part", firmware:"Uploading code", calipers:"Using calipers",
+  multimeter:"Using a multimeter"};
+const SKILL_WORDS = {soldering:/solder/i, printing:/print|slicer/i, firmware:/upload|arduino|firmware|code/i, calipers:/caliper/i,
+  multimeter:/multimeter|\bmeter\b/i};
+// A `teach` skill shows its "How to…" paragraph from `more` (or its lesson link) as an expandable block.
+function teachBlocks(st) {
+  const skills = [...new Set([...(Array.isArray(st.teach) ? st.teach : st.teach ? [st.teach] : []),
+    ...(Array.isArray(st.lessons) ? st.lessons.map(l => l?.skill) : [])].filter(x => typeof x === "string"))];
+  const paragraphs = typeof st.more === "string" ? st.more.split(/\n\s*\n/) : [];
+  const howTo = paragraphs.filter(p => /^\s*(?:how to\b|uploading\b)|\(first time\)|for the first time/i.test(p));
+  const used = new Set(), blocks = [];
+  for (const skill of skills) {
+    const text = howTo.find(p => !used.has(p) && (SKILL_WORDS[skill]?.test(p.slice(0, 60)))) ||
+      howTo.find(p => !used.has(p) && SKILL_WORDS[skill]?.test(p)) || (skills.length === 1 ? howTo.find(p => !used.has(p)) : null);
+    const lesson = (Array.isArray(st.lessons) ? st.lessons : []).find(l => l?.skill === skill && l.ref);
+    if (!text && !lesson) continue;
+    if (text) used.add(text);
+    blocks.push({name:SKILL_NAMES[skill] || words(skill), text:(text || "") + (lesson ? `${text ? "\n\n" : ""}Lesson ${lesson.ref}` : "")});
+  }
+  const rest = paragraphs.filter(p => !used.has(p)).join("\n\n");
+  return {blocks, rest:used.size ? rest : st.more};
+}
+const toolLabel = t => typeof t === "string" ? t : t && typeof t === "object" ? (t.label || t.id || "") : "";
+function fillTools(box) {
+  const tools = (Array.isArray(SPEC.tools) ? SPEC.tools : []).map(toolLabel).filter(Boolean);
+  box.hidden = !tools.length;
+  if (!tools.length) return;
+  box.querySelector("summary").textContent = `Tools you need (${tools.length})`;
+  box.querySelector("ul").innerHTML = tools.map(t => `<li>${escape(t)}</li>`).join("");
+}
+// BOM lines with no part on the parts page (cord, pads, jumpers): listed under the parts with their hints.
+function alsoNeeded() {
+  const ids = new Set(Object.keys(parts));
+  const rows = (Array.isArray(SPEC.bom) ? SPEC.bom : []).filter(b => b && typeof b === "object" && !ids.has(b.id) && (b.qty ?? 1) > 0 && b.part);
+  if (!rows.length) return "";
+  return '<div class="also">Also in the box</div>' + rows.map(b => `<div class="prow"><span class="qty">${escape(b.qty ?? 1)}×</span><span>${escape(b.part)}</span></div>` +
+    (b.what || b.recognise ? `<div class="what">${escape([b.what, b.recognise].filter(Boolean).join(" "))}</div>` : "")).join("");
+}
+const glossTip = document.getElementById("glosstip"), kitCard = document.getElementById("kitcard");
+let pinnedPop = null;
+function hidePop(pop) { pop.hidden = true; if (pinnedPop?.pop === pop) pinnedPop = null; }
+function placePop(pop, anchor, prefer = "below") {
+  pop.hidden = false;
+  const a = anchor.getBoundingClientRect(), box = app.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const left = clamp(a.left - box.left + a.width / 2 - w / 2, 8, Math.max(8, box.width - w - 8));
+  const below = a.bottom - box.top + 6, above = a.top - box.top - h - 6;
+  const top = prefer === "above" ? (above >= 8 ? above : below) : (below + h <= box.height - 8 ? below : Math.max(8, above));
+  pop.style.left = `${left}px`; pop.style.top = `${top}px`;
+}
+function showGloss(term) {
+  const entry = glossKeys.get(term.dataset.term);
+  if (!entry) return;
+  glossTip.innerHTML = `<b>${escape(entry[0])}</b>: ${escape(entry[1])}`;
+  placePop(glossTip, term);
+}
+function showKitCard(caption) {
+  const g = kit?.[Number(caption.dataset.kit)];
+  if (!g?.info) return;
+  const {what, recognise, tell_apart} = g.info;
+  kitCard.innerHTML = `<b>${escape(g.qty)}× ${escape(g.label)}</b>` + (what ? `<p>${escape(what)}</p>` : "") +
+    (recognise ? `<p><span class="k">How to spot it:</span> ${escape(recognise)}</p>` : "") +
+    (tell_apart ? `<p><span class="k">Don't mix it up:</span> ${escape(tell_apart)}</p>` : "");
+  placePop(kitCard, caption, "above");
+}
+function popFor(el) { return el.classList.contains("gloss") ? [glossTip, showGloss] : [kitCard, showKitCard]; }
+const popTarget = e => e.target.closest?.(".gloss, .kit-label.info");
+app.addEventListener("pointerover", e => {
+  const el = popTarget(e); if (!el || e.pointerType === "touch" || pinnedPop) return;
+  const [, show] = popFor(el); show(el);
+});
+app.addEventListener("pointerout", e => {
+  const el = popTarget(e); if (!el || pinnedPop?.el === el) return;
+  const [pop] = popFor(el); if (!pinnedPop || pinnedPop.pop !== pop) pop.hidden = true;
+});
+app.addEventListener("click", e => {
+  const el = popTarget(e);
+  if (!el) { if (pinnedPop && !pinnedPop.pop.contains(e.target)) hidePop(pinnedPop.pop); return; }
+  const [pop, show] = popFor(el);
+  if (pinnedPop?.el === el) { hidePop(pop); return; }
+  for (const other of [glossTip, kitCard]) other.hidden = true;
+  show(el); pinnedPop = {el, pop};
+});
+app.addEventListener("focusin", e => { const el = popTarget(e); if (el) popFor(el)[1](el); });
+app.addEventListener("focusout", e => { const el = popTarget(e); if (el && pinnedPop?.el !== el) popFor(el)[0].hidden = true; });
+app.addEventListener("keydown", e => {
+  const el = popTarget(e);
+  if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); el.click(); }
+  if (e.key === "Escape") { hidePop(glossTip); hidePop(kitCard); closeGlossary(); }
+});
+const glossBtn = document.getElementById("glossbtn"), glossPanel = document.getElementById("glossarypanel");
+function closeGlossary() { glossPanel.hidden = true; glossBtn.setAttribute("aria-expanded", "false"); }
+if (glossKeys.size) {
+  glossBtn.hidden = false;
+  glossPanel.querySelector("dl").innerHTML = [...glossKeys.values()].sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([k, v]) => `<dt>${escape(k)}</dt><dd>${escape(v)}</dd>`).join("");
+  glossBtn.onclick = () => { const open = glossPanel.hidden; glossPanel.hidden = !open; glossBtn.setAttribute("aria-expanded", String(open)); };
+  document.getElementById("glossclose").onclick = closeGlossary;
 }
 // "Why?" panel: plain reason, a metaphor with its mapping, and the detailed read-more text.
 function showMore(st) {
@@ -1102,11 +1239,12 @@ function showMore(st) {
       body.appendChild(g); }
   }]);
   const structural = structuralChecks(st), calculations = structuralRecords(st);
-  if (st.more && !structural.length && !calculations.length) views.push(["Details", () => { body.textContent = st.more; }]);
+  const moreText = st._more ?? st.more;
+  if (moreText && !structural.length && !calculations.length) views.push(["Details", () => { body.textContent = moreText; }]);
   if (structural.length || calculations.length) views.push(["Maths", () => {
     body.innerHTML = `<div class="math">${calculations.length ? calculations.map(structuralCard).join("") :
       structural.map(c => `<p>${escape(c)}</p>`).join("")}</div>`;
-    if (st.more) body.append(document.createTextNode(st.more));
+    if (moreText) body.append(document.createTextNode(moreText));
     if (beamCases(st).length) {
       const button = document.createElement("button");
       button.className = "inspection-launch";
