@@ -5,7 +5,6 @@ import json
 import math
 import os
 from pathlib import Path
-import shutil
 import sys
 import tempfile
 import unittest
@@ -66,7 +65,7 @@ class PartRecipeTests(unittest.TestCase):
                 if family == "dev_board":
                     self.assertEqual(3, description["lod"])
                     continue
-                with patch.object(parts3d, "_source", side_effect=AssertionError("family attempted network")):
+                with patch("urllib.request.urlopen", side_effect=AssertionError("family attempted network")):
                     recipe = parts3d.build({"family": family})
                 self.assertEqual(description["lod"], recipe["lod"])
                 self.assertLessEqual(triangle_budget_used(recipe), 2000 if recipe["printable"] else 16000)
@@ -77,7 +76,7 @@ class PartRecipeTests(unittest.TestCase):
                     self.assertAlmostEqual(1, math.hypot(*port["dir"]))
                 for face, (axis, sign) in parts3d.FACES.items():
                     self.assertEqual(recipe["bbox"]["max" if sign > 0 else "min"][axis], recipe["ports"][face]["at"][axis])
-        with tempfile.TemporaryDirectory() as cache, patch.object(parts3d, "_source", side_effect=AssertionError("generated model attempted network")):
+        with tempfile.TemporaryDirectory() as cache, patch("urllib.request.urlopen", side_effect=AssertionError("generated model attempted network")):
             for key, entry in parts3d.registry().items():
                 if entry["family"] == "dev_board":
                     continue
@@ -292,55 +291,47 @@ class PartRecipeTests(unittest.TestCase):
             self.assertTrue(any("M3 medium-series hole basis" in note for note in recipe["provenance"]["approximate"]))
 
     def test_load_inline_and_offline_placeholder(self):
-        spec = {"parts": [{"id": "main", "shape": "model", "model": "xiao-esp32s3", "size": [21, 2, 18]},
+        spec = {"parts": [{"id": "main", "shape": "model", "model": "maker-unknown-board", "size": [21, 2, 18]},
                           {"id": "fastener", "shape": "model", "family": "screw", "params": {"thread": 3, "length": 10}}]}
-        with tempfile.TemporaryDirectory() as cache, patch.object(parts3d, "_source", side_effect=OSError("offline")):
+        with tempfile.TemporaryDirectory() as cache:
             models, missing = parts3d.load_for_spec(spec, cache)
-            self.assertEqual(["xiao-esp32s3"], missing)
-            self.assertNotIn("xiao-esp32s3", models)
+            self.assertEqual(["maker-unknown-board"], missing)
+            self.assertNotIn("maker-unknown-board", models)
             key = mates.model_key(spec["parts"][1])
             self.assertIn("thread", {p["t"] for p in models[key]["pieces"]})
             models, missing = parts3d.load_for_spec(spec, cache, offline_ok=True)
-            placeholder = models["xiao-esp32s3"]
+            placeholder = models["maker-unknown-board"]
             self.assertEqual(0, placeholder["lod"])
-            self.assertEqual(missing, ["xiao-esp32s3"])
-            self.assertIn("offline", placeholder["provenance"]["approximate"][0])
+            self.assertEqual(missing, ["maker-unknown-board"])
+            self.assertTrue(placeholder["pending_part_model"])
+            self.assertIn("Pending its part model", placeholder["provenance"]["approximate"][0])
+            self.assertIn("submit_part_model", placeholder["provenance"]["approximate"][0])
             self.assertEqual([-10.5, -1, -9], placeholder["bbox"]["min"])
             self.assertFalse(placeholder["printable"])
-            self.assertFalse((Path(cache) / "xiao-esp32s3.json").exists())
+            self.assertFalse((Path(cache) / "maker-unknown-board.json").exists())
 
 
 class ManufacturerBoardTests(unittest.TestCase):
+    """The bought boards are part models (data/part-models); they build offline from the documents alone."""
+
     def setUp(self):
-        fixture_env = os.environ.get("SUNDAY_BOARD_FIXTURES")
-        self.fixture = Path(fixture_env) if fixture_env else None
         self.cache = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.private = Path(os.environ.get("SUNDAY_MODEL_CACHE", Path.home() / ".sunday" / "state" / "models"))
+        self.enterContext(patch("urllib.request.urlopen", side_effect=AssertionError("used network")))
 
-    def cached_source(self, url, name):
-        raw = self.fixture / name if self.fixture else parts3d._source_path(url, self.private)
-        if not raw.is_file():
-            self.skipTest(f"{name} is absent from the private download cache")
-        shutil.copyfile(raw, parts3d._source_path(url, self.cache))
-
-    def test_xiao_uses_official_footprint_and_pin_names(self):
-        model = parts3d.registry()["xiao-esp32s3"]
-        self.cached_source(model["pins"]["footprint_zip"], "fp.zip")
-        self.cached_source(model["pins"]["symbol_zip"], "sym.zip")
-        self.cached_source(model["project"], "xiao-opl.kicad_pcb")
-        with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            recipe = parts3d.build("xiao-esp32s3", self.cache)
+    def test_xiao_part_model_keeps_the_official_footprint_and_pin_names(self):
+        recipe = parts3d.build("xiao-esp32s3", self.cache)
         self.assertEqual(3, recipe["lod"])
         self.assertEqual([20.975, 17.8], recipe["outline_mm"])
         self.assertAlmostEqual(17.8, recipe["bbox"]["max"][2] - recipe["bbox"]["min"][2])
-        self.assertEqual(14, len(recipe["pieces"][0]["circles"]))
+        # 14 header bores, plus the USB-C shell's 2 locator and 4 anchor holes from the OPL board file.
+        self.assertEqual(20, len(recipe["pieces"][0]["circles"]))
         edge = max(x for x, _ in recipe["pieces"][0]["outline"])
         mouth = recipe["ports"]["usb_c"]["at"]
         shell = next(p for p in recipe["pieces"] if p.get("name") == "USB-C shell")
         self.assertAlmostEqual(1.8, mouth[0] - edge)
         self.assertAlmostEqual(3.21 / 2, mouth[1])
         self.assertAlmostEqual(0, math.dist(shell["at"], mouth))
-        self.assertEqual({.475}, {r for _, _, r in recipe["pieces"][0]["circles"]})
+        self.assertEqual({.475, .29, .254}, {r for _, _, r in recipe["pieces"][0]["circles"]})
         self.assertLessEqual(triangle_budget_used(recipe), 80000)
         self.assertLessEqual({"D0", "D4", "D5", "VUSB", "GND", "3V3"},
                              {op.get("text") for op in recipe["textures"]["pcb_bottom"]["ops"]})
@@ -348,23 +339,32 @@ class ManufacturerBoardTests(unittest.TestCase):
         self.assertLessEqual({*(f"D{i}" for i in range(11)), "3V3_OUT", "GND", "VBUS", "BOOT", "RESET", "antenna"},
                              set(recipe["ports"]))
         self.assertEqual({"3V3": "3V3_OUT", "5V": "VBUS"}, recipe["aliases"])
-        self.assertEqual([7.62, 0, -7.62], recipe["ports"]["D0"]["at"])
-        self.assertEqual(model["params"]["pcb_thickness"], recipe["pieces"][0]["depth"])
+        # Seeed 26.11.3 Table 7-3 footnote 14 (p. 76): the end pairs are 15.44 mm apart, the inner pairs 15.24.
+        self.assertEqual([7.62, 0, -7.72], recipe["ports"]["D0"]["at"])
+        self.assertEqual([5.08, 0, -7.62], recipe["ports"]["D1"]["at"])
+        self.assertEqual({(7.62, -7.72), (-7.62, -7.72), (-7.62, 7.72), (7.62, 7.72)},
+                         {(x, z) for x, z, r, o in recipe["header_press_bores"]})
+        self.assertEqual({.1}, {o for *_, o in recipe["header_press_bores"]})
+        self.assertEqual(1.6, recipe["pieces"][0]["depth"])
         self.assertEqual(1.6, recipe["provenance"]["pcb_thickness"]["value"])
+        self.assertEqual("seeed-xiao-esp32s3", recipe["provenance"]["pcb_thickness"]["source"]["sheet"])
+        self.assertEqual("part_model", recipe["provenance"]["type"])
+        self.assertEqual("reviewed", recipe["provenance"]["part_model"]["review"])
         self.assertTrue(any("1.60 mm" in note and "1.25 mm" in note for note in recipe["provenance"]["approximate"]))
 
-    def test_oled_uses_eagle_outline_layers_packages_and_ports(self):
-        model = parts3d.registry()["adafruit-326"]
-        self.cached_source(model["source"]["url"], "oled.brd")
-        with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            recipe = parts3d.build("adafruit-326", self.cache)
+    def test_oled_part_model_keeps_outline_packages_and_ports(self):
+        bare = parts3d.build("adafruit-326", self.cache)        # the header ships loose: the base model is bare
+        self.assertAlmostEqual(-1.6 - 2.9, bare["bbox"]["min"][1])    # nothing below the STEMMA QT sockets
+        self.assertEqual([0, 1, 0], bare["ports"]["VIN"]["dir"])
+        self.assertIn("VIN@back", bare["ports"])
+        recipe = parts3d.build("adafruit-326-header", self.cache)
         self.assertEqual([29.21, 31.75], recipe["outline_mm"])
         self.assertEqual(3, recipe["lod"])
-        self.assertEqual(model["params"]["pcb_thickness"], recipe["pieces"][0]["depth"])
-        self.assertIn("layer 51", recipe["provenance"]["pcb_thickness"]["source"])
+        self.assertEqual(1.6, recipe["pieces"][0]["depth"])
+        self.assertIn("layer 51", recipe["provenance"]["pcb_thickness"]["source"]["locator"])
         self.assertGreater(len(recipe["pieces"][0]["outline"]), 25)
-        self.assertGreaterEqual(len(recipe["pieces"][0]["circles"]), 14)
-        self.assertEqual(2, sum(p.get("name") == "JST SH housing" for p in recipe["pieces"]))
+        self.assertGreaterEqual(len(recipe["pieces"][0]["circles"]), 12)
+        self.assertEqual(2, sum(p.get("name") == "STEMMA QT (JST SH) housing" for p in recipe["pieces"]))
         self.assertLessEqual(triangle_budget_used(recipe), 52000)
         for name, sign in (("CONN1", -1), ("CONN4", 1)):
             pins = [recipe["ports"][name + "_" + net] for net in ("GND", "VCC", "SDA", "SCL")]
@@ -379,77 +379,63 @@ class ManufacturerBoardTests(unittest.TestCase):
             self.assertEqual([0, -1, 0], recipe["ports"][name]["dir"])
             self.assertEqual([0, 1, 0], recipe["ports"][name + "@front"]["dir"])
         for name in ("pcb_top", "pcb_bottom"):
-            self.assertLessEqual({"silk", "copper", "pad"}, {op["layer"] for op in recipe["textures"][name]["ops"]})
-        self.assertTrue(any(op.get("text") == "VIN" for op in recipe["textures"]["pcb_top"]["ops"]))
+            self.assertLessEqual({"silk", "pad"}, {op["layer"] for op in recipe["textures"][name]["ops"]})
         self.assertTrue(any(op.get("text") == "Bus default is I2C\nFor SPI open J1/J2"
                             for op in recipe["textures"]["pcb_bottom"]["ops"]))
 
     def test_glasses_load_and_mate_directly_offline(self):
-        self.cache_glasses_sources()
         spec = json.loads((parts3d.ROOT / "examples/guides/smart-glasses-xiao.json").read_text(encoding="utf-8"))
-        with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            models, missing = parts3d.load_for_spec(spec, self.cache)
+        models, missing = parts3d.load_for_spec(spec, self.cache)
         self.assertEqual([], missing)
         self.assertEqual({mates.model_key(part) for part in spec["parts"]}, models.keys())
         report = mates.check(spec, models)
         self.assertEqual({"ok": True, "problems": []}, report)
 
-    def cache_glasses_sources(self):
-        entries = parts3d.registry()
-        xiao = entries["xiao-esp32s3"]
-        self.cached_source(xiao["pins"]["footprint_zip"], "fp.zip")
-        self.cached_source(xiao["pins"]["symbol_zip"], "sym.zip")
-        self.cached_source(xiao["project"], "xiao-opl.kicad_pcb")
-        self.cached_source(entries["adafruit-326"]["source"]["url"], "oled.brd")
-
     def test_both_glasses_guides_gate_observations_and_render_offline(self):
-        self.cache_glasses_sources()
         # The agent CLI and MCP server load sibling modules from scripts.
         self.enterContext(patch.object(sys, "path", [str(parts3d.ROOT / "scripts"), *sys.path]))
         from hardware_agent import HardwareAgent
 
         guides = parts3d.ROOT / "examples/guides"
-        with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
-            for name, screw_count in (("smart-glasses-xiao", 12), ("smart-glasses-xiao-screwless", 0)):
-                with self.subTest(guide=name), tempfile.TemporaryDirectory() as state:
-                    shutil.copytree(self.cache, Path(state) / "models")
-                    with patch.dict(os.environ, {"HARDWARE_AGENT_STATE": state}):
-                        agent = HardwareAgent(parts3d.ROOT)
-                    spec = agent.get_assembly_guide_example(name)["spec"]
-                    self.assertEqual(name, spec["project"])
-                    concept = agent.render_assembly_guide(spec=spec, stage="concept", layout="embed")
-                    self.assertEqual("CONCEPT_RENDERED", concept["status"], concept)
-                    review = agent.review_build(spec=spec)
-                    self.assertFalse(review["ready"])
-                    self.assertEqual("TODO", next(row["status"] for row in review["checks"] if row["id"] == "parts_gated"))
-                    self.assertFalse([row for row in review["checks"] if row["status"] == "FAIL"], review["checks"])
-                    checks = review["guide_checks"]
-                    self.assertTrue(any("calibration coupon" in warning for warning in checks["warnings"]))
-                    self.assertEqual(screw_count, len(checks["screw_engagement"]))
-                    self.assertTrue(checks["fits"])
-                    for row in checks["fits"]:
-                        self.assertEqual("ESTIMATED", row["label"], row)
-                        self.assertTrue(row["play_limit_basis"], row)
+        for name, screw_count in (("smart-glasses-xiao", 12), ("smart-glasses-xiao-screwless", 0)):
+            with self.subTest(guide=name), tempfile.TemporaryDirectory() as state:
+                with patch.dict(os.environ, {"HARDWARE_AGENT_STATE": state}):
+                    agent = HardwareAgent(parts3d.ROOT)
+                spec = agent.get_assembly_guide_example(name)["spec"]
+                self.assertEqual(name, spec["project"])
+                concept = agent.render_assembly_guide(spec=spec, stage="concept", layout="embed")
+                self.assertEqual("CONCEPT_RENDERED", concept["status"], concept)
+                review = agent.review_build(spec=spec)
+                self.assertFalse(review["ready"])
+                self.assertEqual("TODO", next(row["status"] for row in review["checks"] if row["id"] == "parts_gated"))
+                self.assertFalse([row for row in review["checks"] if row["status"] == "FAIL"], review["checks"])
+                checks = review["guide_checks"]
+                self.assertTrue(any("calibration coupon" in warning for warning in checks["warnings"]))
+                self.assertEqual(screw_count, len(checks["screw_engagement"]))
+                self.assertTrue(checks["fits"])
+                for row in checks["fits"]:
+                    self.assertEqual("ESTIMATED", row["label"], row)
+                    self.assertTrue(row["play_limit_basis"], row)
 
-                    fixture = json.loads((guides / "fixtures" / f"{name}.measurements.json").read_text(encoding="utf-8"))
-                    self.assertIn("example measurements — replace with your own", fixture["note"])
-                    needed = {row["key"] for row in checks["measurements_needed"]
-                              if row["status"] == "TODO" and row["what"] and row["tool"]}
-                    self.assertTrue(needed)
-                    self.assertEqual(needed, {row["key"] for row in fixture["measurements"]})
-                    for measurement in fixture["measurements"]:
-                        agent.record_measurement(measurement, project=name)
-                    coupon = json.loads((guides / "fixtures/glasses-printer.json").read_text(encoding="utf-8"))
-                    agent.save_printer_profile(coupon, project=name)
-                    replay = agent.replay_physics(str(guides / f"{name}.checks.json"))
-                    self.assertTrue(replay["rows"], replay)
-                    self.assertFalse([row for row in replay["rows"] if row["error"]], replay)
+                fixture = json.loads((guides / "fixtures" / f"{name}.measurements.json").read_text(encoding="utf-8"))
+                self.assertIn("example measurements — replace with your own", fixture["note"])
+                needed = {row["key"] for row in checks["measurements_needed"]
+                          if row["status"] == "TODO" and row["what"] and row["tool"]}
+                self.assertTrue(needed)
+                self.assertEqual(needed, {row["key"] for row in fixture["measurements"]})
+                for measurement in fixture["measurements"]:
+                    agent.record_measurement(measurement, project=name)
+                coupon = json.loads((guides / "fixtures/glasses-printer.json").read_text(encoding="utf-8"))
+                agent.save_printer_profile(coupon, project=name)
+                replay = agent.replay_physics(str(guides / f"{name}.checks.json"))
+                self.assertTrue(replay["rows"], replay)
+                self.assertFalse([row for row in replay["rows"] if row["error"]], replay)
 
-                    ready = agent.review_build(spec=spec)
-                    self.assertTrue(ready["ready"], ready["checks"])
-                    self.assertFalse(ready["guide_checks"]["measurements_needed"])
-                    self.assertTrue(any("calibration coupon" in warning for warning in ready["guide_checks"]["warnings"]))
-                    final = agent.render_assembly_guide(spec=spec, layout="embed")
-                    self.assertEqual("RENDERED", final["status"], final)
-                    link = spec["alternative_guide"]["slug"] + "-embed.html"
-                    self.assertIn(f'href="{link}"', Path(final["path"]).read_text(encoding="utf-8"))
+                ready = agent.review_build(spec=spec)
+                self.assertTrue(ready["ready"], ready["checks"])
+                self.assertFalse(ready["guide_checks"]["measurements_needed"])
+                self.assertTrue(any("calibration coupon" in warning for warning in ready["guide_checks"]["warnings"]))
+                final = agent.render_assembly_guide(spec=spec, layout="embed")
+                self.assertEqual("RENDERED", final["status"], final)
+                link = spec["alternative_guide"]["slug"] + "-embed.html"
+                self.assertIn(f'href="{link}"', Path(final["path"]).read_text(encoding="utf-8"))

@@ -32,6 +32,7 @@ import assembly_guide
 import mechanics
 import fits
 import optics
+import part_models
 import physics_ledger
 import citations
 import explain
@@ -40,7 +41,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.21.1"
+VERSION = "0.22.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -379,6 +380,15 @@ class HardwareAgent:
         self.errors.extend(self.engineering.errors)
         self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
         self.errors.extend(self.sheets.errors)
+        for path in sorted(part_models.library_dir().glob("*.json")):
+            try:
+                doc = read_json(path)
+            except ValueError as exc:
+                self.errors.append(f"part model {path.name}: {exc}")
+                continue
+            if doc.get("id") != path.stem:
+                self.errors.append(f"part model {path.name}: id must match the file name")
+            self.errors.extend(f"part model {path.name}: {e['path']}: {e['error']}" for e in part_models.validate(doc, self.sheets))
         self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
         self.explainer = explain.Explainer(self.root)
         self.camera = BenchCamera(self.state_dir)
@@ -1477,12 +1487,26 @@ class HardwareAgent:
             models[ident] = {"label": entry["label"], "lod": parts3d.model_lod(entry),
                              "source": source.get("type"), "licence": source.get("licence"),
                              "cached": (cache / f"{ident}.json").is_file()}
+            if entry.get("part_model"):
+                models[ident].update(origin="library", review="reviewed")
+        for ident, doc in part_models.submitted(cache).items():
+            if ident not in models:
+                models[ident] = {"label": doc.get("label", ident), "lod": part_models.lod(doc), "source": "part_model",
+                                 "licence": doc.get("licence"), "origin": "user", "review": "submitted_unreviewed"}
         return {"models": models, "families": parts3d.families(),
-                "instruction": "Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'."}
+                "instruction": ("Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'. "
+                                "A board or module that is not listed needs a part model: fetch_part_model('template'), "
+                                "then submit_part_model.")}
 
     def fetch_part_model(self, model_id):
-        """Fetch and describe a registered part recipe."""
-        return self.describe_part(model_id)
+        """Describe a registered part recipe; 'template' returns the part-model template, and a part-model ID adds its document."""
+        if model_id == "template":
+            return part_models.template()
+        result = self.describe_part(model_id)
+        doc, origin = part_models.find(model_id, self.state_dir / "models")
+        if doc:
+            result.update(part_model=doc, origin=origin)
+        return result
 
     def describe_part(self, ref, project=""):
         """Describe the dimensions, named ports and provenance of a model ID or family with params."""
@@ -1490,6 +1514,39 @@ class HardwareAgent:
 
         state = self._fit_state(project) if project else {}
         return parts3d.describe(ref, self.state_dir / "models", **state)
+
+    def submit_part_model(self, model, save=True):
+        """Validate a part model (sunday.part-model/v1) researched from the maker's drawing; save it privately if it passes."""
+        import parts3d
+
+        if not isinstance(model, dict):
+            raise ValueError("model must be an object (sunday.part-model/v1); get one from fetch_part_model('template')")
+        model.setdefault("schema", part_models.SCHEMA)
+        ident = model.get("id")
+        errors = part_models.validate(model, self.sheets)
+        if isinstance(ident, str) and (ident in part_models.library() or ident in parts3d.registry()):
+            errors.insert(0, {"path": "id", "error": f"{ident} already exists in the reviewed library; "
+                                                     "choose another id or submit corrections as a repository change"})
+        if errors:
+            return {"status": "REJECTED", "errors": errors,
+                    "instruction": ("Fix each field from the maker's mechanical drawing, then resubmit. Never guess a number: "
+                                    "mark a dimension approximate with the reason only when no drawing gives it.")}
+        model = deepcopy(model)
+        model.setdefault("review", {})["status"] = "submitted_unreviewed"
+        cache = self.state_dir / "models"
+        recipe = parts3d.part_model_recipe(model, "user", self.sheets)
+        path = None
+        if save:
+            folder = part_models.user_dir(cache)
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / f"{ident}.json"
+            write_json(path, model)
+        estimated = recipe["provenance"].get("approximate", [])
+        return {"status": "SAVED" if save else "VALID", "model_id": ident, "path": str(path) if path else None,
+                "origin": "user", "review": "submitted_unreviewed", "lod": recipe["lod"], "bbox": recipe["bbox"],
+                "ports": sorted(recipe["ports"]), "approximate": estimated,
+                "instruction": (f"Use it as the part's model: '{ident}' and render the guide again; it replaces the placeholder. "
+                                "Say it is unreviewed. Dimensions marked approximate are ESTIMATED: report them so.")}
 
     # ---- datasheet fetching and citation checks (PDFs live in the private state dir, never the repo)
 
@@ -1650,7 +1707,12 @@ class HardwareAgent:
         missing_main = [part["id"] for part in spec["parts"] if mates.model_key(part) in missing
                         and mates.requires_detailed_model(part, {})]
         if missing_main:
-            return "FAIL", "Missing recipes for main parts: " + ", ".join(missing_main) + "."
+            return "FAIL", ("Missing recipes for main parts: " + ", ".join(missing_main) + ". A board or module without a "
+                            "model needs a part model: fill fetch_part_model('template') and call submit_part_model.")
+        pending = [part["id"] for part in spec["parts"] if part.get("shape") == "model" and mates.model_key(part) in missing]
+        if pending:
+            return "TODO", ("Pending part models (drawn as sized placeholders): " + ", ".join(pending)
+                            + ". Fill fetch_part_model('template') from the maker's drawing and call submit_part_model.")
         low = _main_models_below_lod(spec, models, lod)
         if low:
             return "TODO", "Build LOD 2 or better models for " + ", ".join(low) + "."
@@ -1710,6 +1772,7 @@ class HardwareAgent:
                 bom_row["status"] = "PASS"
             bom_row["detail"] = failures[-1] if bom_row["status"] == "FAIL" else f"Exact sheet {sid or exact} is complete."
         model_sheets = {"xiao-esp32s3": "seeed-xiao-esp32s3", "adafruit-326": "adafruit-326-stemma-qt",
+                        "adafruit-326-header": "adafruit-326-stemma-qt",
                         "glasses-generic": "glasses", "raspberrypi-pico": "raspberrypi-pico"}
         # A sheet's measure-only datums are required only when something in this spec consumes them: a fit,
         # screw stack, display path, retention or inspection input, an authored measurement need, a BOM
@@ -2672,6 +2735,10 @@ class HardwareAgent:
                                             "required_checks": inferred["required_checks"], "features": inferred["features"]},
                         "model-builder": {**brief_context, "brief": "Build detailed recipes, resolve mates and write plain steps.",
                                           "models_below_lod_2": _main_models_below_lod(spec, models, lod),
+                                          "pending_part_models": [key for key in missing if models.get(key, {}).get("pending_part_model")],
+                                          "pending_instruction": ("Each pending part model is drawn as a sized placeholder. Research the "
+                                                                  "maker's mechanical drawing, fill fetch_part_model('template') and call "
+                                                                  "submit_part_model; the same model id then renders in full."),
                                           "problems": report["problems"]},
                     }}
 
@@ -2695,7 +2762,9 @@ class HardwareAgent:
             return {"status": "BLOCKED_ASSEMBLY", "problems": errors, "review": review}
         if missing:
             return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing, "review": review,
-                    "instruction": "Use fetch_part_model or describe_part to prepare each missing model, then render again."}
+                    "instruction": ("Use fetch_part_model or describe_part to prepare each missing model. A board or module "
+                                    "without a model needs a part model: fill fetch_part_model('template') from the maker's "
+                                    "drawing and call submit_part_model, then render again.")}
         resolved["models"] = self._guide_models(resolved, models)
         resolved["checks"] = payload
         if any("calibration coupon" in warning for warning in payload["warnings"]):
@@ -2919,7 +2988,7 @@ TOOL_NAMES = (
     "record_measurement", "list_measurements", "check_display_path",
     "fetch_datasheet", "render_datasheet_page", "verify_part_citations",
     "explain_why", "list_explanations",
-    "list_part_models", "fetch_part_model", "describe_part",
+    "list_part_models", "fetch_part_model", "describe_part", "submit_part_model",
 )
 
 

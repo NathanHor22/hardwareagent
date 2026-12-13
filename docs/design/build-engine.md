@@ -1,4 +1,4 @@
-# Sunday build engine contract (0.21.1)
+# Sunday build engine contract (0.22.0)
 
 The build loop, Python entry points and viewer data use the contracts below.
 
@@ -75,15 +75,17 @@ LOD (reported on every recipe, checked by `review_build`):
 | 2 | detailed family: real proportions, sub-features (pins, shells, threads), named ports |
 | 3 | built from the manufacturer's own file (board file, footprint, drawing): outline, holes, pads, silkscreen, components placed, named ports |
 
+Bought boards and modules are part models (`sunday.part-model/v1`, `scripts/part_models.py`, `references/part-model.md`): one JSON document per part with the outline, thickness, holes, pin and pad rows, connectors, component keep-outs, colour and a `sources` block. Every dimension cites a source (URL, revision, page or figure, or a part sheet value) or is marked `approximate` with the reason. `parts3d.part_model_recipe` is the single code path from document to recipe (`printable: false`, LOD 3 unless a locating dimension is approximate). Reviewed models ship in `data/part-models/`; `submit_part_model` saves a validated one to `<state>/part-models/` as `submitted_unreviewed`.
+
 Ports: a named point with an outward unit `dir`. `kind`: `pin`, `pad`, `socket`, `plug`, `hole`, `seat`, `face`, `edge`, `axis`. Every recipe also gets `top`, `bottom`, `left`, `right`, `front`, `back` at the centres of its bounding box (kind `face`). Board pin names are exactly what the maker's file prints; `aliases` may add friendly names (`3V3` → `3V3_OUT`, `5V` → `VBUS`).
 
 Families (first set; each takes a few numbers and draws itself in detail):
-`dev_board` (from KiCad footprint/PCB or Eagle `.brd`: outline, drill holes, pads, copper, silkscreen text as texture ops, every component placed from the file where the file lists them), `usb_c_receptacle`, `jst_sh` / `stemma_qt`, `pin_header` (male/female, n × rows), `jumper_wire`, `usb_cable`, `ic` (QFN/SOIC/module with pin-1 dot and marking), `shield_can`, `passive` (0402/0603/0805), `button`, `led`, `u_fl`, `oled_panel`, `screw` (ISO head, real thread), `nut`, `washer`, `standoff`, `biconvex_lens` (lensmaker), `plate_beamsplitter`, `glasses`, `motor_bldc`, `propeller`, `battery_lipo`, `power_bank`, and the printable Sunday mount v0 parts (`mount_rail`, `oled_holder`, `lens_ring`, `splitter_holder`, `temple_clamp`, `mount_arm`). Reference dimensions for standard families live in `data/part-families.json` (section 5); where an entry is missing, use a clearly flagged approximate default.
+`dev_board` (`params.model` names a part model: outline, drill holes, castellations, pads, silkscreen text as texture ops, connectors and component keep-outs), `usb_c_receptacle`, `jst_sh` / `stemma_qt`, `pin_header` (male/female, n × rows), `jumper_wire`, `usb_cable`, `ic` (QFN/SOIC/module with pin-1 dot and marking), `shield_can`, `passive` (0402/0603/0805), `button`, `led`, `u_fl`, `oled_panel`, `screw` (ISO head, real thread), `nut`, `washer`, `standoff`, `biconvex_lens` (lensmaker), `plate_beamsplitter`, `glasses`, `motor_bldc`, `propeller`, `battery_lipo`, `power_bank`, and the printable Sunday mount v0 parts (`mount_rail`, `oled_holder`, `lens_ring`, `splitter_holder`, `temple_clamp`, `mount_arm`). Reference dimensions for standard families live in `data/part-families.json` (section 5); where an entry is missing, use a clearly flagged approximate default.
 
 Python API (stable names):
 
 ```python
-registry() -> dict                       # data/models.json "models"
+registry() -> dict                       # data/models.json "models" plus the part models in data/part-models
 families() -> dict                       # family name -> {params: {name: {unit, min, max, default}}, ports: [...], lod}
 build(ref, cache_dir=None, *, printer_profile=None, measurements=None) -> recipe
 describe(ref, cache_dir=None, *, printer_profile=None, measurements=None) -> recipe_metadata
@@ -91,7 +93,7 @@ describe(ref, cache_dir=None, *, printer_profile=None, measurements=None) -> rec
 load_for_spec(spec, cache_dir, offline_ok=False, *, printer_profile=None, measurements=None) -> (models, missing)
 ```
 
-`build` fetches official source files over https into `cache_dir` (private state dir, never the repo) and caches the parsed recipe as `<id>.json`. `generated`/`family` models need no network. `offline_ok=True` returns an LOD 0 box recipe flagged approximate instead of raising when a source cannot be fetched.
+`build` needs no network: part models build from their documents (library, or submitted ones under `<state>/part-models` beside `cache_dir`), and generated or family models from their parameters; registry models are cached as `<id>.json` in `cache_dir` (private state dir, never the repo). `offline_ok=True` returns an LOD 0 box recipe instead of raising. For a model id with no part model it is sized from the part's `size` or `bbox`, labelled "(pending part model)" and flagged `pending_part_model`, so the concept renders first; `review_build`'s `models_lod` row stays TODO until `submit_part_model` saves the part model.
 
 Spec usage (old forms keep working): `{"id": "xiao", "shape": "model", "model": "xiao-esp32s3"}` or `{"id": "s1", "shape": "model", "family": "screw", "params": {"thread": 3, "length": 10}}`. Legacy `shape` primitives (`box`, `board`, `motor`, …) still render and count as LOD 0–1.
 
@@ -220,10 +222,10 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 
 - New tools are `solve_fit`, `check_screw_engagement`, `get_calibration_coupon`, `save_printer_profile`, `record_measurement`, `list_measurements` and `check_display_path`. Each is available via the Python library, CLI and MCP, and records to the private project ledger. Fit and screw contributors accept `{"sheet","path","condition"?}` with explicit production endpoints or `{"measurement":"part-id:dimension"}`. Optical quantities also accept recipe references and numeric estimates. Profiles are stored per project from coupon observations, with `MEASURED` as the profile label and with future-print uncertainty preserved. `get_calibration_coupon(render=True)` opens the existing guide/STL export path when used with `open_in_browser=True`.
 - `replay_physics(checks_file, project="")` runs each input in a `sunday.physics-replay/v1` file through its normal tool and records it in the physics ledger. Sheet and recipe dimension references resolve at replay time. See `references/build-guide-spec.md` for the file format.
-- `list_part_models` also lists families with their params; `fetch_part_model` returns `describe()` and no longer needs any CAD extra. Add `describe_part(ref)`.
+- `list_part_models` also lists families with their params and submitted part models; `fetch_part_model` returns `describe()` plus the part-model document, and `fetch_part_model("template")` returns the part-model template and rules. `describe_part(ref)` describes any model. `submit_part_model(model, save=True)` validates a part model and saves it privately (80 tools).
 - Server instructions are read from `scripts/server_instructions.txt` (short; diagram-first is the first sentence).
 - Dependencies: `requirements-mcp.txt` = `mcp`, `pypdf`, `pypdfium2`. `render_datasheet_page` writes PNG with the standard library (zlib), no pillow. The plugin manifests launch without `requirements-camera.txt`. Camera support installs on demand: `setup_camera_support()` runs `uv pip install --target <state>/extras -r requirements-camera.txt`; `mcp_server.py` adds `<state>/extras` to `sys.path` at start when it exists; camera tools without it return a one-line instruction to call `setup_camera_support`.
-- Version 0.21.1 is shared by the plugin manifests, MCP server, stats, release and file manifest.
+- Version 0.22.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
 
 ## 5. Data — `data/part-families.json`, `data/models.json`
 
@@ -236,7 +238,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
                                     "unknown": ["…"]}}}
 ```
 
-`data/models.json` keeps exact parts (board ids, the lens, the mount) and points at families and official files.
+`data/models.json` keeps exact parts (the lens, the mount, stock optics) and points at families and official files. Boards and modules are part models in `data/part-models/*.json` (section 1).
 
 ## 6. Skill, subagents, docs
 

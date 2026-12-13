@@ -3,7 +3,6 @@ import json
 import math
 import os
 from pathlib import Path
-import shutil
 import sys
 import tempfile
 import unittest
@@ -242,8 +241,7 @@ def _printable_models():
     for name in (SCREW, SCREWLESS):
         for part in guide(name)["parts"]:
             key = part.get("model")
-            # Build only registry-printable models: boards fetch their official sources, which need the
-            # private download cache or the network, and are never printable.
+            # Build only registry-printable models: boards are part models and never printable.
             if key in registry and registry[key].get("printable") and key not in found:
                 recipe = parts3d.build(key)
                 if recipe.get("printable"):
@@ -561,18 +559,10 @@ class LedgerSupersedeTests(unittest.TestCase):
 
 
 class WireReachGuideTests(unittest.TestCase):
-    """Needs the official board sources from the private model cache."""
+    """The boards are part models, so the wire-reach review runs offline."""
 
     def setUp(self):
         self.cache = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        private = Path(os.environ.get("SUNDAY_MODEL_CACHE", Path.home() / ".sunday" / "state" / "models"))
-        entries = parts3d.registry()
-        xiao = entries["xiao-esp32s3"]
-        for url in (xiao["pins"]["footprint_zip"], xiao["pins"]["symbol_zip"], xiao["project"], entries["adafruit-326"]["source"]["url"]):
-            raw = parts3d._source_path(url, private)
-            if not raw.is_file():
-                self.skipTest("board sources are absent from the private download cache")
-            shutil.copyfile(raw, parts3d._source_path(url, self.cache))
         folder = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.dict(os.environ, {"HARDWARE_AGENT_STATE": folder}))
         self.agent = HardwareAgent()

@@ -47,7 +47,7 @@ For a printed fit, Sunday checks the tightest and loosest tolerance combinations
 
 ## Install (one step, as a plugin)
 
-The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. Version 0.21.1 exposes 79 tools. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
+The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. Version 0.22.0 exposes 80 tools. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
 
 **Claude Code:**
 
@@ -119,7 +119,7 @@ Numbers come from code, not from the model's memory:
 - **Rule engine:** registered rules return structured findings (severity, status, evidence): absolute limits, recommended-use limits, saturation, junction temperature, flyback paths, base drive.
 - **Designers:** `design_bjt_switch` (E-series base resistor, worst-case base current, thermal) and `plan_power_sequence` (power-tree order, per-step current limits, backfeed warnings, reverse power-off).
 - **Concept lessons** begin with a figure and use ✓/✗ pictures, mapped comparisons and visual checkpoints. [Learn-visual skill](skills/learn-visual/SKILL.md) · [First lesson](examples/lessons/L001-npn-transistor/note.md)
-- **3D assembly guides** use detailed models or parametric families. Mates place parts by their named ports and wires follow the chosen endpoints. Read the [guide spec](references/build-guide-spec.md). The families, ports and mates design draws on Masoudjafaripour’s MIT-licensed [Vibe_CADing](https://github.com/Masoudjafaripour/Vibe_CADing).
+- **3D assembly guides** use detailed models or parametric families. Mates place parts by their named ports and wires follow the chosen endpoints. Read the [guide spec](references/build-guide-spec.md). Bought boards and modules are [part models](references/part-model.md) (`sunday.part-model/v1`): the AI researches the maker's mechanical drawing and writes one JSON document, and `submit_part_model` validates it (every dimension sourced or marked approximate) and generates the model and its named ports. Until then the concept draws a sized placeholder. The families, ports and mates design draws on Masoudjafaripour’s MIT-licensed [Vibe_CADing](https://github.com/Masoudjafaripour/Vibe_CADing).
 - **Any physical project:** `plan_physics_checks(features)` maps what a project does (holds a load, overhangs, struts, shafts, motors, accelerating mass, spinning rotors, flight, battery, current, printed or wooden parts) to the checks that must run and the part types to gate. `physics_check` runs 12 worst-case checks with formulas and verdicts: planar equilibrium, simply supported beam, cantilever, Euler buckling, shaft torsion, bolted joint, drive/motor sizing, rotational dynamics, gyroscopic bearing load, bearing L10, wire drop and battery runtime.
 - **Mechanics:** `analyze_multirotor` (ΣF = 0, ΣM = 0, thrust-to-weight), `beam_bending` (σ, δ, safety factor) and `gyroscopic_bearing_check` (L = Iω, M = LΩ, bearing loads, L10). All are worst-case and labelled, and they appear in guides as force arrows. See [accurate parts](docs/design/accurate-parts.md).
 - **Design documents:** [docs/design](docs/design/).

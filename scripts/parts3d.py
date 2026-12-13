@@ -3,29 +3,26 @@ from __future__ import annotations
 
 import hashlib
 import itertools
-import io
 import json
 import math
 import re
-import urllib.request
-import xml.etree.ElementTree as ET
-import zipfile
 from functools import lru_cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 if __package__:
     from . import fits as tolerance
+    from . import part_models
     from .sheets import KIND_LABEL, SheetStore, evidence_ref
 else:
     import fits as tolerance
+    import part_models
     from sheets import KIND_LABEL, SheetStore, evidence_ref
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "data" / "models.json"
 DIMENSIONS = ROOT / "data" / "part-families.json"
 SCHEMA = "sunday.part-recipe/v1"
-RECIPE_REVISION = 9
 FIT_CLOSE_MM = 0.1
 FIT_LOOSE_MM = 1.0
 APPROXIMATE_M3_CLEARANCE_MM = 3.4
@@ -144,12 +141,19 @@ FACES = {"top": (1, 1), "bottom": (1, -1), "left": (0, -1), "right": (0, 1), "fr
 
 
 def registry():
-    return json.loads(REGISTRY.read_text(encoding="utf-8"))["models"]
+    """data/models.json models plus the reviewed part models in data/part-models."""
+    models = json.loads(REGISTRY.read_text(encoding="utf-8"))["models"]
+    for ident, doc in part_models.library().items():
+        models.setdefault(ident, part_models.registry_entry(doc))
+    return models
 
 
 def model_lod(entry):
     """Only named stock with a reviewed manufacturer drawing can override family LOD."""
-    return 3 if entry.get("family") == "dev_board" else entry.get("lod", 2)
+    if entry.get("part_model"):
+        doc, _ = part_models.find(entry["part_model"])
+        return part_models.lod(doc) if doc else 0
+    return entry.get("lod", 2)
 
 
 def model_key(part):
@@ -175,10 +179,6 @@ def _references():
     if DIMENSIONS.exists():
         return json.loads(DIMENSIONS.read_text(encoding="utf-8"))["families"]
     return {}
-
-
-def _source_dims(reference):
-    return {k: d["value"] for k, d in reference.get("dims", {}).items() if d.get("value") is not None}
 
 
 @lru_cache(maxsize=32)
@@ -458,11 +458,11 @@ def _usb(w, h, depth, opening_w=None, opening_h=None, tongue_w=None, tongue_dept
     return parts
 
 
-def _jst(n, pitch, width, h, depth):
+def _jst(n, pitch, width, h, depth, name="JST SH housing"):
     wall = min(.6, width / 8)
     inside = _round_rect(width - 2 * wall, h - 2 * wall, .28)
     pieces = [_extrude(_round_rect(width, h, .32), depth, "plastic_white", at=(0, h / 2, -depth / 2),
-                       holes=[inside], name="JST SH housing"),
+                       holes=[inside], name=name),
               _box((width - wall, h - wall, .55), (0, h / 2, depth / 2 - .26), "plastic_white", .13),
               _box((width * .4, .26, depth * .67), (0, h * .75, -depth * .06), "plastic_white", .1)]
     for sign in (-1, 1):
@@ -522,10 +522,11 @@ def _led(w, d, h, color):
 
 
 def _ufl(w, h):
+    # The centre pin reaches the full body height h, where the mating port sits.
     return [_box((w, h * .34, w), (0, h * .17, 0), "plastic_white", w * .085),
             _piece("torus", "gold", (0, h * .75, 0), r=w * .33, tube=w * .055),
             _cyl(w * .28, h * .34, (0, h * .48, 0), "plastic_white"),
-            _cyl(w * .085, h * .58, (0, h * .66, 0), "gold"),
+            _cyl(w * .085, h * .58, (0, h * .71, 0), "gold"),
             *[_box((w * .14, h * .19, w * .42), (s * w * .46, h * .1, 0), "tin") for s in (-1, 1)]]
 
 
@@ -540,16 +541,26 @@ def _shield(w, d, h, marking):
 def _panel(w, d, h, aw, ad, dx=0, dz=0):
     return [_box((w, h * .38, d), (0, h * .19, 0), "plastic_black", .16),
             _box((w, h * .63, d), (0, h * .685, 0), "oled_glass", .19, name="Display glass"),
-            _box((aw, .035, ad), (dx, h + .016, dz), "oled_active", .015, name="Active display area")]
+            # The active area's top face is the display port: DISPLAY_SURFACE_MM above the glass.
+            _box((aw, .035, ad), (dx, h + part_models.DISPLAY_SURFACE_MM - .0175, dz), "oled_active", .015,
+                 name="Active display area")]
 
 
-def _ic(w, d, h, count, package, marking):
+def _ic(w, d, h, count, package, marking, installed=False):
+    """A moulded package with its leads. With `installed` (part models), h is the installed height to the top of the
+    body, standoff included, as package drawings give it; the older family recipes stack h on a 0.075 standoff."""
+    if package in ("SOD", "array"):
+        return _two_terminal_body(w, d, h, count, package, marking), {}
     side_count = 4 if package == "QFN" else 2
-    pieces = [_box((w, h, d), (0, h / 2 + .075, 0), "plastic_black", min(h * .23, .15)),
+    standoff = min(.075, h * .25) if installed else .075
+    body = h - standoff if installed else h
+    h = standoff + body
+    pieces = [_box((w, body, d), (0, standoff + body / 2, 0), "plastic_black", min(body * .23, .15)),
               # The first row of pins starts at the -X, +Z corner.
-              _cyl(min(w, d) * .045, .014, (-w * .34, h + .077, d * .33), "plastic_grey", seg=12)]
+              # Installed packages keep the dot within h, so the drawn top is the drawing's height.
+              _cyl(min(w, d) * .045, .014, (-w * .34, h + (-.006 if installed else .002), d * .33), "plastic_grey", seg=12)]
     if marking:
-        pieces.append(_label(marking, (w * .68, d * .48), (0, h + .082, 0), "#9d9d94"))
+        pieces.append(_label(marking, (w * .68, d * .48), (0, h + (.001 if installed else .007), 0), "#9d9d94"))
     ports = {}
     for side in range(side_count):
         angle = side * 360 / side_count
@@ -561,12 +572,30 @@ def _ic(w, d, h, count, package, marking):
             local = (x, .11, side_d / 2 + .09)
             center = [_dot(row, local) for row in m]
             direction = [_dot(row, BACK) for row in m]
-            extend = .25 if package == "QFN" else .67
+            extend = {"QFN": .25, "SON": .3}.get(package, .67)
             pieces.append(_piece("box", "tin", center, (0, angle, 0),
                                  size=[side_w * .54 / pins, .16, extend], radius=.033))
             key = f"pin_{len(ports) + 1}"
             ports[key] = _port(center, direction, "pin", key)
     return pieces, ports
+
+
+def _two_terminal_body(w, d, h, count, package, marking):
+    """SOD diodes (a lead out of each end, cathode band) and chip resistor arrays (terminals along both long sides)."""
+    pieces = [_box((w, h * .92, d), (0, h * .46, 0), "plastic_black", min(h * .2, .12))]
+    if package == "SOD":
+        pieces.append(_box((w * .12, .012, d * .96), (-w * .36, h * .92 + .004, 0), "plastic_grey"))
+        for s in (-1, 1):
+            pieces.append(_box((w * .22, .12, d * .38), (s * (w / 2 + w * .08), .06, 0), "tin", .03))
+        return pieces
+    per_side = max(1, count // 2)
+    for s in (-1, 1):
+        for j in range(per_side):
+            x = (j - (per_side - 1) / 2) * w / per_side
+            pieces.append(_box((w / per_side * .55, h * .95, d * .16), (x, h * .475, s * (d / 2 - d * .06)), "tin", .03))
+    if marking:
+        pieces.append(_label(marking, (w * .68, d * .48), (0, h * .92 + .002, 0), "#9d9d94"))
+    return pieces
 # Metric proportions are based on the ISO examples in Vibe_CADing (MIT).
 _ISO = {1.6: (.35, 3.2), 2: (.4, 4), 2.5: (.45, 5), 3: (.5, 5.5), 4: (.7, 7),
         5: (.8, 8), 6: (1, 10), 8: (1.25, 13), 10: (1.5, 16), 12: (1.75, 18),
@@ -2693,42 +2722,19 @@ def _rotate_pieces(pieces, at, rot):
         yield result
 
 
-def _arc(start, end, angle):
-    """Eagle signed arc sweep, from the first endpoint to the second."""
-    if not angle:
-        return [start, end]
-    a = math.radians(angle)
-    x, y = start
-    xx, yy = end
-    off = .5 / math.tan(a / 2)
-    cx, cy = (x + xx) / 2 - (yy - y) * off, (y + yy) / 2 + (xx - x) * off
-    r, phase = math.hypot(x - cx, y - cy), math.atan2(y - cy, x - cx)
-    count = max(2, math.ceil(abs(angle) / 7.5))
-    return [start, *[(cx + r * math.cos(phase + a * i / count), cy + r * math.sin(phase + a * i / count))
-                     for i in range(1, count)], end]
-
-
-def _chain(segments):
-    vertices = list(segments.pop(0))
-    while segments:
-        for i, seg in enumerate(segments):
-            if math.dist(vertices[-1], seg[0]) < .001:
-                vertices.extend(seg[1:])
-            elif math.dist(vertices[-1], seg[-1]) < .001:
-                vertices.extend(seg[-2::-1])
-            else:
-                continue
-            segments.pop(i)
-            break
-        else:
-            raise ValueError("Board outline contains disconnected edges")
-    if math.dist(vertices[0], vertices[-1]) >= .001:
-        raise ValueError("Board outline is open")
-    return vertices[:-1]
-
-
 def _operation(op, layer, **kw):
     return {"op": op, "layer": layer, **kw}
+
+
+def _rotate_xy(point, degrees):
+    a = math.radians(degrees)
+    x, y = point
+    return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+
+
+def _rect2(at, w, h, angle=0, radius=0):
+    return [(round(at[0] + x, 5), round(at[1] + y, 5))
+            for x, y in (_rotate_xy(q, angle) for q in _round_rect(w, h, radius))]
 
 
 def _pcb(outline, drills, surfaces, depth, plated=None):
@@ -2748,739 +2754,365 @@ def _pcb(outline, drills, surfaces, depth, plated=None):
                     plated=drills if plated is None else plated, name="pcb"), textures
 
 
-def _sexpr(data):
-    tokens = re.finditer(r'"(?:\\.|[^"\\])*"|[()]|[^\s()"]+', data.decode("utf-8-sig"))
-    root, stack = [], []
-    current = root
-    for match in tokens:
-        token = match[0]
-        if token == "(":
-            branch = []
-            current.append(branch)
-            stack.append(current)
-            current = branch
-        elif token == ")":
-            current = stack.pop()
+def _usb_b_profile(width, low, high):
+    """Micro-B/Mini-B shell section: straight upper walls over chamfered lower corners."""
+    height = high - low
+    top, bottom = width / 2, width / 2 - height * .32
+    return [[-bottom, low], [bottom, low], [top, low + height * .55], [top, high], [-top, high], [-top, low + height * .55]]
+
+
+def _shrink(profile, fx, fy):
+    mid = (min(y for _, y in profile) + max(y for _, y in profile)) / 2
+    return [[x * fx, mid + (y - mid) * fy] for x, y in profile]
+
+
+def _micro_usb(w, h, depth, details=None, name="Micro-USB"):
+    """Micro-B (or Mini-B) receptacle, mouth toward -Z. With details from the maker's drawing or CAD the mouth is a
+    flared lip (w wide, from lip_bottom below the board surface up to h, lip_depth deep) ahead of a narrower body
+    (body_width x body_height); without them the shell is one straight section."""
+    d = details or {}
+    lip = d.get("lip_depth", 0)
+    body_w, body_h = d.get("body_width", w), d.get("body_height", h)
+    body = _usb_b_profile(body_w, 0, body_h)
+    pieces = [_extrude(body, depth - lip, "steel_brushed", at=(0, 0, -depth / 2 + lip), holes=[_shrink(body, .86, .8)],
+                       name=f"{name} shell")]
+    if lip:
+        mouth = _usb_b_profile(w, d.get("lip_bottom", 0), h)
+        pieces.append(_extrude(mouth, lip, "steel_brushed", at=(0, 0, -depth / 2), holes=[_shrink(mouth, .86, .8)],
+                               name=f"{name} lip"))
+    return [*pieces,
+            _box((body_w * .62, body_h * .22, depth * .7), (0, body_h * .55, depth * .08), "plastic_black", .05,
+                 name=f"{name} tongue"),
+            _box((body_w * .8, body_h * .7, .4), (0, body_h * .5, depth / 2 - .25), "plastic_black", .08),
+            *[_box((.5, .2, 1.1), (s * (body_w / 2 - .25), .1, depth * .15), "tin", .04) for s in (-1, 1)]]
+
+
+def _generic_socket(w, h, depth):
+    """A plain connector housing with a dark mouth toward -Z."""
+    return [_box((w, h, depth), (0, h / 2, 0), "plastic_black", min(.2, h / 6), name="Connector housing"),
+            _box((w * .8, h * .6, .05), (0, h / 2, -depth / 2 - .02), {"color": "#15171a"}, .02)]
+
+
+def _material(value, default):
+    if not value:
+        return default
+    return {"color": value, "rough": .55} if isinstance(value, str) and value.startswith("#") else value
+
+
+def _place(pieces, model_xz, side, rot, t):
+    """Board-mounted pieces drawn for the top face; a bottom part is turned over about x, then turned `rot`."""
+    x, z = model_xz
+    if side == "bottom":
+        return list(_rotate_pieces(pieces, (x, -t, z), (0, rot - 180, 180)))
+    return list(_rotate_pieces(pieces, (x, 0, z), (0, rot, 0)))
+
+
+def _component_pieces(comp):
+    w, d, h = comp["size"]
+    kind = comp["type"]
+    elevation = comp.get("elevation", 0)
+    color = comp.get("color")
+    if kind == "ic":
+        pieces = _ic(w, d, h, comp.get("pins", 8), comp.get("package", "QFN"), comp.get("marking", ""), installed=True)[0]
+    elif kind in ("shield_can", "crystal"):
+        marking = comp.get("marking", "")
+        pieces = _shield(w, d, h, marking if isinstance(marking, str) else "")
+        if isinstance(marking, list):
+            for i, line in enumerate(marking):
+                pieces.append(_label(line, (w * (.9 - .05 * i), d * (.23 - .045 * i)),
+                                     (0, h + .021 + .001 * i, d * (-.29 + .225 * i)), "#21272a"))
+    elif kind == "passive":
+        pieces = _passive(w, d, h, color or "#ac875f")
+    elif kind == "led":
+        pieces = _led(w, d, h, color or "#f1b531")
+    elif kind == "button":
+        plunger = comp.get("plunger")
+        if plunger:
+            body = h - plunger["height"]
+            cap_mat = _material(comp.get("cap_material") or comp.get("material"), "plastic_black")
+            pieces = [_box((w, body, d), (0, body / 2, 0), _material(comp.get("material"), "plastic_black"), .2,
+                           name=comp.get("label", comp["id"]))]
+            if "size" in plunger:   # a stadium (elongated) cap, as on the Pico's BOOTSEL switch
+                length, width = plunger["size"]
+                pieces.append(_extrude(_round_rect(length, width, min(length, width) / 2), plunger["height"], cap_mat,
+                                       at=(0, h, 0), rot=(90, 0, 0), name=f"{comp.get('label', comp['id'])} cap"))
+            else:
+                pieces.append(_cyl(plunger["diameter"] / 2, plunger["height"], (0, body + plunger["height"] / 2, 0), cap_mat))
         else:
-            current.append(token[1:-1].replace(r'\n', '\n').replace(r'\"', '"') if token.startswith('"') else token)
-    return root[0]
-
-
-def _fields(node, key):
-    return (entry for entry in node if isinstance(entry, list) and entry and entry[0] == key)
-
-
-def _field(node, key, default=()):
-    found = next(_fields(node, key), None)
-    return found[1:] if found else default
-
-
-def _xy(node, key):
-    x, y, *_ = _field(node, key)
-    return float(x), float(y)
-
-
-def _zip_member(data, suffix):
-    with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        name = next((n for n in archive.namelist() if n.endswith(suffix)), None)
-        if name is None:
-            raise ValueError(f"Source archive has no {suffix}")
-        return archive.read(name)
-
-
-def _rotate_xy(point, degrees):
-    a = math.radians(degrees)
-    x, y = point
-    return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
-
-
-def _rect2(at, w, h, angle=0, radius=0):
-    return [(round(at[0] + x, 5), round(at[1] + y, 5))
-            for x, y in (_rotate_xy(q, angle) for q in _round_rect(w, h, radius))]
-
-
-def _kicad_line(node, transform, layer):
-    points = [transform(_xy(node, key)) for key in ("start", "end")]
-    if _field(node, "mid"):
-        # Recover the directed sweep from the turn made by start → mid → end.
-        a, b, c = points[0], transform(_xy(node, "mid")), points[1]
-        first = math.atan2(b[1] - a[1], b[0] - a[0])
-        last = math.atan2(c[1] - b[1], c[0] - b[0])
-        turn = (last - first + math.pi) % math.tau - math.pi
-        points = _arc(a, c, math.degrees(2 * turn))
-    width = float(_field(_field(node, "stroke"), "width", _field(node, "width", [".12"]))[0])
-    return _operation("line", layer, points=points, width=width)
-
-
-def _xiao_project(data, surfaces, solids, ports, refs, depth):
-    board = _sexpr(data)
-    board_dims = _source_dims(refs.get("seeed_xiao_esp32s3", {}))
-    usb = next(f for f in _fields(board, "footprint") if "USB2.0-TYPE-C" in f[1])
-    cx, cy = _xy(usb, "at")
-    if {"opl_top_left_datum_y", "usb_origin_y", "board_length"} <= board_dims.keys():
-        cy = board_dims["opl_top_left_datum_y"] + board_dims.get("v1_1_outline_length", board_dims["board_length"]) / 2
+            pieces = _switch(w, d, h)
+    elif kind == "display":
+        area = comp["active_area"]
+        ox, oy = area.get("offset", [0, 0])
+        pieces = _panel(w, d, h, *area["size"], ox, -oy)
+        flex = comp.get("flex")
+        if flex:
+            pieces.extend(_flex(comp, flex))
+    elif kind == "antenna":
+        pieces = [_box((w, h, d), (0, h / 2, 0), _material(color, "plastic_white"), min(.15, h / 4), name="Antenna")]
     else:
-        cy += 4.699  # connector origin relative to the footprint centre
-    test_names = {"BAT0": "BAT+", "GND0": "BAT-", "TP1": "GND_TEST", "TP2": "MTMS",
-                  "TP3": "MTDI", "TP4": "MTDO", "TP5": "MTCK", "TP6": "EN", "TP7": "USB_D-",
-                  "TP8": "USB_D+"}
-    cast = {}
-
-    def world(point):
-        x, y = point
-        return round(cy - y, 5), round(x - cx, 5)
-
-    def silk(items, transform, local_angle=0):
-        for node in items:
-            layer = _field(node, "layer", [""])[0]
-            if layer not in ("F.SilkS", "B.SilkS"):
-                continue
-            face = "top" if layer[0] == "F" else "bottom"
-            ops = surfaces[face]
-            kind = node[0].split("_")[-1]
-            if kind in ("line", "arc"):
-                ops.append(_kicad_line(node, transform, "silk"))
-            elif kind in ("rect", "poly"):
-                if kind == "rect":
-                    (x0, y0), (x1, y1) = (_xy(node, key) for key in ("start", "end"))
-                    points = [transform(q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-                else:
-                    points = [transform(tuple(map(float, pt[1:]))) for pt in _fields(_field(node, "pts"), "xy")]
-                if points:
-                    fill = _field(node, "fill", ["none"])[0] in ("solid", "yes")
-                    if fill:
-                        ops.append(_operation("poly", "silk", points=points))
-                    else:
-                        ops.append(_operation("line", "silk", points=points + points[:1], width=.13))
-            elif kind == "circle":
-                center = _xy(node, "center")
-                ops.append(_operation("circle", "silk", at=transform(center), r=math.dist(center, _xy(node, "end")),
-                                      width=float(_field(_field(node, "stroke"), "width", [".13"])[0])))
-            elif kind == "text":
-                if node[0] == "fp_text" and (node[1] != "user" or node[2].startswith("${")):
-                    continue
-                text, at = node[2] if node[0] == "fp_text" else node[1], _field(node, "at")
-                effects = _field(node, "effects")
-                font = _field(_field(effects, "font"), "size", [".7"])
-                angle = float(at[2]) if len(at) > 2 else 0
-                justify = _field(effects, "justify")
-                align = next((name for name in ("left", "right") if name in justify), "center")
-                if "mirror" in justify:
-                    align = {"left": "right", "right": "left"}.get(align, align)
-                ops.append(_operation("text", "silk", at=transform(tuple(map(float, at[:2]))), text=text,
-                                      size=float(font[0]), angle=90 - angle - local_angle, mirror=face == "top",
-                                      align=align, baseline="bottom" if "bottom" in justify else "middle"))
-
-    for seg in _fields(board, "segment"):
-        layer = _field(seg, "layer")[0]
-        if layer in ("F.Cu", "B.Cu"):
-            surfaces["top" if layer == "F.Cu" else "bottom"].append(_kicad_line(seg, world, "copper"))
-    silk(board, world)
-    for fp in _fields(board, "footprint"):
-        package = fp[1].split(":")[-1]
-        props = {p[1]: p[2] for p in _fields(fp, "property")}
-        name, value = props.get("Reference", ""), props.get("Value", "")
-        x, y = _xy(fp, "at")
-        position = _field(fp, "at")
-        angle = float(position[2]) if len(position) > 2 else 0
-        px, pz = world((x, y))
-        bottom = _field(fp, "layer")[0] == "B.Cu"
-
-        def place(point):
-            u, v = _rotate_xy(point, -angle)
-            return world((x + u, y + v))
-
-        if bottom and "LOGO-SEEED" in package:
-            points = [_xy(line, endpoint) for line in _fields(fp, "fp_line") for endpoint in ("start", "end")]
-            if points:
-                mx, mz = (min(axis) + max(axis) for axis in zip(*points))
-                silk(fp, lambda point: place((mx - point[0], mz - point[1])), angle + 180)
-            else:
-                silk(fp, place, angle)
-        else:
-            silk(fp, place, angle)
-        if package == "H7-HALF-HOLE-2.54":
-            row = [float(_field(pad, "drill")[0]) / 2 for pad in _fields(fp, "pad")
-                   if _field(pad, "drill") and abs(_xy(pad, "at")[0]) > .5]
-            if row:
-                cast[-1 if pz < 0 else 1] = min(row)
-            continue
-        for pad in _fields(fp, "pad"):
-            if pad[2] != "smd" or not _field(pad, "size"):
-                continue
-            sx, sz = map(float, _field(pad, "size"))
-            pad_at = place(_xy(pad, "at"))
-            pos = _field(pad, "at")
-            a = float(pos[2]) if len(pos) > 2 else 0
-            face = "bottom" if "B.Mask" in _field(pad, "layers") else "top"
-            if not any(layer.endswith(".Mask") for layer in _field(pad, "layers")):
-                continue
-            if pad[3] == "circle" or name.startswith("TP"):
-                op = _operation("circle", "pad", at=pad_at, r=sx / 2)
-            else:
-                ratio = float(_field(pad, "roundrect_rratio", ["0"])[0])
-                op = _operation("poly", "pad", points=_rect2(pad_at, sx, sz, 90 - a, min(sx, sz) * ratio))
-            surfaces[face].append(op)
-        if bottom and name in test_names:
-            key = test_names[name]
-            ports[key] = _port((px, -depth, pz), DOWN, "pad", key, "test_pads")
-        if bottom or value == "DNP":
-            continue
-        if name == "USB0":
-            continue  # shell bounding box comes from the standard board's DIP footprint
-        if name in {"K1", "K2"}:
-            pieces = _switch(2.6, 1.6, .53)
-            key = "RESET" if name == "K1" else "BOOT"
-            ports[key] = _port((px, .53, pz), UP, "face", key)
-        elif package == "LED-0402":
-            pieces = _led(1, .5, .45, "#cf5338" if name == "CHG0" else "#eab94e")
-        elif name == "ANT1":
-            ufl = _source_dims(refs.get("u_fl_receptacle", {}))
-            h = ufl.get("body_height", 1)
-            pieces = _ufl(ufl.get("body_width", 2.6), h)
-            ports["antenna"] = _port((px, h, pz), UP, "socket", "U.FL antenna")
-        elif name == "J3":
-            pieces = [_box((7.52, .65, 2.15), (0, .325, 0), "plastic_black", .13)]
-            for sign in (-1, 1):
-                pieces.append(_box((.18, .15, .48), (-2.8, .075, sign * 1.21), "gold",
-                                   repeat={"linear": 15, "step": [.4, 0, 0]}))
-        elif name == "X1":
-            pieces = _shield(1.6, 1.2, .35, "")
-        elif name in {"U1", "U3", "U4", "U5", "Q1", "D2"}:
-            sizes = {"U1": (7, 7, .75, 56), "U3": (.745, .95, .4, 6), "U4": (.92, 1.16, .4, 4),
-                     "U5": (4, 3, .62, 8), "Q1": (1, .6, .35, 3), "D2": (1, .6, .35, 2)}
-            source = {"U1": "esp32_s3_qfn56", "U3": "wlcsp_sgm6029", "U4": "wlcsp_sgm40567", "U5": "uson8_gd25q64e"}.get(name)
-            dims = _source_dims(refs.get(source, {}))
-            w, d, h, count = sizes[name]
-            pieces, _ = _ic(dims.get("body_width", w), dims.get("body_length", d),
-                            dims.get("body_height", h), count, "QFN", value.split("/")[0])
-        else:
-            size = (1.6, .8, .55) if "0603" in package else (.6, .3, .23)
-            pieces = _passive(*size, "#b59a74" if name.startswith("C") else "#353940")
-        solids.extend(_rotate_pieces(pieces, (px, 0, pz), (0, angle - 90, 0)))
-    return cast
+        pieces = [_box((w, h, d), (0, h / 2, 0), _material(comp.get("material") or color, "plastic_black"),
+                       min(.12, h / 4, w / 4, d / 4), name=comp.get("label", comp["id"]))]
+    if elevation:
+        pieces = list(_rotate_pieces(pieces, (0, elevation, 0), (0, 0, 0)))
+    return pieces
 
 
-def _xiao(footprint_data, symbol_data, entry, project_data):
-    depth = entry["params"]["pcb_thickness"]
-    refs = _references()
-    dims = _source_dims(refs.get("seeed_xiao_esp32s3", {}))
-    pins = entry["pins"]
-    fp = _sexpr(_zip_member(footprint_data, pins["footprint"]))
-    sym = _sexpr(_zip_member(symbol_data, ".kicad_sym"))
-    symbol = next(s for s in _fields(sym, "symbol") if s[1] == pins["symbol"])
-    names = {str(_field(p, "number")[0]): _field(p, "name")[0].split("/")[0]
-             for sub in _fields(symbol, "symbol") for p in _fields(sub, "pin")}
-    fab = next(s for s in _fields(fp, "fp_rect") if _field(s, "layer") == ["F.Fab"])
-    (x0, z0), (x1, z1) = (_xy(fab, k) for k in ("start", "end"))
-    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    arcs = list(_fields(fp, "fp_arc"))
-    radius = abs(_xy(arcs[0], "start")[0] - _xy(arcs[0], "end")[0])
-    outline = [(x + cx, z + cz) for x, z in _round_rect(x1 - x0, z1 - z0, radius)]
-    surfaces = {"top": [], "bottom": []}
-    # The DIP library describes the *carrier* footprint. Use the board
-    # drawing for the finished board's drill nominal and USB projection.
-    board_dims = _sheet_dimensions(entry)
-    drills, solids, ports = [], [], {}
-    by_number = {}
-    for pad in _fields(fp, "pad"):
-        number = pad[1]
-        x, z = _xy(pad, "at")
-        w, h = map(float, _field(pad, "size"))
-        if pad[2] == "thru_hole":
-            r = board_dims["header_drill"]["value"] / 2
-            drills.append((x, z, r))
-            by_number[number] = (x, z)
-            for ops in surfaces.values():
-                ops.append(_operation("circle", "pad", at=(x, z), r=w / 2))
-        else:
-            angle = -float(_field(pad, "at")[2])
-            poly = _rect2((x, z), w, h, angle, min(w, h) * .28)
-            for ops in surfaces.values():
-                ops.append(_operation("poly", "pad", points=poly))
-    for node in (*_fields(fp, "fp_line"), *arcs):
-        if max(_xy(node, "start")[0], _xy(node, "end")[0]) > x1 + .01:
-            continue  # USB overhang is a real part, no ink beyond the board edge.
-        surfaces["top"].append(_kicad_line(node, lambda p: p, "silk"))
-    for node in _fields(fp, "fp_circle"):
-        at = _xy(node, "center")
-        surfaces["top"].append(_operation("circle", "silk", at=at, r=math.dist(at, _xy(node, "end"))))
-    castellations = []
-    if project_data:
-        cast = _xiao_project(project_data, surfaces, solids, ports, refs, depth)
-        notched = []
-        for i, pt in enumerate(outline):
-            notched.append(pt)
-            nxt = outline[(i + 1) % len(outline)]
-            x, z = pt
-            sign = 1 if z > 0 else -1
-            r = cast.get(sign)
-            if not r or abs(abs(z) - z1) > 1e-5 or abs(z - nxt[1]) > 1e-5:
-                continue
-            descending = x > nxt[0]
-            for center in sorted({position[0] for position in by_number.values()}, reverse=descending):
-                a, b = (center + r, center - r) if descending else (center - r, center + r)
-                if min(x, nxt[0]) < min(a, b) and max(a, b) < max(x, nxt[0]):
-                    notched.extend(_arc((a, z), (b, z), -180))
-                    castellations.append((center, z, r))
-        outline = notched
+def _flex(comp, flex):
+    """A display flex folded around the board edge, in the display's frame. `edge_y` is the plane y of the wrapped
+    edge from the display centre. The ribbon runs `width` wide over the top and round the bend, then under the board
+    for `bottom_length`, widening to `contact_width` over the last `contact_length` (the solder lands)."""
+    width, thick = flex["width"], flex.get("thickness", .16)
+    t = flex["board_thickness"]
+    edge = -flex["edge_y"]
+    inward = 1 if edge < 0 else -1
+    top, under = flex.get("top_length", 3.5), flex.get("bottom_length", 2.8)
+    contact_w, contact_l = flex.get("contact_width", width), min(flex.get("contact_length", 0), under)
+    high, low = .06 + thick, -t - .01 - thick          # top of the upper strip, underside of the lower strip
+    pieces = [_box((width, thick, top), (0, .06 + thick / 2, edge + inward * (top / 2 - .037)), "kapton", .07),
+              _box((width, high - low, .18), (0, (high + low) / 2, edge - inward * .007), "kapton", .08)]
+    neck = under - contact_l
+    if neck > 0:
+        pieces.append(_box((width, thick, neck), (0, low + thick / 2, edge + inward * (neck / 2 - .097)), "kapton", .05))
+    if contact_l:
+        pieces.append(_box((contact_w, thick, contact_l), (0, low + thick / 2, edge + inward * (under - contact_l / 2 - .097)),
+                           "kapton", .05, name="Flex contacts"))
+    return pieces
+
+
+def _solid_pieces(solid):
+    """A sourced solid of a non-PCB part: box, or cylinder (upright or lying along a plane axis), optionally a ring
+    (inner_diameter) with a recessed face (recess, face material), as on an ultrasonic transducer can."""
+    mat = _material(solid.get("material") or solid.get("color"), "plastic_black")
+    elevation = solid.get("elevation", 0)
+    name = solid.get("label", solid["id"])
+    if solid["shape"] == "box":
+        w, d, h = solid["size"]
+        return [_box((w, h, d), (0, elevation + h / 2, 0), mat, min(.2, h / 6, w / 6, d / 6), name=name)]
+    radius, height = solid["diameter"] / 2, solid["height"]
+    if solid.get("inner_diameter"):
+        pieces = [_extrude(_circle(radius), height, mat, at=(0, height / 2, 0), rot=(90, 0, 0),
+                           holes=[_circle(solid["inner_diameter"] / 2)], name=name)]
+        recess = solid.get("recess", 0)
+        face = _material(solid.get("face_material"), {"color": "#8f969d", "metal": .55, "rough": .72})
+        pieces.append(_cyl(solid["inner_diameter"] / 2, .05, (0, height / 2 - recess - .025, 0), face, name=f"{name} face"))
     else:
-        for label, z in (("RESET", -5.84), ("BOOT", 5.84)):
-            solids.extend(_rotate_pieces(_switch(2.6, 1.6, .53), (8.89, 0, z), (0, 0, 0)))
-            color = "#cf5338" if z < 0 else "#eab94e"
-            solids.extend(_rotate_pieces(_led(1, .5, .45, color), (6.68, 0, z), (0, 90, 0)))
-            ports[label] = _port((8.89, .53, z), UP, "face", label)
-        solids.extend(_rotate_pieces(_ufl(2.6, 1), (-8.86, 0, -4.85), (0, 0, 0)))
-        ports["antenna"] = _port((-8.86, 1, -4.85), UP, "socket", "U.FL antenna")
-        underside = [["MTDO", "GND_TEST", "MTCK", "USB_D+"], ["MTDI", "EN", "MTMS", "USB_D-"]]
-        for row, z in zip(underside, (1.27, -1.27)):
-            for i, key in enumerate(row):
-                x = 8.636 - i * 2.54
-                surfaces["bottom"].append(_operation("circle", "pad", at=(x, z), r=.57))
-                ports[key] = _port((x, -depth, z), DOWN, "pad", key, "test_pads")
-        for x, key in ((.38, "BAT+"), (2.29, "BAT-")):
-            z = -4.445
-            surfaces["bottom"].append(_operation("poly", "pad", points=_rect2((x, z), 1.016, 2.032, radius=.20)))
-            ports[key] = _port((x, -depth, z), DOWN, "pad", key, "test_pads")
+        pieces = [_cyl(radius, height, (0, 0, 0), mat, name=name)]
+    axis = solid.get("axis", "up")
+    if axis == "up":
+        return list(_rotate_pieces(pieces, (0, elevation + height / 2, 0), (0, 0, 0)))
+    # Lay the cylinder's axis (local +Y) along the plane direction: +x -> model +X, +y -> model -Z.
+    turn = {"+x": (0, 0, -90), "-x": (0, 0, 90), "+y": (-90, 0, 0), "-y": (90, 0, 0)}[axis]
+    return list(_rotate_pieces(pieces, (0, elevation + radius, 0), turn))
 
-    for num, (x, z) in by_number.items():
-        key = names[num]
-        display = {"3V3_OUT": "3V3", "VBUS": "VUSB"}.get(key, key)
-        group = "header_left" if z < 0 else "header_right"
-        ports[key] = _port((x, 0, z), UP, "pin", key, group)
-        ports[key + "@back"] = _port((x, -depth, z), DOWN, "pad", key, group)
-        if not project_data:
-            surfaces["bottom"].append(_operation("text", "silk", at=(x, z * .79), text=display, size=.77, angle=90))
-    if project_data:
-        # Canvas glyph advances differ from KiCad's vector font. Anchor
-        # short legends to their own pads and leave the battery lands clear.
-        aliases = {"VBUS": "VUSB", "3V3_OUT": "3V3"}
-        pins = {aliases.get(names[n], names[n]): pt for n, pt in by_number.items()}
-        tests = {"MTDI", "MTDO", "MTMS", "MTCK", "EN", "USB_D+", "USB_D-", "GND_TEST"}
-        pitch = dims["pin_pitch"]
-        for op in surfaces["bottom"]:
-            text = op.get("text")
-            key = {"D+": "USB_D+", "D-": "USB_D-"}.get(text, text)
-            if text == "GND" and abs(op["at"][1]) < pitch:
-                key = "GND_TEST"
-            if key in tests and key in ports:
-                x, _, z = ports[key]["at"]
-                op.update(at=(x, z + math.copysign(pitch * .3, z)), baseline="middle",
-                          align="right" if z < 0 else "left", max_width=pitch * .8)
-                if key == "USB_D-":
-                    # The battery polarity mark occupies the outer margin.
-                    op.update(at=(x, 0), align="center", max_width=pitch * .4)
-            elif text in pins:
-                x, z = pins[text]
-                op.update(at=(x, z - math.copysign(pitch / 2, z)), baseline="middle",
-                          align="left" if z < 0 else "right")
-                if text in ("D2", "D3"):
-                    op["max_width"] = op["size"] * 1.2
-    for key in ("MTDO", "GND_TEST", "MTCK", "USB_D+", "MTDI", "EN", "MTMS", "USB_D-", "BAT-", "BAT+"):
-        if project_data or key not in ports:
-            continue
-        x, _, z = ports[key]["at"]
-        display = {"GND_TEST": "GND", "USB_D+": "D+", "USB_D-": "D−", "BAT-": "−", "BAT+": "+"}.get(key, key)
-        surfaces["bottom"].append(_operation("text", "silk", at=(x - .48, z + (1.12 if z >= 0 else -1.02)),
-                                              text=display, size=.67, angle=90))
-    if not project_data:
-        surfaces["top"].extend(_operation("text", "silk", at=(9.45, z), text=label, size=.76, angle=90, mirror=True)
-                               for label, z in (("R", -7.3), ("B", 7.3)))
-    if not any(op["op"] == "text" and "XIAO" in op["text"] for op in surfaces["bottom"]):
-        surfaces["bottom"].append(_operation("text", "silk", at=(-6, 0), text="seeed studio\nXIAO ESP32S3", size=.94, angle=90))
-    lip = x1 + board_dims["usb_overhang"]["value"]
-    w, length = dims["usb_body_width"], dims["usb_body_depth"]
-    h = board_dims["shell_height"]["value"]
-    socket = _source_dims(refs["usb_c_receptacle"])
-    shell = _usb(w, h, length, socket["opening_width"], socket["opening_height"],
-                 socket["tongue_width"], socket["tongue_depth"], socket["tongue_thickness"])
-    solids.extend(_rotate_pieces(shell, (lip - length / 2, 0, 0), (0, -90, 0)))
-    shield_w, shield_d, shield_h = (dims.get(k, default) for k, default in
-                                     (("shield_width", 12.5), ("shield_length", 10.5), ("shield_height", 1.66)))
-    z = (dims.get("shield_min_x", 2.59) + dims.get("shield_max_x", 15.19)) / 2 - z1
-    x = x1 - (dims.get("shield_min_y", 6.71) + dims.get("shield_max_y", 17.31)) / 2
-    shield = _shield(shield_w, shield_d, shield_h, "")
-    shield.extend([_label("seeed studio", (shield_w * .90, shield_d * .23), (0, shield_h + .021, -shield_d * .29), "#21272a"),
-                   _label("XIAO ESP32-S3", (shield_w * .86, shield_d * .18), (0, shield_h + .024, -shield_d * .05), "#21272a"),
-                   _label("2.4 GHz", (shield_w * .80, shield_d * .14), (0, shield_h + .023, shield_d * .16), "#293135")])
-    solids.extend(_rotate_pieces(shield, (x, 0, z), (0, 90, 0)))
-    ports["usb_c"] = _port((lip, h / 2, 0), RIGHT, "socket", "USB-C")
-    pcb, textures = _pcb(outline, drills, surfaces, depth, plated=drills + castellations)
-    return [pcb, *solids], ports, textures, {"3V3": "3V3_OUT", "5V": "VBUS"}, {"outline_mm": textures["pcb_top"]["size_mm"]}
-def _eagle(data, entry):
-    board = ET.fromstring(data).find(".//board")
-    plain = board.find("plain")
 
-    def xy(node, x="x", y="y"):
-        return float(node.get(x)), float(node.get(y))
+_JST_NAMES = {"jst_sh": "JST SH housing", "stemma_qt": "STEMMA QT (JST SH) housing", "jst_ph": "JST PH housing",
+              "jst_gh": "JST GH housing", "generic": "Connector housing"}
 
-    def wire(node):
-        return _arc(xy(node, "x1", "y1"), xy(node, "x2", "y2"), float(node.get("curve", 0)))
 
-    def angle(node):
-        return float(node.get("rot", "R0").split("R")[-1])
+def _connector_pieces(conn, upward=False):
+    """Pieces in the connector's frame: mouth toward -Z, or toward +Y for a top-entry (upward) connector."""
+    w, h, depth = conn["size"]
+    kind = conn["type"]
+    if kind == "usb_c":
+        d = conn.get("details", {})
+        return _usb(w, h, depth, d.get("opening_width"), d.get("opening_height"), d.get("tongue_width"),
+                    d.get("tongue_depth"), d.get("tongue_thickness", .62))
+    if kind in ("micro_usb", "mini_usb"):
+        return _micro_usb(w, h, depth, conn.get("details"), "Mini-USB" if kind == "mini_usb" else "Micro-USB")
+    if kind == "u_fl":
+        return _ufl(w, h)
+    if kind in ("jst_sh", "stemma_qt", "jst_ph", "jst_gh"):
+        count = len(conn.get("pins", [])) or 1
+        if not upward:
+            return _jst(count, conn.get("pitch", 0), w, h, depth, _JST_NAMES[kind])
+        # Top entry: the same housing stood on its back, mouth up; size is [width, height above board, depth].
+        pieces = _jst(count, conn.get("pitch", 0), w, depth, h, _JST_NAMES[kind])
+        return list(_rotate_pieces(pieces, (0, h / 2, -depth / 2), (90, 0, 0)))
+    if upward:
+        return list(_rotate_pieces(_generic_socket(w, depth, h), (0, h / 2, -depth / 2), (90, 0, 0)))
+    return _generic_socket(w, h, depth)
 
-    path = _chain([wire(w) for w in plain.findall("wire") if w.get("layer") == "20"])
-    xs, ys = zip(*path)
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    flip = entry["build"]["front_side"] == "bottom"
 
-    def world(point):
-        x, y = point
-        return round((cx - x) if flip else (x - cx), 5), round(y - cy, 5)
+def _text_op(at, mark, side, **defaults):
+    """Silkscreen text. Seen from its own face, text reads normally: the top face's canvas needs the mirror flag,
+    the bottom face's does not (guide_viewer flips one canvas axis). An explicit mirror in the document wins."""
+    op = _operation("text", "silk", at=at, text=mark["text"], size=mark.get("size", defaults.get("size", .7)),
+                    angle=mark.get("angle", defaults.get("angle", 0)), align=mark.get("align", "center"),
+                    baseline=mark.get("baseline", "middle"), mirror=mark.get("mirror", side == "top"))
+    width = mark.get("max_width", defaults.get("max_width"))
+    if width:
+        op["max_width"] = width
+    return op
 
+
+def _jumper_ops(jumper, to_model):
+    """Pads of a solder jumper and, when closed, the copper bridge between them (model-space texture ops)."""
+    count = jumper.get("pads", 2)
+    pitch, (along, across) = jumper["pitch"], jumper["pad_size"]
+    offsets = [-pitch / 2, pitch / 2] if count == 2 else [-pitch, 0, pitch]
+    rot = jumper.get("rot", 0)
+    ops = []
+    for off in offsets:
+        dx, dy = _rotate_xy((off, 0), rot)
+        ops.append(_operation("poly", "pad", points=_rect2(to_model((jumper["at"][0] + dx, jumper["at"][1] + dy)), along,
+                                                          across, -rot, jumper.get("corner_radius", 0))))
+    state = jumper.get("state", "open")
+    if state != "open":
+        bridge = jumper.get("bridge", [pitch - along + .1, across * .35])
+        centre = 0 if count == 2 else (-pitch / 2 if state == "1-2" else pitch / 2)
+        dx, dy = _rotate_xy((centre, 0), rot)
+        ops.append(_operation("poly", "pad", points=_rect2(to_model((jumper["at"][0] + dx, jumper["at"][1] + dy)),
+                                                          bridge[0], bridge[1], -rot)))
+    return ops
+
+
+def part_model_recipe(doc, origin="library", sheets=None):
+    """Turn a validated `sunday.part-model/v1` document into a part recipe (LOD 2-3, printable=false)."""
+    placed = part_models.layout(doc)
+    to_model = placed["to_model"]
+    t = placed["thickness"]
     surfaces = {"top": [], "bottom": []}
-    top_file, bottom_file = ("bottom", "top") if flip else ("top", "bottom")
-    # tNames/bNames contain assembly designators. Printing them over the
-    # actual tPlace/bPlace legend hides the bus and address instructions.
-    layers = {k: (side, style) for side, entries in (
-        (top_file, (("1", "copper"), ("21", "silk"), ("29", "mask"))),
-        (bottom_file, (("16", "copper"), ("22", "silk"), ("30", "mask"))))
-        for k, style in entries}
-    refs = _references()
-    oled = _source_dims(refs.get("adafruit_326_oled", {}))
-    panel_h = oled.get("panel_thickness", 1.4)
-    t = entry["params"]["pcb_thickness"]
-    drills, plating, solids, ports = [], [], [], {}
-    aliases = {}
-    packages = {(lib.get("name"), pkg.get("name")): pkg for lib in board.findall("libraries/library")
-                for pkg in lib.findall("packages/package")}
-    mirror_layers = {"1": "16", "16": "1", "21": "22", "22": "21", "25": "26", "26": "25", "29": "30", "30": "29"}
-
-    def paint(node, transform, mirrored=False, rotation=0, value=None):
-        layer = node.get("layer")
-        if mirrored:
-            layer = mirror_layers.get(layer, layer)
-        if layer not in layers:
-            return
-        face, style = layers[layer]
-        tag = node.tag
-        if tag == "wire":
-            op = _operation("line", style, points=[transform(p) for p in wire(node)], width=float(node.get("width")))
-        elif tag == "circle":
-            op = _operation("circle", style, at=transform(xy(node)), r=float(node.get("radius")), width=float(node.get("width")))
-        elif tag == "rectangle":
-            x, y = xy(node, "x1", "y1")
-            X, Y = xy(node, "x2", "y2")
-            if not mirrored and not rotation and not angle(node):
-                a, b = transform((x, y)), transform((X, Y))
-                op = _operation("rect", style, at=[min(c, d) for c, d in zip(a, b)], size=[abs(c - d) for c, d in zip(a, b)])
-            else:
-                points = _rect2(((x + X) / 2, (y + Y) / 2), X - x, Y - y, angle(node))
-                op = _operation("poly", style, points=[transform(p) for p in points])
-        elif tag == "polygon":
-            vertices = node.findall("vertex")
-            points = []
-            for i, v in enumerate(vertices):
-                points.extend(_arc(xy(v), xy(vertices[(i + 1) % len(vertices)]), float(v.get("curve", 0)))[:-1])
-            op = _operation("poly", style, points=[transform(p) for p in points])
-        elif tag == "text":
-            value = (node.text or "") if value is None else value
-            if not value or value.startswith(">"):
-                return
-            align = node.get("align", "bottom-left")
-            op = _operation("text", style, at=transform(xy(node)), size=float(node.get("size")), text=value,
-                            angle=(-1 if flip else 1) * (angle(node) + rotation), mirror=face == "top",
-                            align="center" if "center" in align else "right" if flip and face == "bottom" else "left",
-                            baseline="middle" if align == "center" else "bottom")
-        else:
-            return
-        surfaces[face].append(op)
-
-    def drill(point, radius, plated=False):
-        x, z = world(point)
-        drills.append((x, z, radius))
-        if plated:
-            plating.append(drills[-1])
-
-    for node in plain:
-        paint(node, world)
-        if node.tag == "hole":
-            drill(xy(node), float(node.get("drill")) / 2)
-    nets = {}
-    for sig in board.findall("signals/signal"):
-        for node in sig:
-            if node.tag == "contactref":
-                nets[node.get("element"), node.get("pad")] = sig.get("name")
-            elif node.tag == "via":
-                r = float(node.get("drill")) / 2
-                outer = float(node.get("diameter", 2 * r + .35)) / 2
-                pt = world(xy(node))
-                drill(xy(node), r, plated=True)
-                for ops in surfaces.values():
-                    ops.append(_operation("circle", "copper", at=pt, r=outer))
-            else:
-                paint(node, world)
-
-    labels = [(n.text.strip(), *xy(n)) for n in plain.findall("text") if n.get("layer") in ("21", "22")
-              and n.text and "\n" not in n.text and len(n.text) <= 5]
-    hole_index = 0
-    elements = list(board.findall("elements/element"))
-    header = entry["build"]["header"]["element"]
-    for element in elements:
-        name, package = element.get("name"), element.get("package")
-        pkg = packages[element.get("library"), package]
-        ex, ey = xy(element)
-        rot, mirrored = angle(element), "M" in element.get("rot", "")
-        side = bottom_file if mirrored else top_file
-        y = 0 if side == "top" else -t
-        norm = UP if side == "top" else DOWN
-        header_dims = _source_dims(refs.get("pin_header_2p54", {}))
-        base = header_dims.get("insulator_height", 2.54)
-        reach = header_dims.get("pin_length_above", 5.96)
-        tail = header_dims.get("pin_length_below", 3.18)
-
-        def board_xy(point):
-            x, yy = point
-            u, v = _rotate_xy((-x if mirrored else x, yy), rot)
-            return ex + u, ey + v
-
-        def place(point):
-            return world(board_xy(point))
-
-        def straddle(pad, side_name):
-            pad_at = world(board_xy(xy(pad)))
-            sx, sy = float(pad.get("dx")), float(pad.get("dy"))
-            polygon = _rect2(xy(pad), sx, sy, angle(pad), min(sx, sy) * float(pad.get("roundness", 0)) / 200)
-            surfaces[side_name].append(_operation("poly", "pad", points=[place(q) for q in polygon]))
-            return pad_at
-
-        header_cells = []
-        body_pads = []
-        logo_axis = None
-        if package in {"STEMMAQT", "ADAFRUIT_5MM"}:
-            rects = pkg.findall("rectangle")
-            logo_axis = (min(float(n.get("x1")) for n in rects) + max(float(n.get("x2")) for n in rects)) / 2
-
-        def art(point):
-            return place((2 * logo_axis - point[0], point[1])) if logo_axis is not None else place(point)
-
-        for node in pkg:
-            if node.tag == "hole":
-                drill(board_xy(xy(node)), float(node.get("drill")) / 2)
-            elif node.tag == "pad":
-                x, z = place(xy(node))
-                inner = float(node.get("drill")) / 2
-                outer = float(node.get("diameter", 2 * inner + .45)) / 2
-                drill(board_xy(xy(node)), inner, plated=True)
-                for ops in surfaces.values():
-                    ops.append(_operation("circle", "pad", at=(x, z), r=outer))
-                if name == header:
-                    header_cells.append(xy(node))
-                    px, py = board_xy(xy(node))
-                    near = sorted((l for l in labels if abs(l[1] - px) < 1.3 and abs(l[2] - py) < 4),
-                                  key=lambda l: (abs(l[1] - px) > .6, l[2]))
-                    key = "/".join(dict.fromkeys(l[0] for l in near)) or "pin" + node.get("name")
-                    ports[key] = _port((x, -t - base - reach, z), DOWN, "pin", key, "header")
-                    ports[key + "@front"] = _port((x, tail - t, z), UP, "pad", key, "header")
-                    for alias in key.split("/"):
-                        if alias != key:
-                            aliases[alias] = key
-                            aliases[alias + "@front"] = key + "@front"
-                elif "MOUNTINGHOLE" in package:
-                    hole_index += 1
-                    key = f"hole_{hole_index}"
-                    ports[key] = _port((x, 0, z), UP, "hole", f"Mounting hole {hole_index}")
-                    ports[key + "_back"] = _port((x, -t, z), DOWN, "hole", f"Mounting hole {hole_index}, back")
-            elif node.tag == "smd":
-                face, _ = layers[mirror_layers[node.get("layer")] if mirrored else node.get("layer")]
-                straddle(node, face)
-                body_pads.append(node)
-            elif element.get("smashed") != "yes" or node.tag != "text" or node.text not in (">NAME", ">VALUE"):
-                paint(node, art, mirrored, rot, {">NAME": name, ">VALUE": element.get("value", "")}.get(node.text))
-
-        for attribute in element.findall("attribute"):
-            if attribute.get("layer") not in layers or attribute.get("display") == "off":
+    rows = doc.get("pin_rows", [])
+    for cell in placed["pins"]:
+        row = rows[cell["row"]]
+        x, z = cell["model"]
+        for face in ("top", "bottom"):
+            pad = {**row.get("pad", {}), **(row.get("pad_bottom", {}) if face == "bottom" else {}),
+                   **cell["pin"].get("pad", {})}
+            if not pad and row.get("drill"):
+                pad = {"shape": "circle", "diameter": row["drill"] * 1.7}
+            if not pad:
                 continue
-            attr = ET.Element("text", attribute.attrib)
-            content = attribute.get("value") or (name if attribute.get("name") == "NAME" else element.get("value", ""))
-            paint(attr, world, value=content)
-
-        wx, wz = world((ex, ey))
-        # Transform an Eagle footprint (x, y) and its outward normal into viewer coordinates.
-        if flip:
-            rotation = (0, rot, 0 if mirrored else 180)
+            if pad.get("shape", "circle") == "circle":
+                surfaces[face].append(_operation("circle", "pad", at=(x, z), r=pad.get("diameter", 1.5) / 2))
+                continue
+            along, across = pad["size"]
+            px, pz = x, z
+            if pad.get("outward_offset"):
+                _, q, _ = part_models.edge_distance(placed["plane_outline"], cell["plane"], part_models._dir_xy(row.get("direction", "+x")))
+                qx, qz = to_model(q)
+                length = math.hypot(qx - x, qz - z) or 1
+                px, pz = x + (qx - x) / length * pad["outward_offset"], z + (qz - z) / length * pad["outward_offset"]
+            ux, uy = part_models._dir_xy(row.get("direction", "+x"))
+            angle = math.degrees(math.atan2(-uy, ux))
+            surfaces[face].append(_operation("poly", "pad", points=_rect2((px, pz), along, across, angle,
+                                                                            pad.get("corner_radius", 0))))
+        labels = row.get("labels")
+        if labels:
+            _, q, _ = part_models.edge_distance(placed["plane_outline"], cell["plane"], part_models._dir_xy(row.get("direction", "+x")))
+            qx, qz = to_model(q)
+            length = math.hypot(qx - x, qz - z) or 1
+            gap = labels.get("offset", row["pitch"] * .75)
+            side = labels.get("side", "top")
+            surfaces[side].append(_text_op((x - (qx - x) / length * gap, z - (qz - z) / length * gap),
+                                           {"text": cell["pin"]["name"], **{k: v for k, v in labels.items() if k == "mirror"}},
+                                           side, size=labels.get("size", .7), angle=labels.get("angle", 0),
+                                           max_width=row["pitch"] * .9))
+    for hole in doc.get("holes", []):
+        if hole.get("ring_diameter"):
+            x, z = to_model(hole["at"])
+            for face in ("top", "bottom"):
+                surfaces[face].append(_operation("circle", "pad", at=(x, z), r=hole["ring_diameter"] / 2))
+    for pad in doc.get("pads", []):
+        x, z = to_model(pad["at"])
+        face = pad.get("side", "bottom")
+        if "diameter" in pad:
+            surfaces[face].append(_operation("circle", "pad", at=(x, z), r=pad["diameter"] / 2))
         else:
-            rotation = (0, -rot, 0) if not mirrored else (0, rot, 180)
-        local = []
-        if name == header:
-            local = _header(header_cells, 2.54, header_dims.get("pin_square", .64), base, reach, tail)
-        elif package == "JST_SH4":
-            sh = _source_dims(refs["jst_sh_4pin"])
-            height, depth = sh["body_height"], sh["body_depth"]
-            local = _jst(4, sh["pin_pitch"], sh["body_width"], height, depth)
-            m = _matrix(rotation)
-            direction = [_dot(row, FRONT) for row in m]
-            x, z = place((0, -depth / 2))
-            ports[name] = _port((x, y + norm[1] * height / 2, z), direction, "socket", f"STEMMA QT {name[-1]}")
-            for pad in body_pads:
-                number = pad.get("name")
-                net = nets.get((name, number))
-                if not number.isdecimal() or not net:
-                    continue
-                x, z = place((xy(pad)[0], -depth / 2))
-                ports[f"{name}_{net}"] = _port((x, y + norm[1] * height * .38, z), direction,
-                                               "pin", f"{name} · {number} {net}", name)
-        elif "WRAPAROUND" in package:
-            def bounds(lines):
-                xvals, yvals = zip(*(q for ln in lines for q in (xy(ln, "x1", "y1"), xy(ln, "x2", "y2"))))
-                return (max(xvals) - min(xvals), max(yvals) - min(yvals)), ((max(xvals) + min(xvals)) / 2, (max(yvals) + min(yvals)) / 2)
-            dim, mid = bounds([line for line in pkg.findall("wire") if line.get("layer") == "21"])
-            active, am = bounds([line for line in pkg.findall("wire") if line.get("layer") == "51" and line.get("y1") != "-7.5"])
-            local = [{**p, "at": [p["at"][0] + mid[0], p["at"][1], p["at"][2] + mid[1]]}
-                     for p in _panel(*dim, panel_h, *active, am[0] - mid[0], am[1] - mid[1])]
-            x, z = place(am)
-            ports["display"] = _port((x, panel_h + .04 if y == 0 else -t - panel_h - .04, z), norm, "face", "OLED display")
-            # The flex follows the package drawing, wrapping through the outline notch.
-            local.extend([_box((15.5, .16, 3.5), (0, .14, -5.78), "kapton", .07),
-                          _box((15.5, 1.6, .18), (0, -.67, -7.5), "kapton", .08),
-                          _box((15.5, .14, 2.78), (0, -t - .08, -6.24), "kapton", .06)])
-        elif "CHIPLED" in package:
-            local = _led(1.6, .8, .48, "#81b94a")
-        elif "0805" in package or "0603-NO" in package:
-            size = (2, 1.25, .68) if "0805" in package else (1.6, .8, .48)
-            local = _passive(*size, "#a7835c" if name.startswith("C") else "#262a2e")
-        elif package in {"SOD-323", "SOT23", "SOT23-5", "SOT363", "RESPACK_4X0603"}:
-            w, d, h = {"SOD-323": (1.72, 1.26, .85), "SOT23": (2.85, 1.62, 1.02),
-                       "SOT23-5": (2.845, 1.62, 1.05), "SOT363": (2, 1.25, .9),
-                       "RESPACK_4X0603": (3.2, 1.6, .52)}[package]
-            source = {"SOT23-5": "sot25_ap2112k", "SOT23": "sot23_apx803", "SOT363": "sot363"}.get(package)
-            h = _source_dims(refs.get(source, {})).get("body_height", h)
-            local = [_box((w, h, d), (0, h / 2 + .075, 0), "plastic_black", .12)]
-            for pad in body_pads:
-                x, z = xy(pad)
-                sx, sz = float(pad.get("dx")), float(pad.get("dy"))
-                a = -angle(pad)
-                local.append(_piece("box", "tin", (x * .89, .105, z * .89), (0, a, 0), size=[sx * .8, .16, sz * .75], radius=.035))
-            local.append(_cyl(min(w, d) * .055, .015, (-w * .31, h + .078, -d * .28), "plastic_grey", seg=12))
-        solids.extend(_rotate_pieces(local, (wx, y, wz), rotation))
-    pcb, textures = _pcb([world(q) for q in path], drills, surfaces, t, plated=plating)
-    return [pcb, *solids], ports, textures, aliases, {"outline_mm": textures["pcb_top"]["size_mm"]}
-
-
-def _micro_usb(w, h, depth):
-    """Micro-USB B receptacle, mouth toward -Z: a tapered steel shell around a black tongue."""
-    top, bottom = w / 2, w / 2 - h * .32
-    outer = [[-bottom, 0], [bottom, 0], [top, h * .55], [top, h], [-top, h], [-top, h * .55]]
-    inner = [[x * .86, y * .8 + h * .1] for x, y in outer]
-    return [_extrude(outer, depth, "steel_brushed", at=(0, 0, -depth / 2), holes=[inner], name="Micro-USB shell"),
-            _box((w * .62, h * .22, depth * .7), (0, h * .55, depth * .08), "plastic_black", .05, name="Micro-USB tongue"),
-            _box((w * .8, h * .7, .4), (0, h * .5, depth / 2 - .25), "plastic_black", .08),
-            *[_box((.5, .2, 1.1), (s * (w / 2 - .25), .1, depth * .15), "tin", .04) for s in (-1, 1)]]
-
-
-def _drawing_board(entry):
-    """A dev board drawn from its maker's dimensioned datasheet drawing (no readable board file). Every dimension
-    comes from entry["drawing"]["dims"]; the entry's `approximate` list names what is representative."""
-    drawing = entry["drawing"]
-    dims = {k: v["value"] for k, v in drawing["dims"].items()}
-    length, width, t = dims["board_length"], dims["board_width"], dims["pcb_thickness"]
-    half_l, half_w = length / 2, width / 2
-    pitch, row = dims["pin_pitch"], dims["row_spacing"] / 2
-    first = dims["pin_span"] / 2
-    names = {int(k): v for k, v in drawing["pins"]["names"].items()}
-    count = len(names) // 2
-
-    def footprint(point):  # Figure 5 coordinates (origin bottom left of the top view) -> model (x, z)
-        fx, fy = point
-        return fy - half_l, fx - half_w
-
-    pins = {}
-    for n in names:
-        side = -1 if n <= count else 1
-        step = n - 1 if n <= count else 2 * count - n
-        pins[n] = (first - step * pitch, side * row)
-    # Outline with a castellated half-hole at every pin, on both long edges.
-    cast_r = dims["castellation_diameter"] / 2
-    xs = sorted({x for x, _ in pins.values()})
-    outline = [(-half_l, -half_w)]
-    for x in xs:
-        outline.extend(_arc((x - cast_r, -half_w), (x + cast_r, -half_w), -180))
-    outline.append((half_l, -half_w))
-    outline.append((half_l, half_w))
-    for x in reversed(xs):
-        outline.extend(_arc((x + cast_r, half_w), (x - cast_r, half_w), -180))
-    outline.append((-half_l, half_w))
-    castellations = [(x, z, cast_r) for x in xs for z in (-half_w, half_w)]
-
-    surfaces = {"top": [], "bottom": []}
-    drills, ports, aliases = [], {}, {}
-    pad_len = dims["pin_edge_offset"] + dims["pad_end_radius"]
-    hole_r = dims["pin_hole_diameter"] / 2
-    seen = {}
-    for n, (x, z) in sorted(pins.items()):
-        name = names[n]
-        seen[name] = seen.get(name, 0) + 1
-        ground = name in ("GND", "AGND")
-        key = f"GND_{n}" if name == "GND" else name
-        centre = (x, math.copysign(half_w - pad_len / 2, z))
-        radius = dims["ground_pad_corner_radius"] if ground else dims["pad_end_radius"]
-        for ops in surfaces.values():
-            ops.append(_operation("poly", "pad", points=_rect2(centre, dims["pad_width"], pad_len, 0, radius)))
-        drills.append((x, z, hole_r))
-        group = "header_left" if z < 0 else "header_right"
-        label = f"{name} (pin {n})"
-        ports[key] = _port((x, 0, z), UP, "pin", label, group)
-        ports[key + "@back"] = _port((x, -t, z), DOWN, "pad", label, group)
-        aliases[f"pin_{n}"] = key
-        aliases[f"pin_{n}@back"] = key + "@back"
-    aliases.update({"GND": "GND_38", "GND@back": "GND_38@back", "3V3": "3V3(OUT)", "3V3@back": "3V3(OUT)@back",
-                    "3V3_OUT": "3V3(OUT)", "3V3_OUT@back": "3V3(OUT)@back"})
-    # Mounting holes: only the micro-USB end is dimensioned in full.
-    hole = dims["mounting_hole_diameter"] / 2
-    hx = half_l - dims["mounting_hole_usb_end_offset"]
-    for i, z in enumerate((-dims["mounting_hole_spacing"] / 2, dims["mounting_hole_spacing"] / 2), 1):
-        drills.append((hx, z, hole))
-        for ops in surfaces.values():
-            ops.append(_operation("circle", "pad", at=(hx, z), r=dims["mounting_ring_diameter"] / 2))
-        ports[f"hole_{i}"] = _port((hx, 0, z), UP, "hole", f"Mounting hole {i} (micro-USB end)")
-        ports[f"hole_{i}_back"] = _port((hx, -t, z), DOWN, "hole", f"Mounting hole {i}, back")
-    # Bottom: test points and the micro-USB shell pads (Figure 5).
-    tp = dims["test_point_size"]
-    functions = drawing.get("test_point_functions", {}).get("value", {})
-    for key, point in dims["test_points"].items():
-        x, z = footprint(point)
-        surfaces["bottom"].append(_operation("poly", "pad", points=_rect2((x, z), tp, tp, 0, dims["test_point_corner_radius"])))
-        surfaces["bottom"].append(_operation("text", "silk", at=(x - tp * .9, z), text=key, size=.6, angle=90))
-        ports[key] = _port((x, -t, z), DOWN, "pad", f"{key} {functions.get(key, '')}".strip(), "test_pads")
-    shell = {k: footprint(p) for k, p in dims["usb_shell_pads"].items()}
-    for k, (x, z) in shell.items():
-        w, h = dims["usb_shell_pad_ab" if k in "AB" else "usb_shell_pad_cd"]
-        surfaces["bottom"].append(_operation("poly", "pad", points=_rect2((x, z), h, w, 0, w / 2)))
-    # Top silkscreen legends shown on the Figure 2 artwork (positions representative).
-    for text, at, size, angle in (("BOOTSEL", (13.8, -6.3), .75, 90), ("LED", (19.6, -5.4), .7, 0), ("USB", (19.6, 0), .7, 0),
-                                  ("DEBUG", (-22.6, 0), .7, 0), ("Raspberry Pi Pico ©2020", (-9.5, -6.6), .95, 90),
-                                  ("1", (pins[1][0], pins[1][1] + 2.2), .7, 0), ("2", (pins[2][0], pins[2][1] + 2.2), .7, 0),
-                                  ("39", (pins[39][0], pins[39][1] - 2.2), .7, 0)):
-        surfaces["top"].append(_operation("text", "silk", at=at, text=text, size=size, angle=angle, align="center", baseline="middle"))
-    # Components placed from the scaled Figure 3 plan view; heights representative.
+            surfaces[face].append(_operation("poly", "pad", points=_rect2((x, z), *pad["size"], -pad.get("rot", 0),
+                                                                          pad.get("corner_radius", 0))))
+    for arr in doc.get("pad_arrays", []):
+        ux, uy = part_models._dir_xy(arr.get("direction", "+x"))
+        angle = math.degrees(math.atan2(-uy, ux))
+        along, across = arr["size"]
+        for centre in part_models.pad_array_centres(arr):
+            surfaces[arr.get("side", "top")].append(_operation("poly", "pad", points=_rect2(
+                to_model(centre), along, across, angle, arr.get("corner_radius", 0))))
+    for jumper in doc.get("jumpers", []):
+        surfaces[jumper.get("side", "bottom")].extend(_jumper_ops(jumper, to_model))
+    for mark in doc.get("markings", []):
+        side = mark.get("side", "top")
+        surfaces[side].append(_text_op(to_model(mark["at"]), mark, side))
+    outline = part_models.notch(placed["outline"], placed["castellations"]) if placed["castellations"] else placed["outline"]
+    castellations = [(c["at"][0], c["at"][1], c["r"]) for c in placed["castellations"]]
+    pcb, textures = _pcb(outline, placed["drills"], surfaces, t, plated=placed["plated"] + castellations)
+    color = doc["board"].get("color", "black")
+    pcb["mat"] = part_models.COLORS.get(color) or {"color": color, "rough": .5}
+    if doc["board"].get("material", "pcb") != "pcb":
+        pcb["name"] = "body"
+        pcb["mat"] = {"color": color if color.startswith("#") else "#2b2e34",
+                      "metal": .7 if doc["board"]["material"] == "metal" else .04, "rough": .45}
     solids = []
-    solids.extend(_rotate_pieces(_ic(7, 7, .9, 56, "QFN", "")[0], (-.5, 0, 0), (0, 0, 0)))
-    for size, at in (((2.3, 3.2), (-9.0, -2.3)), ((2.0, 3.0), (6.4, -3.8))):
-        solids.append(_box((size[0], .8, size[1]), (at[0], .475, at[1]), "plastic_black", .1))
-    solids.append(_box((2.5, 1, 2.5), (14.6, .575, 2.9), "plastic_black", .12))
-    solids.append(_box((2.6, 1.2, 2.1), (14.6, .675, 6.0), {"color": "#4a4f55", "rough": .55}, .15))
-    solids.append(_box((4.3, .9, 3.3), (13.5, .45, -3.5), "plastic_white", .2, name="BOOTSEL button"))
-    solids.append(_cyl(1.3, .5, (13.5, 1.15, -3.5), "plastic_white"))
-    solids.extend(_rotate_pieces(_led(1.6, .8, .5, "#7bc043"), (20.8, 0, -5.8), (0, 90, 0)))
-    for i in range(6):
-        solids.extend(_rotate_pieces(_passive(1, .5, .35, "#a7835c" if i % 2 else "#262a2e"), (4.7, 0, -1.5 + i * .9), (0, 90, 0)))
-    ports["BOOTSEL"] = _port((13.5, 1.4, -3.5), UP, "face", "BOOTSEL button")
-    ports["LED"] = _port((20.8, .5, -5.8), UP, "face", "LED (GP25)")
-    # Micro-USB receptacle: width and overhang from Figure 3, rear shell tabs from Figure 5.
-    lip = half_l + dims["usb_overhang"]
-    rear = min(x for x, _ in shell.values())
-    depth, h = lip - rear, 2.6
-    solids.extend(_rotate_pieces(_micro_usb(dims["usb_width"], h, depth), (lip - depth / 2, 0, 0), (0, -90, 0)))
-    ports["usb"] = _port((lip, h / 2, 0), RIGHT, "socket", "Micro-USB")
-    aliases["micro_usb"] = "usb"
-    pcb, textures = _pcb(outline, drills, surfaces, t, plated=[d for d in drills if d[2] == hole_r] + castellations)
-    pcb["mat"] = "soldermask_green"
-    return [pcb, *solids], ports, textures, aliases, {"outline_mm": textures["pcb_top"]["size_mm"]}
+    for r, row in enumerate(rows):
+        header = row.get("header")
+        if not header:
+            continue
+        cells = [cell for cell in placed["pins"] if cell["row"] == r]
+        ux, uy = part_models._dir_xy(row.get("direction", "+x"))
+        centre = ((cells[0]["plane"][0] + cells[-1]["plane"][0]) / 2, (cells[0]["plane"][1] + cells[-1]["plane"][1]) / 2)
+        local = [((i - (len(cells) - 1) / 2) * row["pitch"], 0) for i in range(len(cells))]
+        pieces = _header(local, row["pitch"], header["pin_size"], header["insulator_height"], header["pin_above"],
+                         header["pin_below"], female=header.get("female", False))
+        solids.extend(_place(pieces, to_model(centre), header.get("side", "top"), math.degrees(math.atan2(uy, ux)), t))
+    for conn in doc.get("connectors", []):
+        mouth, facing = part_models.connector_frame(conn, placed["plane_outline"])
+        side = conn.get("side", "top")
+        if facing == "up":
+            solids.extend(_place(_connector_pieces(conn, upward=True), to_model(mouth), side, conn.get("rot", 0), t))
+            continue
+        pieces = _connector_pieces(conn)
+        depth = conn["size"][2]
+        centre = to_model((mouth[0] - facing[0] * depth / 2, mouth[1] - facing[1] * depth / 2))
+        yaw = math.degrees(math.atan2(-facing[0], facing[1]))  # local -Z (the mouth) turns to face outward
+        flip = 180 if side == "bottom" else 0
+        solids.extend(_rotate_pieces(pieces, (centre[0], -t if side == "bottom" else 0, centre[1]), (0, yaw, flip)))
+    for comp in doc.get("components", []):
+        if comp["type"] == "display" and comp.get("flex"):
+            comp = {**comp, "flex": {**comp["flex"], "board_thickness": t}}
+        solids.extend(_place(_component_pieces(comp), to_model(comp["at"]), comp.get("side", "top"), comp.get("rot", 0), t))
+    for solid in doc.get("solids", []):
+        solids.extend(_place(_solid_pieces(solid), to_model(solid["at"]), solid.get("side", "top"), solid.get("rot", 0), t))
+    dimension_labels, notes = part_models.labels(doc, sheets)
+    sources = [{k: s[k] for k in ("id", "title", "url", "revision", "publisher") if k in s} for s in doc["sources"]]
+    review = "reviewed" if origin == "library" else "submitted_unreviewed"
+    provenance = {"type": "part_model", "url": sources[0]["url"], "licence": doc.get("licence", "Sunday (MIT)"),
+                  "attribution": doc.get("attribution", "Dimensions transcribed from the maker's documents"),
+                  "sha256": part_models.digest(doc), "sources": sources,
+                  "approximate": [*doc.get("approximate", []), *notes],
+                  "part_model": {"id": doc["id"], "schema": part_models.SCHEMA, "origin": origin, "review": review,
+                                 "sheet": doc.get("sheet")},
+                  "dimension_labels": dimension_labels,
+                  "pcb_thickness": {"value": t, "unit": "mm", "label": dimension_labels.get("board.thickness"),
+                                    "source": doc["board"].get("field_sources", {}).get("thickness", doc["board"].get("source"))}}
+    if origin != "library":
+        provenance["approximate"].append("Part model submitted in a session and not reviewed yet.")
+    extra = {"outline_mm": textures["pcb_top"]["size_mm"]}
+    press = [(*cell["model"], rows[cell["row"]]["drill"] / 2, math.hypot(*cell["pin"]["offset"]))
+             for cell in placed["pins"] if cell["pin"].get("offset") and rows[cell["row"]].get("drill")]
+    if press:
+        # Pins moved off the pitch grid (cited as pin_offsets) grip a straight header: its pins touch these bores by
+        # up to the offset. mates widens only these bores, only against a pin_header part, by that offset.
+        extra["header_press_bores"] = [[round(x, 6), round(z, 6), r, round(o, 4)] for x, z, r, o in press]
+        provenance["approximate"].append(f"Off-grid pins: a straight 2.54 mm header pressed into them touches the hole "
+                                         f"walls by up to {max(o for *_, o in press):g} mm; the assembly check allows "
+                                         "that contact between a pin header and these bores only.")
+    return _recipe(doc["id"], doc["label"], "dev_board", part_models.lod(doc), [pcb, *solids], placed["ports"], provenance,
+                   textures=textures, aliases=placed["aliases"], orientation=doc.get("orientation", {}), extra=extra)
 
 
-def _source_path(url, cache):
-    return cache / ("src-" + hashlib.sha256(url.encode()).hexdigest()[:16])
+def placeholder_recipe(key, part, reason):
+    """LOD 0 sized block for a part whose model is pending; the diagram still renders."""
+    size = part.get("size") if isinstance(part.get("size"), list) and len(part.get("size")) == 3 else None
+    bbox = part.get("bbox") if isinstance(part.get("bbox"), dict) else None
+    if not size and bbox and all(isinstance(bbox.get(k), list) and len(bbox[k]) == 3 for k in ("min", "max")):
+        size = [b - a for a, b in zip(bbox["min"], bbox["max"])]
+    size = [v if isinstance(v, (int, float)) and v > 0 else 10 for v in (size or (10, 3, 10))]
+    recipe = _recipe(key, part.get("label", key), part.get("family", "unknown"), 0,
+                     [_box(size, (0, 0, 0), "plastic_grey", .25)], {},
+                     {"type": "placeholder", "url": None, "licence": "Sunday (MIT)", "attribution": "Sunday",
+                      "sha256": None, "approximate": [reason]})
+    recipe.update(printable=False, pending_part_model=True)
+    return recipe
 
 
 def _write_cache(path, data):
@@ -3492,21 +3124,6 @@ def _write_cache(path, data):
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)
-
-
-def _source(url, cache):
-    if not url.startswith("https://"):
-        raise ValueError("Part sources must use HTTPS")
-    path = _source_path(url, cache)
-    if path.is_file():
-        return path.read_bytes()
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Sunday part recipe)"})
-    with urllib.request.urlopen(request, timeout=12) as response:
-        data = response.read(24 * 1024 * 1024 + 1)
-    if len(data) > 24 * 1024 * 1024:
-        raise ValueError("Part source exceeds 24 MB")
-    _write_cache(path, data)
-    return data
 
 
 def _recipe(model_id, label, family, lod, pieces, ports, provenance, *, textures=None, aliases=None, orientation=None, extra=None):
@@ -3522,19 +3139,38 @@ def _recipe(model_id, label, family, lod, pieces, ports, provenance, *, textures
             "provenance": provenance, **(extra or {})}
 
 
-def registered_boards():
-    """'id (label), ...' for every registered dev_board model."""
-    return ", ".join(f"{ident} ({entry.get('label', ident)})" for ident, entry in registry().items()
-                     if entry.get("family") == "dev_board")
+def registered_boards(cache_dir=None):
+    """'id (label), ...' for every reviewed and submitted board part model."""
+    boards = {ident: entry.get("label", ident) for ident, entry in registry().items() if entry.get("family") == "dev_board"}
+    boards.update((ident, doc.get("label", ident)) for ident, doc in part_models.submitted(cache_dir).items() if ident not in boards)
+    return ", ".join(f"{ident} ({label})" for ident, label in boards.items())
+
+
+PART_MODEL_HINT = ("Any other board or module needs a part model: get the template with fetch_part_model('template'), "
+                   "fill it from the maker's mechanical drawing and call submit_part_model")
+
+
+def _sheet_store(cache):
+    return SheetStore(ROOT, cache.parent / "sheets") if cache is not None else SheetStore(ROOT)
+
+
+def build_part_model(doc, origin, cache=None):
+    errors = part_models.validate(doc)
+    if errors:
+        raise part_models.PartModelError(errors)
+    return part_model_recipe(doc, origin, _sheet_store(cache))
 
 
 def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
-    """Build a registry model or a {family, params, id?, label?} reference."""
+    """Build a registry model, a submitted part model ID or a {family, params, id?, label?} reference."""
     cache = Path(cache_dir) if cache_dir is not None else Path.home() / ".sunday" / "state" / "models"
     if isinstance(ref, str):
         entries = registry()
         if ref not in entries:
-            raise ValueError(f"Unknown model {ref!r}. Known models: {', '.join(entries)}")
+            doc, origin = part_models.find(ref, cache)
+            if doc:
+                return build_part_model(doc, origin, cache)
+            raise ValueError(f"Unknown model {ref!r}. Known models: {', '.join(entries)}. {PART_MODEL_HINT}")
         entry = entries[ref]
         model_id = ref
     elif isinstance(ref, dict) and isinstance(ref.get("family"), str):
@@ -3546,14 +3182,21 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     if family == "dev_board" and isinstance(ref, dict):
         params = entry.get("params", {})
         if not isinstance(params, dict) or params.keys() - {"model"}:
-            raise ValueError(f"dev_board accepts only the model parameter, one of the registered boards: {registered_boards()}")
+            raise ValueError(f"dev_board accepts only the model parameter, one of the boards: {registered_boards(cache)}")
         board_id = params.get("model", "xiao-esp32s3")
-        if not isinstance(board_id, str) or registry().get(board_id, {}).get("family") != "dev_board":
-            raise ValueError(f"Choose a registered manufacturer board for the dev_board family, not {board_id!r}. "
-                             f"Registered boards: {registered_boards()}. Pass one as params.model or as the part's model; "
-                             "any other board needs its maker's board file or drawing registered first")
+        known = isinstance(board_id, str) and (registry().get(board_id, {}).get("family") == "dev_board"
+                                               or part_models.find(board_id, cache)[0] is not None)
+        if not known:
+            raise ValueError(f"Choose a board with a part model for the dev_board family, not {board_id!r}. "
+                             f"Boards: {registered_boards(cache)}. Pass one as params.model or as the part's model. "
+                             + PART_MODEL_HINT)
         recipe = build(board_id, cache)
         return {**recipe, "id": entry.get("id", board_id), "label": entry.get("label", recipe["label"])}
+    if isinstance(ref, str) and entry.get("part_model"):
+        doc, origin = part_models.find(entry["part_model"], cache)
+        if not doc:
+            raise ValueError(f"Part model {entry['part_model']!r} is missing from data/part-models")
+        return build_part_model(doc, origin, cache)
     label = entry.get("label") or family.replace("_", " ").capitalize()
     if family in PRINTABLE and not entry.get("label"):
         label += " (Sunday mount v1)"
@@ -3563,131 +3206,80 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     provenance = {"type": source_type, "url": model_source.get("url"), "licence": model_source.get("licence", "Sunday (MIT)"),
                   "attribution": model_source.get("attribution", "Generated by Sunday"), "approximate": approx}
     cache_file = cache / f"{model_id}.json" if isinstance(ref, str) else None
-    if family == "dev_board":
-        reference_digest = hashlib.sha256(DIMENSIONS.read_bytes()).hexdigest() if DIMENSIONS.is_file() else None
-        thickness = entry["params"]["pcb_thickness"]
-        thickness_source = {"value": thickness, "unit": "mm", "source": entry["pcb_thickness_source"],
-                            "url": entry.get("project", provenance["url"])}
-        provenance.update(recipe_revision=RECIPE_REVISION, reference_sha256=reference_digest,
-                          sheet_dimensions=_sheet_dimensions(entry),
-                          pcb_thickness=thickness_source)
-        if cache_file and cache_file.is_file():
-            cached = json.loads(cache_file.read_text(encoding="utf-8"))
-            saved = cached.get("provenance", {})
-            if (cached.get("schema") == SCHEMA and saved.get("recipe_revision") == RECIPE_REVISION
-                    and saved.get("reference_sha256") == reference_digest and saved.get("url") == model_source.get("url")
-                    and saved.get("sheet_dimensions") == provenance["sheet_dimensions"]
-                    and saved.get("pcb_thickness") == thickness_source and not saved.get("project_missing")):
-                return cached
-        if source_type == "kicad_footprint":
-            pins = entry["pins"]
-            sources = [_source(pins[k], cache) for k in ("footprint_zip", "symbol_zip")]
-            project = None
-            try:
-                project = _source(entry["project"], cache)
-            except (OSError, ValueError):
-                provenance["project_missing"] = True
-                approx.append("PCB project unavailable: top component and bottom test-pad locations are estimates from the pinout drawings")
-            pieces, ports, textures, aliases, extra = _xiao(*sources, entry, project)
-            provenance["sources"] = [pins["symbol_zip"], entry["project"], *entry["drawings"]]
-            if project:
-                sources.append(project)
-        elif source_type == "eagle_brd":
-            sources = [_source(model_source["url"], cache)]
-            pieces, ports, textures, aliases, extra = _eagle(sources[0], entry)
-        elif source_type == "datasheet_drawing":
-            # Dimensions are transcribed with page citations in data/models.json; nothing is fetched.
-            sources = [json.dumps(entry["drawing"], sort_keys=True, ensure_ascii=False).encode()]
-            pieces, ports, textures, aliases, extra = _drawing_board(entry)
-            provenance["drawing"] = {"title": model_source.get("title"), "revision": model_source.get("revision"),
-                                     "pdf_sha256": model_source.get("sha256"),
-                                     "dims": {k: {f: v[f] for f in ("value", "unit", "page", "note", "min", "max") if f in v}
-                                              for k, v in entry["drawing"]["dims"].items()}}
-        else:
-            raise ValueError(f"Choose a registered manufacturer board for the dev_board family. Registered boards: {registered_boards()}")
-        provenance["sha256"] = hashlib.sha256(sources[0]).hexdigest()
-        if len(sources) > 1:
-            provenance["source_hashes"] = {
-                url: hashlib.sha256(blob).hexdigest()
-                for url, blob in zip([model_source["url"], *provenance["sources"]], sources)
-            }
-        recipe = _recipe(model_id, label, family, 3, pieces, ports, provenance, textures=textures,
-                         aliases=aliases, orientation=orientation, extra=extra)
-    else:
-        if family not in PARAMS:
-            raise ValueError(f"Unknown family {family!r}. Known families: {', '.join(PARAMS)}")
-        params = entry.get("params", {})
-        if not isinstance(params, dict):
-            raise ValueError("Part params must be an object")
-        reference = _family_reference(_references(), family, params)
-        dims = reference["dims"] | _sheet_dimensions(entry)
-        reference["dims"] = dims
-        options = _dimensions(family, reference)
-        unknown = params.keys() - options.keys()
-        if unknown:
-            raise ValueError(f"{family} has no parameters named {', '.join(sorted(unknown))}")
-        values = {k: opt["default"] for k, opt in options.items()} | params
-        for k, value in values.items():
-            opt = options[k]
-            if opt["min"] is None:
-                if not isinstance(value, str):
-                    raise ValueError(f"{family}.{k} must be text")
-            elif (isinstance(value, bool) or not isinstance(value, (int, float))
-                  or not math.isfinite(value) or value < opt["min"]
-                  or (opt["max"] is not None and value > opt["max"]) or (opt["unit"] == "count" and value % 1)):
-                raise ValueError(f"{family}.{k} must be "
-                                 + (f"at least {opt['min']}" if opt["max"] is None else f"within {opt['min']}–{opt['max']}")
-                                 + f" {opt['unit']}")
-            elif opt["unit"] == "count":
-                values[k] = int(value)
-        missing = [k.replace("_", " ") for k, opt in options.items() if k not in dims and k not in params
-                   and k not in {"fit_close", "fit_loose", "clearance_diameter", LEGACY_M3_PARAMS.get(family)}
-                   and opt["unit"] not in {"text", "color", "choice"}]
-        if missing:
-            approx.append(f"Reference defaults estimated for {', '.join(missing)}")
-        approx.extend(f"Published dimensions unavailable for {name.replace('_', ' ')}"
-                      for name in reference.get("unknown", []))
-        approx.append("Small details and cosmetic finishes are representative")
-        if family == "frame":
-            approx.append("Carbon weave, resin sheen and exposed laminate edges are illustrative.")
-        if family == "ic":
-            approx.append("Pin 1 dot size and finish are representative.")
-        if reference.get("sources"):
-            provenance["sources"] = reference["sources"]
-        sheet_dims = {k: v for k, v in dims.items() if "sheet" in v and "path" in v and k not in params}
-        if sheet_dims:
-            provenance["sheet_dimensions"] = sheet_dims
-        if family in PRINTABLE:
-            iso_sources = _references()["iso_metric"]["sources"]
-            provenance.setdefault("sources", []).extend(
-                s for s in iso_sources if s["id"] in {"longze-4762", "spinelli-4032", "iso-7089"})
-            clearance = dims.get("clearance_diameter", {})
-            if "sheet" in clearance:
-                provenance["sources"].append(clearance["source"])
-                provenance["m3_clearance"] = {k: clearance[k] for k in ("value", "evidence", "sheet", "label")}
-            elif not params.keys() & {"clearance_diameter", LEGACY_M3_PARAMS.get(family)}:
-                approx.append(f"M3 medium-series hole basis of {APPROXIMATE_M3_CLEARANCE_MM:g} mm is approximate pending a part sheet.")
-            if family == "oled_holder":
-                provenance["sources"].append({"id": "iso-273", "title": "ISO 273 medium series (M2), table 1",
-                                              "url": "https://cdn.standards.iteh.ai/samples/8249/1499a931691544b1935937354a5b8a41/SIST-EN-20273-1996.pdf#page=8"})
-        if family in {"screw", "nut", "washer", "standoff"}:
-            provenance["attribution"] += "; ISO family proportions informed by Vibe_CADing (MIT)"
-        provenance["sha256"] = hashlib.sha256(json.dumps({"entry": entry, "dimensions": values,
-                                                          "printer_profile": printer_profile, "measurements": measurements},
-                                                         sort_keys=True).encode()).hexdigest()
-        pieces, ports, extra = _generate(family, values, set(params) | set(dims), printer_profile, measurements,
-                                         stock_dims=sheet_dims)
-        lod = model_lod(entry) if isinstance(ref, str) else 2
-        if lod == 3:
-            provenance["sources"] = list({v["source"]["url"]: v["source"] for v in sheet_dims.values()}.values())
-            provenance["url"] = provenance["sources"][0]["url"]
-        if isinstance(ref, str) and "material" in entry:
-            pieces[0]["mat"] = entry["material"]
-        orientation = orientation | extra.pop("orientation", {})
-        recipe = _recipe(model_id, label, family, lod, pieces, ports, provenance, orientation=orientation, extra=extra)
-        if family == "biconvex_lens":
-            # Preserve the original conceptual anchor positions for legacy wire annotations.
-            recipe["anchors"] = {side: ports[f"optic_{side}"]["at"] for side in ("front", "back")}
+    if family not in PARAMS:
+        raise ValueError(f"Unknown family {family!r}. Known families: {', '.join(PARAMS)}")
+    params = entry.get("params", {})
+    if not isinstance(params, dict):
+        raise ValueError("Part params must be an object")
+    reference = _family_reference(_references(), family, params)
+    dims = reference["dims"] | _sheet_dimensions(entry)
+    reference["dims"] = dims
+    options = _dimensions(family, reference)
+    unknown = params.keys() - options.keys()
+    if unknown:
+        raise ValueError(f"{family} has no parameters named {', '.join(sorted(unknown))}")
+    values = {k: opt["default"] for k, opt in options.items()} | params
+    for k, value in values.items():
+        opt = options[k]
+        if opt["min"] is None:
+            if not isinstance(value, str):
+                raise ValueError(f"{family}.{k} must be text")
+        elif (isinstance(value, bool) or not isinstance(value, (int, float))
+              or not math.isfinite(value) or value < opt["min"]
+              or (opt["max"] is not None and value > opt["max"]) or (opt["unit"] == "count" and value % 1)):
+            raise ValueError(f"{family}.{k} must be "
+                             + (f"at least {opt['min']}" if opt["max"] is None else f"within {opt['min']}–{opt['max']}")
+                             + f" {opt['unit']}")
+        elif opt["unit"] == "count":
+            values[k] = int(value)
+    missing = [k.replace("_", " ") for k, opt in options.items() if k not in dims and k not in params
+               and k not in {"fit_close", "fit_loose", "clearance_diameter", LEGACY_M3_PARAMS.get(family)}
+               and opt["unit"] not in {"text", "color", "choice"}]
+    if missing:
+        approx.append(f"Reference defaults estimated for {', '.join(missing)}")
+    approx.extend(f"Published dimensions unavailable for {name.replace('_', ' ')}"
+                  for name in reference.get("unknown", []))
+    approx.append("Small details and cosmetic finishes are representative")
+    if family == "frame":
+        approx.append("Carbon weave, resin sheen and exposed laminate edges are illustrative.")
+    if family == "ic":
+        approx.append("Pin 1 dot size and finish are representative.")
+    if reference.get("sources"):
+        provenance["sources"] = reference["sources"]
+    sheet_dims = {k: v for k, v in dims.items() if "sheet" in v and "path" in v and k not in params}
+    if sheet_dims:
+        provenance["sheet_dimensions"] = sheet_dims
+    if family in PRINTABLE:
+        iso_sources = _references()["iso_metric"]["sources"]
+        provenance.setdefault("sources", []).extend(
+            s for s in iso_sources if s["id"] in {"longze-4762", "spinelli-4032", "iso-7089"})
+        clearance = dims.get("clearance_diameter", {})
+        if "sheet" in clearance:
+            provenance["sources"].append(clearance["source"])
+            provenance["m3_clearance"] = {k: clearance[k] for k in ("value", "evidence", "sheet", "label")}
+        elif not params.keys() & {"clearance_diameter", LEGACY_M3_PARAMS.get(family)}:
+            approx.append(f"M3 medium-series hole basis of {APPROXIMATE_M3_CLEARANCE_MM:g} mm is approximate pending a part sheet.")
+        if family == "oled_holder":
+            provenance["sources"].append({"id": "iso-273", "title": "ISO 273 medium series (M2), table 1",
+                                          "url": "https://cdn.standards.iteh.ai/samples/8249/1499a931691544b1935937354a5b8a41/SIST-EN-20273-1996.pdf#page=8"})
+    if family in {"screw", "nut", "washer", "standoff"}:
+        provenance["attribution"] += "; ISO family proportions informed by Vibe_CADing (MIT)"
+    provenance["sha256"] = hashlib.sha256(json.dumps({"entry": entry, "dimensions": values,
+                                                      "printer_profile": printer_profile, "measurements": measurements},
+                                                     sort_keys=True).encode()).hexdigest()
+    pieces, ports, extra = _generate(family, values, set(params) | set(dims), printer_profile, measurements,
+                                     stock_dims=sheet_dims)
+    lod = model_lod(entry) if isinstance(ref, str) else 2
+    if lod == 3:
+        provenance["sources"] = list({v["source"]["url"]: v["source"] for v in sheet_dims.values()}.values())
+        provenance["url"] = provenance["sources"][0]["url"]
+    if isinstance(ref, str) and "material" in entry:
+        pieces[0]["mat"] = entry["material"]
+    orientation = orientation | extra.pop("orientation", {})
+    recipe = _recipe(model_id, label, family, lod, pieces, ports, provenance, orientation=orientation, extra=extra)
+    if family == "biconvex_lens":
+        # Preserve the original conceptual anchor positions for legacy wire annotations.
+        recipe["anchors"] = {side: ports[f"optic_{side}"]["at"] for side in ("front", "back")}
     if cache_file:
         _write_cache(cache_file, json.dumps(recipe, ensure_ascii=False, separators=(",", ":")).encode())
     return recipe
@@ -3718,13 +3310,14 @@ def load_for_spec(spec, cache_dir, offline_ok=False, *, printer_profile=None, me
             embedded = embedded_models.get(key, embedded_models.get(part["id"], {}))
             models[key] = embedded if embedded.get("schema") == SCHEMA else build(
                 ref, cache_dir, printer_profile=printer_profile, measurements=measurements)
-        except (OSError, ValueError, KeyError, IndexError, StopIteration, zipfile.BadZipFile, ET.ParseError) as exc:
+        except (OSError, ValueError, KeyError, IndexError, StopIteration) as exc:
             missing.append(key)
             if offline_ok:
-                p = _box(part.get("size", (10, 3, 10)), (0, 0, 0), "plastic_grey", .25)
-                requested = registry().get(key, {}).get("family", part.get("family", "unknown"))
-                models[key] = _recipe(key, part.get("label", key), requested, 0, [p], {},
-                                      {"type": "family", "url": None, "licence": "Sunday (MIT)", "attribution": "Sunday",
-                                       "sha256": None, "approximate": [f"Model unavailable: {exc}. Placeholder dimensions."]})
-                models[key]["printable"] = False
+                known = key in registry() or part_models.find(key, Path(cache_dir) if cache_dir else None)[0]
+                reason = (f"Model unavailable: {exc}. Placeholder dimensions." if known else
+                          f"Pending its part model: {key!r} has no part model yet, so this is a sized placeholder "
+                          f"from the spec's size or bbox. {PART_MODEL_HINT}.")
+                label = part.get("label", key) if known else f"{part.get('label', key)} (pending part model)"
+                models[key] = placeholder_recipe(key, {**part, "label": label,
+                                                       "family": registry().get(key, {}).get("family", part.get("family", "unknown"))}, reason)
     return models, missing

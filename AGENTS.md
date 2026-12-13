@@ -13,6 +13,7 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `agents/` | Build-role briefs for parts-scout, physics-checker and model-builder |
 | `scripts/hardware_agent.py` | Core library and CLI; `validate`, `stats`, `call <tool>` |
 | `scripts/parts3d.py` | Part recipes, families, levels of detail and named ports |
+| `scripts/part_models.py` | Part models (`sunday.part-model/v1`): validation, layout and ports for bought boards and modules |
 | `scripts/mates.py` | Solves port mates, emits step poses and checks the assembly |
 | `scripts/fits.py` | Tolerance chains, printed fits, screw engagement, printer profiles and bounded measurements |
 | `scripts/optics.py` | Display focus, ray tracing and sampled clipping |
@@ -21,9 +22,10 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
 | `scripts/review_cache.py` | Content-addressed review gate results in the private state directory |
 | `scripts/guide_lint.py`, `scripts/build_sim.py`, `scripts/guide_common.py` | Beginner guide lint and step-by-step build simulation, run in CI (`.github/workflows/ci.yml`) and by `review_build` (`beginner_guide`, `build_order`), `lint_guide` and `simulate_build` |
-| `scripts/mcp_server.py` | MCP adapter exposing 79 tools in 0.21.1 |
+| `scripts/mcp_server.py` | MCP adapter exposing 80 tools in 0.22.0 |
 | `data/sheets/` | Sourced part sheets (`sunday.component-sheet/v1`) for published ratings, dimensions and tolerances |
 | `data/part-families.json` | Manufacturer-sourced dimensions for standard part families |
+| `data/part-models/` | Reviewed part models; submitted ones (`submit_part_model`) live in private state |
 | `data/*.json` | Catalogue, circuit blocks, board profiles, checklists |
 | `skills/learn-visual/` | Visual teaching skill |
 | `examples/lessons/` | Lesson format examples |

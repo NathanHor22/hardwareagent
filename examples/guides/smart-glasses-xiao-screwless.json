@@ -223,7 +223,7 @@
       "id": "oled",
       "label": "Adafruit 326 OLED",
       "shape": "model",
-      "model": "adafruit-326",
+      "model": "adafruit-326-header",
       "what": "The screen: a 0.96-inch display that lights up in white and shows the picture you see in the glasses.",
       "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
       "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display."

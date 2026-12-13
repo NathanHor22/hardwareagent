@@ -34,14 +34,14 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 79 and 'replay_physics' in names, names
+                assert len(names) == 80 and 'replay_physics' in names and 'submit_part_model' in names, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session','setup_camera_support',
                         'describe_part','review_build','lint_guide','simulate_build','solve_fit','check_screw_engagement','get_calibration_coupon',
                         'save_printer_profile','record_measurement','list_measurements','check_display_path'} <= names
                 stats = payload(await client.call_tool("hardware_library_stats"))
-                assert stats["version"] == "0.21.1"
+                assert stats["version"] == "0.22.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))

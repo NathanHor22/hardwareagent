@@ -382,6 +382,92 @@ def has_explicit_bounds(value):
             and value["min"] <= value["max"])
 
 
+# Part-model dimensions a linked sheet may also state. The model must agree with at least one of them.
+PART_MODEL_SHEET_PATHS = {
+    "board_thickness": ("mechanical.pcb_thickness", "mechanical.board.thickness", "mechanical.dimensions.thickness",
+                        "mechanical.pcb_design_references.kicad_thickness", "mechanical.pcb_design_references.step_thickness"),
+    "board_length": ("mechanical.dimensions.length", "mechanical.dimensions.length_y", "mechanical.length",
+                     "mechanical.dimensions"),
+    "board_width": ("mechanical.dimensions.width", "mechanical.dimensions.width_x", "mechanical.width"),
+    "header_drill": ("mechanical.header.drill", "mechanical.header.through_hole_diameter"),
+    "castellation": ("mechanical.header.castellated_diameter",),
+    "header_pitch": ("mechanical.header.pitch",),
+    "mounting_hole_diameter": ("mechanical.mounting.hole_diameter", "mechanical.mounting_holes.diameter"),
+    "mounting_pad_diameter": ("mechanical.mounting.pad_diameter", "mechanical.mounting_holes.pad_diameter"),
+}
+TYPICAL_ONLY_MM = .005     # a typical-only sheet value is matched to drawing precision
+
+
+def _sheet_datum(sheet, path):
+    datum = sheet
+    for key in path.split("."):
+        if not isinstance(datum, dict) or key not in datum:
+            return None
+        datum = datum[key]
+    return datum if isinstance(datum, dict) and datum.get("kind") != "unknown" else None
+
+
+def _within(datum, value):
+    """(agrees, range text) for a millimetre sheet datum; None when the datum carries no usable number."""
+    if datum.get("unit") != "mm":
+        return None
+    ends = [datum.get(k) for k in ("min", "typ", "max")]
+    if not any(type(v) in (int, float) for v in ends):
+        return None
+    lo, typ, hi = ends
+    if type(lo) not in (int, float) and type(hi) not in (int, float):
+        lo = hi = None
+    text = "/".join("–" if v is None else f"{v:g}" for v in ends) + " mm (min/typ/max)"
+    low = lo if type(lo) in (int, float) else (typ - TYPICAL_ONLY_MM if hi is None else -math.inf)
+    high = hi if type(hi) in (int, float) else (typ + TYPICAL_ONLY_MM if lo is None else math.inf)
+    return low - 1e-9 <= value <= high + 1e-9, text
+
+
+def _outline_conflict(sheet, sheet_id, size):
+    """The outline's two extents against the sheet's length and width, in either orientation (sheets name the long
+    side differently). None when they agree or the sheet states neither."""
+    stated = []
+    for name in ("board_length", "board_width"):
+        found = [(p, d) for p in PART_MODEL_SHEET_PATHS[name] if (d := _sheet_datum(sheet, p)) and _within(d, 0) is not None]
+        stated.append(found)
+    if not any(stated):
+        return None
+
+    def fits(value, found):
+        return not found or any(_within(d, value)[0] for _, d in found)
+
+    a, b = size
+    if (fits(a, stated[0]) and fits(b, stated[1])) or (fits(b, stated[0]) and fits(a, stated[1])):
+        return None
+    text = "; ".join(f"{p} {_within(d, 0)[1]}" for found in stated for p, d in found)
+    return (f"outline {a:g} × {b:g} mm disagrees with sheet {sheet_id}: {text}. "
+            "Re-read the drawing, or correct the sheet if the drawing is right.")
+
+
+def part_model_conflicts(store, sheet_id, quantities):
+    """Rule: a part model's board thickness, outline, header drill, castellation, pitch and mounting holes agree with
+    the linked sheet. `quantities` is [(document path, quantity name, value mm)]. A quantity the sheet states under
+    several references (a PCB file and a STEP) agrees when it matches any of them. Returns [{path, error}]."""
+    try:
+        sheet = store.require(sheet_id)
+    except (KeyError, ValueError):
+        return []
+    problems = []
+    for path, name, value in quantities:
+        if name == "board_outline":
+            problem = _outline_conflict(sheet, sheet_id, value)
+            if problem:
+                problems.append({"path": path, "error": problem})
+            continue
+        checks = [(p, _within(d, value)) for p in PART_MODEL_SHEET_PATHS[name] if (d := _sheet_datum(sheet, p))]
+        checks = [(p, c) for p, c in checks if c is not None]
+        if checks and not any(ok for _, (ok, _) in checks):
+            stated = "; ".join(f"{p} {text}" for p, (_, text) in checks)
+            problems.append({"path": path, "error": f"{value:g} mm disagrees with sheet {sheet_id}: {stated}. "
+                                                     "Re-read the drawing, or correct the sheet if the drawing is right."})
+    return problems
+
+
 def printable_wall(recipe, profile):
     """Screen tessellated material against the active extrusion and layer settings."""
     if __package__:

@@ -895,6 +895,27 @@ class _Assembly:
         self.world_meshes[part] = pose, mesh
         return mesh
 
+    def press_pair(self, a, b):
+        """The board of a (board with off-grid header bores, pin header) pair, else None."""
+        for board, header in ((a, b), (b, a)):
+            if self.recipes.get(board, {}).get("header_press_bores") and self.recipes.get(header, {}).get("family") == "pin_header":
+                return board
+        return None
+
+    def press_mesh(self, part):
+        """The board's mesh with only its off-grid header bores widened by their sourced offset."""
+        recipe = self.recipes[part]
+        key = ("press", self.model_refs[part])
+        if key not in self.local_meshes:
+            widened = {(round(x, 4), round(z, 4)): r + o for x, z, r, o in recipe["header_press_bores"]}
+            board = dict(recipe["pieces"][0])
+            for field in ("circles", "plated"):
+                if field in board:
+                    board[field] = [[x, z, widened.get((round(x, 4), round(z, 4)), r)] for x, z, r in board[field]]
+            pieces = [board, *recipe["pieces"][1:]]
+            self.local_meshes[key] = geometry.tessellate({**recipe, "pieces": pieces})
+        return geometry.posed(self.local_meshes[key], *self.poses[part])
+
     def check_collisions(self, meshes, boxes, number, level, extra_pairs, clearance):
         mated = extra_pairs | {frozenset(pair) for pair in self.parents.items()}
         for pair, mate in self.secondary_mates.items():
@@ -921,6 +942,10 @@ class _Assembly:
             if gap > 0 and gap >= minimum:
                 continue
             allowance = geometry.CHORD_TOLERANCE if pair in mated else 0
+            if pair in mated and (press := self.press_pair(a, b)):
+                # A board whose pins sit off the 2.54 grid by a sourced offset (XIAO end pairs) grips a straight pin
+                # header: test the header against the board with only those bores widened by the offset.
+                first, second = (self.press_mesh(a), second) if press == a else (first, self.press_mesh(b))
             fingerprint = self.poses[a], self.poses[b], (minimum, allowance)
             previous, hit, low = self.pair_results.get(pair, (None, None, None))
             same = previous == fingerprint or (
@@ -1009,8 +1034,15 @@ class _Assembly:
                         # A carried part moves with its parent.
                         if other in moving or other not in fixed or frozenset((member, other)) in self.colliding:
                             continue
-                        hit = geometry.sweep(approach[0] if approach else meshes[member], meshes[other], backward,
-                                             best.mm if best else travel, seated=False)
+                        mover, obstacle = approach[0] if approach else meshes[member], meshes[other]
+                        if (self.parents.get(member) == other or self.parents.get(other) == member) and (
+                                press := self.press_pair(member, other)):
+                            # A pin header entering off-grid bores sweeps against those bores widened by the offset.
+                            if press == other:
+                                obstacle = self.press_mesh(other)
+                            elif not approach:
+                                mover = self.press_mesh(member)
+                        hit = geometry.sweep(mover, obstacle, backward, best.mm if best else travel, seated=False)
                         if approach and hit is None:
                             for recovering in approach:
                                 if contact := geometry.overlap(recovering, meshes[other], contact_allowance=.02):

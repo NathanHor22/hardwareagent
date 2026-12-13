@@ -5,14 +5,12 @@ from copy import deepcopy
 import json
 import math
 from pathlib import Path
-import shutil
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from scripts import fits, geometry, mates, parts3d
-from tests import test_parts3d
 
 
 GUIDE = parts3d.ROOT / "examples/guides/smart-glasses-xiao-screwless.json"
@@ -182,12 +180,7 @@ class JoineryTests(unittest.TestCase):
 
 class ScrewlessGuideTests(unittest.TestCase):
     def test_exact_review_and_physics_replay_offline(self):
-        board_fixtures = test_parts3d.ManufacturerBoardTests()
-        board_fixtures.setUp()
-        self.addCleanup(board_fixtures.doCleanups)
-        board_fixtures.cache_glasses_sources()
         state = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        shutil.copytree(board_fixtures.cache, state / "models")
         self.enterContext(patch.object(sys, "path", [str(parts3d.ROOT / "scripts"), *sys.path]))
         from hardware_agent import HardwareAgent
 
@@ -197,7 +190,7 @@ class ScrewlessGuideTests(unittest.TestCase):
         agent.save_printer_profile(coupon, project=GUIDE.stem)
         fixture = json.loads((fixture_dir / f"{GUIDE.stem}.measurements.json").read_text(encoding="utf-8"))
         fits.save_measurements(state, GUIDE.stem, fixture["measurements"])
-        with patch.object(parts3d.urllib.request, "urlopen", side_effect=AssertionError("used network")):
+        with patch("urllib.request.urlopen", side_effect=AssertionError("used network")):
             replay = agent.replay_physics(str(GUIDE.with_suffix(".checks.json")))
             self.assertTrue(replay["rows"])
             self.assertFalse([row for row in replay["rows"] if row["error"]], replay)

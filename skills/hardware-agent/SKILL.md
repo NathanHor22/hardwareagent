@@ -34,6 +34,7 @@ The reader may know what an Arduino is, nothing more: never soldered, owns no me
 - **Cues and results.** Put a wrong-way cue (`wrong`, `flip`, `arrows` or `callouts`) on anything that can go in backwards. Every step says what "done right" looks or feels like (`checks` or a closing `do` line). Check for a short with a meter, power off, before first power after soldering.
 - **Machine-readable order.** Set each step's `action` (`print`, `measure`, `cut`, `solder`, `wire`, `test`, `power`, `flash`, `unpower`), plus `prints`, `measures` and `uses`, so the simulation can follow.
 - **Models.** Use `list_part_models` and `describe_part(ref, project=...)`; place with `mates`, wire with `connect`. Formulas, caveats and code go in `more`.
+- **New boards and modules.** Give an unlisted board its `model` id and a `size` in the concept; it renders as a sized placeholder. Then fill `fetch_part_model("template")` from the maker's mechanical drawing and call `submit_part_model`. Cite every dimension or mark it approximate with the reason; never invent one. The same id then renders in full.
 
 Run `lint_guide` and `simulate_build` on the draft with the same `project` (or `review_build`, whose `beginner_guide` and `build_order` rows run both) and fix every finding before showing the final guide.
 
@@ -75,5 +76,6 @@ Use `get_engineering_guide(topic)` for the matching row. Use `topic="list"` for 
 | Count parts, choose a topology, check loads or enclosure fit | `design-dossier`, `project-engineering`, `discrete-circuit-design`, `mechanical-integration` |
 | Assign pins, verify nets and plan bring-up | `connection-verification`, `gpio-and-expansion`, `connection-design`, `engineering-tools` |
 | Write or repair a 3D step or model | `build-guide-spec` |
+| Describe a board or module Sunday does not know | `part-model` |
 | Identify bench parts, inspect a photo or use a camera | `bench-observation`, `voice-workbench`, `bench-vision`, `buffered-camera`. Camera starts off. Only the user’s explicit “camera on” arms it. |
 | Run tools without MCP or maintain the catalogue | `runtime`, `data-contract` |

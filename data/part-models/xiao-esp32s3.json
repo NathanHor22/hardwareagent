@@ -1,0 +1,1309 @@
+{
+ "schema": "sunday.part-model/v1",
+ "id": "xiao-esp32s3",
+ "label": "Seeed Studio XIAO ESP32-S3",
+ "sheet": "seeed-xiao-esp32s3",
+ "category": "dev_board",
+ "units": "mm",
+ "frame": {
+  "origin": [
+   0,
+   0
+  ],
+  "note": "Board centre across the width and the KiCad footprint origin along the length; x toward the USB-C end, y toward pins D0-D6 (top view)."
+ },
+ "licence": "Dimensions transcribed from Seeed Studio documents; source files are not redistributed",
+ "attribution": "Seeed Studio",
+ "sources": [
+  {
+   "id": "seeed-datasheet",
+   "title": "Seeed Studio XIAO ESP32-S3 Series Datasheet",
+   "url": "https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf",
+   "revision": "26.11.3 (Version 1.0, 2026-11-03)"
+  },
+  {
+   "id": "seeed-kicad-footprint",
+   "title": "New_XIAO_Series_Footprints.zip, XIAO-ESP32-S3-DIP.kicad_mod",
+   "url": "https://files.seeedstudio.com/wiki/XIAO-KiCad-Library/New_XIAO_Series_Footprints.zip",
+   "revision": "sha256 671cb119639e489091b87a64e070d4aba1f22860ddfdbecc85ff143c0c295e28"
+  },
+  {
+   "id": "seeed-kicad-symbol",
+   "title": "XIAO_Series_SCH_Symbols.zip, XIAO-ESP32-S3-SMD",
+   "url": "https://files.seeedstudio.com/wiki/XIAO-KiCad-Library/XIAO_Series_SCH_Symbols.zip",
+   "revision": "sha256 e80bc5e41b427ed5428e37ceebf0258a1b37f312f93135c29f5ffd898b8bfdf5"
+  },
+  {
+   "id": "seeed-opl-pcb",
+   "title": "OPL KiCad Library, Seeed Studio XIAO ESP32S3/ESP32S3.kicad_pcb",
+   "url": "https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd/Seeed%20Studio%20XIAO%20ESP32S3/ESP32S3.kicad_pcb",
+   "revision": "git b0035c51eb0348bb3e165fdb2f2765fa3d1d17bd"
+  },
+  {
+   "id": "seeed-step",
+   "title": "XIAO-ESP32S3 v2.step",
+   "url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+   "revision": "STEP file dated 2023-05-27"
+  },
+  {
+   "id": "gct-usb4105",
+   "title": "GCT USB4105 engineering drawing",
+   "url": "https://gct.co/files/drawings/usb4105.pdf",
+   "revision": "B4"
+  },
+  {
+   "id": "usb-if-type-c",
+   "title": "USB Type-C Cable and Connector Specification",
+   "url": "https://www.usb.org/sites/default/files/USB%20Type-C%20Spec%20R2.0%20-%20August%202019.pdf",
+   "revision": "Release 2.0, August 2019"
+  },
+  {
+   "id": "hirose-ufl",
+   "title": "Hirose U.FL Series catalog",
+   "url": "https://www.hirose.com/en/product/document?clcode=CL0331-2401-0-00&documentid=ed_U.FL_CAT&documenttype=Catalog&lang=en&productname=U.FL%28A%29-LP-IN.OUT&series=U.FL",
+   "revision": "CL0331-2401-0-00"
+  }
+ ],
+ "board": {
+  "outline": {
+   "rect": [
+    20.975,
+    17.8
+   ],
+   "center": [
+    0.0625,
+    0
+   ],
+   "corner_radius": 1.905
+  },
+  "thickness": 1.6,
+  "color": "black",
+  "source": {
+   "ref": "seeed-kicad-footprint",
+   "locator": "XIAO-ESP32-S3-DIP.kicad_mod F.Fab rectangle and corner fp_arc"
+  },
+  "field_sources": {
+   "thickness": {
+    "sheet": "seeed-xiao-esp32s3",
+    "path": "mechanical.pcb_design_references.kicad_thickness"
+   }
+  }
+ },
+ "holes": [
+  {
+   "at": [
+    5.8255,
+    2.875
+   ],
+   "diameter": 0.58,
+   "purpose": "alignment",
+   "owner": "usb_c",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint USB0: two NPTH locators d 0.58 and four plated shell-tab holes d 0.508"
+   }
+  },
+  {
+   "at": [
+    5.8255,
+    -2.875
+   ],
+   "diameter": 0.58,
+   "purpose": "alignment",
+   "owner": "usb_c",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint USB0: two NPTH locators d 0.58 and four plated shell-tab holes d 0.508"
+   }
+  },
+  {
+   "at": [
+    9.488,
+    4.318
+   ],
+   "diameter": 0.508,
+   "purpose": "anchor",
+   "owner": "usb_c",
+   "plated": true,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint USB0: two NPTH locators d 0.58 and four plated shell-tab holes d 0.508"
+   }
+  },
+  {
+   "at": [
+    9.488,
+    -4.318
+   ],
+   "diameter": 0.508,
+   "purpose": "anchor",
+   "owner": "usb_c",
+   "plated": true,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint USB0: two NPTH locators d 0.58 and four plated shell-tab holes d 0.508"
+   }
+  },
+  {
+   "at": [
+    5.297,
+    4.318
+   ],
+   "diameter": 0.508,
+   "purpose": "anchor",
+   "owner": "usb_c",
+   "plated": true,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint USB0: two NPTH locators d 0.58 and four plated shell-tab holes d 0.508"
+   }
+  },
+  {
+   "at": [
+    5.297,
+    -4.318
+   ],
+   "diameter": 0.508,
+   "purpose": "anchor",
+   "owner": "usb_c",
+   "plated": true,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint USB0: two NPTH locators d 0.58 and four plated shell-tab holes d 0.508"
+   }
+  }
+ ],
+ "pin_rows": [
+  {
+   "id": "header_left",
+   "origin": [
+    7.62,
+    7.62
+   ],
+   "direction": "-x",
+   "pitch": 2.54,
+   "pins": [
+    {
+     "name": "D0",
+     "offset": [
+      0,
+      0.1
+     ]
+    },
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    {
+     "name": "D6",
+     "offset": [
+      0,
+      0.1
+     ]
+    }
+   ],
+   "drill": 0.95,
+   "castellation": 0.7,
+   "pad": {
+    "shape": "circle",
+    "diameter": 1.524
+   },
+   "pad_bottom": {
+    "shape": "rect",
+    "size": [
+     1.524,
+     2.432
+    ],
+    "corner_radius": 0.4,
+    "outward_offset": 0.835
+   },
+   "source": {
+    "ref": "seeed-kicad-footprint",
+    "locator": "XIAO-ESP32-S3-DIP.kicad_mod thru_hole pads; names from the XIAO-ESP32-S3-SMD symbol"
+   },
+   "field_sources": {
+    "pitch": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.header.pitch"
+    },
+    "drill": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.header.through_hole_diameter"
+    },
+    "castellation": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.header.castellated_diameter"
+    },
+    "pin_offsets": {
+     "ref": "seeed-datasheet",
+     "page": 76,
+     "note": "Table 7-3 footnote 14: the complete holes of the two end pairs are 15.44 mm apart (± 0.10), the inner five pairs 15.24 mm; each end pin sits 0.10 mm further out"
+    }
+   },
+   "approximate": {
+    "pad_bottom": "Underside pad artwork shape is representative"
+   }
+  },
+  {
+   "id": "header_right",
+   "origin": [
+    -7.62,
+    -7.62
+   ],
+   "direction": "+x",
+   "pitch": 2.54,
+   "pins": [
+    {
+     "name": "D7",
+     "offset": [
+      0,
+      -0.1
+     ]
+    },
+    "D8",
+    "D9",
+    "D10",
+    {
+     "name": "3V3_OUT",
+     "role": "power"
+    },
+    {
+     "name": "GND",
+     "role": "ground"
+    },
+    {
+     "name": "VBUS",
+     "role": "power",
+     "offset": [
+      0,
+      -0.1
+     ]
+    }
+   ],
+   "drill": 0.95,
+   "castellation": 0.7,
+   "pad": {
+    "shape": "circle",
+    "diameter": 1.524
+   },
+   "pad_bottom": {
+    "shape": "rect",
+    "size": [
+     1.524,
+     2.432
+    ],
+    "corner_radius": 0.4,
+    "outward_offset": 0.835
+   },
+   "source": {
+    "ref": "seeed-kicad-footprint",
+    "locator": "XIAO-ESP32-S3-DIP.kicad_mod thru_hole pads; names from the XIAO-ESP32-S3-SMD symbol"
+   },
+   "field_sources": {
+    "pitch": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.header.pitch"
+    },
+    "drill": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.header.through_hole_diameter"
+    },
+    "castellation": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.header.castellated_diameter"
+    },
+    "pin_offsets": {
+     "ref": "seeed-datasheet",
+     "page": 76,
+     "note": "Table 7-3 footnote 14: the complete holes of the two end pairs are 15.44 mm apart (± 0.10), the inner five pairs 15.24 mm; each end pin sits 0.10 mm further out"
+    }
+   },
+   "approximate": {
+    "pad_bottom": "Underside pad artwork shape is representative"
+   }
+  }
+ ],
+ "pads": [
+  {
+   "name": "MTDO",
+   "at": [
+    8.6625,
+    -1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "MTDO",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "GND_TEST",
+   "at": [
+    6.1225,
+    -1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "GND_TEST",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   },
+   "role": "ground"
+  },
+  {
+   "name": "MTCK",
+   "at": [
+    3.5825,
+    -1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "MTCK",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "USB_D+",
+   "at": [
+    1.0425,
+    -1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "USB_D+",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "MTDI",
+   "at": [
+    8.6625,
+    1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "MTDI",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "EN",
+   "at": [
+    6.1225,
+    1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "EN",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "MTMS",
+   "at": [
+    3.5825,
+    1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "MTMS",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "USB_D-",
+   "at": [
+    1.0425,
+    1.27
+   ],
+   "side": "bottom",
+   "diameter": 1.143,
+   "label": "USB_D-",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom test-point footprints TP1-TP8"
+   }
+  },
+  {
+   "name": "BAT+",
+   "at": [
+    0.4075,
+    4.445
+   ],
+   "side": "bottom",
+   "size": [
+    1.016,
+    2.032
+   ],
+   "corner_radius": 0.2,
+   "label": "BAT+",
+   "role": "power",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom footprints BAT0 and GND0"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "seeed-datasheet",
+     "page": 81,
+     "note": "battery pad 1.016 × 2.032 mm"
+    }
+   },
+   "approximate": {
+    "corner_radius": "Pad corner rounding representative"
+   }
+  },
+  {
+   "name": "BAT-",
+   "at": [
+    2.3125,
+    4.445
+   ],
+   "side": "bottom",
+   "size": [
+    1.016,
+    2.032
+   ],
+   "corner_radius": 0.2,
+   "label": "BAT-",
+   "role": "ground",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb bottom footprints BAT0 and GND0"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "seeed-datasheet",
+     "page": 81,
+     "note": "battery pad 1.016 × 2.032 mm"
+    }
+   },
+   "approximate": {
+    "corner_radius": "Pad corner rounding representative"
+   }
+  },
+  {
+   "at": [
+    -9.9881,
+    1.116
+   ],
+   "side": "top",
+   "size": [
+    0.66,
+    0.35
+   ],
+   "corner_radius": 0.0875,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint J3 pads 31-34 (roundrect ratio 0.25)"
+   }
+  },
+  {
+   "at": [
+    -9.9881,
+    -5.434
+   ],
+   "side": "top",
+   "size": [
+    0.66,
+    0.35
+   ],
+   "corner_radius": 0.0875,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint J3 pads 31-34 (roundrect ratio 0.25)"
+   }
+  },
+  {
+   "at": [
+    -7.6881,
+    -5.434
+   ],
+   "side": "top",
+   "size": [
+    0.65,
+    0.35
+   ],
+   "corner_radius": 0.0875,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint J3 pads 31-34 (roundrect ratio 0.25)"
+   }
+  },
+  {
+   "at": [
+    -7.6881,
+    1.116
+   ],
+   "side": "top",
+   "size": [
+    0.65,
+    0.35
+   ],
+   "corner_radius": 0.0875,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint J3 pads 31-34 (roundrect ratio 0.25)"
+   }
+  }
+ ],
+ "connectors": [
+  {
+   "id": "usb_c",
+   "type": "usb_c",
+   "label": "USB-C",
+   "edge": "+x",
+   "offset": 0,
+   "overhang": 1.8,
+   "size": [
+    8.98,
+    3.21,
+    7.3
+   ],
+   "details": {
+    "opening_width": 8.34,
+    "opening_height": 2.56,
+    "tongue_width": 6.69,
+    "tongue_depth": 4.45,
+    "tongue_thickness": 0.6
+   },
+   "source": {
+    "ref": "seeed-datasheet",
+    "page": 78,
+    "note": "USB-C body 8.98 × 7.3 mm and 1.8 mm overhang (table 7-5)"
+   },
+   "field_sources": {
+    "overhang": {
+     "sheet": "seeed-xiao-esp32s3",
+     "path": "mechanical.usb.overhang"
+    },
+    "size": {
+     "ref": "seeed-datasheet",
+     "page": 78,
+     "note": "Width 8.98 and length 7.3 mm; height 3.21 mm is the v2 STEP shell (sheet seeed-xiao-esp32s3 mechanical.usb.shell_height_cad)"
+    },
+    "details": {
+     "ref": "gct-usb4105",
+     "page": 1,
+     "note": "Opening 8.34 × 2.56 mm; tongue 6.69 × 4.45 × 0.6 mm from USB-IF Type-C R2.0 pp. 42 and 44"
+    }
+   }
+  },
+  {
+   "id": "antenna",
+   "type": "u_fl",
+   "label": "U.FL antenna",
+   "at": [
+    -8.8381,
+    4.8514
+   ],
+   "facing": "up",
+   "rot": 90.0,
+   "size": [
+    2.6,
+    1.25,
+    2.6
+   ],
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint ANT1"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "hirose-ufl",
+     "page": 12,
+     "note": "2.6 × 2.6 mm body, 1.25 mm high"
+    }
+   }
+  }
+ ],
+ "components": [
+  {
+   "id": "P1",
+   "type": "passive",
+   "at": [
+    4.5985,
+    -5.8674
+   ],
+   "rot": -90,
+   "size": [
+    0.6,
+    0.3,
+    0.23
+   ],
+   "color": "#353940",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb top-side resistor or capacitor footprint at this position"
+   },
+   "approximate": {
+    "size": "0201/0603 package size by footprint; height representative"
+   }
+  },
+  {
+   "id": "P2",
+   "type": "passive",
+   "at": [
+    5.7669,
+    5.842
+   ],
+   "rot": 90.0,
+   "size": [
+    0.6,
+    0.3,
+    0.23
+   ],
+   "color": "#353940",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb top-side resistor or capacitor footprint at this position"
+   },
+   "approximate": {
+    "size": "0201/0603 package size by footprint; height representative"
+   }
+  },
+  {
+   "id": "K1",
+   "type": "button",
+   "at": [
+    8.9165,
+    5.842
+   ],
+   "rot": 0.0,
+   "size": [
+    2.6,
+    1.6,
+    0.53
+   ],
+   "port": "RESET",
+   "port_label": "RESET",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint K1"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "seeed-datasheet",
+     "page": 79,
+     "note": "2.6 × 1.6 mm body; 0.53 mm height from ALPS SKTAAAE010"
+    }
+   }
+  },
+  {
+   "id": "P3",
+   "type": "passive",
+   "at": [
+    5.7415,
+    -5.8674
+   ],
+   "rot": 90.0,
+   "size": [
+    0.6,
+    0.3,
+    0.23
+   ],
+   "color": "#b59a74",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb top-side resistor or capacitor footprint at this position"
+   },
+   "approximate": {
+    "size": "0201/0603 package size by footprint; height representative"
+   }
+  },
+  {
+   "id": "K2",
+   "type": "button",
+   "at": [
+    8.9165,
+    -5.842
+   ],
+   "rot": 0.0,
+   "size": [
+    2.6,
+    1.6,
+    0.53
+   ],
+   "port": "BOOT",
+   "port_label": "BOOT",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint K2"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "seeed-datasheet",
+     "page": 79,
+     "note": "2.6 × 1.6 mm body; 0.53 mm height from ALPS SKTAAAE010"
+    }
+   }
+  },
+  {
+   "id": "P4",
+   "type": "passive",
+   "at": [
+    5.1827,
+    5.842
+   ],
+   "rot": -90,
+   "size": [
+    0.6,
+    0.3,
+    0.23
+   ],
+   "color": "#b59a74",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb top-side resistor or capacitor footprint at this position"
+   },
+   "approximate": {
+    "size": "0201/0603 package size by footprint; height representative"
+   }
+  },
+  {
+   "id": "P5",
+   "type": "passive",
+   "at": [
+    4.5731,
+    5.842
+   ],
+   "rot": 90.0,
+   "size": [
+    0.6,
+    0.3,
+    0.23
+   ],
+   "color": "#353940",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb top-side resistor or capacitor footprint at this position"
+   },
+   "approximate": {
+    "size": "0201/0603 package size by footprint; height representative"
+   }
+  },
+  {
+   "id": "LED0",
+   "type": "led",
+   "at": [
+    6.7067,
+    -5.8928
+   ],
+   "rot": -90,
+   "size": [
+    1.0,
+    0.5,
+    0.45
+   ],
+   "color": "#eab94e",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint user LED (LED-0402)"
+   },
+   "approximate": {
+    "size": "0402 LED body; height representative"
+   }
+  },
+  {
+   "id": "CHG0",
+   "type": "led",
+   "at": [
+    6.7067,
+    5.842
+   ],
+   "rot": -90,
+   "size": [
+    1.0,
+    0.5,
+    0.45
+   ],
+   "color": "#cf5338",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint CHG0 (LED-0402)"
+   },
+   "approximate": {
+    "size": "0402 LED body; height representative"
+   }
+  },
+  {
+   "id": "P6",
+   "type": "passive",
+   "at": [
+    5.1573,
+    -5.8674
+   ],
+   "rot": -90,
+   "size": [
+    0.6,
+    0.3,
+    0.23
+   ],
+   "color": "#353940",
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb top-side resistor or capacitor footprint at this position"
+   },
+   "approximate": {
+    "size": "0201/0603 package size by footprint; height representative"
+   }
+  },
+  {
+   "id": "SHIELD",
+   "type": "shield_can",
+   "at": [
+    -1.46,
+    0.01
+   ],
+   "rot": 90,
+   "size": [
+    12.6,
+    10.6,
+    2.0
+   ],
+   "marking": [
+    "seeed studio",
+    "XIAO ESP32-S3",
+    "2.4 GHz"
+   ],
+   "source": {
+    "ref": "seeed-step",
+    "locator": "XIAO-ESP32S3 v2.step: shield SOLID extents (shield_min/max x/y in data/part-families.json)"
+   },
+   "approximate": {
+    "rot": "Bends, tabs and print layout of the can are representative"
+   }
+  }
+ ],
+ "markings": [
+  {
+   "side": "top",
+   "text": "R",
+   "at": [
+    8.9165,
+    8.001
+   ],
+   "size": 0.7823,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "bottom",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "B",
+   "at": [
+    8.9165,
+    -7.239
+   ],
+   "size": 0.7823,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "bottom",
+   "mirror": true
+  },
+  {
+   "side": "bottom",
+   "text": "D-",
+   "at": [
+    1.0425,
+    0.0
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 1.016
+  },
+  {
+   "side": "bottom",
+   "text": "D1",
+   "at": [
+    5.08,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "VUSB",
+   "at": [
+    7.62,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "MTCK",
+   "at": [
+    3.5825,
+    -2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "D0",
+   "at": [
+    7.62,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "D5",
+   "at": [
+    -5.08,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "XIAO ESP32S3",
+   "at": [
+    -6.9585,
+    -4.572
+   ],
+   "size": 0.7823,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "D9",
+   "at": [
+    -2.54,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "GND",
+   "at": [
+    5.08,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "D6",
+   "at": [
+    -7.62,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "EN",
+   "at": [
+    6.1225,
+    2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "D3",
+   "at": [
+    0.0,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 0.8047
+  },
+  {
+   "side": "bottom",
+   "text": "MTDI",
+   "at": [
+    8.6625,
+    2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "D4",
+   "at": [
+    -2.54,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "D8",
+   "at": [
+    -5.08,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "BAT",
+   "at": [
+    -1.2181,
+    3.5814
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "3V3",
+   "at": [
+    2.54,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "D10",
+   "at": [
+    0.0,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "D+",
+   "at": [
+    1.0425,
+    -2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "MTMS",
+   "at": [
+    3.5825,
+    2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "D2",
+   "at": [
+    2.54,
+    6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 0.8047
+  },
+  {
+   "side": "bottom",
+   "text": "GND",
+   "at": [
+    6.1225,
+    -2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "MTDO",
+   "at": [
+    8.6625,
+    -2.032
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "left",
+   "baseline": "middle",
+   "mirror": false,
+   "max_width": 2.032
+  },
+  {
+   "side": "bottom",
+   "text": "D7",
+   "at": [
+    -7.62,
+    -6.35
+   ],
+   "size": 0.6706,
+   "angle": 90.0,
+   "align": "right",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "+",
+   "at": [
+    0.4075,
+    2.85
+   ],
+   "size": 0.6706,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "bottom",
+   "text": "−",
+   "at": [
+    2.3125,
+    2.85
+   ],
+   "size": 0.6706,
+   "align": "center",
+   "baseline": "middle"
+  }
+ ],
+ "aliases": {
+  "3V3": "3V3_OUT",
+  "5V": "VBUS"
+ },
+ "orientation": {
+  "front": "Component side up (the metal shield and the antenna connector face you)",
+  "ends": "USB-C at the end with pins D0 and 5V (VBUS)"
+ },
+ "approximate": [
+  "The PCB is 1.60 mm in the official KiCad project and 1.25 mm in the official mechanical STEP. The model uses the KiCad value.",
+  "USB-C shell height is the nominal STEP exterior. Installed height is unknown. Contact layout, retention marks and wall finish are representative.",
+  "The sheet's nominal header drill differs from both KiCad projects. Finished hole limits remain unknown.",
+  "Package heights and surface finishes are representative where the maker’s package drawing gives no value.",
+  "Parts under the RF shield are hidden and not drawn. Copper traces and most silkscreen art are not drawn; pin and test-pad legends follow the board file. The + and − beside the battery pads follow the pad names BAT+ and BAT− (datasheet p. 81); their positions are representative.",
+  "The board-to-board connector J3 is not fitted on SKU 113991114 (datasheet Table 2-1, pp. 20-21): its exposed footprint pads are drawn instead.",
+  "The exposed thermal opening under the module (2.75 × 2.50 mm, datasheet Figure 3-2 and Table 7-8) is not drawn."
+ ],
+ "pad_arrays": [
+  {
+   "id": "J3",
+   "label": "Board-to-board connector footprint (not fitted on this SKU)",
+   "side": "top",
+   "origin": [
+    -9.9881,
+    0.641
+   ],
+   "direction": "-y",
+   "pitch": 0.4,
+   "count": 15,
+   "rows": 2,
+   "row_offset": [
+    2.3,
+    0
+   ],
+   "size": [
+    0.18,
+    0.65
+   ],
+   "corner_radius": 0.045,
+   "source": {
+    "ref": "seeed-opl-pcb",
+    "locator": "ESP32S3.kicad_pcb footprint J3 (BTB30-0.4-7.52X2.97X1.14) pads 1-30: 0.65 x 0.18 roundrect (ratio 0.25), 0.4 mm pitch, rows 2.3 mm apart"
+   }
+  }
+ ]
+}
