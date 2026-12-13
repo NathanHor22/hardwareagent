@@ -1,0 +1,1266 @@
+{
+ "schema": "sunday.part-model/v1",
+ "id": "adafruit-326",
+ "label": "Adafruit Monochrome 0.96\" 128x64 OLED, STEMMA QT (326)",
+ "sheet": "adafruit-326-stemma-qt",
+ "category": "display",
+ "features": [
+  "carries_current"
+ ],
+ "units": "mm",
+ "frame": {
+  "origin": [
+   0,
+   0
+  ],
+  "note": "Board centre; glass side up (top). y toward the mounting-ear notch, the header row at y = -13.335."
+ },
+ "licence": "Dimensions transcribed from the Adafruit board file (CC BY-SA) and the panel datasheet; files are not redistributed",
+ "attribution": "Designed by Limor Fried/Ladyada for Adafruit Industries",
+ "sources": [
+  {
+   "id": "adafruit-eagle",
+   "title": "Adafruit 0.96in 128x64 OLED STEMMA QT.brd",
+   "url": "https://raw.githubusercontent.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+   "revision": "Board rev 040, git 51ef8e242dcf460d5effc298d8565110624e6b23"
+  },
+  {
+   "id": "univision-panel",
+   "title": "UG-2864HSWEG01 panel datasheet, section 1.4 Mechanical Drawing",
+   "url": "https://cdn-shop.adafruit.com/datasheets/UG-2864HSWEG01.pdf",
+   "revision": "SAS1-9046-B"
+  },
+  {
+   "id": "jst-sh",
+   "title": "JST SH connector, housing and header outline drawings",
+   "url": "https://www.jst.co.uk/downloads/series/eSH_%2821-03-24%29.pdf",
+   "revision": "eSH 21-03-24"
+  },
+  {
+   "id": "samtec-tsw",
+   "title": "Samtec TSW/HTSW .025 inch square post header, F-224",
+   "url": "https://suddendocs.samtec.com/catalog_english/htsw_th.pdf",
+   "revision": "F-224"
+  },
+  {
+   "id": "sot25-ap2112",
+   "title": "Diodes AP2112, SOT25 drawing",
+   "url": "https://www.diodes.com/datasheet/download/AP2112.pdf",
+   "revision": "DS39724 rev. 2-2"
+  },
+  {
+   "id": "sot23-apx803",
+   "title": "Diodes APX803, SOT23 drawing",
+   "url": "https://www.diodes.com/datasheet/download/APX803.pdf",
+   "revision": "DS32131 rev. 3-3"
+  },
+  {
+   "id": "sot363",
+   "title": "Diodes BSS138DW, SOT363 drawing",
+   "url": "https://www.diodes.com/datasheet/download/BSS138DW.pdf",
+   "revision": "DS30203 rev. 16-2"
+  }
+ ],
+ "board": {
+  "outline": {
+   "polygon": [
+    [
+     14.605,
+     -13.335
+    ],
+    [
+     14.605,
+     15.875,
+     2.54
+    ],
+    [
+     9.525,
+     15.875,
+     2.54
+    ],
+    [
+     9.525,
+     10.795
+    ],
+    [
+     -9.525,
+     10.795
+    ],
+    [
+     -9.525,
+     15.875,
+     2.54
+    ],
+    [
+     -14.605,
+     15.875,
+     2.54
+    ],
+    [
+     -14.605,
+     -15.875,
+     2.54
+    ],
+    [
+     14.605,
+     -15.875,
+     2.54
+    ]
+   ]
+  },
+  "thickness": 1.6,
+  "color": "black",
+  "source": {
+   "ref": "adafruit-eagle",
+   "locator": "board/plain/wire layer 20 (Dimension): 29.21 × 31.75 mm, R2.54 corners and the flex notch"
+  },
+  "field_sources": {
+   "thickness": {
+    "ref": "adafruit-eagle",
+    "locator": "display package (WRAPAROUND) layer 51 PCB edge"
+   }
+  }
+ },
+ "holes": [
+  {
+   "at": [
+    12.065,
+    -13.335
+   ],
+   "diameter": 2.5,
+   "ring_diameter": 3.2,
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements U$1 (MOUNTINGHOLE_2.5_PLATED)"
+   },
+   "field_sources": {
+    "diameter": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "mechanical.mounting.hole_diameter"
+    }
+   }
+  },
+  {
+   "at": [
+    -12.065,
+    -13.335
+   ],
+   "diameter": 2.5,
+   "ring_diameter": 3.2,
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements U$17 (MOUNTINGHOLE_2.5_PLATED)"
+   },
+   "field_sources": {
+    "diameter": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "mechanical.mounting.hole_diameter"
+    }
+   }
+  },
+  {
+   "at": [
+    12.065,
+    13.335
+   ],
+   "diameter": 2.5,
+   "ring_diameter": 3.2,
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements U$19 (MOUNTINGHOLE_2.5_PLATED)"
+   },
+   "field_sources": {
+    "diameter": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "mechanical.mounting.hole_diameter"
+    }
+   }
+  },
+  {
+   "at": [
+    -12.065,
+    13.335
+   ],
+   "diameter": 2.5,
+   "ring_diameter": 3.2,
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements U$21 (MOUNTINGHOLE_2.5_PLATED)"
+   },
+   "field_sources": {
+    "diameter": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "mechanical.mounting.hole_diameter"
+    }
+   }
+  },
+  {
+   "at": [
+    8,
+    8.752
+   ],
+   "diameter": 0.4,
+   "purpose": "alignment",
+   "owner": "U1",
+   "label": "Panel registration hole",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "element U1 (UG-2864HSWEG01 WRAPAROUND package): two 0.4 mm holes at package (±8, -5.45)"
+   }
+  },
+  {
+   "at": [
+    -8,
+    8.752
+   ],
+   "diameter": 0.4,
+   "purpose": "alignment",
+   "owner": "U1",
+   "label": "Panel registration hole",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "element U1 (UG-2864HSWEG01 WRAPAROUND package): two 0.4 mm holes at package (±8, -5.45)"
+   }
+  }
+ ],
+ "pin_rows": [
+  {
+   "id": "header",
+   "origin": [
+    -8.89,
+    -13.335
+   ],
+   "direction": "+x",
+   "pitch": 2.54,
+   "pins": [
+    {
+     "name": "Data",
+     "aliases": [
+      "SDA"
+     ]
+    },
+    {
+     "name": "Clk",
+     "aliases": [
+      "SCL"
+     ]
+    },
+    "DC/A0",
+    "Rst",
+    "CS",
+    {
+     "name": "3Vo",
+     "role": "power"
+    },
+    {
+     "name": "VIN",
+     "role": "power"
+    },
+    {
+     "name": "GND",
+     "role": "ground"
+    }
+   ],
+   "drill": 1.0,
+   "pad": {
+    "shape": "circle",
+    "diameter": 1.778
+   },
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements JP2 pads; names from the tPlace legend"
+   },
+   "field_sources": {
+    "drill": {
+     "sheet": "adafruit-326-stemma-qt",
+     "path": "mechanical.header.drill"
+    }
+   }
+  }
+ ],
+ "pads": [],
+ "connectors": [
+  {
+   "id": "CONN4",
+   "type": "stemma_qt",
+   "label": "STEMMA QT 4",
+   "side": "bottom",
+   "at": [
+    14.19,
+    -0.635
+   ],
+   "facing": "+x",
+   "size": [
+    6.0,
+    2.9,
+    4.25
+   ],
+   "pins": [
+    {
+     "name": "GND",
+     "role": "ground"
+    },
+    {
+     "name": "VCC",
+     "role": "power"
+    },
+    "SDA",
+    "SCL"
+   ],
+   "pitch": 1.0,
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements CONN4 (JST_SH4): placement, pads and nets"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "jst-sh",
+     "page": 2,
+     "note": "SH side-entry header 6.0 × 4.25 × 2.9 mm"
+    },
+    "pitch": {
+     "ref": "jst-sh",
+     "page": 2
+    }
+   }
+  },
+  {
+   "id": "CONN1",
+   "type": "stemma_qt",
+   "label": "STEMMA QT 1",
+   "side": "bottom",
+   "at": [
+    -14.19,
+    -0.635
+   ],
+   "facing": "-x",
+   "size": [
+    6.0,
+    2.9,
+    4.25
+   ],
+   "pins": [
+    {
+     "name": "GND",
+     "role": "ground"
+    },
+    {
+     "name": "VCC",
+     "role": "power"
+    },
+    "SDA",
+    "SCL"
+   ],
+   "pitch": 1.0,
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements CONN1 (JST_SH4): placement, pads and nets"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "jst-sh",
+     "page": 2,
+     "note": "SH side-entry header 6.0 × 4.25 × 2.9 mm"
+    },
+    "pitch": {
+     "ref": "jst-sh",
+     "page": 2
+    }
+   }
+  }
+ ],
+ "components": [
+  {
+   "id": "C2",
+   "type": "passive",
+   "at": [
+    12.827,
+    -8.89
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C2 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "U2",
+   "type": "ic",
+   "at": [
+    9.906,
+    -8.636
+   ],
+   "side": "bottom",
+   "rot": 0.0,
+   "size": [
+    3.0,
+    1.6,
+    1.1
+   ],
+   "pins": 5,
+   "package": "SOT",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements U2 (package at this position)"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "sot25-ap2112",
+     "page": 14,
+     "note": "SOT25 typical body 3.00 × 1.60 mm, 1.10 mm high (H 2.90-3.10, B 1.50-1.70, K 1.00-1.30)"
+    }
+   },
+   "label": "3.3 V regulator (AP2112K, SOT25)"
+  },
+  {
+   "id": "C3",
+   "type": "passive",
+   "at": [
+    5.715,
+    -8.89
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C3 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C1",
+   "type": "passive",
+   "at": [
+    7.366,
+    -9.017
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    1.6,
+    0.8,
+    0.48
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C1 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "R3",
+   "type": "ic",
+   "at": [
+    -7.747,
+    -8.89
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    3.2,
+    1.6,
+    0.52
+   ],
+   "pins": 8,
+   "package": "array",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements R3 (package at this position)"
+   },
+   "approximate": {
+    "size": "Resistor-array body and height representative"
+   },
+   "label": "Resistor array (4 × 0603)"
+  },
+  {
+   "id": "Q2",
+   "type": "ic",
+   "at": [
+    -11.303,
+    -9.144
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    2,
+    1.25,
+    0.9
+   ],
+   "pins": 6,
+   "package": "SOT",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements Q2 (package at this position)"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "sot363",
+     "page": 5,
+     "note": "molded body length, width and height"
+    }
+   },
+   "label": "Level-shift transistors (BSS138DW, SOT363)"
+  },
+  {
+   "id": "D1",
+   "type": "led",
+   "at": [
+    12.827,
+    3.683
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    1.6,
+    0.8,
+    0.48
+   ],
+   "color": "#81b94a",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements D1 (package at this position)"
+   },
+   "approximate": {
+    "size": "Height representative"
+   },
+   "label": "Power LED"
+  },
+  {
+   "id": "R1",
+   "type": "passive",
+   "at": [
+    12.7,
+    5.334
+   ],
+   "side": "bottom",
+   "rot": 180.0,
+   "size": [
+    1.6,
+    0.8,
+    0.48
+   ],
+   "color": "#262a2e",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements R1 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "IC5",
+   "type": "ic",
+   "at": [
+    1.27,
+    -0.381
+   ],
+   "side": "bottom",
+   "rot": 180.0,
+   "size": [
+    2.9,
+    1.3,
+    0.975
+   ],
+   "pins": 3,
+   "package": "SOT",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements IC5 (package at this position)"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "sot23-apx803",
+     "page": 10,
+     "note": "SOT23 body H 2.80-3.00, B 1.20-1.40 (mid-range 2.90 × 1.30), K 0.975 typical"
+    }
+   },
+   "label": "Reset supervisor (APX803, SOT23)"
+  },
+  {
+   "id": "U1",
+   "type": "display",
+   "label": "OLED panel",
+   "at": [
+    -0.0015,
+    -1.428
+   ],
+   "side": "top",
+   "rot": 0.0,
+   "size": [
+    26.7,
+    19.26,
+    1.45
+   ],
+   "active_area": {
+    "size": [
+     21.744,
+     10.864
+    ],
+    "offset": [
+     0.0015,
+     -2.098
+    ]
+   },
+   "flex": {
+    "width": 12.0,
+    "contact_width": 22.0,
+    "contact_length": 2.2,
+    "edge_y": 12.223,
+    "top_length": 3.5,
+    "bottom_length": 7.393,
+    "thickness": 0.11
+   },
+   "port": "display",
+   "port_label": "OLED display",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "element U1 (WRAPAROUND package): placement and active-area layer 51"
+   },
+   "field_sources": {
+    "size": {
+     "ref": "univision-panel",
+     "page": 7,
+     "note": "Glass 26.7 × 19.26 mm, 1.45 mm thick without film"
+    },
+    "active_area": {
+     "ref": "univision-panel",
+     "page": 7,
+     "note": "Active area 21.744 × 10.864 mm; position from the board file layer 51"
+    },
+    "flex": {
+     "ref": "univision-panel",
+     "page": 7,
+     "note": "Flex neck 12 ± 0.2 mm, contact end 22 ± 0.2 mm, contact thickness 0.11 ± 0.03 mm; the underside run ends at the Eagle U1 solder lands (plane y 3.402 to 5.602)"
+    }
+   },
+   "approximate": {
+    "flex": "Top strip length and the ribbon thickness along its run (taken as the 0.11 mm contact thickness) are representative"
+   }
+  },
+  {
+   "id": "D3",
+   "type": "ic",
+   "at": [
+    2.6924,
+    -10.16
+   ],
+   "side": "bottom",
+   "rot": 180.0,
+   "size": [
+    1.7,
+    1.25,
+    0.9
+   ],
+   "pins": 2,
+   "package": "SOD",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements D3 (package at this position)"
+   },
+   "approximate": {
+    "size": "SOD-323 body representative; no SOD-323 drawing is cited"
+   },
+   "label": "Diode (SOD-323)"
+  },
+  {
+   "id": "D4",
+   "type": "ic",
+   "at": [
+    -1.8034,
+    -9.906
+   ],
+   "side": "bottom",
+   "rot": 0.0,
+   "size": [
+    1.7,
+    1.25,
+    0.9
+   ],
+   "pins": 2,
+   "package": "SOD",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements D4 (package at this position)"
+   },
+   "approximate": {
+    "size": "SOD-323 body representative; no SOD-323 drawing is cited"
+   },
+   "label": "Diode (SOD-323)"
+  },
+  {
+   "id": "D5",
+   "type": "ic",
+   "at": [
+    -5.08,
+    -9.0424
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    1.7,
+    1.25,
+    0.9
+   ],
+   "pins": 2,
+   "package": "SOD",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements D5 (package at this position)"
+   },
+   "approximate": {
+    "size": "SOD-323 body representative; no SOD-323 drawing is cited"
+   },
+   "label": "Diode (SOD-323)"
+  },
+  {
+   "id": "R9",
+   "type": "passive",
+   "at": [
+    4.064,
+    0.1016
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    1.6,
+    0.8,
+    0.48
+   ],
+   "color": "#262a2e",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements R9 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C12",
+   "type": "passive",
+   "at": [
+    -7.2954,
+    0.061
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C12 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C13",
+   "type": "passive",
+   "at": [
+    -5.0094,
+    0.061
+   ],
+   "side": "bottom",
+   "rot": -90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C13 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C14",
+   "type": "passive",
+   "at": [
+    7.62,
+    -0.0254
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C14 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C15",
+   "type": "passive",
+   "at": [
+    -3.0964,
+    0.061
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C15 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C16",
+   "type": "passive",
+   "at": [
+    5.715,
+    -0.0254
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    2,
+    1.25,
+    0.68
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C16 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "C17",
+   "type": "passive",
+   "at": [
+    -1.4454,
+    0.061
+   ],
+   "side": "bottom",
+   "rot": 90.0,
+   "size": [
+    1.6,
+    0.8,
+    0.48
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements C17 (package at this position)"
+   },
+   "approximate": {
+    "size": "Chip size by package; height and finish representative"
+   }
+  },
+  {
+   "id": "R2",
+   "type": "ic",
+   "at": [
+    -1.651,
+    -7.493
+   ],
+   "side": "bottom",
+   "rot": 0.0,
+   "size": [
+    3.2,
+    1.6,
+    0.52
+   ],
+   "pins": 8,
+   "package": "array",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements R2 (package at this position)"
+   },
+   "approximate": {
+    "size": "Resistor-array body and height representative"
+   },
+   "label": "Resistor array (4 × 0603)"
+  }
+ ],
+ "markings": [
+  {
+   "side": "top",
+   "text": "VIN",
+   "at": [
+    6.35,
+    -11.811
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "3Vo",
+   "at": [
+    3.81,
+    -14.986
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "GND",
+   "at": [
+    8.89,
+    -14.986
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "Clk",
+   "at": [
+    -6.35,
+    -14.986
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "Data",
+   "at": [
+    -8.763,
+    -11.811
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "Rst",
+   "at": [
+    -1.27,
+    -15.113
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "CS",
+   "at": [
+    1.397,
+    -11.811
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "DC",
+   "at": [
+    -3.683,
+    -11.811
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "top",
+   "text": "A0",
+   "at": [
+    -3.81,
+    -14.986
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": true
+  },
+  {
+   "side": "bottom",
+   "text": "0.96\" 128x64 SSD1306",
+   "at": [
+    0.0,
+    -14.986
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "on",
+   "at": [
+    10.668,
+    4.445
+   ],
+   "size": 1.016,
+   "angle": -90.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "Bus default is I2C\nFor SPI open J1/J2",
+   "at": [
+    7.747,
+    -1.651
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "J2",
+   "at": [
+    2.54,
+    -8.128
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "J1",
+   "at": [
+    4.826,
+    -8.128
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "Addr\n0x3D",
+   "at": [
+    -9.144,
+    -4.191
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "A0",
+   "at": [
+    -8.763,
+    -4.826
+   ],
+   "size": 1.016,
+   "angle": -90.0,
+   "align": "right",
+   "baseline": "bottom",
+   "mirror": false
+  },
+  {
+   "side": "bottom",
+   "text": "Mono OLED Display",
+   "at": [
+    0.0,
+    -11.811
+   ],
+   "size": 1.016,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle",
+   "mirror": false
+  }
+ ],
+ "aliases": {},
+ "orientation": {
+  "front": "Glass side: the pin labels are printed on this side",
+  "edge": "The 8 header holes run along one short edge (29.21 mm); the screen's ribbon wraps around the opposite edge"
+ },
+ "approximate": [
+  "OLED active-area finish is representative.",
+  "The eight-pin header ships loose: this model is the bare board. adafruit-326-header has it soldered pins-down.",
+  "Copper traces, vias and most silkscreen art are not drawn; bus and pin legends follow the board file with a canvas font."
+ ],
+ "variants": [
+  {
+   "id": "adafruit-326-header",
+   "label": "Adafruit Monochrome 0.96\" 128x64 OLED, STEMMA QT (326), supplied header soldered pins-down",
+   "note": "The eight-pin header ships loose. Guides that solder it use this variant; the base model is the bare board.",
+   "pin_rows": {
+    "header": {
+     "header": {
+      "side": "bottom",
+      "insulator_height": 2.54,
+      "pin_above": 5.84,
+      "pin_below": 2.54,
+      "pin_size": 0.635
+     },
+     "field_sources": {
+      "drill": {
+       "sheet": "adafruit-326-stemma-qt",
+       "path": "mechanical.header.drill"
+      },
+      "header": {
+       "ref": "samtec-tsw",
+       "page": 1,
+       "note": "Straight 2.54 mm header installed from the back: 2.54 insulator, 5.84 mating post, 2.54 tail, 0.635 square"
+      }
+     }
+    }
+   },
+   "approximate": [
+    "Installed header strip modeled using a standard 2.54 mm header drawing."
+   ]
+  }
+ ],
+ "jumpers": [
+  {
+   "id": "SJ1",
+   "label": "SJ1 solder jumper (closed as shipped; open both J1/J2 jumpers for SPI)",
+   "at": [
+    1.6444,
+    -6.096
+   ],
+   "rot": 90,
+   "side": "bottom",
+   "pads": 2,
+   "pitch": 1.524,
+   "pad_size": [
+    1.1684,
+    1.6002
+   ],
+   "bridge": [
+    0.635,
+    0.2032
+   ],
+   "state": "closed",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements SJ1 (SOLDERJUMPER_CLOSEDWIRE): pads, wire bridge, R270"
+   }
+  },
+  {
+   "id": "SJ2",
+   "label": "SJ2 solder jumper (closed as shipped; open both J1/J2 jumpers for SPI)",
+   "at": [
+    3.9596,
+    -6.096
+   ],
+   "rot": 90,
+   "side": "bottom",
+   "pads": 2,
+   "pitch": 1.524,
+   "pad_size": [
+    1.1684,
+    1.6002
+   ],
+   "bridge": [
+    0.635,
+    0.2032
+   ],
+   "state": "closed",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements SJ2 (SOLDERJUMPER_CLOSEDWIRE): pads, wire bridge, R270"
+   }
+  },
+  {
+   "id": "SJ3",
+   "label": "SJ3 address jumper (open as shipped: I2C address 0x3C; bridge for 0x3D)",
+   "at": [
+    -5.842,
+    -5.334
+   ],
+   "rot": 0,
+   "side": "bottom",
+   "pads": 2,
+   "pitch": 2.032,
+   "pad_size": [
+    0.762,
+    1.524
+   ],
+   "corner_radius": 0.19,
+   "state": "open",
+   "source": {
+    "ref": "adafruit-eagle",
+    "locator": "board/elements SJ3 (SOLDERJUMPER_ARROW_NOPASTE), R180; pad roundness 50 %"
+   },
+   "approximate": {
+    "corner_radius": "The arrow-shaped pad outline is drawn as a rounded rectangle"
+   }
+  }
+ ]
+}

@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import part_models  # noqa: E402
 import parts3d  # noqa: E402
 from hardware_agent import HardwareAgent  # noqa: E402
 
@@ -123,10 +124,13 @@ class PicoModel(unittest.TestCase):
 
     def test_pico_is_a_sourced_dev_board_with_every_header_pin(self):
         entry = parts3d.registry()["raspberrypi-pico"]
-        self.assertEqual(("dev_board", "datasheet_drawing", "raspberrypi-pico"),
+        self.assertEqual(("dev_board", "part_model", "raspberrypi-pico"),
                          (entry["family"], entry["source"]["type"], entry["sheet"]))
-        for name, dim in entry["drawing"]["dims"].items():
-            self.assertIn("page", dim, name)
+        doc, origin = part_models.find("raspberrypi-pico")
+        self.assertEqual("library", origin)
+        self.assertEqual([], part_models.validate(doc))
+        self.assertEqual(51, doc["board"]["outline"]["rect"][0])
+        self.assertEqual(7, doc["board"]["source"]["page"])               # datasheet Figure 3
         recipe = parts3d.build("raspberrypi-pico", self.cache)       # offline: no file is fetched
         self.assertEqual(3, recipe["lod"])
         lo, hi = recipe["bbox"]["min"], recipe["bbox"]["max"]
@@ -136,16 +140,25 @@ class PicoModel(unittest.TestCase):
         self.assertAlmostEqual(-1, lo[1])                             # 1 mm PCB under the component side
         ports, aliases = recipe["ports"], recipe["aliases"]
         pins = [name for name, port in ports.items() if port["kind"] == "pin"]
-        self.assertEqual(40, len(pins))
+        self.assertEqual(43, len(pins))                               # 40 header pins and the 3 DEBUG (SWD) pads
+        self.assertEqual({"SWCLK", "DEBUG_GND", "SWDIO"}, {n for n in pins if ports[n]["group"] == "debug"})
+        self.assertEqual("ground", ports["DEBUG_GND"]["role"])
+        self.assertEqual([-23.9, 0, -2.54], ports["SWCLK"]["at"])     # Figure 2: SWCLK, GND, SWDIO with USB up
         for name in ("VBUS", "VSYS", "3V3_EN", "3V3(OUT)", "ADC_VREF", "AGND", "RUN", "GP0", "GP28",
                      *(f"GND_{n}" for n in (3, 8, 13, 18, 23, 28, 38))):
             self.assertIn(name, ports)
         self.assertEqual(("3V3(OUT)", "GND_38", "VBUS"), (aliases["3V3"], aliases["GND"], aliases["pin_40"]))
         self.assertEqual([24.13, 0, -8.89], ports["GP0"]["at"])        # pin 1: micro-USB end, left row
         self.assertEqual([-24.13, 0, 8.89], ports["GP16"]["at"])       # pin 21: far end, right row
-        self.assertEqual(["hole_1", "hole_2"], sorted(n for n, p in ports.items() if p["kind"] == "hole" and "back" not in n))
-        self.assertEqual([26.8, 1.3, 0], ports["usb"]["at"])
-        self.assertTrue(any("not their distance" in note for note in recipe["provenance"]["approximate"]))
+        # All four 2.1 mm holes: the USB pair from Figure 3, the debug-end pair from the Rev3 STEP.
+        holes = sorted(n for n, p in ports.items() if p["kind"] == "hole" and "back" not in n)
+        self.assertEqual(["hole_1", "hole_2", "hole_3", "hole_4"], holes)
+        self.assertEqual([[23.5, -5.7], [23.5, 5.7], [-23.5, -5.7], [-23.5, 5.7]],
+                         [[ports[n]["at"][0], ports[n]["at"][2]] for n in holes])
+        self.assertEqual(4, sum(r == 1.05 for _, _, r in recipe["pieces"][0]["circles"]))
+        self.assertEqual([26.8, 1.26, 0], ports["usb"]["at"])           # STEP lip: -0.21 to 2.73 above the copper
+        self.assertEqual([13.5, 2.5, -3.5], ports["BOOTSEL"]["at"])     # STEP switch top
+        self.assertFalse(any("left out" in note for note in recipe["provenance"]["approximate"]))
 
     def test_board_profile_lists_power_and_ground_pins(self):
         agent = HardwareAgent(ROOT, self.cache)

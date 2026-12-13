@@ -366,8 +366,24 @@ def list_part_models() -> dict:
 
 @server.tool()
 def fetch_part_model(model_id: str) -> dict:
-    """Prepare a registered part recipe in private state and return its dimensions, ports, LOD and provenance."""
+    """Return a model's dimensions, ports, LOD and provenance (plus its part-model document for boards and modules).
+
+    fetch_part_model("template") returns the sunday.part-model/v1 template, rules and field reference to fill for a
+    board or module Sunday does not know yet.
+    """
     return agent.fetch_part_model(model_id)
+
+
+@server.tool()
+def submit_part_model(model: dict, save: bool = True) -> dict:
+    """Validate a part model (sunday.part-model/v1) you researched from the maker's mechanical drawing and save it privately.
+
+    Checks schema, millimetres, positive sizes, pins and holes inside the outline, overlapping components, unique ports,
+    and that every dimension cites a source (URL, revision, page or figure) or is marked approximate with a reason.
+    Returns per-field errors, or SAVED with the generated ports and bbox. The saved model is submitted_unreviewed and
+    renders as the part's model: "<id>" in render_assembly_guide and review_build, replacing the sized placeholder.
+    """
+    return agent.submit_part_model(model, save)
 
 
 @server.tool()

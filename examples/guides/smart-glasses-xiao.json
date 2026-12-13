@@ -149,7 +149,7 @@
    "label": "Adafruit 326 rev 040 with supplied eight-pin strip",
    "qty": 1,
    "shape": "model",
-   "model": "adafruit-326",
+   "model": "adafruit-326-header",
    "position": [
     45,
     10.5,

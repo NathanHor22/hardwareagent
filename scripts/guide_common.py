@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS_FILE = ROOT / "data" / "models.json"
+PART_MODELS_DIR = ROOT / "data" / "part-models"
 EXPLANATIONS_FILE = ROOT / "data" / "explanations.json"
 
 ERROR, WARN, INFO, WAIVED = "ERROR", "WARN", "INFO", "WAIVED"
@@ -35,13 +36,21 @@ _MODELS = None
 
 
 def models():
-    """data/models.json registry: model id -> entry (family, printable, label...)."""
+    """data/models.json registry plus the part models in data/part-models: model id -> entry (family, printable, label...)."""
     global _MODELS
     if _MODELS is None:
         try:
-            _MODELS = load_json(MODELS_FILE).get("models", {})
+            _MODELS = dict(load_json(MODELS_FILE).get("models", {}))
         except (OSError, ValueError):
             _MODELS = {}
+        for path in sorted(PART_MODELS_DIR.glob("*.json")):
+            try:
+                doc = load_json(path)
+            except (OSError, ValueError):
+                continue
+            _MODELS.setdefault(doc.get("id", path.stem), {"label": doc.get("label", path.stem), "family": "dev_board",
+                                                          "category": doc.get("category", "dev_board"), "printable": False,
+                                                          "part_model": doc.get("id", path.stem)})
     return _MODELS
 
 

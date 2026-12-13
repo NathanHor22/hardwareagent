@@ -1,0 +1,1003 @@
+{
+ "schema": "sunday.part-model/v1",
+ "id": "raspberrypi-pico",
+ "label": "Raspberry Pi Pico (RP2040, Rev3)",
+ "sheet": "raspberrypi-pico",
+ "category": "dev_board",
+ "units": "mm",
+ "frame": {
+  "origin": [
+   0,
+   0
+  ],
+  "note": "Board centre. x along the 51 mm length toward the micro-USB end, y toward pins 1-20 (top view, USB right). Figure 5 footprint points (origin bottom left, X across, Y along) become (Y - 25.5, 10.5 - X). Rev3 STEP points become (-Z - 25.5, 10.5 - X), height Y - 0.5."
+ },
+ "licence": "Dimensions transcribed from the Raspberry Pi Pico Datasheet (CC BY-ND 4.0, Raspberry Pi Ltd); the PDF is not redistributed",
+ "attribution": "Raspberry Pi Ltd",
+ "sources": [
+  {
+   "id": "pico-datasheet",
+   "title": "Raspberry Pi Pico Datasheet",
+   "url": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+   "revision": "Release 22, build date 19/11/2026, build version d9d02bdfeecd; PDF sha256 bc6c12c43cba947c61e76331fc6c0a9f979545ff50699b8934adcbc39d4410eb",
+   "note": "One-based PDF file pages (printed page number + 1)"
+  },
+  {
+   "id": "pico-step",
+   "title": "Raspberry Pi Pico Rev3 STEP model (Pico-R3-step.zip)",
+   "url": "https://datasheets.raspberrypi.com/pico/Pico-R3-step.zip",
+   "revision": "Pico-R3.step dated 2021-01-22; zip sha256 4008e557bd80d75119872d10460d9f30f2e0faf210606d058bbe78cd6598c931",
+   "note": "Read with a STEP parser: product bounding boxes and the axis placements of CYLINDRICAL_SURFACE bores. The model is not redistributed."
+  }
+ ],
+ "board": {
+  "outline": {
+   "rect": [
+    51,
+    21
+   ],
+   "corner_radius": 0.5
+  },
+  "thickness": 1,
+  "color": "green",
+  "source": {
+   "ref": "pico-datasheet",
+   "page": 7,
+   "figure": "Figure 3",
+   "note": "51 × 21 mm, 1 mm thick PCB (section 2 text)"
+  },
+  "field_sources": {
+   "outline": {
+    "ref": "pico-step",
+    "locator": "PICO_REF_BOARD: 51 x 21 mm outline (datasheet Figure 3) with R0.5 corner fillets (cylindrical faces r 0.5 at the four corners)"
+   }
+  }
+ },
+ "holes": [
+  {
+   "at": [
+    23.5,
+    5.7
+   ],
+   "diameter": 2.1,
+   "ring_diameter": 3.8,
+   "label": "Mounting hole 1 (micro-USB end)",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 7,
+    "figure": "Figure 3",
+    "note": "2.1 mm (± 0.05) holes, 11.4 mm apart, 2 mm from the micro-USB end; ring 3.8 mm"
+   },
+   "plated": false
+  },
+  {
+   "at": [
+    23.5,
+    -5.7
+   ],
+   "diameter": 2.1,
+   "ring_diameter": 3.8,
+   "label": "Mounting hole 2 (micro-USB end)",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 7,
+    "figure": "Figure 3",
+    "note": "2.1 mm (± 0.05) holes, 11.4 mm apart, 2 mm from the micro-USB end; ring 3.8 mm"
+   },
+   "plated": false
+  },
+  {
+   "at": [
+    -23.5,
+    5.7
+   ],
+   "diameter": 2.1,
+   "ring_diameter": 3.8,
+   "label": "Mounting hole 3 (debug end)",
+   "source": {
+    "ref": "pico-step",
+    "locator": "PICO_REF_BOARD bores r 1.05 at STEP (X, -Z) = (4.8 | 16.2, 2): plane (-23.5, ±5.7); 2 mm from the debug end, matching the 2 mm and 11.4 mm of Figure 3"
+   },
+   "field_sources": {
+    "diameter": {
+     "ref": "pico-datasheet",
+     "page": 7,
+     "figure": "Figure 3",
+     "note": "2.1 mm (± 0.05) holes"
+    },
+    "ring_diameter": {
+     "ref": "pico-datasheet",
+     "page": 7,
+     "figure": "Figure 3",
+     "note": "ring 3.8 mm"
+    }
+   },
+   "plated": false
+  },
+  {
+   "at": [
+    -23.5,
+    -5.7
+   ],
+   "diameter": 2.1,
+   "ring_diameter": 3.8,
+   "label": "Mounting hole 4 (debug end)",
+   "source": {
+    "ref": "pico-step",
+    "locator": "PICO_REF_BOARD bores r 1.05 at STEP (X, -Z) = (4.8 | 16.2, 2): plane (-23.5, ±5.7); 2 mm from the debug end, matching the 2 mm and 11.4 mm of Figure 3"
+   },
+   "field_sources": {
+    "diameter": {
+     "ref": "pico-datasheet",
+     "page": 7,
+     "figure": "Figure 3",
+     "note": "2.1 mm (± 0.05) holes"
+    },
+    "ring_diameter": {
+     "ref": "pico-datasheet",
+     "page": 7,
+     "figure": "Figure 3",
+     "note": "ring 3.8 mm"
+    }
+   },
+   "plated": false
+  }
+ ],
+ "pin_rows": [
+  {
+   "id": "header_left",
+   "origin": [
+    24.13,
+    8.89
+   ],
+   "direction": "-x",
+   "pitch": 2.54,
+   "first_number": 1,
+   "pins": [
+    "GP0",
+    "GP1",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP2",
+    "GP3",
+    "GP4",
+    "GP5",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP6",
+    "GP7",
+    "GP8",
+    "GP9",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP10",
+    "GP11",
+    "GP12",
+    "GP13",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP14",
+    "GP15"
+   ],
+   "drill": 1.0,
+   "castellation": 1.0,
+   "pad": {
+    "shape": "rect",
+    "size": [
+     1.6,
+     2.41
+    ],
+    "corner_radius": 0.8,
+    "outward_offset": 0.405
+   },
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 7,
+    "figure": "Figure 3",
+    "note": "2.54 mm pitch, 17.78 mm row spacing, 48.26 mm span, 1 mm holes; names Figure 2 (p. 5), numbers Figure 4 (p. 8)"
+   },
+   "field_sources": {
+    "pad": {
+     "ref": "pico-datasheet",
+     "page": 10,
+     "figure": "Figure 5",
+     "note": "1.6 mm pad, R0.8 ends; ground pads R0.2; pad reaches 1.61 mm from the hole centre to the edge"
+    }
+   }
+  },
+  {
+   "id": "header_right",
+   "origin": [
+    -24.13,
+    -8.89
+   ],
+   "direction": "+x",
+   "pitch": 2.54,
+   "first_number": 21,
+   "pins": [
+    "GP16",
+    "GP17",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP18",
+    "GP19",
+    "GP20",
+    "GP21",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP22",
+    "RUN",
+    "GP26",
+    "GP27",
+    {
+     "name": "AGND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    "GP28",
+    "ADC_VREF",
+    {
+     "name": "3V3(OUT)",
+     "role": "power"
+    },
+    "3V3_EN",
+    {
+     "name": "GND",
+     "role": "ground",
+     "pad": {
+      "corner_radius": 0.2
+     }
+    },
+    {
+     "name": "VSYS",
+     "role": "power"
+    },
+    {
+     "name": "VBUS",
+     "role": "power"
+    }
+   ],
+   "drill": 1.0,
+   "castellation": 1.0,
+   "pad": {
+    "shape": "rect",
+    "size": [
+     1.6,
+     2.41
+    ],
+    "corner_radius": 0.8,
+    "outward_offset": 0.405
+   },
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 7,
+    "figure": "Figure 3",
+    "note": "2.54 mm pitch, 17.78 mm row spacing, 48.26 mm span, 1 mm holes; names Figure 2 (p. 5), numbers Figure 4 (p. 8)"
+   },
+   "field_sources": {
+    "pad": {
+     "ref": "pico-datasheet",
+     "page": 10,
+     "figure": "Figure 5",
+     "note": "1.6 mm pad, R0.8 ends; ground pads R0.2; pad reaches 1.61 mm from the hole centre to the edge"
+    }
+   }
+  },
+  {
+   "id": "debug",
+   "origin": [
+    -23.9,
+    2.54
+   ],
+   "direction": "-y",
+   "pitch": 2.54,
+   "pins": [
+    "SWCLK",
+    {
+     "name": "GND",
+     "role": "ground",
+     "port": "DEBUG_GND",
+     "label": "GND (DEBUG pad)"
+    },
+    "SWDIO"
+   ],
+   "drill": 1.0,
+   "castellation": 1.0,
+   "pad": {
+    "shape": "circle",
+    "diameter": 1.6
+   },
+   "source": {
+    "ref": "pico-step",
+    "locator": "PICO_REF_BOARD: three r 0.5 bores at STEP X = 7.96, 10.50, 13.04, -Z = 1.60 and half-holes on the end edge (-Z = 0)"
+   },
+   "field_sources": {
+    "origin": {
+     "ref": "pico-step",
+     "locator": "bore axes at STEP (7.96, 1.60), (10.50, 1.60), (13.04, 1.60): plane (-23.9, 2.54 | 0 | -2.54)"
+    }
+   },
+   "approximate": {
+    "pad": "Copper land size representative; the STEP shows the bores, not the copper"
+   },
+   "sheet_check": false,
+   "note": "Names left to right SWCLK, GND, SWDIO with USB up (datasheet Figure 2, p. 5)"
+  }
+ ],
+ "pads": [
+  {
+   "name": "TP1",
+   "at": [
+    21.0,
+    0.0
+   ],
+   "side": "bottom",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "corner_radius": 0.3,
+   "label": "TP1 GND",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "test points 1.5 × 1.5 mm, R0.3; functions p. 9"
+   },
+   "role": "ground"
+  },
+  {
+   "name": "TP2",
+   "at": [
+    24.3,
+    -1.0
+   ],
+   "side": "bottom",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "corner_radius": 0.3,
+   "label": "TP2 USB_DM",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "test points 1.5 × 1.5 mm, R0.3; functions p. 9"
+   }
+  },
+  {
+   "name": "TP3",
+   "at": [
+    24.3,
+    1.0
+   ],
+   "side": "bottom",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "corner_radius": 0.3,
+   "label": "TP3 USB_DP",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "test points 1.5 × 1.5 mm, R0.3; functions p. 9"
+   }
+  },
+  {
+   "name": "TP4",
+   "at": [
+    17.5,
+    2.5
+   ],
+   "side": "bottom",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "corner_radius": 0.3,
+   "label": "TP4 GPIO23/SMPS PS (do not use)",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "test points 1.5 × 1.5 mm, R0.3; functions p. 9"
+   }
+  },
+  {
+   "name": "TP5",
+   "at": [
+    15.0,
+    2.5
+   ],
+   "side": "bottom",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "corner_radius": 0.3,
+   "label": "TP5 GPIO25/LED",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "test points 1.5 × 1.5 mm, R0.3; functions p. 9"
+   }
+  },
+  {
+   "name": "TP6",
+   "at": [
+    12.5,
+    2.5
+   ],
+   "side": "bottom",
+   "size": [
+    1.5,
+    1.5
+   ],
+   "corner_radius": 0.3,
+   "label": "TP6 BOOTSEL",
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "test points 1.5 × 1.5 mm, R0.3; functions p. 9"
+   }
+  },
+  {
+   "at": [
+    24.0,
+    2.725
+   ],
+   "side": "bottom",
+   "size": [
+    1.8,
+    1.1
+   ],
+   "corner_radius": 0.55,
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "micro-USB shell pad A"
+   }
+  },
+  {
+   "at": [
+    24.0,
+    -2.725
+   ],
+   "side": "bottom",
+   "size": [
+    1.8,
+    1.1
+   ],
+   "corner_radius": 0.55,
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "micro-USB shell pad B"
+   }
+  },
+  {
+   "at": [
+    20.97,
+    2.425
+   ],
+   "side": "bottom",
+   "size": [
+    1.45,
+    1.05
+   ],
+   "corner_radius": 0.525,
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "micro-USB shell pad C"
+   }
+  },
+  {
+   "at": [
+    20.97,
+    -2.425
+   ],
+   "side": "bottom",
+   "size": [
+    1.45,
+    1.05
+   ],
+   "corner_radius": 0.525,
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 10,
+    "figure": "Figure 5",
+    "note": "micro-USB shell pad D"
+   }
+  }
+ ],
+ "connectors": [
+  {
+   "id": "usb",
+   "type": "micro_usb",
+   "label": "Micro-USB",
+   "edge": "+x",
+   "offset": 0,
+   "overhang": 1.3,
+   "size": [
+    8.0,
+    2.73,
+    5.6
+   ],
+   "source": {
+    "ref": "pico-datasheet",
+    "page": 7,
+    "figure": "Figure 3",
+    "note": "8 mm wide, 1.3 mm (typ) overhang"
+   },
+   "details": {
+    "lip_depth": 0.6,
+    "lip_bottom": -0.21,
+    "body_width": 7.58,
+    "body_height": 2.52
+   },
+   "field_sources": {
+    "size": {
+     "ref": "pico-step",
+     "locator": "Pico-R3.step, product PICO_REF_USB bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5): 8.0 wide, top 2.73 above copper, 5.6 deep (x 21.2 to 26.8)"
+    },
+    "details": {
+     "ref": "pico-step",
+     "locator": "PICO_REF_USB: flared lip 0.6 deep from -0.21 to 2.73 relative to top copper; body 7.58 wide x 2.52 high behind it"
+    }
+   }
+  }
+ ],
+ "components": [
+  {
+   "id": "U1",
+   "type": "ic",
+   "label": "RP2040",
+   "at": [
+    -0.5,
+    0.0
+   ],
+   "size": [
+    7.0,
+    7.0,
+    0.9
+   ],
+   "pins": 56,
+   "package": "QFN",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_REF_MICROCONTROLLER bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "Y1",
+   "type": "crystal",
+   "label": "Crystal",
+   "at": [
+    -9.05,
+    2.3
+   ],
+   "size": [
+    2.5,
+    3.2,
+    0.6
+   ],
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_AEL bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "U2",
+   "type": "ic",
+   "label": "Flash memory (Winbond)",
+   "at": [
+    6.4,
+    3.8
+   ],
+   "size": [
+    3.0,
+    2.0,
+    0.6
+   ],
+   "pins": 8,
+   "package": "SON",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_WINBOND bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "U3",
+   "type": "ic",
+   "label": "Buck-boost regulator (Richtek)",
+   "at": [
+    14.6,
+    -2.9
+   ],
+   "size": [
+    2.5,
+    2.5,
+    0.75
+   ],
+   "pins": 10,
+   "package": "SON",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_RICHTEK bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "L1",
+   "type": "box",
+   "label": "Inductor (Bourns)",
+   "at": [
+    14.6,
+    -6.0
+   ],
+   "size": [
+    2.5,
+    2.0,
+    1.2
+   ],
+   "material": "#4a4f55",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_BOURNS bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "C1",
+   "type": "passive",
+   "label": "Capacitor (Murata)",
+   "at": [
+    12.1,
+    -2.9
+   ],
+   "rot": 90,
+   "size": [
+    2.0,
+    1.25,
+    1.25
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_MURATA (first instance) bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "C2",
+   "type": "passive",
+   "label": "Capacitor (Murata)",
+   "at": [
+    17.1,
+    -2.9
+   ],
+   "rot": 90,
+   "size": [
+    2.0,
+    1.25,
+    1.25
+   ],
+   "color": "#a7835c",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_MURATA (second instance) bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "D1",
+   "type": "ic",
+   "label": "Schottky diode (onsemi)",
+   "at": [
+    18.9,
+    -6.0
+   ],
+   "size": [
+    3.6,
+    1.65,
+    0.95
+   ],
+   "pins": 2,
+   "package": "SOD",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_REF_ONSEMI bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "Q1",
+   "type": "ic",
+   "label": "Diodes Inc. part (the STEP names the maker only)",
+   "at": [
+    7.2,
+    -6.4
+   ],
+   "rot": 90,
+   "size": [
+    1.6,
+    0.8,
+    0.8
+   ],
+   "pins": 3,
+   "package": "SOT",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_DIODES bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  },
+  {
+   "id": "SW1",
+   "type": "button",
+   "label": "BOOTSEL button",
+   "at": [
+    13.5,
+    3.5
+   ],
+   "size": [
+    4.25,
+    3.2,
+    2.5
+   ],
+   "plunger": {
+    "size": [
+     3.4,
+     2.25
+    ],
+    "height": 0.9
+   },
+   "material": "plastic_white",
+   "port": "BOOTSEL",
+   "port_label": "BOOTSEL button",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_REF_SWITCH bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   },
+   "field_sources": {
+    "plunger": {
+     "ref": "pico-step",
+     "locator": "PICO_REF_SWITCH: body to 1.6 above copper; stadium cap 3.4 x 2.25, 0.9 tall (two cylindrical ends r 1.125), top 2.5"
+    }
+   }
+  },
+  {
+   "id": "LED1",
+   "type": "led",
+   "label": "LED (GP25)",
+   "at": [
+    20.7,
+    5.7
+   ],
+   "rot": 90,
+   "size": [
+    1.6,
+    0.8,
+    0.6
+   ],
+   "color": "#7bc043",
+   "port": "LED",
+   "port_label": "LED (GP25)",
+   "source": {
+    "ref": "pico-step",
+    "locator": "Pico-R3.step, product PICO_REF_LED bounding box; plane x = -Z - 25.5, y = 10.5 - X, height = Y - 0.5 (top copper at STEP Y 0.5)"
+   }
+  }
+ ],
+ "markings": [
+  {
+   "side": "top",
+   "text": "BOOTSEL",
+   "at": [
+    13.8,
+    6.3
+   ],
+   "size": 0.75,
+   "angle": 90,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "LED",
+   "at": [
+    19.6,
+    5.4
+   ],
+   "size": 0.7,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "USB",
+   "at": [
+    19.6,
+    0.0
+   ],
+   "size": 0.7,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "DEBUG",
+   "at": [
+    -22.2,
+    0.0
+   ],
+   "size": 0.7,
+   "angle": 90,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "Raspberry Pi Pico ©2020",
+   "at": [
+    -9.5,
+    6.6
+   ],
+   "size": 0.95,
+   "angle": 0,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "1",
+   "at": [
+    24.9,
+    7.6
+   ],
+   "size": 0.7,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "2",
+   "at": [
+    21.59,
+    7.6
+   ],
+   "size": 0.7,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "top",
+   "text": "39",
+   "at": [
+    21.59,
+    -7.6
+   ],
+   "size": 0.7,
+   "angle": 0.0,
+   "align": "center",
+   "baseline": "middle"
+  },
+  {
+   "side": "bottom",
+   "text": "TP1",
+   "at": [
+    19.65,
+    0.0
+   ],
+   "size": 0.6,
+   "angle": 90
+  },
+  {
+   "side": "bottom",
+   "text": "TP2",
+   "at": [
+    22.95,
+    -1.0
+   ],
+   "size": 0.6,
+   "angle": 90
+  },
+  {
+   "side": "bottom",
+   "text": "TP3",
+   "at": [
+    22.95,
+    1.0
+   ],
+   "size": 0.6,
+   "angle": 90
+  },
+  {
+   "side": "bottom",
+   "text": "TP4",
+   "at": [
+    16.15,
+    2.5
+   ],
+   "size": 0.6,
+   "angle": 90
+  },
+  {
+   "side": "bottom",
+   "text": "TP5",
+   "at": [
+    13.65,
+    2.5
+   ],
+   "size": 0.6,
+   "angle": 90
+  },
+  {
+   "side": "bottom",
+   "text": "TP6",
+   "at": [
+    11.15,
+    2.5
+   ],
+   "size": 0.6,
+   "angle": 90
+  }
+ ],
+ "aliases": {
+  "GND": "GND_38",
+  "GND@back": "GND_38@back",
+  "3V3": "3V3(OUT)",
+  "3V3@back": "3V3(OUT)@back",
+  "3V3_OUT": "3V3(OUT)",
+  "3V3_OUT@back": "3V3(OUT)@back",
+  "micro_usb": "usb"
+ },
+ "orientation": {
+  "front": "Component side up: the RP2040 chip, the white BOOTSEL button and the micro-USB socket face you",
+  "ends": "Micro-USB socket at the end with pin 1 (GP0) and pin 40 (VBUS); pins 1-20 run down the left side, 21-40 up the right side"
+ },
+ "approximate": [
+  "Silkscreen font and legend positions (from the Figure 2 artwork) are representative. Bottom-side pin legends are not drawn: the datasheet does not show them.",
+  "Component bodies are the Rev3 STEP products' bounding boxes; lead and terminal shapes are drawn from the package family.",
+  "The DEBUG pad copper lands are representative; the STEP gives the bores and edge half-holes only."
+ ]
+}
