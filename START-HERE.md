@@ -18,7 +18,7 @@ For a build or wiring request, the first result is a draft WebGL guide. It opens
 
 ## Coverage and evidence
 
-Sunday 0.22.0 exposes 80 MCP tools. `require_part_sheet` gates exact BOM parts. If a dimension has no production tolerances, the guide identifies the surfaces to measure with calipers. Sunday saves your readings to the project with `record_measurement`. `infer_project_features` and `plan_physics_checks` identify the checks to log. The concept stays available while `review_build` reports missing evidence.
+Sunday 0.23.0 exposes 80 MCP tools. `require_part_sheet` gates exact BOM parts. If a dimension has no production tolerances, the guide identifies the surfaces to measure with calipers. Sunday saves your readings to the project with `record_measurement`. `infer_project_features` and `plan_physics_checks` identify the checks to log. The concept stays available while `review_build` reports missing evidence.
 
 For a printed fit, print the calibration coupon using the intended settings, measure it and save the printer profile. The solver checks the tightest clearance and maximum play. Review also checks screw engagement, modeled assembly paths and sight lines, and focus and sampled rays for a display path. Confirm a physical fit by measuring the finished print against its mating part.
 

@@ -11,10 +11,10 @@ import re
 
 if __package__:
     from . import geometry
-    from .parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, PRINTABLE, model_key, registry
+    from .parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, GENERATED, PRINTABLE, model_key, registry
 else:
     import geometry
-    from parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, PRINTABLE, model_key, registry
+    from parts3d import FIT_CLOSE_MM, FIT_LOOSE_MM, GENERATED, PRINTABLE, model_key, registry
 
 
 ORIGIN = (0.0, 0.0, 0.0)
@@ -29,7 +29,7 @@ MIN_FRACTION = 0.05
 CLEARANCE_MIN = 0.2
 INSERT_TRAVEL = 10
 BOARD_KINDS = {"board", "dev_board", "pcb", "oled_panel", "display"}
-MAIN_KINDS = BOARD_KINDS | PRINTABLE | {
+MAIN_KINDS = BOARD_KINDS | PRINTABLE | GENERATED | {
     "optic", "lens", "biconvex_lens", "plate_beamsplitter", "glasses",
     "motor", "motor_bldc", "battery", "battery_lipo", "power_bank", "structural_printed",
 }
@@ -694,6 +694,19 @@ class _Assembly:
         target = self.endpoint(mate.get("to"), number)
         if source is None or target is None:
             return []
+        source_port = self.recipes[part].get("ports", {}).get(source[1], {})
+        target_port = self.recipes[target[0]].get("ports", {}).get(target[1], {})
+        first, second = source_port.get("connector"), target_port.get("connector")
+        if first and second and first != second:
+            self.issue("invalid_spec", number, part, f'cannot mate {first} at "{part}:{port}" to {second} at "{mate["to"]}".')
+            return []
+        if "offset_dimension" in mate:
+            name = mate["offset_dimension"]
+            dim = self.recipes[part].get("dims", {}).get(name) if isinstance(name, str) else None
+            if not dim or "offset" in mate:
+                self.issue("invalid_spec", number, part, f'mate offset_dimension {name!r} must name a generated dimension.')
+                return []
+            mate = {**{key: val for key, val in mate.items() if key != "offset_dimension"}, "offset": dim["value"]}
         if any(not _number(mate.get(key, 0)) for key in ("offset", "twist")):
             self.issue("invalid_spec", number, part, f'give the mate from "{part}:{port}" to "{mate["to"]}" a finite offset and twist.')
             return []
@@ -1083,6 +1096,7 @@ class _Assembly:
                         and all(isinstance(ray, list) and len(ray) >= 2 and all(_vector(p) for p in ray) for ray in rays))
                 volume = size is not None or (dimensions and (radius or end_radius))
                 if (not isinstance(steps, list) or any(type(i) is not int or not 1 <= i <= step_count for i in steps)
+                        or type(zone.get("step_only", False)) is not bool or (zone.get("step_only") and not steps)
                         or not isinstance(ignore, list) or any(not isinstance(p, str) or p not in self.parts for p in ignore)
                         or not dimensions or not path or (field == "access" and not volume)):
                     self.issue("invalid_spec", None, None, f'give "{name}" valid {field} coordinates, dimensions, step numbers and ignored parts.')
@@ -1091,7 +1105,7 @@ class _Assembly:
 
     def check_zones(self, meshes, number):
         for code, zone in self.zones:
-            if number is not None and number not in zone.get("steps", ()):
+            if (number is None and zone.get("step_only")) or (number is not None and number not in zone.get("steps", ())):
                 continue
             name = zone["name"]
             if "rays" in zone:

@@ -265,14 +265,27 @@ def render_html(spec, layout="page", height=560):
                             f'{html.escape(alternative["label"])}</a>')
     css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height)))
     if spec.get("models"):
+        from base64 import b64encode
         if __package__:
             from .geometry import viewer_piece
+            from .printed import binary_stl, stl_triangles
         else:
             from geometry import viewer_piece
-        spec = {**spec, "models": {key: {**{k: value for k, value in recipe.items() if k != "snap_insertion"},
-                                        "pieces": [viewer_piece(piece) for piece in recipe["pieces"]]}
-                                   if "pieces" in recipe else recipe
-                                   for key, recipe in spec["models"].items()}}
+            from printed import binary_stl, stl_triangles
+
+        def viewer_model(recipe):
+            if "pieces" not in recipe:
+                return recipe
+            result = {**{k: value for k, value in recipe.items() if k != "snap_insertion"},
+                      "pieces": [viewer_piece(piece) for piece in recipe["pieces"]]}
+            if recipe.get("generator"):
+                try:
+                    result["print_stl"] = b64encode(binary_stl(stl_triangles(recipe))).decode("ascii")
+                except ValueError as exc:
+                    result["print_stl_error"] = str(exc)
+            return result
+
+        spec = {**spec, "models": {key: viewer_model(recipe) for key, recipe in spec["models"].items()}}
     # Escape script terminators in user-supplied copy and board labels.
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     viewer = Path(__file__).with_name("guide_viewer.js").read_text(encoding="utf-8")

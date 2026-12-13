@@ -35,6 +35,7 @@ The reader may know what an Arduino is, nothing more: never soldered, owns no me
 - **Machine-readable order.** Set each step's `action` (`print`, `measure`, `cut`, `solder`, `wire`, `test`, `power`, `flash`, `unpower`), plus `prints`, `measures` and `uses`, so the simulation can follow.
 - **Models.** Use `list_part_models` and `describe_part(ref, project=...)`; place with `mates`, wire with `connect`. Formulas, caveats and code go in `more`.
 - **New boards and modules.** Give an unlisted board its `model` id and a `size` in the concept; it renders as a sized placeholder. Then fill `fetch_part_model("template")` from the maker's mechanical drawing and call `submit_part_model`. Cite every dimension or mark it approximate with the reason; never invent one. The same id then renders in full.
+- **Printed parts.** Generate cases, brackets, clips, spacers, hinges, plates and wing ribs: a part with `family` set to the generator and its `params` (`list_part_models` lists the `generators`; read `get_engineering_guide("printed-part")`). Name held boards in `holds`; give each mating size a sheet path, a measurement key or a printed partner, never a guessed clearance or a loosened play limit. Nuts, heads or snap barbs, not screw heads, bear on printed parts. A shape no generator covers stays a placeholder.
 
 Run `lint_guide` and `simulate_build` on the draft with the same `project` (or `review_build`, whose `beginner_guide` and `build_order` rows run both) and fix every finding before showing the final guide.
 

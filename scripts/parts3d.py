@@ -53,7 +53,10 @@ PARAMS = {
                     "housing_thickness": (2.45, 1.6, 8), "housing_length": (7.5, 4, 25)},
     "usb_cable": {"length": (150, 25, 3000), "diameter": (3.4, 1, 8), "color": ("#313846", None, None, "color"),
                   "plug_width": (11.2, 6, 30), "plug_height": (6.8, 3, 20), "plug_length": (14, 8, 45),
-                  "shell_length": (6.5, 3, 10), "ends": ("C-C", None, None, "choice")},
+                  "shell_length": (6.5, 3, 10), "ends": ("C-C", None, None, "choice"),
+                  "moulding_offset": (0, 0, 5),
+                  # USB-IF Cables and Connectors Class Document, group 7 Micro-B plug, p. 41.
+                  "micro_width": (6.85, 4, 8), "micro_height": (1.8, 1, 3)},
     "ic": {"width": (5, .7, 40), "depth": (5, .7, 40), "height": (.9, .25, 8), "pins": (24, 2, 160, "count"),
            "package": ("QFN", None, None, "choice"), "marking": ("IC", None, None, "text")},
     "shield_can": {"width": (12.5, 2, 75), "depth": (10.5, 2, 75), "height": (1.6, .4, 15),
@@ -118,6 +121,8 @@ PARAMS["screwless_mount"] = {
 PARAMS["stemma_qt"] = PARAMS["jst_sh"]
 PARAMS["lens_cap"] = PARAMS["lens_ring"].copy()
 PRINTABLE = {"mount_rail", "oled_holder", "lens_ring", "lens_cap", "splitter_holder", "temple_clamp", "mount_arm"}
+# Parametric printed-part generators (scripts/printed.py, sunday.printed-part/v1).
+GENERATED = frozenset({"enclosure", "bracket", "clip", "printed_standoff", "hinge", "plate", "rib"})
 LEGACY_M3_PARAMS = {"mount_rail": "slot", "mount_arm": "hole"}
 for _mount_family in PRINTABLE:
     PARAMS[_mount_family].update(clearance_diameter=(APPROXIMATE_M3_CLEARANCE_MM, 3, 5),
@@ -128,12 +133,12 @@ FAMILY_CATEGORIES = {
     **dict.fromkeys(("usb_c_receptacle", "jst_sh", "stemma_qt", "pin_header", "u_fl"), "connector"),
     **dict.fromkeys(("jumper_wire", "usb_cable"), "wire_cable"),
     **dict.fromkeys(("screw", "nut", "washer", "standoff"), "fastener"),
-    **dict.fromkeys(PRINTABLE | {"screwless_mount"}, "material"),
+    **dict.fromkeys(PRINTABLE | GENERATED | {"screwless_mount"}, "material"),
     "led": "diode", "motor_bldc": "bldc_motor", "propeller": "propeller",
     "battery_lipo": "battery_lipo", "power_bank": "battery_li_ion",
 }
 FAMILY_FEATURES = {
-    **dict.fromkeys(PRINTABLE | {"screwless_mount"}, ("printed_or_wooden_parts", "holds_load")),
+    **dict.fromkeys(PRINTABLE | GENERATED | {"screwless_mount"}, ("printed_or_wooden_parts", "holds_load")),
     "dev_board": ("carries_current",), "oled_panel": ("carries_current",),
     "mount_arm": ("printed_or_wooden_parts", "holds_load", "overhang_or_arm"),
 }
@@ -2555,13 +2560,20 @@ def _generate(family, p, supplied, printer_profile=None, measurements=None, *, s
             if usb:
                 kind = "plug"
                 w, h, length, shell = (p[key] for key in ("plug_width", "plug_height", "plug_length", "shell_length"))
-                a_host = i == 2 and p["ends"] == "C-A"
+                a_host = i == 2 and p["ends"] in ("C-A", "Micro-B-A")
+                micro = i == 1 and p["ends"] == "Micro-B-A"
                 if a_host:
                     w, h, length, shell = 15, 8, 20, 12
                 end = -length - shell
-                pieces.extend([_box((w, h, length), (x, 0, -length / 2), "plastic_black", 1.7),
-                               _box((12, 4.5, shell) if a_host else (8.25, 2.4, shell),
-                                    (x, 0, -length - shell / 2), "steel", .35 if a_host else .65)])
+                setback = p["moulding_offset"] if micro else 0
+                pieces.append(_box((w, h, length), (x, 0, -length / 2 + setback), "plastic_black", 1.7))
+                connector = "usb_a" if a_host else "micro_usb" if micro else "usb_c"
+                if micro:
+                    section = _usb_b_profile(p["micro_width"], -p["micro_height"] / 2, p["micro_height"] / 2)
+                    pieces.append(_extrude(section, shell, "steel", (x, 0, end), holes=[_shrink(section, .83, .76)]))
+                else:
+                    pieces.append(_box((12, 4.5, shell) if a_host else (8.25, 2.4, shell),
+                                       (x, 0, -length - shell / 2), "steel", .35 if a_host else .65))
             else:
                 female = p["gender"] == "female"
                 width, height, depth = (p[k] for k in ("housing_width", "housing_thickness", "housing_length"))
@@ -2575,8 +2587,12 @@ def _generate(family, p, supplied, printer_profile=None, measurements=None, *, s
                 else:
                     pieces.append(_box((.64, .64, 4), (x, 0, end - 1.8), "gold", .07))
                     end, kind = end - 3.8, "plug"
-            label = ("USB-A host plug" if a_host else "USB-C plug") if usb else f"Jumper end {i}"
+            label = ("USB-A host plug" if a_host else "Micro-B plug" if micro else "USB-C plug") if usb else f"Jumper end {i}"
             ports[f"end_{i}"] = port((x, 0, end), FRONT, kind, label)
+            if usb:
+                ports[f"end_{i}"]["connector"] = connector
+                ports[f"end_{i}_shoulder"] = {**port((x, 0, -length), FRONT, "seat", f"{label} shell shoulder"),
+                                              "connector": connector}
     elif family == "ic":
         pieces, ports = _ic(*(p[k] for k in ("width", "depth", "height", "pins", "package", "marking")))
     elif family == "shield_can":
@@ -2774,11 +2790,18 @@ def _micro_usb(w, h, depth, details=None, name="Micro-USB"):
     lip = d.get("lip_depth", 0)
     body_w, body_h = d.get("body_width", w), d.get("body_height", h)
     body = _usb_b_profile(body_w, 0, body_h)
-    pieces = [_extrude(body, depth - lip, "steel_brushed", at=(0, 0, -depth / 2 + lip), holes=[_shrink(body, .86, .8)],
+    centre = (h + d.get("lip_bottom", 0)) / 2
+    # Standard Micro-B mating envelope, represented here by Molex 105133-0031, drawing page 1.
+    # Keep the existing generated profile for other envelopes and for Mini-B.
+    opening = (_usb_b_profile(6.90, centre - 1.85 / 2, centre + 1.85 / 2)
+               if name == "Micro-USB" and body_w > 6.90 and min(centre, body_h - centre) > 1.85 / 2 else None)
+    pieces = [_extrude(body, depth - lip, "steel_brushed", at=(0, 0, -depth / 2 + lip),
+                       holes=[opening or _shrink(body, .86, .8)],
                        name=f"{name} shell")]
     if lip:
         mouth = _usb_b_profile(w, d.get("lip_bottom", 0), h)
-        pieces.append(_extrude(mouth, lip, "steel_brushed", at=(0, 0, -depth / 2), holes=[_shrink(mouth, .86, .8)],
+        pieces.append(_extrude(mouth, lip, "steel_brushed", at=(0, 0, -depth / 2),
+                               holes=[opening or _shrink(mouth, .86, .8)],
                                name=f"{name} lip"))
     return [*pieces,
             _box((body_w * .62, body_h * .22, depth * .7), (0, body_h * .55, depth * .08), "plastic_black", .05,
@@ -3161,7 +3184,7 @@ def build_part_model(doc, origin, cache=None):
     return part_model_recipe(doc, origin, _sheet_store(cache))
 
 
-def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
+def build(ref, cache_dir=None, *, printer_profile=None, measurements=None, resolve_part=None):
     """Build a registry model, a submitted part model ID or a {family, params, id?, label?} reference."""
     cache = Path(cache_dir) if cache_dir is not None else Path.home() / ".sunday" / "state" / "models"
     if isinstance(ref, str):
@@ -3173,12 +3196,21 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
             raise ValueError(f"Unknown model {ref!r}. Known models: {', '.join(entries)}. {PART_MODEL_HINT}")
         entry = entries[ref]
         model_id = ref
+    elif isinstance(ref, dict) and ref.get("schema") == "sunday.printed-part/v1":
+        if __package__:
+            from . import printed
+        else:
+            import printed
+        entry = printed.from_document(ref)
+        model_id = entry.get("id", entry["family"])
     elif isinstance(ref, dict) and isinstance(ref.get("family"), str):
         entry = ref
         model_id = entry.get("id", entry["family"])
     else:
         raise ValueError("Part reference must be a model ID or a family object")
     family, model_source = entry["family"], entry.get("source", {}) if isinstance(ref, str) else {}
+    if family in GENERATED:
+        return _generated(entry, model_id, cache, printer_profile, measurements, resolve_part)
     if family == "dev_board" and isinstance(ref, dict):
         params = entry.get("params", {})
         if not isinstance(params, dict) or params.keys() - {"model"}:
@@ -3211,6 +3243,20 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     params = entry.get("params", {})
     if not isinstance(params, dict):
         raise ValueError("Part params must be an object")
+    if family == "usb_cable" and "measurement_keys" in params:
+        keys = params["measurement_keys"]
+        supported = {"plug_width", "plug_height", "plug_length", "shell_length", "moulding_offset"}
+        if not isinstance(keys, dict) or keys.keys() - supported or any(not isinstance(key, str) for key in keys.values()):
+            raise ValueError("usb_cable.measurement_keys must map cable dimensions to measurement keys")
+        if __package__:
+            from .fits import measurement_contributor
+        else:
+            from fits import measurement_contributor
+        recorded = {row["key"]: row for row in (measurements or {}).get("measurements", [])}
+        params = {key: value for key, value in params.items() if key != "measurement_keys"}
+        for parameter, key in keys.items():
+            if key in recorded:
+                params[parameter] = measurement_contributor(recorded[key])["nominal"]
     reference = _family_reference(_references(), family, params)
     dims = reference["dims"] | _sheet_dimensions(entry)
     reference["dims"] = dims
@@ -3285,16 +3331,90 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     return recipe
 
 
+def _generated(entry, model_id, cache, printer_profile, measurements, resolve_part):
+    """A printed part from a generator: the held parts resolve through this same build path."""
+    if __package__:
+        from . import printed
+    else:
+        import printed
+
+    def resolve(model):
+        try:
+            return build(model, cache)
+        except (OSError, ValueError, KeyError):
+            return None
+
+    pieces, ports, extra, label, provenance = printed.build(
+        entry, cache, printer_profile=printer_profile, measurements=measurements, store=_sheet_store(cache),
+        resolve=resolve, resolve_part=resolve_part)
+    orientation = extra.pop("orientation", {})
+    return _recipe(model_id, label, entry["family"], 2, pieces, ports, provenance, orientation=orientation, extra=extra)
+
+
 def describe(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     """Return source, extent and connection information without geometry."""
     recipe = build(ref, cache_dir, printer_profile=printer_profile, measurements=measurements)
     return {k: recipe[k] for k in ("id", "label", "family", "lod", "bbox", "ports", "printable", "provenance",
-                                   "aliases", "fits", "fit_features", "dims", "measure_before_printing") if k in recipe}
+                                   "aliases", "fits", "fit_features", "dims", "measure_before_printing",
+                                   "orientation", "generator", "holds") if k in recipe}
+
+
+def _with_held_models(ref, spec):
+    """Fill each held part's model id from the spec part it names, so a generator can find its holes and ports."""
+    params = ref.get("params")
+    holds = params.get("holds") if isinstance(params, dict) else None
+    if not isinstance(holds, list):
+        return ref
+    by_id = {part.get("id"): part for part in spec.get("parts", []) if isinstance(part, dict)}
+    filled = []
+    for item in holds:
+        if (isinstance(item, dict) and "model" not in item and isinstance(item.get("part"), str)
+                and item["part"] in by_id):
+            source = by_id[item["part"]]
+            model = source.get("model") or (source.get("params") or {}).get("model")
+            if model is not None:
+                item = {**item, "model": model}
+            if "size" not in item and isinstance(source.get("size"), list):
+                item["size"] = source["size"]
+        filled.append(item)
+    return {**ref, "params": {**params, "holds": filled}}
 
 
 def load_for_spec(spec, cache_dir, offline_ok=False, *, printer_profile=None, measurements=None):
     """Load recipes under the same keys used by the mate solver."""
+    if __package__:
+        from .printed import GeneratorError
+    else:
+        from printed import GeneratorError
     models, missing = {}, []
+    by_id = {part["id"]: part for part in spec.get("parts", [])}
+    active = set()
+
+    def load(part):
+        key = model_key(part) or part["id"]
+        if key in active:
+            raise GeneratorError(f"Cyclic generated-part reference at {part['id']}")
+        if key in models and key not in missing:
+            return models[key]
+        ref = part.get("model") or {**{k: part[k] for k in ("family", "params", "label") if k in part}, "id": part["id"]}
+        if isinstance(ref, dict) and ref.get("family") in GENERATED:
+            ref = _with_held_models(ref, spec)
+        embedded_models = spec.get("models", {})
+        embedded = embedded_models.get(key, embedded_models.get(part["id"], {}))
+        active.add(key)
+        try:
+            recipe = embedded if embedded.get("schema") == SCHEMA else build(
+                ref, cache_dir, printer_profile=printer_profile, measurements=measurements, resolve_part=resolve_part)
+            models[key] = recipe
+            return recipe
+        finally:
+            active.remove(key)
+
+    def resolve_part(ident):
+        if ident not in by_id or by_id[ident].get("shape") != "model":
+            raise GeneratorError(f"Unknown model part {ident!r}")
+        return load(by_id[ident])
+
     for part in spec.get("parts", []):
         if part.get("shape") != "model":
             continue
@@ -3304,14 +3424,14 @@ def load_for_spec(spec, cache_dir, offline_ok=False, *, printer_profile=None, me
             key = part["id"]
         if key in models or key in missing:
             continue
-        ref = part.get("model") or {**{k: part[k] for k in ("family", "params", "label") if k in part}, "id": part["id"]}
         try:
-            embedded_models = spec.get("models", {})
-            embedded = embedded_models.get(key, embedded_models.get(part["id"], {}))
-            models[key] = embedded if embedded.get("schema") == SCHEMA else build(
-                ref, cache_dir, printer_profile=printer_profile, measurements=measurements)
+            load(part)
         except (OSError, ValueError, KeyError, IndexError, StopIteration) as exc:
             missing.append(key)
+            if isinstance(exc, GeneratorError):
+                recipe = placeholder_recipe(key, part, str(exc))
+                models[key] = {**recipe, "generator_error": str(exc), "pending_part_model": False}
+                continue
             if offline_ok:
                 known = key in registry() or part_models.find(key, Path(cache_dir) if cache_dir else None)[0]
                 reason = (f"Model unavailable: {exc}. Placeholder dimensions." if known else

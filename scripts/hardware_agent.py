@@ -41,7 +41,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.22.0"
+VERSION = "0.23.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -1493,15 +1493,20 @@ class HardwareAgent:
             if ident not in models:
                 models[ident] = {"label": doc.get("label", ident), "lod": part_models.lod(doc), "source": "part_model",
                                  "licence": doc.get("licence"), "origin": "user", "review": "submitted_unreviewed"}
-        return {"models": models, "families": parts3d.families(),
+        import printed
+
+        return {"models": models, "families": parts3d.families(), "generators": printed.describe_generators(),
                 "instruction": ("Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'. "
                                 "A board or module that is not listed needs a part model: fetch_part_model('template'), "
-                                "then submit_part_model.")}
+                                "then submit_part_model. A printed part uses a generator (enclosure, bracket, clip, printed_standoff, "
+                                "hinge, plate, rib) as its family; its openings are solved with the project printer profile.")}
 
     def fetch_part_model(self, model_id):
         """Describe a registered part recipe; 'template' returns the part-model template, and a part-model ID adds its document."""
         if model_id == "template":
-            return part_models.template()
+            import printed
+
+            return {**part_models.template(), "printed_part": printed.template()}
         result = self.describe_part(model_id)
         doc, origin = part_models.find(model_id, self.state_dir / "models")
         if doc:
@@ -1704,6 +1709,10 @@ class HardwareAgent:
     def _review_models_lod(spec, models, lod, missing):
         import mates
 
+        errors = [f"{part['id']}: {recipe['generator_error']}" for part in spec["parts"]
+                  if (recipe := models.get(mates.model_key(part), {})).get("generator_error")]
+        if errors:
+            return "FAIL", ". ".join(errors)
         missing_main = [part["id"] for part in spec["parts"] if mates.model_key(part) in missing
                         and mates.requires_detailed_model(part, {})]
         if missing_main:
@@ -2100,6 +2109,20 @@ class HardwareAgent:
         fields = ("screw_length", "stack", "nut_thickness", "thread_start", "thread_end", "max_tip_mm")
         for ident in sorted(screws | {part for part, in declared}):
             row = declared.get((ident,), {})
+            if "stack_from" in row:
+                try:
+                    references = row["stack_from"]
+                    if isinstance(references, str):
+                        references = [references]
+                    if not isinstance(references, list) or not references:
+                        raise ValueError("stack_from must name one or more part:port references")
+                    stack = []
+                    for reference in references:
+                        part, port = reference.split(":", 1)
+                        stack.extend(model_parts[part][1]["screw_stacks"][port])
+                    row = {**row, "stack": [*stack, *row.get("stack", [])]}
+                except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                    errors.append(f"{ident}: invalid screw stack_from ({exc}).")
             missing = [key for key in fields if row.get(key) is None]
             result = {}
             if missing:
@@ -2655,6 +2678,35 @@ class HardwareAgent:
                     "retention": ("FAIL", "Escape is possible or uncertified for " + ", ".join(escape) + ".") if escape
                     else ("PASS", "The declared parts have geometric stops in each checked direction."),
                     "screw_engagement": screw_check, "optics": optics_check}
+        rank = {"PASS": 0, "TODO": 1, "FAIL": 2}
+        generated = {}
+        for step in spec.get("steps", []):
+            for mate in step.get("mates", []):
+                if not isinstance(mate, dict) or mate.get("part") not in model_parts:
+                    continue
+                other, _, port = mate.get("to", "").partition(":")
+                if other not in model_parts or port != "rim" or mate.get("port") != "rim_seat":
+                    continue
+                lid, box = model_parts[mate["part"]][1], model_parts[other][1]
+                if "rail_span" not in box.get("dims", {}):
+                    continue
+                slide = part_sheets.slide_lid_pair(box, lid, profile)
+                generated.setdefault(mate["part"], {})["slide_lid"] = slide
+                if slide["verdict"] != "PASS":
+                    status, detail = findings["assembly"]
+                    findings["assembly"] = ("FAIL" if slide["verdict"] == "FAIL" or status == "FAIL" else "TODO",
+                                            f"{detail} {mate['part']}: {slide['detail']}")
+        for ident, (_, recipe) in model_parts.items():
+            rows = list(recipe.get("findings", []))
+            if "snap_strain" in recipe.get("dims", {}):
+                strain = part_sheets.snap_strain_limit(recipe, self.sheets)
+                generated.setdefault(ident, {})["snap_strain"] = strain
+                if strain["verdict"] != "PASS":
+                    rows.append({"check": "retention", "status": "FAIL" if strain["verdict"] == "FAIL" else "TODO",
+                                 "message": strain["detail"]})
+            for row in rows:
+                status, detail = findings[row["check"]]
+                findings[row["check"]] = (max(status, row["status"], key=rank.get), f"{detail} {ident}: {row['message']}.")
         self._printed_part_rows(findings, spec, models, bom, walls)
         payload = assembly_guide.checks_payload(fits=fit_rows, optics=optical, problems=report["problems"],
                                                 screws=screw_rows, measurements=measurements, warnings=warnings,
@@ -2663,6 +2715,7 @@ class HardwareAgent:
         payload["wire_reach"] = wires
         payload["measurement_inspections"] = inspections
         payload["retention"] = retention
+        payload["generated"] = generated
         payload["ray_clearance"] = ray_clearance
         return findings, report, payload
 

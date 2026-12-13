@@ -563,8 +563,8 @@ def layout(doc):
         fx, fz = facing[0], -facing[1]
         lift = conn.get("details", {}).get("lip_bottom")
         middle = (h + lift) / 2 if _num(lift) else h / 2
-        names.port(conn["id"], _estimated(_port((mx, base + sign * middle, mz), (fx, 0, fz), "socket", label), conn,
-                                          "connectors", moved), path)
+        socket = _port((mx, base + sign * middle, mz), (fx, 0, fz), "socket", label)
+        names.port(conn["id"], _estimated({**socket, "connector": conn["type"]}, conn, "connectors", moved), path)
         centre = (mouth[0] - facing[0] * depth / 2, mouth[1] - facing[1] * depth / 2)
         angle = math.degrees(math.atan2(facing[1], facing[0]))
         bodies.append({"kind": "connector", "id": conn["id"], "side": conn.get("side", "top"), "plane": centre,

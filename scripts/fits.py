@@ -19,6 +19,7 @@ else:
 PROFILE_SCHEMA = "sunday.printer-profile/v1"
 MEASUREMENTS_SCHEMA = "sunday.measurements/v1"
 _FLOORS = {"close": 0.1, "loose": 1.0}
+MIN_OVERLAP_MM = .1
 _KINDS = {
     "hole-for-pin/screw": "hole",
     "slot-for-plate": "slot_x",
@@ -321,7 +322,7 @@ def solve_fit(mating, printer, kind, play_limit=None, floor=None):
         # A slip-in part can capture on a shoulder in a different direction without a press fit.
         contact = options.get("retention") or {}
         overlap = _chain(contact.get("overlap", [{"name": "retaining overlap"}]))
-        minimum = _number(contact.get("min_overlap_mm", .1), "minimum overlap", minimum=0)
+        minimum = _number(contact.get("min_overlap_mm", MIN_OVERLAP_MM), "minimum overlap", minimum=0)
         capture_ok = None if overlap["min"] is None else _at_least(overlap["min"], minimum)
         result["retention"] = {**overlap, "min_overlap_mm": minimum, "capture_ok": capture_ok}
         result["missing"].extend(overlap["missing"])

@@ -410,7 +410,14 @@ def _piece_triangles(p, tolerance):
     elif kind == "lathe":
         yield from _revolve(p["profile"], _segments(max(r for r, _ in p["profile"]), tolerance, 72, 4))
     elif kind == "solid":
-        yield from _solid(p["faces"])
+        if p.get("convex_faces"):
+            if __package__:
+                from .csg import face_triangles
+            else:
+                from csg import face_triangles
+            yield from face_triangles(p["faces"])
+        else:
+            yield from _solid(p["faces"])
     elif kind == "extrude":
         yield from _extrude(p, tolerance)
     elif kind == "tube":
