@@ -28,8 +28,9 @@ def good():
         ],
         "steps": [
             {"title": "Solder the wire", "add": ["board"], "teach": ["soldering"],
-             "do": ["Solder the red wire to the pad."]},
-            {"title": "Set the board in the case", "add": ["case"], "do": ["Set the board in the case."]},
+             "do": ["Solder the red wire to the pad."], "checks": [{"icon": "eye", "expect": "A small shiny cone"}]},
+            {"title": "Set the board in the case", "add": ["case"], "do": ["Set the board in the case.",
+                                                                           "It should sit flat."]},
         ],
     }
 
@@ -238,6 +239,84 @@ class Readability(unittest.TestCase):
         self.assertFalse(has(doc, "R308", "WARN"))
 
 
+class UnseenBuildRules(unittest.TestCase):
+    """Faults a fresh agent hit building a desk thermometer: each rule fires on the fault and not on the fix."""
+
+    def test_r307_skips_numbered_ranges_but_not_bare_measurements(self):
+        doc = good()
+        doc["steps"][1]["do"] = ["Push the strip into holes 34 to 40.", "Use pins 1–7 and steps 3 and 4.", "It should sit flat."]
+        self.assertFalse(has(doc, "R307", "WARN"))
+        doc["steps"][1]["do"] = ["Set the gap to 5.", "Trim it between 3 and 4.", "It should sit flat."]
+        self.assertEqual(2, sum(1 for f in guide_lint.lint(doc) if f["rule"] == "R307"))
+
+    def test_r309_title_must_be_an_instruction(self):
+        doc = good()
+        doc["steps"][0]["title"] = "Screen header"
+        f = next(x for x in guide_lint.lint(doc) if x["rule"] == "R309")
+        self.assertEqual(("WARN", "step 1", "Screen header"), (f["level"], f["where"], f["text"]))
+        doc["steps"][0]["title"] = "Solder the pin strip to the screen"
+        self.assertFalse(has(doc, "R309", "WARN"))
+
+    def test_r310_step_needs_a_done_right_line(self):
+        doc = good()
+        doc["steps"][1]["do"] = ["Set the board in the case."]
+        self.assertTrue(has(doc, "R310", "WARN"))
+        doc["steps"][1]["checks"] = [{"icon": "eye", "expect": "No gap under the board"}]
+        self.assertFalse(has(doc, "R310", "WARN"))
+        doc["beginner_ready"] = True
+        doc["steps"][1].pop("checks")
+        self.assertTrue(has(doc, "R310", "ERROR"))
+
+    def test_p113_item_from_a_bag_must_be_listed(self):
+        doc = good()
+        doc["steps"][1]["do"] = ["Find the pin strip in the screen's bag.", "It should sit flat."]
+        f = next(x for x in guide_lint.lint(doc) if x["rule"] == "P113")
+        self.assertIn("pin strip", f["fix"])
+        doc["parts"].append({"id": "strip", "label": "Pin strip", "qty": 1, "shape": "box", "supply": "supplied",
+                             "from": "the screen", "what": "Metal pins.", "recognise": "A black strip."})
+        doc["steps"][1]["add"] = ["case", "strip"]
+        self.assertFalse(has(doc, "P113", "WARN"))
+
+    def test_t206_usb_cable_must_say_data(self):
+        doc = good()
+        doc["tools"].append({"id": "usb-cable", "label": "Micro-USB cable"})
+        self.assertTrue(has(doc, "T206", "WARN"))
+        doc["tools"][-1]["label"] = "Micro-USB data cable"
+        self.assertFalse(has(doc, "T206", "WARN"))
+
+    def test_consumable_bom_line_needs_no_picture_and_is_used_by_its_step(self):
+        doc = good()
+        doc["tools"] = [t for t in doc["tools"] if t["id"] != "filament"]
+        doc["steps"].insert(0, {"title": "Print the case", "action": "print", "prints": ["case"], "teach": ["printing"],
+                                "do": ["Print the case."], "checks": [{"icon": "eye", "expect": "It lies flat"}]})
+        doc["bom"] = [{"id": "board", "part": "Arduino Nano controller board", "qty": 1, "maker": "Arduino", "part_number": "A000005"},
+                      {"id": "case", "part": "Printed case", "qty": 1, "supply": "printed"},
+                      {"id": "pla", "part": "PLA printer filament", "qty": 1, "supply": "consumable",
+                       "what": "Plastic the printer melts.", "recognise": "A spool of plastic thread."}]
+        found = {f["rule"] for f in guide_lint.lint(doc) if f["level"] in ("ERROR", "WARN")}
+        self.assertFalse(found & {"P104", "P109", "P111", "T202"}, found)
+        doc["bom"][2]["supply"] = None
+        found = {f["rule"] for f in guide_lint.lint(doc) if f["level"] in ("ERROR", "WARN")}
+        self.assertTrue({"P103", "P104", "P109"} <= found, found)
+
+    def test_p112_unknown_port_on_a_legacy_shape(self):
+        doc = good()
+        doc["parts"][0].update(size=[21, 1, 51], pads=[{"name": "GP4", "at": [-8.89, -11.43]}])
+        doc["parts"][1]["size"] = [30, 10, 60]
+        doc["steps"][1]["mates"] = [{"part": "case", "port": "bottom", "to": "board:GP4"}]
+        f = next(x for x in guide_lint.lint(doc) if x["rule"] == "P112")
+        self.assertEqual(("ERROR", "step 2", "mates: board:GP4"), (f["level"], f["where"], f["text"]))
+        self.assertIn('Part "board" has no port "GP4", so choose one of its ports: top, bottom', f["fix"])
+        self.assertIn("drawn label, not a port", f["fix"])
+        doc["steps"][1]["mates"] = [{"part": "case", "port": "bottom", "to": "board:top"}]
+        self.assertFalse(has(doc, "P112", "ERROR"))
+        # Model parts are checked against the ports the caller loaded.
+        doc["steps"][1]["mates"] = [{"part": "board", "port": "bottom", "to": "case:seat"}]
+        doc["parts"][1] = {**doc["parts"][1], "shape": "model", "family": "oled_holder"}
+        self.assertFalse(any(f["rule"] == "P112" for f in guide_lint.lint(doc)))
+        self.assertTrue(any(f["rule"] == "P112" for f in guide_lint.lint(doc, ports={"case": ["top", "board_seat"]})))
+
+
 class References(unittest.TestCase):
     def test_x401_unknown_topic_and_skill(self):
         doc = good()
@@ -269,7 +348,7 @@ class Modes(unittest.TestCase):
             del doc["tools"]
             bad.write_text(json.dumps(doc), encoding="utf-8")
             warn = copy.deepcopy(good())
-            warn["steps"][1]["do"] = ["Set the board in the case. Press the lid on."]
+            warn["steps"][1]["do"] = ["Set the board in the case. Press the lid on.", "It should sit flat."]
             warned = Path(tmp, "warn.json")
             warned.write_text(json.dumps(warn), encoding="utf-8")
             with redirect_stdout(io.StringIO()):

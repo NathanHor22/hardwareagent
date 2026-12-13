@@ -26,15 +26,16 @@ Show the HTML immediately. Publish the `layout="embed"` file as an artifact on c
 
 The reader may know what an Arduino is, nothing more: never soldered, owns no meter or calipers unless the guide says to get them. Every guide you show must meet this standard (full checklist: `build-guide-spec`, "Beginner standard"; wording reference: `get_assembly_guide_example`).
 
-- **Parts.** Each part or BOM line gets a plain `label`, `qty`, the exact maker part number (`sheet`, or `maker` + `part_number`) or `supply` (`own`, `printed`, `cut` + `from`, `supplied` + `from`), a `what` line and a `recognise` line. Look-alikes also get `tell_apart`. Take every size, colour and marking from sheets, models or data; never invent one.
-- **Tools.** List every tool and consumable up front in `tools` (solder, filament, tape, scissors…).
+- **Parts.** Each part or BOM line gets a plain `label`, `qty`, the exact maker part number (`sheet`, or `maker` + `part_number`) or `supply` (`own`, `printed`, `cut` + `from`, `supplied` + `from`, `consumable`), a `what` line and a `recognise` line. Look-alikes also get `tell_apart`. Take every size, colour and marking from sheets, models or data; never invent one.
+- **No solder first.** If the user has never soldered or does not say, prefer parts with pre-soldered headers and plug-in cables (STEMMA QT, Qwiic, Grove). Teach soldering only when no such part exists.
+- **Tools and consumables.** List every tool up front in `tools` (iron, printer, calipers, scissors…). Consumables (filament, solder wire, tape, glue) are BOM lines with `supply: "consumable"`: no picture needed, and the print or solder step that uses them counts as their use.
 - **Steps.** Title each step with an instruction. One physical action per `do` line, short sentences, the same name for the same object every time. Name visible landmarks, wire colours and printed pin labels. Explain each technical word at first use, inline as `GND (ground)` or in `glossary`.
 - **Skills.** Teach every skill the reader lacks (soldering, calipers, multimeter, slicing/printing, uploading code) in the step that needs it, via `teach` with a "How to…" in `more`, or a linked lesson.
 - **Cues and results.** Put a wrong-way cue (`wrong`, `flip`, `arrows` or `callouts`) on anything that can go in backwards. Every step says what "done right" looks or feels like (`checks` or a closing `do` line). Check for a short with a meter, power off, before first power after soldering.
 - **Machine-readable order.** Set each step's `action` (`print`, `measure`, `cut`, `solder`, `wire`, `test`, `power`, `flash`, `unpower`), plus `prints`, `measures` and `uses`, so the simulation can follow.
 - **Models.** Use `list_part_models` and `describe_part(ref, project=...)`; place with `mates`, wire with `connect`. Formulas, caveats and code go in `more`.
 
-Run `lint_guide` and `simulate_build` on the draft (or `review_build`, whose `beginner_guide` and `build_order` rows run both) and fix every finding before showing the final guide.
+Run `lint_guide` and `simulate_build` on the draft with the same `project` (or `review_build`, whose `beginner_guide` and `build_order` rows run both) and fix every finding before showing the final guide.
 
 ## Gates for a checked build
 

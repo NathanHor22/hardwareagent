@@ -885,6 +885,13 @@
     "Slip the soft rubber rings into the mounting holes on the flight board.",
     "Lower the rings over the posts with the board’s arrow pointing toward the front of the frame.",
     "Turn the nuts finger-tight so the rubber keeps its shape."
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The board sits level on all four posts, arrow to the front",
+     "bad": "A rubber ring is squashed flat"
+    }
    ]
   },
   {
@@ -1563,6 +1570,13 @@
    "action": [
     "solder",
     "wire"
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "Each wire is held by a small shiny joint on its own pad",
+     "bad": "Solder joins two pads"
+    }
    ]
   },
   {
@@ -1588,6 +1602,12 @@
     {
      "at": "vtx",
      "text": "Antenna socket to the rear"
+    }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The transmitter sits firm in its mount, antenna socket toward the rear gap"
     }
    ]
   },

@@ -495,6 +495,12 @@
           "at": "xiao:usb_c",
           "text": "USB socket stays open"
         }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The XIAO rests on all four corner pads, wires clear of the walls, USB socket open"
+        }
       ]
     },
     {
@@ -696,6 +702,12 @@
           "at": "splitter:coated_face",
           "text": "S1 coating faces the lens"
         }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The plate touches the fixed stop, S1 coating toward the lens"
+        }
       ]
     },
     {
@@ -744,7 +756,13 @@
           "text": "The thumb end stays outside the channels."
         }
       ],
-      "more": "Use a clean sliver of removable felt on the non-optical edge if the dummy plate rattles. The gate must stop on the printed housing. Check that the thin dummy cannot escape on inversion and that the thick dummy slides without scraping."
+      "more": "Use a clean sliver of removable felt on the non-optical edge if the dummy plate rattles. The gate must stop on the printed housing. Check that the thin dummy cannot escape on inversion and that the thick dummy slides without scraping.",
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The hook has caught and the bar covers both channel ends"
+        }
+      ]
     },
     {
       "title": "Check the lens housing shoulder",
@@ -962,6 +980,12 @@
           "port": "rail",
           "to": "rail:focus_datum"
         }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The carriage slides along the rail and cannot lift off"
+        }
       ]
     },
     {
@@ -999,6 +1023,12 @@
         {
           "at": "oled:display",
           "text": "Glass faces the lens"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The board rests on all four posts, glass and ribbon clear of them"
         }
       ]
     },
@@ -1052,6 +1082,12 @@
         {
           "at": "oled-right:slide",
           "text": "Right clip"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Each spring has caught under its lower guide and each tab covers its ear"
         }
       ]
     },
@@ -1310,6 +1346,12 @@
       ],
       "action": [
         "test"
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The cord catches the mount and the hinge still folds"
+        }
       ]
     },
     {

@@ -909,6 +909,12 @@
      ],
      "color": "#f5d90a"
     }
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The bracket does not slide on the arm, and the reflector sits at the top corner of the right lens"
+    }
    ]
   },
   {

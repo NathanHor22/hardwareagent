@@ -3358,6 +3358,127 @@ def _eagle(data, entry):
     return [pcb, *solids], ports, textures, aliases, {"outline_mm": textures["pcb_top"]["size_mm"]}
 
 
+def _micro_usb(w, h, depth):
+    """Micro-USB B receptacle, mouth toward -Z: a tapered steel shell around a black tongue."""
+    top, bottom = w / 2, w / 2 - h * .32
+    outer = [[-bottom, 0], [bottom, 0], [top, h * .55], [top, h], [-top, h], [-top, h * .55]]
+    inner = [[x * .86, y * .8 + h * .1] for x, y in outer]
+    return [_extrude(outer, depth, "steel_brushed", at=(0, 0, -depth / 2), holes=[inner], name="Micro-USB shell"),
+            _box((w * .62, h * .22, depth * .7), (0, h * .55, depth * .08), "plastic_black", .05, name="Micro-USB tongue"),
+            _box((w * .8, h * .7, .4), (0, h * .5, depth / 2 - .25), "plastic_black", .08),
+            *[_box((.5, .2, 1.1), (s * (w / 2 - .25), .1, depth * .15), "tin", .04) for s in (-1, 1)]]
+
+
+def _drawing_board(entry):
+    """A dev board drawn from its maker's dimensioned datasheet drawing (no readable board file). Every dimension
+    comes from entry["drawing"]["dims"]; the entry's `approximate` list names what is representative."""
+    drawing = entry["drawing"]
+    dims = {k: v["value"] for k, v in drawing["dims"].items()}
+    length, width, t = dims["board_length"], dims["board_width"], dims["pcb_thickness"]
+    half_l, half_w = length / 2, width / 2
+    pitch, row = dims["pin_pitch"], dims["row_spacing"] / 2
+    first = dims["pin_span"] / 2
+    names = {int(k): v for k, v in drawing["pins"]["names"].items()}
+    count = len(names) // 2
+
+    def footprint(point):  # Figure 5 coordinates (origin bottom left of the top view) -> model (x, z)
+        fx, fy = point
+        return fy - half_l, fx - half_w
+
+    pins = {}
+    for n in names:
+        side = -1 if n <= count else 1
+        step = n - 1 if n <= count else 2 * count - n
+        pins[n] = (first - step * pitch, side * row)
+    # Outline with a castellated half-hole at every pin, on both long edges.
+    cast_r = dims["castellation_diameter"] / 2
+    xs = sorted({x for x, _ in pins.values()})
+    outline = [(-half_l, -half_w)]
+    for x in xs:
+        outline.extend(_arc((x - cast_r, -half_w), (x + cast_r, -half_w), -180))
+    outline.append((half_l, -half_w))
+    outline.append((half_l, half_w))
+    for x in reversed(xs):
+        outline.extend(_arc((x + cast_r, half_w), (x - cast_r, half_w), -180))
+    outline.append((-half_l, half_w))
+    castellations = [(x, z, cast_r) for x in xs for z in (-half_w, half_w)]
+
+    surfaces = {"top": [], "bottom": []}
+    drills, ports, aliases = [], {}, {}
+    pad_len = dims["pin_edge_offset"] + dims["pad_end_radius"]
+    hole_r = dims["pin_hole_diameter"] / 2
+    seen = {}
+    for n, (x, z) in sorted(pins.items()):
+        name = names[n]
+        seen[name] = seen.get(name, 0) + 1
+        ground = name in ("GND", "AGND")
+        key = f"GND_{n}" if name == "GND" else name
+        centre = (x, math.copysign(half_w - pad_len / 2, z))
+        radius = dims["ground_pad_corner_radius"] if ground else dims["pad_end_radius"]
+        for ops in surfaces.values():
+            ops.append(_operation("poly", "pad", points=_rect2(centre, dims["pad_width"], pad_len, 0, radius)))
+        drills.append((x, z, hole_r))
+        group = "header_left" if z < 0 else "header_right"
+        label = f"{name} (pin {n})"
+        ports[key] = _port((x, 0, z), UP, "pin", label, group)
+        ports[key + "@back"] = _port((x, -t, z), DOWN, "pad", label, group)
+        aliases[f"pin_{n}"] = key
+        aliases[f"pin_{n}@back"] = key + "@back"
+    aliases.update({"GND": "GND_38", "GND@back": "GND_38@back", "3V3": "3V3(OUT)", "3V3@back": "3V3(OUT)@back",
+                    "3V3_OUT": "3V3(OUT)", "3V3_OUT@back": "3V3(OUT)@back"})
+    # Mounting holes: only the micro-USB end is dimensioned in full.
+    hole = dims["mounting_hole_diameter"] / 2
+    hx = half_l - dims["mounting_hole_usb_end_offset"]
+    for i, z in enumerate((-dims["mounting_hole_spacing"] / 2, dims["mounting_hole_spacing"] / 2), 1):
+        drills.append((hx, z, hole))
+        for ops in surfaces.values():
+            ops.append(_operation("circle", "pad", at=(hx, z), r=dims["mounting_ring_diameter"] / 2))
+        ports[f"hole_{i}"] = _port((hx, 0, z), UP, "hole", f"Mounting hole {i} (micro-USB end)")
+        ports[f"hole_{i}_back"] = _port((hx, -t, z), DOWN, "hole", f"Mounting hole {i}, back")
+    # Bottom: test points and the micro-USB shell pads (Figure 5).
+    tp = dims["test_point_size"]
+    functions = drawing.get("test_point_functions", {}).get("value", {})
+    for key, point in dims["test_points"].items():
+        x, z = footprint(point)
+        surfaces["bottom"].append(_operation("poly", "pad", points=_rect2((x, z), tp, tp, 0, dims["test_point_corner_radius"])))
+        surfaces["bottom"].append(_operation("text", "silk", at=(x - tp * .9, z), text=key, size=.6, angle=90))
+        ports[key] = _port((x, -t, z), DOWN, "pad", f"{key} {functions.get(key, '')}".strip(), "test_pads")
+    shell = {k: footprint(p) for k, p in dims["usb_shell_pads"].items()}
+    for k, (x, z) in shell.items():
+        w, h = dims["usb_shell_pad_ab" if k in "AB" else "usb_shell_pad_cd"]
+        surfaces["bottom"].append(_operation("poly", "pad", points=_rect2((x, z), h, w, 0, w / 2)))
+    # Top silkscreen legends shown on the Figure 2 artwork (positions representative).
+    for text, at, size, angle in (("BOOTSEL", (13.8, -6.3), .75, 90), ("LED", (19.6, -5.4), .7, 0), ("USB", (19.6, 0), .7, 0),
+                                  ("DEBUG", (-22.6, 0), .7, 0), ("Raspberry Pi Pico ©2020", (-9.5, -6.6), .95, 90),
+                                  ("1", (pins[1][0], pins[1][1] + 2.2), .7, 0), ("2", (pins[2][0], pins[2][1] + 2.2), .7, 0),
+                                  ("39", (pins[39][0], pins[39][1] - 2.2), .7, 0)):
+        surfaces["top"].append(_operation("text", "silk", at=at, text=text, size=size, angle=angle, align="center", baseline="middle"))
+    # Components placed from the scaled Figure 3 plan view; heights representative.
+    solids = []
+    solids.extend(_rotate_pieces(_ic(7, 7, .9, 56, "QFN", "")[0], (-.5, 0, 0), (0, 0, 0)))
+    for size, at in (((2.3, 3.2), (-9.0, -2.3)), ((2.0, 3.0), (6.4, -3.8))):
+        solids.append(_box((size[0], .8, size[1]), (at[0], .475, at[1]), "plastic_black", .1))
+    solids.append(_box((2.5, 1, 2.5), (14.6, .575, 2.9), "plastic_black", .12))
+    solids.append(_box((2.6, 1.2, 2.1), (14.6, .675, 6.0), {"color": "#4a4f55", "rough": .55}, .15))
+    solids.append(_box((4.3, .9, 3.3), (13.5, .45, -3.5), "plastic_white", .2, name="BOOTSEL button"))
+    solids.append(_cyl(1.3, .5, (13.5, 1.15, -3.5), "plastic_white"))
+    solids.extend(_rotate_pieces(_led(1.6, .8, .5, "#7bc043"), (20.8, 0, -5.8), (0, 90, 0)))
+    for i in range(6):
+        solids.extend(_rotate_pieces(_passive(1, .5, .35, "#a7835c" if i % 2 else "#262a2e"), (4.7, 0, -1.5 + i * .9), (0, 90, 0)))
+    ports["BOOTSEL"] = _port((13.5, 1.4, -3.5), UP, "face", "BOOTSEL button")
+    ports["LED"] = _port((20.8, .5, -5.8), UP, "face", "LED (GP25)")
+    # Micro-USB receptacle: width and overhang from Figure 3, rear shell tabs from Figure 5.
+    lip = half_l + dims["usb_overhang"]
+    rear = min(x for x, _ in shell.values())
+    depth, h = lip - rear, 2.6
+    solids.extend(_rotate_pieces(_micro_usb(dims["usb_width"], h, depth), (lip - depth / 2, 0, 0), (0, -90, 0)))
+    ports["usb"] = _port((lip, h / 2, 0), RIGHT, "socket", "Micro-USB")
+    aliases["micro_usb"] = "usb"
+    pcb, textures = _pcb(outline, drills, surfaces, t, plated=[d for d in drills if d[2] == hole_r] + castellations)
+    pcb["mat"] = "soldermask_green"
+    return [pcb, *solids], ports, textures, aliases, {"outline_mm": textures["pcb_top"]["size_mm"]}
+
+
 def _source_path(url, cache):
     return cache / ("src-" + hashlib.sha256(url.encode()).hexdigest()[:16])
 
@@ -3401,6 +3522,12 @@ def _recipe(model_id, label, family, lod, pieces, ports, provenance, *, textures
             "provenance": provenance, **(extra or {})}
 
 
+def registered_boards():
+    """'id (label), ...' for every registered dev_board model."""
+    return ", ".join(f"{ident} ({entry.get('label', ident)})" for ident, entry in registry().items()
+                     if entry.get("family") == "dev_board")
+
+
 def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     """Build a registry model or a {family, params, id?, label?} reference."""
     cache = Path(cache_dir) if cache_dir is not None else Path.home() / ".sunday" / "state" / "models"
@@ -3419,10 +3546,12 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
     if family == "dev_board" and isinstance(ref, dict):
         params = entry.get("params", {})
         if not isinstance(params, dict) or params.keys() - {"model"}:
-            raise ValueError("dev_board accepts only the model parameter")
+            raise ValueError(f"dev_board accepts only the model parameter, one of the registered boards: {registered_boards()}")
         board_id = params.get("model", "xiao-esp32s3")
         if not isinstance(board_id, str) or registry().get(board_id, {}).get("family") != "dev_board":
-            raise ValueError("Choose a registered manufacturer board for the dev_board family")
+            raise ValueError(f"Choose a registered manufacturer board for the dev_board family, not {board_id!r}. "
+                             f"Registered boards: {registered_boards()}. Pass one as params.model or as the part's model; "
+                             "any other board needs its maker's board file or drawing registered first")
         recipe = build(board_id, cache)
         return {**recipe, "id": entry.get("id", board_id), "label": entry.get("label", recipe["label"])}
     label = entry.get("label") or family.replace("_", " ").capitalize()
@@ -3466,8 +3595,16 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None):
         elif source_type == "eagle_brd":
             sources = [_source(model_source["url"], cache)]
             pieces, ports, textures, aliases, extra = _eagle(sources[0], entry)
+        elif source_type == "datasheet_drawing":
+            # Dimensions are transcribed with page citations in data/models.json; nothing is fetched.
+            sources = [json.dumps(entry["drawing"], sort_keys=True, ensure_ascii=False).encode()]
+            pieces, ports, textures, aliases, extra = _drawing_board(entry)
+            provenance["drawing"] = {"title": model_source.get("title"), "revision": model_source.get("revision"),
+                                     "pdf_sha256": model_source.get("sha256"),
+                                     "dims": {k: {f: v[f] for f in ("value", "unit", "page", "note", "min", "max") if f in v}
+                                              for k, v in entry["drawing"]["dims"].items()}}
         else:
-            raise ValueError("Choose a registered manufacturer board for the dev_board family")
+            raise ValueError(f"Choose a registered manufacturer board for the dev_board family. Registered boards: {registered_boards()}")
         provenance["sha256"] = hashlib.sha256(sources[0]).hexdigest()
         if len(sources) > 1:
             provenance["source_hashes"] = {

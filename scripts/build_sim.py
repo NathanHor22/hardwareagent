@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guide_common import (  # noqa: E402
     ASSERT_UNPOWERED, ERROR, INFO, PROMISES, SHORT_CHECK, SHORT_WORDS, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
     load_json, measurement_keys, ref_part, render_text, step_actions, step_text, tool_declared,
+    do_lines, more_text, plain, sentences,
 )
 
 POWER_SOURCE = re.compile(r"\busb\b|\bbattery\b|\bpower bank\b|\blipo\b", re.I)
@@ -86,7 +87,7 @@ def simulate(doc, path="<spec>"):
     out = []
     keys = measurement_keys(doc)
     uses_mates = any(s.get("mates") for s in g.steps)
-    promise_steps = []
+    promise_steps, promise_text = [], {}
     cut_items = {x.get("id"): x.get("from") or "stock" for x in g.parts + g.bom if x.get("supply") == "cut" and x.get("id")}
     cut_reported = set()
 
@@ -165,7 +166,7 @@ def simulate(doc, path="<spec>"):
             if uid not in st.uses_left:
                 continue
             b = g.bom_by_id.get(uid, {})
-            if b.get("gate") == "none":
+            if b.get("gate") == "none" or b.get("supply") == "consumable":
                 continue            # qualitative consumable
             need = q if isinstance(q, int) else st.uses_left[uid]
             if need > st.uses_left[uid]:
@@ -264,8 +265,10 @@ def simulate(doc, path="<spec>"):
                                    "Plug the board into the computer in this or an earlier step (\"action\": \"power\")."))
         if "unpower" in acts:
             st.powered = False
-        if find_any(PROMISES, full):
+        promised = find_any(PROMISES, full)
+        if promised:
             promise_steps.append(i)
+            promise_text[i] = _line_with(promised, s)
 
     # ---------------------------------------------------------------- end of build
     for p in g.parts:
@@ -315,10 +318,10 @@ def simulate(doc, path="<spec>"):
     if promise_steps:
         last = promise_steps[-1]
         if not any(s <= last for s in st.flash_steps):
-            out.append(finding("S109", ERROR, f"step {last}", "promises a working result, but no step uploads code",
+            out.append(finding("S109", ERROR, f"step {last}", f"\"{promise_text[last]}\" promises a working result, but no step uploads code",
                                "Add a step that uploads the program (\"action\": \"flash\") before this one."))
         if not any(s <= last for s in st.power_steps):
-            out.append(finding("S109", ERROR, f"step {last}", "promises a working result, but no step powers the device",
+            out.append(finding("S109", ERROR, f"step {last}", f"\"{promise_text[last]}\" promises a working result, but no step powers the device",
                                "Add a step that connects power (\"action\": \"power\") before this one."))
 
     # Access zones whose action happens before the final step and are only checked at the end.
@@ -359,6 +362,15 @@ RULE_NAMES = {
     "S114": "access checked only at the end", "S115": "tool fetched mid-build", "S116": "power after soldering with no short check",
     "S117": "cut-from-stock item never cut",
 }
+
+
+def _line_with(match, step):
+    """The title, `do` line, check or `more` sentence a promise keyword came from, for quoting in the finding."""
+    lines = [plain(step.get("title", ""))] + do_lines(step) + sentences(more_text(step))
+    for line in lines:
+        if match in line.lower():
+            return " ".join(line.split())
+    return match
 
 
 def _measurement_refs(node):
