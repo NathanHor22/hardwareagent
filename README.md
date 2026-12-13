@@ -4,6 +4,14 @@ Sunday is a local hardware engineering toolkit for a chat agent. It combines a s
 
 The chat host supplies the language model, web research, image understanding and voice conversation. This native MCP setup requires no separate model API key. Sunday is not a standalone chat app, trained recognition model, or EasyEDA integration.
 
+## Open source
+
+Sunday is open source under the [MIT licence](LICENSE). Use it, change it and share it freely.
+
+I don't own the parts, products or datasheets it refers to. Part names and trademarks belong to their makers, and every published value points back to the maker's own document, which this repository links to rather than copies. The numbers are extracted by AI and checked by code, so confirm anything important against the linked source.
+
+Contributions are welcome: new parts, sheets, fixes and better guides. Open an issue or a pull request.
+
 ## How Sunday works
 
 Ask “How do I build smart glasses?” and Sunday shows a WebGL concept first. You can see where the screen, optics and board go while the design is still a draft. The orchestrator handles the conversation and checks the work.
