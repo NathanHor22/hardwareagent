@@ -34,14 +34,14 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 77 and 'replay_physics' in names, names
+                assert len(names) == 79 and 'replay_physics' in names, names
                 assert {'search_finished_devices','get_device_guide','get_catalog_audit',
                         'start_camera_session','inspect_camera_session',
                         'buffered_camera_status','stop_camera_session','setup_camera_support',
-                        'describe_part','review_build','solve_fit','check_screw_engagement','get_calibration_coupon',
+                        'describe_part','review_build','lint_guide','simulate_build','solve_fit','check_screw_engagement','get_calibration_coupon',
                         'save_printer_profile','record_measurement','list_measurements','check_display_path'} <= names
                 stats = payload(await client.call_tool("hardware_library_stats"))
-                assert stats["version"] == "0.20.0"
+                assert stats["version"] == "0.21.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))
@@ -62,12 +62,17 @@ async def run():
                 example = payload(await client.call_tool('get_assembly_guide_example'))
                 feats = payload(await client.call_tool('infer_project_features',{'spec':example['spec']}))
                 assert 'flies_multirotor' in feats['features'], feats
-                spec = {'title':'Motor mount','floor':0,'features':['motor_driven'], 'parts':[
-                    {'id':'base','shape':'box','size':[10, 2, 10],'position':[0, 1, 0]}]}
+                spec = {'title':'Motor mount','floor':0,'features':['motor_driven'],'tools':[], 'parts':[
+                    {'id':'base','label':'Base plate','shape':'box','size':[10, 2, 10],'position':[0, 1, 0],'supply':'own',
+                     'what':'A flat block that holds the motor.','recognise':'A square block 10 mm wide.'}]}
                 args = {'spec':spec,'output_dir':state,'project':f'smoke-{mode}'}
                 concept = payload(await client.call_tool('render_assembly_guide', args | {'stage':'concept'}))
                 assert concept['status'] == 'CONCEPT_RENDERED' and concept['path'].endswith('.html'), concept
                 spec['steps'] = [{'title':'Set down the base','add':['base'],'do':['Set the base flat on the bench.']}]
+                draft = payload(await client.call_tool('lint_guide', {'spec':spec}))
+                assert draft['status'] == 'PASS', draft
+                order = payload(await client.call_tool('simulate_build', {'spec':spec}))
+                assert order['status'] == 'PASS' and order['final_state']['parts']['base'] == 'bench', order
                 blocked = payload(await client.call_tool('render_assembly_guide', args))
                 assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and blocked['missing'], blocked
                 review = payload(await client.call_tool('review_build', {'spec':spec,'project':args['project']}))
@@ -94,7 +99,7 @@ async def run():
                     'runs':[{'tool':'waive_physics_check','args':{'check':'wire_drop',
                         'reason':'The smoke fixture is a solid block without wiring.'}}]}), encoding='utf-8')
                 replay = payload(await client.call_tool('replay_physics',{'checks_file':str(replay_file)}))
-                assert replay['rows'] == [{'check':'wire_drop','verdicts':[],'label':'WAIVED','error':None}], replay
+                assert [{k: v for k, v in row.items() if k != 'id'} for row in replay['rows']] == [{'check':'wire_drop','verdicts':[],'label':'WAIVED','error':None}], replay
                 project = args['project']
                 coupon = payload(await client.call_tool('get_calibration_coupon', {'project':project}))
                 assert coupon['recipe']['printable'] and coupon['measurement_form']['measurements'], coupon

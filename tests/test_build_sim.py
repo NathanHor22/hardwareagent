@@ -31,7 +31,8 @@ def good():
             {"title": "Solder the pins", "action": "solder", "targets": ["board"], "add": ["board", "screen"], "do": ["Solder."]},
             {"title": "Fit the board", "action": "assemble", "add": ["case"],
              "mates": [{"part": "board", "port": "bottom", "to": "case:seat"}], "do": ["Fit it."]},
-            {"title": "Wire the screen", "action": "wire", "connect": [{"from": "board:GND", "to": "screen:GND"}], "do": ["Wire it."]},
+            {"title": "Wire the screen", "action": ["wire", "test"], "connect": [{"from": "board:GND", "to": "screen:GND"}],
+             "do": ["Wire it.", "Set the meter to beep and touch the probes to 3V3 and GND. It must not beep (no short)."]},
             {"title": "Plug in and upload", "action": ["power", "flash"], "add": ["usb"],
              "mates": [{"part": "usb", "port": "end", "to": "board:usb"}, {"part": "screen", "port": "back", "to": "case:lid"}],
              "do": ["Plug it in."]},
@@ -196,6 +197,45 @@ class Results(unittest.TestCase):
         found = codes(doc)
         self.assertIn(("S109", "ERROR"), found)
         self.assertIn(("S107", "WARN"), found)
+
+
+class ShortCheckAndCutting(unittest.TestCase):
+    def test_s116_power_after_soldering_needs_a_short_check(self):
+        doc = good()
+        doc["steps"][4]["action"] = "wire"
+        doc["steps"][4]["do"] = ["Wire it.", "Look for shorts."]           # a look is not a meter check
+        self.assertTrue(has(doc, "S116"))
+        findings = [f for f in run(doc)[0] if f["rule"] == "S116"]
+        self.assertEqual(["step 6"], [f["where"] for f in findings])       # reported once, at the first power step
+        self.assertIn("multimeter", findings[0]["fix"])
+
+    def test_s116_check_must_follow_the_last_wiring_change(self):
+        doc = good()
+        doc["steps"][4]["action"] = "wire"
+        doc["steps"][4]["do"] = ["Wire it."]
+        doc["steps"][2]["action"] = ["solder", "test"]
+        doc["steps"][2]["do"] = ["Solder.", "Touch the meter probes to 3V3 and GND: no beep."]
+        self.assertTrue(has(doc, "S116"))                                  # checked after soldering, but wired since
+        doc["steps"][4]["action"] = ["wire", "test"]
+        doc["steps"][4]["do"] = ["Wire it.", "Touch the meter probes to 3V3 and GND: no beep."]
+        self.assertFalse(has(doc, "S116"))
+
+    def test_no_soldering_no_short_check_rule(self):
+        doc = good()
+        doc["steps"][2]["action"] = "assemble"
+        doc["steps"][4]["action"] = "wire"
+        doc["steps"][4]["do"] = ["Wire it."]
+        self.assertFalse(has(doc, "S116"))
+
+    def test_s117_cut_item_used_before_any_step_cuts_it(self):
+        doc = good()
+        doc["bom"] = [{"id": "lace", "part": "Clamp lacing", "qty": 1, "supply": "cut", "from": "the black cord"}]
+        doc["steps"][3]["uses"] = ["lace"]
+        self.assertTrue(has(doc, "S117"))
+        doc["steps"][1]["action"] = ["print", "cut"]
+        doc["steps"][1]["uses"] = ["lace"]
+        doc["steps"][1]["do"] = ["Print it.", "Cut the lacing from the cord with the scissors."]
+        self.assertFalse(has(doc, "S117"))
 
 
 class ToolsAndAccess(unittest.TestCase):

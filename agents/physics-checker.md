@@ -18,6 +18,8 @@ For each printed mating feature, run `solve_fit` with bounded mating inputs and 
 
 For each installed screw, including repeated instances, run `check_screw_engagement` with the under-head length, stack, nut thickness, first and last complete thread positions and maximum tip protrusion. Return the margins for reach, thread coverage and tip clearance. For any build with a lens or display, run `check_display_path`. Return the focus bounds, sampled clipping results and rays for the builder to locate in the assembly. Keep missing optical inputs open.
 
+For the guide, explain each check's result in one plain sentence a first-time builder understands, with no symbols or jargon: what was checked, the result and what it means for them (for example: how far the rail bends under the screen's weight, compared with how far it may bend before the picture moves). Keep the formula, numbers and label in `more`.
+
 ## Hand back
 
-Return `{project, features, checks, coverage, needs_from_user}`. Include each fit, screw, optical and required structural or electrical check. For the guide, each row names the part and feature, formula, input bounds with units and sources, result with units, verdict, label and next action. Copy tool labels unchanged. Include any waiver and reason, the coverage tool’s `required`, `missing`, `failing`, `waived` and `estimated_inputs`, and the measurement keys for unresolved inputs.
+Return `{project, features, checks, coverage, needs_from_user}`. Include each fit, screw, optical and required structural or electrical check. For the guide, each row names the part and feature, formula, input bounds with units and sources, result with units, verdict, label and next action. Copy tool labels unchanged. Give each row its one plain sentence for the guide. Include any waiver and reason, the coverage tool’s `required`, `missing`, `failing`, `waived` and `estimated_inputs`, and the measurement keys for unresolved inputs.

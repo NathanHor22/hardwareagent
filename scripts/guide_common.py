@@ -265,6 +265,7 @@ TOOLS = {
     "radio": ("Radio controller", [r"\bpair the radio\b", r"\bthe radio\b"]),
     "charger": ("Battery charger", [r"\bcharger\b"]),
     "heat-shrink": ("Heat-shrink tube and heat gun", [r"\bheat[- ]?shrink\b", r"\bheat gun\b"]),
+    "lighter": ("Lighter", [r"\blighter\b(?! than)", r"\bflame\b"]),
 }
 # Alternatives: either tool satisfies the need.
 TOOL_ALTERNATIVES = [
@@ -297,6 +298,9 @@ ACTIONS = {
 # Text that asserts the device is unpowered at this step (no action, but a contradiction if powered).
 ASSERT_UNPOWERED = [r"\b(?:with|keep|leave)\b[^.]*\b(?:usb|battery)\b[^.]*\b(?:unplugged|disconnected|out)\b",
                     r"\bleave the usb cable out\b", r"\bkeep usb disconnected\b"]
+# A power-off check for a short between power and ground: it needs a meter (or a current-limiting plug), not just a look.
+SHORT_CHECK = [r"\b(?:multi-?meter|the meter|probes?|beep|continuity|smoke stopper|current-limiting plug)\b"]
+SHORT_WORDS = [r"\bshorts?\b(?! (?:length|end|ends|side|piece|pins?)\b)", r"\bcontinuity\b", r"\bbeeps?\b"]
 # A result the guide promises the reader will see.
 PROMISES = [r"\b(?:screen|display) shows\b", r"\btest (?:word|message|pattern)\b", r"\bword test\b", r"\bon (?:the )?screen\b",
             r"\bcamera picture\b", r"\bfirst hover\b", r"\bshows \S*hello\b"]

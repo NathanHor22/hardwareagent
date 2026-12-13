@@ -14,11 +14,15 @@ SHELF_INPUTS = {'span': V(800), 'section': {'type': 'rect', 'width': V(200), 'he
                 'youngs_modulus': V(8), 'strength': V(30), 'udl': V(367, 'N/m')}
 
 
+# Beginner-standard part hints, so the gate tests reach the physics gate.
+HINTS = {'supply': 'own', 'what': 'A part of the shelf.', 'recognise': 'It is the only one of its kind in the kit.'}
+
+
 def shelf_spec(**extra):
     return {'title': 'Wall shelf', 'parts': [
-        {'id': 'shelf-board', 'label': 'Pine shelf board', 'shape': 'box', 'size': [800, 18, 200], 'material': 'pine'},
-        {'id': 'bracket-l', 'label': 'Steel bracket', 'shape': 'box', 'size': [4, 150, 150], 'position': [-300, -80, 0]},
-        {'id': 'screw-1', 'label': 'Wood screw', 'shape': 'screw'}],
+        {'id': 'shelf-board', 'label': 'Pine shelf board', 'shape': 'box', 'size': [800, 18, 200], 'material': 'pine', **HINTS},
+        {'id': 'bracket-l', 'label': 'Steel bracket', 'shape': 'box', 'size': [4, 150, 150], 'position': [-300, -80, 0], **HINTS},
+        {'id': 'screw-1', 'label': 'Wood screw', 'shape': 'screw', **HINTS}],
         'steps': [{'title': 'Fit', 'add': ['shelf-board', 'bracket-l', 'screw-1']}], **extra}
 
 

@@ -22,7 +22,9 @@ from hardware_agent import HardwareAgent
 
 
 def guide_spec():
-    return {"title": "Test fixture", "parts": [{"id": "base", "label": "Base", "shape": "box"}],
+    # Meets the beginner standard, so review_build's beginner_guide and build_order rows pass.
+    return {"title": "Test fixture", "parts": [{"id": "base", "label": "Base", "shape": "box", "supply": "own",
+                                               "what": "The block the test sets down.", "recognise": "A plain grey block."}],
             "steps": [{"title": "Set down the base", "add": ["base"], "do": ["Set it flat."]}]}
 
 
@@ -231,7 +233,48 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(gate.call_count, 2)
         gate.side_effect = None
         gate.return_value = {"status": "OK"}
-        self.assertTrue(self.agent.review_build(spec, bom=bom, project="bench")["ready"])
+        review = self.agent.review_build(spec, bom=bom, project="bench")
+        self.assertEqual("PASS", checks(review)["parts_gated"]["status"])
+        # The bare BOM lines have no quantity, maker or beginner hints, so only the beginner standard still blocks.
+        self.assertEqual(["beginner_guide"], [c["id"] for c in review["checks"] if c["status"] != "PASS"])
+        self.assertFalse(review["ready"])
+
+    def test_review_holds_every_guide_to_the_beginner_standard(self):
+        spec = {"title": "Show a word", "tools": [{"id": "3d-printer", "label": "3D printer"}, {"id": "filament", "label": "Filament"}],
+                "parts": [
+                    {"id": "case", "label": "Printed case", "shape": "box", "supply": "printed",
+                     "what": "The box that holds the board.", "recognise": "A small grey box."},
+                    {"id": "board", "label": "Controller board", "shape": "box", "maker": "Seeed", "part_number": "113991114",
+                     "recognise": "A small blue board."}],
+                "steps": [
+                    {"title": "Fit the board in the case", "add": ["board", "case"],
+                     "mates": [{"part": "board", "port": "bottom", "to": "case:seat"}],
+                     "do": ["Push the board into the case and then turn the case over.", "Check that the header sits flush."]},
+                    {"title": "Print the case", "action": "print", "prints": ["case"], "teach": ["printing"],
+                     "do": ["Print the case."]}]}
+        review = self.agent.review_build(spec)
+        self.assertFalse(review["ready"])
+        lint, order = checks(review)["beginner_guide"], checks(review)["build_order"]
+        self.assertEqual(("FAIL", "FAIL"), (lint["status"], order["status"]))
+        self.assertIn("R303", lint["detail"])                      # two actions on one line, quoted
+        self.assertIn("Push the board into the case and then turn the case over.", lint["detail"])
+        self.assertIn("R304", lint["detail"])                      # unexplained jargon
+        self.assertIn("header", lint["detail"])
+        self.assertIn("P105", lint["detail"])                      # a part with no `what`
+        self.assertIn("part board", lint["detail"])
+        self.assertIn("Add `what`", lint["detail"])
+        self.assertIn("parts-scout", lint["send_to"])
+        self.assertIn("model-builder", lint["send_to"])
+        self.assertIn("S101", order["detail"])                     # used before it is printed
+        self.assertIn("step 1", order["detail"])
+        self.assertEqual("model-builder", order["send_to"])
+        payload = review["guide_checks"]
+        self.assertEqual({"R303", "R304", "P105"}, {f["rule"] for f in payload["beginner_guide"]} & {"R303", "R304", "P105"})
+        self.assertIn("S101", {f["rule"] for f in payload["build_order"]})
+        self.assertEqual(review["checks"], payload["review_checks"])
+        self.assertEqual(lint["detail"], self.agent.lint_guide(spec)["detail"])
+        self.assertEqual("FAIL", self.agent.simulate_build(spec)["status"])
+        self.assertEqual("BLOCKED_BUILD_CHECKS", self.agent.render_assembly_guide(spec)["status"])
 
     def test_review_marks_primitive_lod_todo_and_missing_recipe_fail(self):
         spec = guide_spec()
@@ -299,11 +342,13 @@ class GuideRoundTripTests(unittest.TestCase):
         height = {"key": "base:height", "tool": "calipers", "what": "Height from the bench datum"}
         spec = guide_spec()
         spec.update(project=project, features=["overhang_or_arm"], bom=[
-            {"id": "base", "part": "Specimen", "gate": "measure", "gate_reason": "Maker unknown for this specimen",
-             "measurements": [bore, height]},
-            {"id": "tape", "part": "Tape", "gate": "none", "gate_reason": "A temporary visual marker"},
-        ], fits=[{"part": "base", "feature": "Pin opening", "kind": "hole-for-pin/screw", "drawn_mm": 4.99,
+            {"id": "base", "part": "Specimen", "qty": 1, "gate": "measure", "gate_reason": "Maker unknown for this specimen",
+             "measurements": [bore, height], "supply": "own", "what": "The block under test.", "recognise": "A plain grey block."},
+            {"id": "tape", "part": "Tape", "qty": 1, "gate": "none", "gate_reason": "A temporary visual marker", "supply": "own",
+             "what": "A strip that marks the block.", "recognise": "A roll of masking tape.", "picture": "https://example.com/tape.jpg"},
+        ], tools=[{"id": "micrometer", "label": "Micrometer"}, {"id": "calipers", "label": "Calipers"}], fits=[{"part": "base", "feature": "Pin opening", "kind": "hole-for-pin/screw", "drawn_mm": 4.99,
                   "mating": {"measurement": bore["key"]}, "play_limit": 1.5}])
+        spec["steps"][0].update(measures=[bore["key"], height["key"]], uses=["tape"])
         concept = agent.render_assembly_guide(spec, stage="concept")
         self.assertEqual("CONCEPT_RENDERED", concept["status"])
         self.assertEqual("measure", concept["next"]["parts-scout"]["parts"][0]["gate"])

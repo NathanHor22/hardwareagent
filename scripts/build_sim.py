@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guide_common import (  # noqa: E402
-    ASSERT_UNPOWERED, ERROR, INFO, PROMISES, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
+    ASSERT_UNPOWERED, ERROR, INFO, PROMISES, SHORT_CHECK, SHORT_WORDS, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
     load_json, measurement_keys, ref_part, render_text, step_actions, step_text, tool_declared,
 )
 
@@ -39,6 +39,10 @@ class State:
         self.measured = {}       # key -> step
         self.powered = False
         self.power_steps, self.flash_steps = [], []
+        self.soldered_at = None   # first soldering step: from then on power needs a short check first
+        self.changed_at = None    # last step that soldered or changed wiring
+        self.short_check_at = None
+        self.cut = set()          # cut-from-stock items a step has cut so far
         self.uses_left = {b.get("id"): (b.get("qty") if isinstance(b.get("qty"), int) else 1) for b in g.bom}
         self.tools_in_hand = [t.get("id") if isinstance(t, dict) else t for t in g.tools or []]
         for p in g.parts:
@@ -83,6 +87,8 @@ def simulate(doc, path="<spec>"):
     keys = measurement_keys(doc)
     uses_mates = any(s.get("mates") for s in g.steps)
     promise_steps = []
+    cut_items = {x.get("id"): x.get("from") or "stock" for x in g.parts + g.bom if x.get("supply") == "cut" and x.get("id")}
+    cut_reported = set()
 
     for i, s in enumerate(g.steps, 1):
         where = f"step {i}"
@@ -167,6 +173,19 @@ def simulate(doc, path="<spec>"):
                                    "Fix the BOM quantity or the counts in `uses`."))
             st.uses_left[uid] = max(0, st.uses_left[uid] - need)
 
+        # 6b. Items cut from stock (lacing from a cord, pads from a sheet) need a step that cuts them first.
+        if cut_items:
+            used = {u if isinstance(u, str) else u.get("id") for u in as_list(s.get("uses")) if isinstance(u, (str, dict))}
+            used |= {n for _, n in g.step_refs(s)}
+            if "cut" in acts:
+                st.cut |= {x for x in cut_items if x in used or g.mentions(x, text)}
+            for x in sorted(cut_items):
+                if x in used and x not in st.cut and x not in cut_reported:
+                    cut_reported.add(x)
+                    out.append(finding("S117", ERROR, where, f"uses {g.label(x)}, which is cut from {cut_items[x]}, but no step up to here cuts it",
+                                       "Add a line that says what to cut it from and with which tool, mark that step "
+                                       "\"action\": \"cut\" and list the item in its `uses` (and the tool in `tools`)."))
+
         # 7. Mates: the moving part and its target must both be in the build.
         for m in as_list(s.get("mates")):
             if not isinstance(m, dict):
@@ -221,7 +240,20 @@ def simulate(doc, path="<spec>"):
                 out.append(finding("S106", ERROR, where, f"solders while powered since step {st.power_steps[-1]}",
                                    "Unplug all power before soldering."))
 
-        # 10. Power, code upload, power off. Order inside a step: power, flash, unpower.
+        # 10. Power, code upload, power off. Order inside a step: (a check after this step's wiring), power, flash, unpower.
+        if wiring or "solder" in acts:
+            st.changed_at = i
+            if "solder" in acts and st.soldered_at is None:
+                st.soldered_at = i
+        if acts & {"test", "measure"} and find_any(SHORT_CHECK, text) and find_any(SHORT_WORDS, text):
+            st.short_check_at = i
+        if "power" in acts and st.soldered_at is not None and (st.short_check_at is None or st.short_check_at < st.changed_at):
+            since = f"soldering at step {st.soldered_at}" + (f" and the wiring change at step {st.changed_at}" if st.changed_at != st.soldered_at else "")
+            out.append(finding("S116", ERROR, where, f"applies power after {since} with no short check since",
+                               "Add a step before this one, with power off: set the multimeter to its beep setting, hold one probe on the "
+                               "board's power pin (such as 3V3) and one on GND, and expect no steady beep. Mark it \"action\": \"test\", "
+                               "teach the meter (`teach`: [\"multimeter\"]) and list the multimeter in `tools`."))
+            st.short_check_at = i      # report once per change
         if "power" in acts:
             st.powered = True
             st.power_steps.append(i)
@@ -317,6 +349,16 @@ def simulate(doc, path="<spec>"):
         pass
 
     return apply_waivers(doc, out, key="sim_waivers"), st.snapshot()
+
+
+RULE_NAMES = {
+    "S101": "printed part used before it is printed", "S102": "mate onto a part not added yet", "S103": "mate onto a removed part",
+    "S104": "part left out, loose or never put back", "S105": "soldering after mounting or wiring", "S106": "wiring or soldering while powered",
+    "S107": "upload with no power", "S108": "measurement missing or out of order", "S109": "promised result with no upload or power",
+    "S110": "more items used than bought", "S112": "part added twice", "S113": "removing a part that is not there",
+    "S114": "access checked only at the end", "S115": "tool fetched mid-build", "S116": "power after soldering with no short check",
+    "S117": "cut-from-stock item never cut",
+}
 
 
 def _measurement_refs(node):

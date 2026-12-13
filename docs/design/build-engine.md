@@ -1,4 +1,4 @@
-# Sunday build engine contract (0.20.0)
+# Sunday build engine contract (0.21.0)
 
 The build loop, Python entry points and viewer data use the contracts below.
 
@@ -179,7 +179,8 @@ checks {
   schema: "sunday.guide-checks/v1",
   fits: Fit[], optics: Optics | null, geometry: Geometry[],
   screw_engagement: Screw[], measurements_needed: Measurement[], warnings: string[],
-  review_checks: ReviewCheck[], bom_gates: BOMGate[], physics: Physics[]
+  review_checks: ReviewCheck[], bom_gates: BOMGate[], physics: Physics[],
+  beginner_guide: Finding[], build_order: Finding[]   // review and final render only
 }
 ```
 
@@ -189,6 +190,7 @@ checks {
 - **Screw** carries `part:string`, `verdict`, `label`, `formula:string|null`, `inputs:Input[]`, `missing:string[]`, and nullable `margin_min_mm`, `margin_max_mm`, `thread_start_margin_mm`, `thread_end_margin_mm`, and `tip_clearance_mm`. Positive margins pass the corresponding limit. Calculated rows can include `reaches_far_face`, `stack` and `nut_thickness` chain results, and `bounds` with the operand pairs `[minimum,maximum]` in mm and the scalar `max_tip_mm` when supplied. An invalid declaration can include `error:string`.
 - **Measurement** carries `key:string`, `what:string`, `tool:string` and `status:"TODO"`. It identifies the exact `record_measurement` key. Raw repeats, instrument setup and coupon observations stay in private project state.
 - **ReviewCheck** is the authoritative review row `{id,status,detail,send_to}`. The Checks summary displays these statuses directly. Concept renders have an empty array.
+- **Finding** is one beginner-lint (`beginner_guide`) or build-simulation (`build_order`) result: `rule`, `name`, `level` (`ERROR|WARN|WAIVED`), `where` (`step N`, `part ID`, `bom ID` or `guide`), `text` (the offending text), `fix` (plain-language fix), `send_to` (`parts-scout` for part names, hints, maker numbers, BOM counts and tools; `model-builder` for step wording, order, orientation, glossary and teaching) and `waiver` when waived. The beginner rules are always ERROR here: every guide shown to a user meets the beginner standard, whatever `beginner_ready` says. The matching ReviewCheck rows quote up to eight blocking findings grouped by owner.
 - **BOMGate** gives the counted line's `id`, `part`, `gate`, `status` and `label`. It includes `reason` when declared, `missing` measurement keys for a specimen and `detail` for a sheet result or invalid declaration.
 - **Physics** gives the ledger calculation `id`, `check`, `part`, `label`, nullable `pass`, `formulas:string[]`, `inputs:[{name,value?,min?,max?,unit,label,source}]`, numeric `result` fields in the calculator's units, `margin` fields such as safety factors, `verdicts`, and nullable `anchors`. Runs can declare `{part,step?,support,tip,load:{at,dir}}` for cantilevers, using world XYZ or `part:port` points and a nonzero world load direction. `step` is the authored one-based step. The record is available after replay or when the same calculator is run directly. Older ledger entries acquire the formula and result data when checked again. Fit, screw and optics audits have their own rows above. Raw recorded measurements and printer profile entries are private.
 
@@ -201,7 +203,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
   - `stage="concept"`: never blocked. `steps` may be omitted (one "How it fits together" step is generated). Missing or unfetchable models fall back to LOD 0 (`offline_ok=True`). Sets `spec.draft`. Mate problems are returned, not fatal. Returns `status: "CONCEPT_RENDERED"` plus `next`: the three subagent briefs filled in (parts to gate, checks required, models at LOD < 2).
   - `stage="final"`: resolve the poses, then run one exact assembly audit. Error findings return `BLOCKED_ASSEMBLY`. Builds with a BOM, modeled screws or fit/optics declarations return `BLOCKED_BUILD_CHECKS` while a new gate is open. `allow_unchecked` can show those findings on a marked draft. Legacy positional guides without these declarations retain their physics-only rendering path and still receive a readiness report.
   - Records per project in the state dir that a concept was rendered.
-- `review_build` reports `ready`, `checks`, `lod`, `summary` and `guide_checks` for a valid spec. Each gate supplies `id`, `status` (`PASS|TODO|FAIL`), `detail`, and `send_to`. All gates must pass for readiness.
+- `review_build` reports `ready`, `checks`, `lod`, `summary` and `guide_checks` for a valid spec. Each gate supplies `id`, `status` (`PASS|TODO|FAIL`), `detail`, and `send_to`. All gates must pass for readiness. `beginner_guide` (guide_lint with the beginner rules blocking) and `build_order` (build_sim) always block the final render; `lint_guide` and `simulate_build` return the same rows, with `findings`, for a draft.
 - Review result cache (`scripts/review_cache.py`): one review tessellates each recipe once and shares the mesh and its trees. The pure gate computations (`optics.check_display_path` on resolved inputs, including the tolerance sweep; `mates.check`; retention; ray clearance; printable wall, single body and print orientation) are stored under `<state>/review-cache/<sha256>.json`. The key is SHA-256 over a code version (the hash of `geometry.py`, `mates.py`, `optics.py`, `fits.py`, `parts3d.py`, `sheets.py`, `hardware_agent.py` and `review_cache.py`), the gate name and the type-tagged canonical JSON of the gate's exact inputs. Those inputs are the spec section, resolved poses, recipes, printer profile, fit rows and the measurement-resolved optics config. Values round-trip with exact types, so a hit returns what a miss computes. Corrupt entries are recomputed, and the oldest are dropped beyond 256 entries.
 
 | Gate | Owner and pass condition |
@@ -221,7 +223,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 - `list_part_models` also lists families with their params; `fetch_part_model` returns `describe()` and no longer needs any CAD extra. Add `describe_part(ref)`.
 - Server instructions are read from `scripts/server_instructions.txt` (short; diagram-first is the first sentence).
 - Dependencies: `requirements-mcp.txt` = `mcp`, `pypdf`, `pypdfium2`. `render_datasheet_page` writes PNG with the standard library (zlib), no pillow. The plugin manifests launch without `requirements-camera.txt`. Camera support installs on demand: `setup_camera_support()` runs `uv pip install --target <state>/extras -r requirements-camera.txt`; `mcp_server.py` adds `<state>/extras` to `sys.path` at start when it exists; camera tools without it return a one-line instruction to call `setup_camera_support`.
-- Version 0.20.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
+- Version 0.21.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
 
 ## 5. Data — `data/part-families.json`, `data/models.json`
 

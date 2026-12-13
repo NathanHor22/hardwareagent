@@ -40,7 +40,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.20.0"
+VERSION = "0.21.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -144,6 +144,74 @@ def _main_models_below_lod(spec, models, lod):
 
     return {part["id"]: lod[part["id"]] for part in spec["parts"] if lod[part["id"]] < 2
             and mates.requires_detailed_model(part, models.get(mates.model_key(part), {}))}
+
+
+# Beginner-standard findings: who fixes them. Part names, hints, maker numbers, BOM counts and tools go to
+# parts-scout; step wording, order, orientation cues, glossary and teaching go to model-builder.
+_PARTS_SCOUT_RULES = {"P101", "P102", "P103", "P104", "P105", "P106", "P107", "P108", "T201", "T202", "T205", "S110", "S115"}
+_ROW_FINDINGS = 8         # findings quoted in a review row; the full list is in guide_checks
+_ROW_PER_RULE = 3
+
+
+def _finding_owner(item):
+    return "parts-scout" if item["rule"] in _PARTS_SCOUT_RULES else "model-builder"
+
+
+def _quote(text, limit=110):
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def guide_findings(spec, check):
+    """Run the beginner lint ("lint") or the build simulation ("sim") on a spec. Returns non-INFO findings,
+    each with its `send_to` role. Every guide shown to a user is held to the beginner standard."""
+    if check == "lint":
+        import guide_lint
+
+        found, names = guide_lint.lint(spec, beginner=True), guide_lint.RULE_NAMES
+    else:
+        import build_sim
+
+        found, names = build_sim.simulate(spec)[0], build_sim.RULE_NAMES
+    return [{**item, "name": names.get(item["rule"], ""), "send_to": _finding_owner(item)}
+            for item in found if item["level"] != "INFO"]
+
+
+def guide_findings_row(findings, passed, key):
+    """-> ((status, detail), send_to) in the review-row style. ERROR findings block; warnings are listed on a PASS."""
+    blocking = [item for item in findings if item["level"] == "ERROR"]
+    if not blocking:
+        warnings = [item for item in findings if item["level"] == "WARN"]
+        note = (f" {len(warnings)} warning(s): " + "; ".join(f"{w['where']}: {_quote(w['text'], 80)}" for w in warnings[:3]) + "."
+                if warnings else "")
+        return ("PASS", passed + note), "model-builder"
+    owners = list(dict.fromkeys(item["send_to"] for item in sorted(blocking, key=lambda item: item["send_to"] != "parts-scout")))
+    parts, shown = [], 0
+    share = _ROW_FINDINGS // len(owners)          # each owner gets its share of the quoted findings
+    for owner in owners:
+        groups, quota = {}, share
+        for item in blocking:
+            if item["send_to"] == owner:
+                groups.setdefault(item["rule"], []).append(item)
+        lines = []
+        for rule, items in groups.items():
+            if quota <= 0:
+                break
+            take = items[:min(_ROW_PER_RULE, quota)]
+            shown += len(take)
+            quota -= len(take)
+            fixes = [item.get("plain_fix", item["fix"]) for item in take]
+            same = len(set(fixes)) == 1
+            quoted = "; ".join(f"{item['where']} \"{_quote(item['text'])}\"" + ("" if same else f" → {fix}")
+                               for item, fix in zip(take, fixes))
+            more = f" (+{len(items) - len(take)} more)" if len(items) > len(take) else ""
+            lines.append(f"{rule} {items[0]['name']} ×{len(items)}: {quoted}{more}" + (f" → {fixes[0]}" if same else ""))
+        if lines:
+            parts.append(f"For {owner}: " + " | ".join(lines))
+    rest = len(blocking) - shown
+    tail = f" …and {rest} more in guide_checks.{key}." if rest > 0 else ""
+    detail = f"{len(blocking)} problem(s) a first-time builder would hit. " + " ".join(parts) + tail
+    return ("FAIL", detail), ", ".join(owners)
 
 
 def normalize(value):
@@ -2128,7 +2196,7 @@ class HardwareAgent:
         return ("FAIL" if failing else "TODO" if missing else "PASS"), (
             " ".join(detail) or "All required checks have been logged.")
 
-    def _build_review(self, spec, project, validity, findings=None, models=None, lod=None, missing=(), physics=None):
+    def _build_review(self, spec, project, validity, findings=None, models=None, lod=None, missing=(), physics=None, bom=None):
         pending_spec = ("TODO", "Provide a valid guide spec first.")
         valid = validity[0] == "PASS"
         findings = findings or {}
@@ -2147,11 +2215,21 @@ class HardwareAgent:
             ("optics", "physics-checker", findings.get("optics", pending_spec)),
             ("physics", "physics-checker", physics if valid else pending_spec),
         ]
+        guide = {}
+        shown = {**spec, "bom": bom} if valid and isinstance(bom, list) else spec   # the BOM the review gates is the one checked
+        for key, check, passed in (("beginner_guide", "lint", "The guide meets the beginner standard."),
+                                   ("build_order", "sim", "A first-time builder can follow the steps in this order.")):
+            if valid:
+                guide[key] = guide_findings(shown, check)
+                row, owner = guide_findings_row(guide[key], passed, key)
+            else:
+                row, owner = pending_spec, "model-builder"
+            results.append((key, owner, row))
         checks = [{"id": ident, "status": status, "detail": detail, "send_to": owner}
                   for ident, owner, (status, detail) in results]
         pending = [check["id"] for check in checks if check["status"] != "PASS"]
         summary = "Build is ready." if not pending else "Resolve " + ", ".join(pending) + " before finalizing the build."
-        return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary}
+        return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary, "guide_findings": guide}
 
     def _fit_state(self, project):
         return {"printer_profile": fits.load_printer_profile(self._printer_dir(project)),
@@ -2464,7 +2542,9 @@ class HardwareAgent:
         project = _build_project(project, spec)
         validity = self._review_spec_valid(spec)
         if validity[0] != "PASS":
-            return self._build_review(spec, project, validity)
+            review = self._build_review(spec, project, validity)
+            review.pop("guide_findings")
+            return review
         import geometry
         import mates
 
@@ -2479,8 +2559,8 @@ class HardwareAgent:
             physics = "FAIL", str(exc)
         else:
             physics = self._review_physics(coverage)
-        review = self._build_review(spec, project, validity, findings, models, lod, missing, physics)
-        return {**review, "guide_checks": {**payload, "review_checks": review["checks"]}}
+        review = self._build_review(spec, project, validity, findings, models, lod, missing, physics, bom)
+        return {**review, "guide_checks": {**payload, **review.pop("guide_findings"), "review_checks": review["checks"]}}
 
     def render_assembly_guide(self, spec=None, output_dir="", layout="page", height=560, project="", bom=None,
                               allow_unchecked=False, confirm_features=False, open_in_browser=False,
@@ -2538,7 +2618,8 @@ class HardwareAgent:
         with geometry.shared_tessellations():
             findings, report, payload = self._build_findings(spec, resolved, models, project, bom)
         coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
-        review = self._build_review(spec, project, validity, findings, models, lod, missing, self._review_physics(coverage))
+        review = self._build_review(spec, project, validity, findings, models, lod, missing, self._review_physics(coverage), bom)
+        payload.update(review.pop("guide_findings"))
         payload["review_checks"] = review["checks"]
         review["guide_checks"] = payload
         errors = list(dict.fromkeys(problem["message"] for problem in [*pose_report["problems"], *report["problems"]]
@@ -2567,6 +2648,7 @@ class HardwareAgent:
                   any(recipe.get("family") == "screw" for recipe in models.values()))
         if not has_build_evidence:
             required.intersection_update({"min_wall", "retention"})
+        required |= {"beginner_guide", "build_order"}   # every guide shown to a user meets the beginner standard
         if has_build_evidence and coverage["failing"]:
             required.add("physics")
         pending = [check for check in review["checks"] if check["id"] in required and check["status"] != "PASS"]
@@ -2659,14 +2741,48 @@ class HardwareAgent:
         path = self.root / "examples" / "guides" / f"{name}.json"
         if not path.exists():
             raise ValueError("Unknown example; available: " + ", ".join(p.stem for p in (self.root / "examples" / "guides").glob("*.json")))
-        return {"name": name, "spec": read_json(path),
+        spec = read_json(path)
+        reference = spec.get("beginner_ready") is True
+        return {"name": name, "spec": spec,
+                "reference": ("Reference for wording: this guide meets the beginner standard (build-guide-spec, \"Beginner standard\"). "
+                              "Copy its part hints (what, recognise, tell_apart), tools list, glossary, one-action do lines, "
+                              "teach blocks, wrong-way cues and step actions." if reference else
+                              "Concept or legacy example: not a wording reference. Use mini-fpv-3in or smart-glasses-xiao for wording."),
+                "beginner_ready_examples": sorted(p.stem for p in path.parent.glob("*.json")
+                                                  if read_json(p).get("beginner_ready") is True),
                 "schema_notes": {"shapes": sorted(assembly_guide.SHAPES), "check_icons": sorted(assembly_guide.CHECK_ICONS),
                                  "units": "mm, y up, front = -z",
                                  "spec_keys": ["access", "sight", "clearance_min", "insert_travel", "fits",
-                                               "screw_engagement", "display_path", "measurement_needs", "bom"],
+                                               "screw_engagement", "display_path", "measurement_needs", "bom",
+                                               "tools", "glossary", "beginner_ready", "lint_waivers", "sim_waivers"],
+                                 "part_keys": ["label", "qty", "what", "recognise", "tell_apart", "maker", "part_number",
+                                               "supply", "from", "orientation_sensitive", "end_state"],
                                  "step_keys": ["title", "add", "remove", "highlight", "explode", "wires", "spins",
                                  "mates", "poses", "connect", "insert_dir", "insert_travel", "do",
-                                 "callouts", "checks", "bring", "camera", "target", "fade", "more"]}}
+                                 "callouts", "checks", "bring", "camera", "target", "fade", "more",
+                                 "arrows", "flip", "wrong", "action", "prints", "measures", "uses", "targets",
+                                 "teach", "lessons"]}}
+
+    def lint_guide(self, spec=None, spec_file=""):
+        """Check a draft guide against the beginner standard: the review's beginner_guide row, without the full review."""
+        spec = _guide_spec(spec, spec_file)
+        if not isinstance(spec, dict):
+            raise ValueError("Pass a guide spec object or a spec_file.")
+        findings = guide_findings(spec, "lint")
+        (status, detail), owner = guide_findings_row(findings, "The guide meets the beginner standard.", "findings")
+        return {"id": "beginner_guide", "status": status, "detail": detail, "send_to": owner, "findings": findings}
+
+    def simulate_build(self, spec=None, spec_file=""):
+        """Dry-run the steps in order as a first-time builder: the review's build_order row, without the full review."""
+        spec = _guide_spec(spec, spec_file)
+        if not isinstance(spec, dict):
+            raise ValueError("Pass a guide spec object or a spec_file.")
+        import build_sim
+
+        findings = guide_findings(spec, "sim")
+        (status, detail), owner = guide_findings_row(findings, "A first-time builder can follow the steps in this order.", "findings")
+        return {"id": "build_order", "status": status, "detail": detail, "send_to": owner, "findings": findings,
+                "final_state": build_sim.simulate(spec)[1]}
 
     def call(self, name, arguments):
         methods = {x: getattr(self, x) for x in TOOL_NAMES}
@@ -2691,7 +2807,7 @@ TOOL_NAMES = (
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence",
-    "render_assembly_guide", "review_build", "get_assembly_guide_example",
+    "render_assembly_guide", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
     "plan_physics_checks", "list_physics_checks", "physics_check",

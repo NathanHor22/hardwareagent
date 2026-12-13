@@ -67,7 +67,7 @@ The solver writes `poses` as a map from part ID to `{"position":[x,y,z],"quatern
 
 ## Review and display
 
-Use `review_build` on the full spec, counted BOM and current project. The review includes `diagram_first`, `spec_valid`, `plain_language`, `assembly`, `models_lod`, `print_clearance`, `parts_gated`, `fits`, `screw_engagement`, `optics` and `physics`. Read each check's `detail` and `send_to`. Exact review checks the physical recipes for interferences, small gaps, blocked insertion, tool approaches and sight lines. The review's `guide_checks` matches the viewer payload. See [Checks payload](../docs/design/build-engine.md#checks-payload).
+Use `review_build` on the full spec, counted BOM and current project. The review includes `diagram_first`, `spec_valid`, `plain_language`, `assembly`, `models_lod`, `print_clearance`, `parts_gated`, `fits`, `screw_engagement`, `optics`, `physics`, `beginner_guide` and `build_order`. `beginner_guide` runs the beginner checks below with the beginner rules blocking whatever `beginner_ready` says, because every guide shown to a user must meet the standard; `build_order` runs the build simulation. Their FAIL detail quotes each problem (step or part, offending text, plain fix) grouped by owner, and `guide_checks.beginner_guide` and `guide_checks.build_order` hold every finding with its `send_to`. `lint_guide` and `simulate_build` return the same rows for a draft. The final render is blocked until both pass. Read each check's `detail` and `send_to`. Exact review checks the physical recipes for interferences, small gaps, blocked insertion, tool approaches and sight lines. The review's `guide_checks` matches the viewer payload. See [Checks payload](../docs/design/build-engine.md#checks-payload).
 
 Fix jargon in headings and check chips. Use the exact pad text on the model and explain any unfamiliar term inside a `do` line. Only put numbers from sheets or tools on a callout. Report estimates with the tool’s label and state their assumptions in `more`. If physics is missing, run it. Reserve `allow_unchecked=True` for an explicitly requested unchecked draft with visible unchecked chips. Failed checks carry FAIL chips. Neither an unchecked render nor a waiver certifies a design.
 
@@ -127,9 +127,24 @@ Use `replay_physics(checks_file, project="")` to recompute checks and log each r
 
 Optional cantilever `anchors` use the beam occurrence ID and resolved world points or `part:port` references for the support, tip and load. Give the original one-based `step` to show the case there. `load.dir` is a nonzero world direction. Replaying also saves the formulas, source-labelled inputs, results and margins for the guide's Physics tab.
 
+## Beginner standard
+
+The reader has never touched a circuit board: they may know what a Raspberry Pi or Arduino is, nothing more. `review_build` enforces this list (`beginner_guide`, `build_order`); a waiver needs a real reason in `lint_waivers` or `sim_waivers`. See `get_assembly_guide_example` for a guide that meets it.
+
+1. Every part and BOM line: plain `label` (or BOM `part`), `qty`, exact `sheet` or `maker` + `part_number`, or `supply` (`own`, `printed`, `cut` + `from`, `supplied` + `from`).
+2. Every part and BOM line: a `what` line and a `recognise` line; look-alikes a `tell_apart` line. Sizes, colours and markings come from sheets, models or catalogue data, never invented.
+3. `tools` lists every tool and consumable before step 1.
+4. One physical action per `do` line, sentences of 20 words or fewer, the same name for the same object every time.
+5. Each technical word is explained at first use, inline as `GND (ground)` or in `glossary`.
+6. Every skill the reader lacks (soldering, calipers, multimeter, slicing and printing, uploading code) is taught in the step that first needs it: `teach` plus a "How to…" paragraph in `more`, or `lessons`.
+7. Anything that can go in backwards has a wrong-way cue on its step: `wrong`, `flip`, or `arrows`/`callouts` on the part.
+8. Every step says what "done right" looks or feels like, in `checks` or a closing `do` line.
+9. Each step declares `action`, `prints`, `measures` and `uses` so the simulation follows the real order: print and cut before use, solder before mounting, a power-off meter check for a short before first power after soldering.
+10. Parts are recognisable at a glance in 3D (model-builder's detail bar); a bought part drawn as a plain box is flagged in the guide and the review.
+
 ## Beginner checks
 
-`python scripts/guide_lint.py [--strict] [--json] [--markdown] guide.json` checks a guide for a reader who has never soldered and owns no calipers or multimeter unless the guide asks them to get one. Structural rules (parts, counts, tools, references) are ERROR and fail CI. Part hints, readability, jargon, orientation cues and skill teaching are WARN while a guide is being rewritten, and ERROR once the guide sets `beginner_ready: true`. Each finding gives the rule, step or part, the offending text and a plain fix.
+`python scripts/guide_lint.py [--strict] [--json] [--markdown] guide.json` checks a guide for a reader who has never soldered and owns no calipers or multimeter unless the guide asks them to get one. Structural rules (parts, counts, tools, references) are ERROR and fail CI. Part hints, readability, jargon, orientation cues and skill teaching are WARN while a guide is being rewritten, and ERROR once the guide sets `beginner_ready: true`; `review_build` and `lint_guide` always treat them as ERROR. Each finding gives the rule, step or part, the offending text and a plain fix.
 
 | Field | Where | Use |
 |---|---|---|
@@ -150,7 +165,7 @@ Rules: P101 plain name, P102 quantity, P103 maker and part number or `supply`, P
 
 ## Build simulation
 
-`python scripts/build_sim.py [--json] [--verbose] guide.json` walks the steps in order as a builder would. State: each part is in the kit, unprinted, in the build or removed, with what it is mated to; wires record both ends; preparations record printing, measuring, soldering and uploads; power is on or off; tools in hand are the `tools` list. It flags a printed part used before a step prints it (S101), a mate onto a part not yet added (S102) or removed (S103), parts removed and never put back or left loose (S104), soldering after a board sits in a printed part or after wires were plugged on (S105), wiring or soldering while powered (S106), an upload with no power (S107, WARN), a required measurement never taken, an inspection before its part is printed, or a fit input taken after the print (S108), a promised result with no upload or power step (S109), more BOM items used than bought (S110), double adds (S112, WARN), removing an absent part (S113), an access zone checked only on the finished build (S114, WARN) and tools fetched mid-build (S115). Geometry stays with `review_build`.
+`python scripts/build_sim.py [--json] [--verbose] guide.json` walks the steps in order as a builder would. State: each part is in the kit, unprinted, in the build or removed, with what it is mated to; wires record both ends; preparations record printing, measuring, soldering and uploads; power is on or off; tools in hand are the `tools` list. It flags a printed part used before a step prints it (S101), a mate onto a part not yet added (S102) or removed (S103), parts removed and never put back or left loose (S104), soldering after a board sits in a printed part or after wires were plugged on (S105), wiring or soldering while powered (S106), an upload with no power (S107, WARN), a required measurement never taken, an inspection before its part is printed, or a fit input taken after the print (S108), a promised result with no upload or power step (S109), more BOM items used than bought (S110), double adds (S112, WARN), removing an absent part (S113), an access zone checked only on the finished build (S114, WARN), tools fetched mid-build (S115), power applied after soldering with no meter check for a short since the last soldering or wiring change (S116), and a `supply: "cut"` item used before a step with `"action": "cut"` that names it or lists it in `uses` (S117). Geometry stays with `review_build`.
 
 | Field | Where | Use |
 |---|---|---|

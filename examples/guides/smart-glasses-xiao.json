@@ -59,6 +59,17 @@
    "label": "Small flat file"
   },
   {
+   "id": "scissors",
+   "label": "Sharp scissors",
+   "covers": [
+    "wire-cutters"
+   ]
+  },
+  {
+   "id": "lighter",
+   "label": "Lighter, to seal the cord ends"
+  },
+  {
    "id": "multimeter",
    "label": "Multimeter with a beep setting"
   },
@@ -827,6 +838,9 @@
   {
    "title": "Measure the cord and wires and find your eye position",
    "do": [
+    "Seal both ends of the black cord so they cannot fray.",
+    "Hold each end just beside a lighter flame for a second or two, until the threads melt together.",
+    "Let each end cool before you touch it.",
     "Measure the thickness of the safety cord where its end is sealed.",
     "Push each jumper (a wire with a plastic socket on each end) onto a pin.",
     "Measure the plastic socket on each jumper while it sits on the pin.",
@@ -845,7 +859,8 @@
     "print",
     "measure",
     "test"
-   ]
+   ],
+   "more": "How to seal a cord end: work on a clear table, away from paper. Hold the cord a hand’s length from its end and bring the end beside the flame, not into it. The threads soften and join into a smooth, hard tip. Melted cord is very hot and sticks to skin, so do not touch the tip until it has cooled. A sealed end is smooth and does not spread into loose threads."
   },
   {
    "title": "Solder the two pin strips to the XIAO",
@@ -889,10 +904,10 @@
      "at": "row-a:pin_4",
      "dir": [
       0,
-      1,
+      -1,
       0
      ],
-     "text": "Long ends above the shield"
+     "text": "Long ends stick out of the back"
     }
    ],
    "checks": [
@@ -1343,6 +1358,7 @@
     "Flex the two outer hooks gently away from the cradle.",
     "Insert the left tab and the right tab over the bare edges of the board.",
     "Let both hooks spring back over the tabs.",
+    "Cut small pieces from the soft pad material with the scissors.",
     "Fit soft edge pads to fill any gaps around the board.",
     "The board must move less than 0.12 mm along its length and across its width.",
     "To undo the tabs later, flex the hooks outward."
@@ -1375,6 +1391,9 @@
      "at": "xiao-right:slide",
      "text": "Right tab goes this side"
     }
+   ],
+   "action": [
+    "cut"
    ]
   },
   {
@@ -1537,7 +1556,8 @@
     "Hold the clamp off the glasses, with the side boss (the raised round block) facing up.",
     "Slide an M3 nut (a nut for a 3 mm screw) into the six-sided pocket.",
     "Fit the link, a washer and the M3 × 14 clamp screw, using the 2.5 mm hex key.",
-    "Hold the nut still with a fitted shim (a thin strip cut from the shim stock) or a driver.",
+    "Cut a thin strip from the shim stock with the scissors.",
+    "Hold the nut still with this shim or a driver.",
     "Check that the screw thread reaches through the whole nut.",
     "Check that the screw tip stays clear as the glasses hinge swings through its full sweep.",
     "Remove the link after this trial."
@@ -1584,6 +1604,7 @@
    ],
    "action": [
     "print",
+    "cut",
     "test"
    ]
   },
@@ -1609,8 +1630,11 @@
    "do": [
     "Set the open glasses on the bench.",
     "Lower the clamp's saddle (the slotted part) onto the straight part of the temple you measured.",
-    "Thread the lacing cord through the four side holes and under the temple.",
+    "Thread the end of the black cord through the four side holes and under the temple.",
     "Pull the cord snug. The clamp must not slip along the arm.",
+    "Cut the cord with the scissors, leaving enough spare at each end to tie a knot.",
+    "Keep the rest of the cord for the safety cord.",
+    "Seal the two new cut ends with the lighter, as in step 3.",
     "Fit soft pads into the measured gaps at the sides and roof of the clamp.",
     "Lace the clamp closed.",
     "Make sure on the bench that the clamp does not move."
@@ -1650,6 +1674,9 @@
    "uses": [
     "clamp-lace",
     "edge-pads"
+   ],
+   "action": [
+    "cut"
    ]
   },
   {

@@ -496,6 +496,26 @@ def review_build(spec: dict | None = None, spec_file: str = "", bom: list | None
 
 
 @server.tool()
+def lint_guide(spec: dict | None = None, spec_file: str = "") -> dict:
+    """Check a draft guide against the beginner standard before the full review (review_build's beginner_guide row).
+
+    Returns status, a detail that quotes each problem with its plain fix, send_to and the full findings list.
+    Every guide shown to a user must pass: fix each finding, or waive it in lint_waivers with a real reason.
+    """
+    return agent.lint_guide(spec, spec_file)
+
+
+@server.tool()
+def simulate_build(spec: dict | None = None, spec_file: str = "") -> dict:
+    """Dry-run a draft guide's steps in order as a first-time builder (review_build's build_order row).
+
+    Flags parts used before they are printed or cut, soldering after mounting, power before a short check,
+    missing measurements and tools fetched mid-build. Returns status, detail, send_to, findings and final_state.
+    """
+    return agent.simulate_build(spec, spec_file)
+
+
+@server.tool()
 def analyze_multirotor(mass: dict, motor_positions_mm: list[list[float]], max_thrust_per_motor: dict,
                        cg_mm: list[float] | None = None, project: str = "") -> dict:
     """Hover equilibrium (ΣF = 0, ΣM = 0 about the CG): weight, thrust each motor must give, thrust-to-weight, hover share.

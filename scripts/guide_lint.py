@@ -516,7 +516,9 @@ def check_references(g):
 
 # =========================================================================== driver
 
-def lint(doc, path="<spec>"):
+def lint(doc, path="<spec>", beginner=False):
+    """Findings for one guide. `beginner=True` makes the beginner rules block whatever `beginner_ready` says:
+    review_build uses it because every guide the agent hands a user must meet the standard."""
     kind = guide_kind(doc)
     if kind == "other":
         return [finding("I000", INFO, "file", "not a build guide (no `parts`)", "Nothing to check.")]
@@ -529,7 +531,7 @@ def lint(doc, path="<spec>"):
                                    "Give each concept part a recognizable `label`."))
         return apply_waivers(doc, out)
     out = check_parts(g) + check_counts(g) + check_tools(g) + check_readability(g) + check_references(g)
-    return promote_beginner_rules(doc, apply_waivers(doc, out))
+    return promote_beginner_rules(doc, apply_waivers(doc, out), beginner)
 
 
 # Part hints, readability, jargon, orientation cues and skill teaching. They warn while a guide is being
@@ -537,13 +539,15 @@ def lint(doc, path="<spec>"):
 BEGINNER_RULES = {"P104", "P105", "P106", "P107", "R301", "R302", "R303", "R304", "R305", "R306", "R307", "R308"}
 
 
-def promote_beginner_rules(doc, findings):
-    if doc.get("beginner_ready") is not True:
+def promote_beginner_rules(doc, findings, beginner=False):
+    if doc.get("beginner_ready") is not True and not beginner:
         return findings
+    why = "This guide sets `beginner_ready`" if doc.get("beginner_ready") is True else "Every guide shown to a user must meet the beginner standard"
     for f in findings:
         if f["level"] == WARN and f["rule"] in BEGINNER_RULES:
             f["level"] = ERROR
-            f["fix"] += " This guide sets `beginner_ready`, so this blocks: fix it or add a `lint_waivers` entry with a reason."
+            f["plain_fix"] = f["fix"]
+            f["fix"] += f" {why}, so this blocks: fix it or add a `lint_waivers` entry with a reason."
     return findings
 
 
