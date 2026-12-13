@@ -264,6 +264,18 @@ FIT_PLAY_LIMITS = {
     "opening": "total gap between the opening and its mating part before it can move out of position",
 }
 
+# Words in a manufacturer's name that do not identify it on their own.
+_MAKER_FILLER = {"industries", "inc", "ltd", "electronics", "elektronik", "corporation", "international", "systems",
+                 "semiconductor", "incorporated", "the", "and", "formerly", "company", "studio", "tech", "technology"}
+
+
+def _ascii(text):
+    """Lower-case ASCII folding, so 'Würth' matches 'Wurth'."""
+    import unicodedata
+
+    return unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+
+
 # Datum-specific bench checks for parts whose makers publish no usable limits.
 FIT_MEASUREMENTS = {
     "seeed-xiao-esp32s3": {
@@ -519,6 +531,8 @@ class SheetStore:
         full, cores = self._names(sid)
         if key in full or key in cores:
             return "exact"
+        if self.maker_part_hits(query) == [sid]:
+            return "exact"
         others = [re.sub(r"[^a-z0-9]", "", re.split(r"[\s(/]", o.strip())[0].lower())
                   for o in self.sheets[sid]["identity"].get("not_the_same_as", [])]
         if key in others:  # the sheet itself says this name is a different part
@@ -527,15 +541,32 @@ class SheetStore:
             return "prefix"
         return "partial"
 
+    def maker_part_hits(self, query):
+        """Sheets whose maker and part number both appear in the query as whole words, e.g. 'Adafruit 326 Monochrome
+        0.96 inch OLED' -> adafruit-326-stemma-qt. Only part numbers that contain a digit count, so a family name
+        such as 'Raspberry' or 'XIAO' never pins one sheet. One hit means the query names that exact part."""
+        words = {re.sub(r"[^a-z0-9]", "", w) for w in _ascii(query).split()} - {""}
+        hits = []
+        for sid, sheet in self.sheets.items():
+            maker = {w for w in re.findall(r"[a-z0-9]+", _ascii(sheet["identity"].get("manufacturer", "")))
+                     if len(w) >= 3 and w not in _MAKER_FILLER}
+            if not maker & words:
+                continue
+            _, cores = self._names(sid)
+            if any(re.search(r"\d", c) and c in words for c in cores):
+                hits.append(sid)
+        return hits
+
     def find(self, query):
         key = re.sub(r"[^a-z0-9]", "", query.lower())
         if not key:
             return []
         rank = {"exact": 0, "prefix": 1, "partial": 2}
         hits = []
+        exact_maker = self.maker_part_hits(query)
         for sid in self.sheets:
             full, cores = self._names(sid)
-            if any(key in n or (len(n) >= 4 and n in key) for n in full + cores):
+            if any(key in n or (len(n) >= 4 and n in key) for n in full + cores) or exact_maker == [sid]:
                 hits.append((rank[self.match_kind(query, sid)], sid))
         return [sid for _, sid in sorted(hits)]
 

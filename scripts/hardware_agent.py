@@ -40,7 +40,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.21.0"
+VERSION = "0.21.1"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -148,7 +148,8 @@ def _main_models_below_lod(spec, models, lod):
 
 # Beginner-standard findings: who fixes them. Part names, hints, maker numbers, BOM counts and tools go to
 # parts-scout; step wording, order, orientation cues, glossary and teaching go to model-builder.
-_PARTS_SCOUT_RULES = {"P101", "P102", "P103", "P104", "P105", "P106", "P107", "P108", "T201", "T202", "T205", "S110", "S115"}
+_PARTS_SCOUT_RULES = {"P101", "P102", "P103", "P104", "P105", "P106", "P107", "P108", "P113", "T201", "T202", "T205", "T206",
+                      "S110", "S115"}
 _ROW_FINDINGS = 8         # findings quoted in a review row; the full list is in guide_checks
 _ROW_PER_RULE = 3
 
@@ -162,13 +163,14 @@ def _quote(text, limit=110):
     return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
 
 
-def guide_findings(spec, check):
+def guide_findings(spec, check, ports=None):
     """Run the beginner lint ("lint") or the build simulation ("sim") on a spec. Returns non-INFO findings,
-    each with its `send_to` role. Every guide shown to a user is held to the beginner standard."""
+    each with its `send_to` role. Every guide shown to a user is held to the beginner standard. `ports` (part id ->
+    port names from the loaded recipes) lets the lint check mate and connect endpoints as review_build does."""
     if check == "lint":
         import guide_lint
 
-        found, names = guide_lint.lint(spec, beginner=True), guide_lint.RULE_NAMES
+        found, names = guide_lint.lint(spec, beginner=True, ports=ports), guide_lint.RULE_NAMES
     else:
         import build_sim
 
@@ -1708,7 +1710,25 @@ class HardwareAgent:
                 bom_row["status"] = "PASS"
             bom_row["detail"] = failures[-1] if bom_row["status"] == "FAIL" else f"Exact sheet {sid or exact} is complete."
         model_sheets = {"xiao-esp32s3": "seeed-xiao-esp32s3", "adafruit-326": "adafruit-326-stemma-qt",
-                        "glasses-generic": "glasses"}
+                        "glasses-generic": "glasses", "raspberrypi-pico": "raspberrypi-pico"}
+        # A sheet's measure-only datums are required only when something in this spec consumes them: a fit,
+        # screw stack, display path, retention or inspection input, an authored measurement need, a BOM
+        # measurement or a printable recipe's measure_before_printing. The rest are listed as optional.
+        from guide_common import measurement_keys
+
+        consumed = set(measurement_keys(spec)) | set(needs)
+        for part in spec.get("parts", []):
+            recipe = models.get(mates.model_key(part), {}) if part.get("qty", 1) else {}
+            consumed |= {row["key"] for row in recipe.get("measure_before_printing", [])}
+        optional = {}
+
+        def sheet_need(key, row, replace=False):
+            if key not in consumed:
+                optional.setdefault(key, row)
+            elif replace:
+                needs[key] = row
+            else:
+                needs.setdefault(key, row)
         for part in spec.get("parts", []):
             if not part.get("qty", 1):
                 continue
@@ -1722,14 +1742,14 @@ class HardwareAgent:
             for category in categories:
                 for dimension, (what, tool) in part_sheets.FIT_MEASUREMENTS.get(category, {}).items():
                     key = f"{ident}:{dimension}"
-                    needs.setdefault(key, {"key": key, "what": what, "tool": tool})
+                    sheet_need(key, {"key": key, "what": what, "tool": tool})
             for row in recipe.get("measure_before_printing", []):
                 key = row["key"]
                 needs.setdefault(key, {"key": key, "what": row["instruction"], "tool": "calipers"})
         for ident, sid in sheet_by_part.items():
             for dimension, (what, tool) in part_sheets.FIT_MEASUREMENTS.get(sid, {}).items():
                 key = f"{ident}:{dimension}"
-                needs[key] = {"key": key, "what": what, "tool": tool}
+                sheet_need(key, {"key": key, "what": what, "tool": tool}, replace=True)
         authored = spec.get("measurement_needs", [])
         if not isinstance(authored, list):
             failures.append("measurement_needs must be a list.")
@@ -1748,7 +1768,11 @@ class HardwareAgent:
         detail.extend(f"Measure {row['what']} with {row['tool']} and record_measurement key {row['key']}."
                       for row in measurements)
         status = "FAIL" if failures else "TODO" if detail else "PASS"
-        return (status, " ".join(detail) or "Every BOM item and fit dimension has the required evidence."), measurements, bom_gates
+        optional = [key for key in optional if key not in needs and key not in measured]
+        if optional:
+            detail.append(f"Optional (no fit, screw stack, optics path, retention, inspection or measurement_needs entry in this spec uses them): {', '.join(optional)}.")
+        text = " ".join(detail) if status != "PASS" else " ".join(["Every BOM item and fit dimension has the required evidence.", *detail])
+        return (status, text or "Every BOM item and fit dimension has the required evidence."), measurements, bom_gates
 
     @staticmethod
     def _check_rows(spec, field, key_fields, parts):
@@ -2217,10 +2241,11 @@ class HardwareAgent:
         ]
         guide = {}
         shown = {**spec, "bom": bom} if valid and isinstance(bom, list) else spec   # the BOM the review gates is the one checked
+        ports = self._ports_from_models(spec.get("parts", []), models, missing) if valid and models is not None else None
         for key, check, passed in (("beginner_guide", "lint", "The guide meets the beginner standard."),
                                    ("build_order", "sim", "A first-time builder can follow the steps in this order.")):
             if valid:
-                guide[key] = guide_findings(shown, check)
+                guide[key] = guide_findings(shown, check, ports if check == "lint" else None)
                 row, owner = guide_findings_row(guide[key], passed, key)
             else:
                 row, owner = pending_spec, "model-builder"
@@ -2431,6 +2456,47 @@ class HardwareAgent:
                 rows[key] = {**row, "step": route["step"], "cable": cable}
         return rows
 
+    @staticmethod
+    def _printed_part_rows(findings, spec, models, bom, walls):
+        """No vacuous passes: a printed part drawn as a placeholder (legacy shape or non-printable recipe) has no
+        printable geometry, so fits, print_clearance, min_wall and retention cannot have checked it. Specs with no
+        printed parts keep PASS and say that nothing is declared."""
+        import mates
+        from guide_common import Guide
+
+        g = Guide({**spec, "bom": bom if isinstance(bom, list) else spec.get("bom", [])})
+        printed, placeholders = [], []
+        for part in spec.get("parts", []):
+            ident = part.get("id")
+            if not part.get("qty", 1):
+                continue
+            recipe = models.get(mates.model_key(part), {})
+            if recipe.get("printable"):
+                printed.append(ident)
+            elif g.is_printed(ident) or part.get("role") == "printed":
+                printed.append(ident)
+                placeholders.append(ident)
+        rows = {"fits": "fits", "print_clearance": "print clearances", "min_wall": "wall thickness",
+                "retention": "retention"}
+        if placeholders:
+            names = ", ".join(placeholders)
+            for key, what in rows.items():
+                status, detail = findings[key]
+                if status == "PASS":
+                    findings[key] = ("TODO", f"Printed part(s) {names} have no printable model yet (a placeholder shape with no "
+                                             f"real geometry or declared fits), so their {what} cannot be checked. Build each "
+                                             "from a printable family (list_part_models, describe_part) with named seats and "
+                                             "declared fits, then review again.")
+        elif not printed:
+            if findings["fits"][0] == "PASS" and not spec.get("fits"):
+                findings["fits"] = ("PASS", "No printed parts or printed fits are declared.")
+            if findings["print_clearance"][0] == "PASS":
+                findings["print_clearance"] = ("PASS", "No printed parts are declared.")
+            if findings["min_wall"][0] == "PASS" and not walls:
+                findings["min_wall"] = ("PASS", "No printable parts are declared.")
+            if findings["retention"][0] == "PASS" and not spec.get("retention"):
+                findings["retention"] = ("PASS", "No printed parts or retention checks are declared.")
+
     def _build_findings(self, spec, resolved, models, project, bom):
         import mates
 
@@ -2526,6 +2592,7 @@ class HardwareAgent:
                     "retention": ("FAIL", "Escape is possible or uncertified for " + ", ".join(escape) + ".") if escape
                     else ("PASS", "The declared parts have geometric stops in each checked direction."),
                     "screw_engagement": screw_check, "optics": optics_check}
+        self._printed_part_rows(findings, spec, models, bom, walls)
         payload = assembly_guide.checks_payload(fits=fit_rows, optics=optical, problems=report["problems"],
                                                 screws=screw_rows, measurements=measurements, warnings=warnings,
                                                 bom_gates=bom_gates, physics=self.physics.guide_records(project))
@@ -2763,26 +2830,62 @@ class HardwareAgent:
                                  "arrows", "flip", "wrong", "action", "prints", "measures", "uses", "targets",
                                  "teach", "lessons"]}}
 
-    def lint_guide(self, spec=None, spec_file=""):
-        """Check a draft guide against the beginner standard: the review's beginner_guide row, without the full review."""
+    def _spec_ports(self, spec, project):
+        """Part id -> port names from the recipes review_build loads for this project (printer profile and
+        measurements included). Parts whose model cannot be loaded are left out, so they are not checked."""
+        import mates
+
+        if not isinstance(spec.get("parts"), list):
+            return {}
+        parts = [p for p in spec["parts"] if isinstance(p, dict) and isinstance(p.get("id"), str)]
+        try:
+            models, missing, _ = self._load_build_models({**spec, "parts": deepcopy(parts)}, project)
+        except (OSError, ValueError, KeyError, TypeError):
+            return {}
+        return self._ports_from_models(parts, models, missing)
+
+    @staticmethod
+    def _ports_from_models(parts, models, missing=()):
+        import mates
+
+        out = {}
+        for part in parts:
+            if not isinstance(part, dict) or not isinstance(part.get("id"), str):
+                continue
+            try:
+                key = mates.model_key(part)
+            except (TypeError, ValueError):
+                continue
+            if key is not None and (key in missing or key not in models):
+                continue
+            out[part["id"]] = mates.port_names(part, models.get(key, {}) if key is not None else {})
+        return out
+
+    def lint_guide(self, spec=None, spec_file="", project=""):
+        """Check a draft guide against the beginner standard: the review's beginner_guide row, without the full review.
+        `project` has the same meaning as in review_build (models, printer profile and measurements)."""
         spec = _guide_spec(spec, spec_file)
         if not isinstance(spec, dict):
             raise ValueError("Pass a guide spec object or a spec_file.")
-        findings = guide_findings(spec, "lint")
+        project = _build_project(project, spec)
+        findings = guide_findings(spec, "lint", self._spec_ports(spec, project))
         (status, detail), owner = guide_findings_row(findings, "The guide meets the beginner standard.", "findings")
-        return {"id": "beginner_guide", "status": status, "detail": detail, "send_to": owner, "findings": findings}
+        return {"id": "beginner_guide", "status": status, "detail": detail, "send_to": owner, "findings": findings,
+                "project": project}
 
-    def simulate_build(self, spec=None, spec_file=""):
-        """Dry-run the steps in order as a first-time builder: the review's build_order row, without the full review."""
+    def simulate_build(self, spec=None, spec_file="", project=""):
+        """Dry-run the steps in order as a first-time builder: the review's build_order row, without the full review.
+        `project` has the same meaning as in review_build."""
         spec = _guide_spec(spec, spec_file)
         if not isinstance(spec, dict):
             raise ValueError("Pass a guide spec object or a spec_file.")
         import build_sim
 
+        project = _build_project(project, spec)
         findings = guide_findings(spec, "sim")
         (status, detail), owner = guide_findings_row(findings, "A first-time builder can follow the steps in this order.", "findings")
         return {"id": "build_order", "status": status, "detail": detail, "send_to": owner, "findings": findings,
-                "final_state": build_sim.simulate(spec)[1]}
+                "final_state": build_sim.simulate(spec)[1], "project": project}
 
     def call(self, name, arguments):
         methods = {x: getattr(self, x) for x in TOOL_NAMES}

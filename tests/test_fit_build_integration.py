@@ -147,6 +147,13 @@ class FitBuildIntegrationTests(unittest.TestCase):
     def test_measure_only_bom_emits_exact_todo_and_accepts_project_measurement(self):
         build = spec()
         bom = [{"id": "tether", "sheet": "sterling-an20040001", "category": "cord"}]
+        review = self.agent.review_build(build, bom=bom, project="needs")
+        gate = checks(review)["parts_gated"]                    # nothing in the spec uses the cord diameter yet
+        self.assertEqual("PASS", gate["status"])
+        self.assertIn("Optional", gate["detail"])
+        self.assertIn("tether:finished_diameter", gate["detail"])
+        build["measurement_needs"] = [{"key": "tether:finished_diameter", "what": "Cord thickness where it passes through the lanyard hole",
+                                      "tool": "low-force thickness gauge"}]
         self.agent.render_assembly_guide(build, bom=bom, stage="concept", project="needs")
         review = self.agent.review_build(build, bom=bom, project="needs")
         gate = checks(review)["parts_gated"]

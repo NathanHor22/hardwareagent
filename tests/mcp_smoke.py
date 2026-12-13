@@ -41,7 +41,7 @@ async def run():
                         'describe_part','review_build','lint_guide','simulate_build','solve_fit','check_screw_engagement','get_calibration_coupon',
                         'save_printer_profile','record_measurement','list_measurements','check_display_path'} <= names
                 stats = payload(await client.call_tool("hardware_library_stats"))
-                assert stats["version"] == "0.21.0"
+                assert stats["version"] == "0.21.1"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))

@@ -496,23 +496,26 @@ def review_build(spec: dict | None = None, spec_file: str = "", bom: list | None
 
 
 @server.tool()
-def lint_guide(spec: dict | None = None, spec_file: str = "") -> dict:
+def lint_guide(spec: dict | None = None, spec_file: str = "", project: str = "") -> dict:
     """Check a draft guide against the beginner standard before the full review (review_build's beginner_guide row).
+
+    Pass the same project as review_build: its models give the ports that mate and connect endpoints must name.
 
     Returns status, a detail that quotes each problem with its plain fix, send_to and the full findings list.
     Every guide shown to a user must pass: fix each finding, or waive it in lint_waivers with a real reason.
     """
-    return agent.lint_guide(spec, spec_file)
+    return agent.lint_guide(spec, spec_file, project)
 
 
 @server.tool()
-def simulate_build(spec: dict | None = None, spec_file: str = "") -> dict:
+def simulate_build(spec: dict | None = None, spec_file: str = "", project: str = "") -> dict:
     """Dry-run a draft guide's steps in order as a first-time builder (review_build's build_order row).
 
     Flags parts used before they are printed or cut, soldering after mounting, power before a short check,
     missing measurements and tools fetched mid-build. Returns status, detail, send_to, findings and final_state.
+    Pass the same project as review_build.
     """
-    return agent.simulate_build(spec, spec_file)
+    return agent.simulate_build(spec, spec_file, project)
 
 
 @server.tool()

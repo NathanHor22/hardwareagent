@@ -2357,6 +2357,12 @@
    ],
    "action": [
     "measure"
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The cap sits down on both ears and both screws are snug"
+    }
    ]
   },
   {
@@ -2571,6 +2577,12 @@
    },
    "uses": [
     "edge-pads"
+   ],
+   "checks": [
+    {
+     "icon": "eye",
+     "expect": "The hook has caught and the bar covers both channel ends"
+    }
    ]
   },
   {

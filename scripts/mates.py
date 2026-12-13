@@ -191,6 +191,18 @@ def _geometry(part, recipe):
     return bounds, ports
 
 
+def port_names(part, recipe):
+    """Every name a mate or connect endpoint may use on this part: recipe ports, the six bounding-box
+    faces and recipe aliases. Legacy `pads` are drawn labels, not ports."""
+    recipe = recipe if isinstance(recipe, dict) else {}
+    _, ports = _geometry(part, recipe)
+    aliases = recipe.get("aliases", {})
+    names = list(ports)
+    if isinstance(aliases, dict):
+        names += [alias for alias, name in aliases.items() if isinstance(alias, str) and name in ports and alias not in ports]
+    return names
+
+
 def _world_port(pose, port):
     position, q = pose
     at, direction, _ = port
@@ -329,6 +341,11 @@ def _unknown_part(part, choices, port=None):
     if part not in choices:
         reference = f' at port "{port}"' if port is not None else ""
         return f'unknown part "{part}"{reference} should be replaced with a declared part from {", ".join(choices) or "none"}.'
+
+
+def unknown_port_message(part, name, ports):
+    """The sentence review_build reports for an endpoint naming a port the part does not have."""
+    return _unknown_port(part, name, ports)
 
 
 def _unknown_port(part, name, ports):

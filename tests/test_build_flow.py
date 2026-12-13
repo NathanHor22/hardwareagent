@@ -272,7 +272,9 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual({"R303", "R304", "P105"}, {f["rule"] for f in payload["beginner_guide"]} & {"R303", "R304", "P105"})
         self.assertIn("S101", {f["rule"] for f in payload["build_order"]})
         self.assertEqual(review["checks"], payload["review_checks"])
-        self.assertEqual(lint["detail"], self.agent.lint_guide(spec)["detail"])
+        # Same findings; only the pointer to the full list differs (guide_checks.beginner_guide vs findings).
+        self.assertEqual(lint["detail"].split(" …and ")[0], self.agent.lint_guide(spec)["detail"].split(" …and ")[0])
+        self.assertIn("P112", self.agent.lint_guide(spec)["detail"])  # case:seat is not a port, as in review
         self.assertEqual("FAIL", self.agent.simulate_build(spec)["status"])
         self.assertEqual("BLOCKED_BUILD_CHECKS", self.agent.render_assembly_guide(spec)["status"])
 

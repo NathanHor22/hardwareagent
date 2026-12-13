@@ -199,6 +199,24 @@ class Results(unittest.TestCase):
         self.assertIn(("S107", "WARN"), found)
 
 
+    def test_s109_quotes_the_promise_and_ignores_socket_on_the_screen(self):
+        doc = good()
+        doc["steps"][5]["action"] = ["power"]
+        f = next(x for x in run(doc)[0] if x["rule"] == "S109")
+        self.assertIn('"The screen shows HELLO."', f["text"])
+        doc["steps"][6]["do"] = ["Push one plug into a white socket on the screen."]
+        self.assertFalse(has(doc, "S109"))
+        doc["steps"][6]["do"] = ["The word appears on the screen."]
+        self.assertTrue(has(doc, "S109"))
+
+    def test_consumable_bom_line_is_not_counted_as_used_up(self):
+        doc = good()
+        doc["bom"] = [{"id": "solder-wire", "part": "Solder wire", "qty": 1, "supply": "consumable"}]
+        doc["steps"][2]["uses"] = [{"id": "solder-wire", "qty": 1}]
+        doc["steps"][4]["uses"] = [{"id": "solder-wire", "qty": 1}]
+        self.assertFalse(has(doc, "S110"))
+
+
 class ShortCheckAndCutting(unittest.TestCase):
     def test_s116_power_after_soldering_needs_a_short_check(self):
         doc = good()

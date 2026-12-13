@@ -24,7 +24,7 @@ from guide_common import (  # noqa: E402
     tool_declared, tool_label, tool_needs_in_text, words, HEX_KEY_MM, SKILLS, SKILL_TOOLS,
 )
 
-SOURCES = {"own", "printed", "cut", "supplied"}
+SOURCES = {"own", "printed", "cut", "supplied", "consumable"}
 
 # Jargon a first-time builder will not know. term -> pattern. The first use in a guide
 # must be explained by the guide's `glossary` or inline as "TERM (plain words)".
@@ -155,10 +155,10 @@ def check_parts(g):
         if src is None:
             out.append(finding("P103", ERROR, where, str(name),
                                "Give the exact maker and part number (`sheet`, or `maker` + `part_number`) or classify it "
-                               "with `supply`: \"own\", \"printed\", \"cut\" (say what from in `from`) or \"supplied\" "
-                               "(say with which part in `from`)."))
+                               "with `supply`: \"own\", \"printed\", \"cut\" (say what from in `from`), \"supplied\" "
+                               "(say with which part in `from`) or \"consumable\" (filament, solder, tape)."))
         has_picture = bool(part.get("shape") or part.get("model") or part.get("family")) or bool((bom or {}).get("picture"))
-        if not has_picture:
+        if not has_picture and src != "consumable":   # filament, solder, tape: the label and hints are enough
             lvl = ERROR if src in ("exact", "printed") else WARN
             out.append(finding("P104", lvl, where, str(name),
                                "Add a part with a `model` (so it appears on the parts page) or a `picture` URL on the BOM line."))
@@ -199,6 +199,24 @@ def check_parts(g):
                                        f"Add `tell_apart`: how to tell it from the look-alike {', '.join(map(str, others))} "
                                        "(length, thread size, markings)."))
     return out
+
+
+def consumable_used(g, b):
+    """A `supply: "consumable"` BOM line (filament, solder, tape) is used by a step that names it, or by a step
+    of the kind that consumes it: filament by a print step, solder by a soldering step."""
+    name = str(b.get("part") or b.get("id") or "")
+    kinds = {t for alts, _ in tool_needs_in_text(name) for t in alts}
+    if re.search(r"\b(?:pla|petg|abs|tpu)\b", name, re.I):
+        kinds.add("filament")
+    if re.search(r"\bsolder\b(?!ing)", name, re.I):
+        kinds.add("solder")
+    for s in g.steps:
+        if g.mentions(b.get("id"), step_text(s)):
+            return True
+        acts, _, _ = step_actions(s)
+        if ("filament" in kinds and ("print" in acts or s.get("prints"))) or ("solder" in kinds and "solder" in acts):
+            return True
+    return False
 
 
 def check_counts(g):
@@ -247,15 +265,78 @@ def check_counts(g):
             if bid in g.part:
                 continue
             rows = uses.get(bid)
+            if not rows and b.get("supply") == "consumable" and consumable_used(g, b):
+                continue
             if not rows:
                 out.append(finding("P109", ERROR, f"bom {bid}", str(b.get("part")),
                                    "No step uses this BOM line. Add a part for it, or list it in the step's `uses` "
                                    "(e.g. \"uses\": [{\"id\": \"%s\", \"qty\": %s}])." % (bid, b.get("qty", 1))))
                 continue
             total = sum(q if isinstance(q, int) else b.get("qty", 1) for _, q in rows)
-            if isinstance(b.get("qty"), int) and b.get("gate") != "none" and total != b["qty"]:
+            if isinstance(b.get("qty"), int) and b.get("gate") != "none" and b.get("supply") != "consumable" and total != b["qty"]:
                 out.append(finding("P111", ERROR, f"bom {bid}", f"steps use {total}, BOM lists {b['qty']}",
                                    "Make the counts in `uses` add up to the BOM quantity."))
+    return out
+
+
+def endpoints(step):
+    """(field, 'part:port') for every mate and connect endpoint in a step: the references review_build resolves."""
+    out = []
+    for m in as_list(step.get("mates")):
+        if isinstance(m, dict):
+            if isinstance(m.get("part"), str) and isinstance(m.get("port"), str):
+                out.append(("mates", f"{m['part']}:{m['port']}"))
+            if isinstance(m.get("to"), str):
+                out.append(("mates", m["to"]))
+    for c in as_list(step.get("connect")):
+        if isinstance(c, dict):
+            for key in ("from", "to"):
+                if isinstance(c.get(key), str):
+                    out.append(("connect", c[key]))
+            for v in as_list(c.get("via")):
+                ref = v.get("port") if isinstance(v, dict) else v
+                if isinstance(ref, str):
+                    out.append(("connect", ref))
+    return [(f, e) for f, e in out if ":" in e]
+
+
+def legacy_ports(doc):
+    """Port names for legacy-shape parts (no `model` or `family`): the six bounding-box faces when the part has
+    a size. Their `pads` are drawn labels, not ports. Model parts are left to the caller (None = not checked)."""
+    try:
+        import mates
+    except ImportError:  # pragma: no cover
+        return {}
+    out = {}
+    for p in doc.get("parts", []) if isinstance(doc.get("parts"), list) else []:
+        if isinstance(p, dict) and isinstance(p.get("id"), str) and not (p.get("model") or p.get("family")):
+            out[p["id"]] = mates.port_names(p, {})
+    return out
+
+
+def check_ports(g, ports):
+    """P112: a `mates` or `connect` endpoint names a port the part does not have (review_build's 'has no port')."""
+    out, seen = [], set()
+    try:
+        from mates import unknown_port_message
+    except ImportError:  # pragma: no cover
+        unknown_port_message = None
+    for i, s in enumerate(g.steps, 1):
+        for field, ref in endpoints(s):
+            pid, name = ref.split(":", 1)
+            names = ports.get(pid)
+            if pid not in g.part or names is None or name in names or (i, ref) in seen:
+                continue
+            seen.add((i, ref))
+            message = unknown_port_message(pid, name, list(names)) if unknown_port_message else \
+                f'part "{pid}" has no port "{name}".'
+            pads = [x.get("name") for x in as_list(g.part[pid].get("pads")) if isinstance(x, dict)]
+            fix = message[0].upper() + message[1:]
+            if name in pads:
+                fix += (" Its `pads` entry is only a drawn label, not a port. For a pin, use a registered model with named "
+                        "pins (list_part_models, describe_part); to seat a part on a printed shape, use a face port or a "
+                        "printable family with named seats.")
+            out.append(finding("P112", ERROR, f"step {i}", f"{field}: {ref}", fix))
     return out
 
 
@@ -346,6 +427,17 @@ def check_tools(g):
                                    "Give each tool a plain `label`."))
             elif not isinstance(entry, (dict, str)):
                 out.append(finding("T205", ERROR, f"tools[{n}]", repr(entry), "Use {\"id\", \"label\"} objects."))
+    # Tools that must be a specific kind: a charge-only USB cable looks the same but cannot upload code.
+    usb = re.compile(r"\busb\b[^,;]*\bcable\b|\bcable\b[^,;]*\busb\b", re.I)
+    entries = [(f"tools[{n}]", e.get("label", "") if isinstance(e, dict) else str(e), e.get("id") if isinstance(e, dict) else e)
+               for n, e in enumerate(g.tools or [], 1)]
+    entries += [(f"part {pid}", g.label(pid), None) for pid in g.part if g.qty(pid) > 0]
+    entries += [(f"bom {b.get('id')}", str(b.get("part", "")), None) for b in g.bom if b.get("id") not in g.part]
+    for where, label, tid in entries:
+        if (tid == "usb-cable" or usb.search(label)) and not re.search(r"\b(?:data|sync)\b", label, re.I):
+            out.append(finding("T206", WARN, where, label,
+                               "Say it must be a USB data cable (some cables only charge and cannot upload code), "
+                               "e.g. \"Micro-USB data cable\"."))
     reported = set()
     needs = sorted(tool_needs(g), key=lambda x: x[0])
     missing = []
@@ -423,6 +515,10 @@ def check_readability(g):
                     continue
                 if re.search(r"\b" + LABEL_WORDS + r"\s*$", head) or re.search(r"[×x]\s*$", head):
                     continue
+                # The second number of a labelled range or list: "holes 34 to 40", "pins 1–7", "steps 3 and 4".
+                if re.search(r"\b" + LABEL_WORDS + r"\s*\d+(?:\s*(?:,|and|or|to|through|–|-)\s*\d+)*\s*(?:,|and|or|to|through|–|-)\s*$",
+                             line[max(0, m.start() - 40): m.start()].lower()):
+                    continue
                 if "." not in m.group(1) and re.match(r"\s+[a-z“\"(]", tail):
                     continue   # a count: "4 wires"
                 out.append(finding("R307", WARN, where, line, f"Write the unit after {m.group(1)} (mm, V, °C, g...)."))
@@ -444,6 +540,7 @@ def check_readability(g):
             if tok.lower() not in g.glossary and not re.search(re.escape(tok) + r"\s*\(", title):
                 out.append(finding("R308", WARN, where, title, f"Spell out '{tok}' in the title or add it to the `glossary`."))
         out += check_orientation(g, s, i)
+        out += check_step_shape(g, s, i, title, lines)
         # Skills: soldering, printing, firmware, calipers, multimeter.
         for t in as_list(s.get("teach")):
             taught.add(t)
@@ -464,6 +561,50 @@ def check_readability(g):
                 out.append(finding("R306", WARN, where, f"needs {sk}: {title}",
                                    f"Teach {sk} in this step's `more` and list it in `teach`, or link a lesson with "
                                    f"\"lessons\": [{{\"skill\": \"{sk}\", \"ref\": \"L###\"}}]."))
+    return out
+
+
+# Title verbs beyond VERBS that are still instructions ("Key the rail", "Strap the battery").
+TITLE_VERBS = VERBS | set("""focus key capture wire make strap load mount glue bend drill sand peel stick flash pick bring
+build assemble wrap clip hook bolt mate join split charge calibrate prime arm bind sort lay label""".split())
+# A line that says what "done right" looks or feels like.
+RESULT = re.compile(r"\bshould\b|\buntil\b|\bcheck (?:that|the|for|it|each|both|all)\b|\bmake sure\b|\blook (?:for|over|at)\b"
+                    r"|\b(?:sits?|lies?|rests?|seats?|stands?) (?:flat|flush|level|fully|square|firm|tight|straight)"
+                    r"|\bclicks?\b|\bsnaps?\b|\bsprings? back\b|\bcannot\b|\bcan't\b|\bwon't\b|\bno (?:gap|wobble|rock|play|movement|beep)\b"
+                    r"|\bflat\b|\bflush\b|\blevel\b|\bfirm(?:ly)?\b|\bshows?\b|\blights? up\b|\bbeeps?\b|\bcentred\b|\bcentered\b"
+                    r"|\bstays?\b|\bholds?\b|\bfree(?:ly)?\b|\bsharp\b|\bshiny\b", re.I)
+# "Find the pin strip in the screen's bag": something the reader takes from a bag.
+IN_BAG = re.compile(r"\b(?:find|take|get|use|grab|pick)\s+(?:out\s+)?(?:the|a|an|its|one|both|two|four)?\s*([a-z][a-z0-9 \-]{1,40}?)\s+"
+                    r"(?:in|from|out of)\s+(?:the|its|their|each)?\s*(?:[\w’'\-]+\s+){0,2}bag\b", re.I)
+
+
+def check_step_shape(g, s, i, title, lines):
+    """R309: the title is an instruction (beginner standard item 4). R310: the step says what "done right" looks
+    or feels like, in `checks` or a `do` line (item 8). P113: a thing taken from a bag is a part or BOM line."""
+    out = []
+    where = f"step {i}"
+    if s.get("kit") or s.get("physics"):
+        return out
+    ws = words(re.sub(r"^\s*\d+[.)]?\s*", "", title))
+    if ws and ws[0].lower() not in TITLE_VERBS:
+        out.append(finding("R309", WARN, where, title,
+                           "Start the title with what the reader does, e.g. \"Solder the pin strip to the screen\" "
+                           "instead of \"Screen header\"."))
+    # A step with no `do` lines at all is reported by the plain_language review row, not here.
+    if lines and not s.get("checks") and not any(RESULT.search(x) for x in lines):
+        out.append(finding("R310", WARN, where, title or "(no title)",
+                           "Say what \"done right\" looks or feels like: add `checks` "
+                           "([{\"icon\": \"eye\", \"expect\": \"...\"}]) or a closing `do` line such as "
+                           "\"The board should sit flat with no gap.\""))
+    for x in [title] + lines:
+        for m in IN_BAG.finditer(x):
+            thing = m.group(1).strip()
+            if not any(g.mentions(pid, thing) or g.mentions(pid, x[m.start():m.end()].split(" in ")[0])
+                       for pid in list(g.part) + list(g.bom_by_id)):
+                out.append(finding("P113", WARN, where, x,
+                                   f"'{thing}' comes from a bag but is not a part or BOM line. Add it (for example "
+                                   f"`supply: \"supplied\"` with `from` naming the part it comes with) so the reader "
+                                   "knows to look for it."))
     return out
 
 
@@ -516,9 +657,10 @@ def check_references(g):
 
 # =========================================================================== driver
 
-def lint(doc, path="<spec>", beginner=False):
+def lint(doc, path="<spec>", beginner=False, ports=None):
     """Findings for one guide. `beginner=True` makes the beginner rules block whatever `beginner_ready` says:
-    review_build uses it because every guide the agent hands a user must meet the standard."""
+    review_build uses it because every guide the agent hands a user must meet the standard. `ports` maps part id
+    -> port names (from the loaded recipes); without it only legacy-shape parts have their endpoints checked."""
     kind = guide_kind(doc)
     if kind == "other":
         return [finding("I000", INFO, "file", "not a build guide (no `parts`)", "Nothing to check.")]
@@ -531,12 +673,14 @@ def lint(doc, path="<spec>", beginner=False):
                                    "Give each concept part a recognizable `label`."))
         return apply_waivers(doc, out)
     out = check_parts(g) + check_counts(g) + check_tools(g) + check_readability(g) + check_references(g)
+    out += check_ports(g, {**legacy_ports(doc), **(ports or {})})
     return promote_beginner_rules(doc, apply_waivers(doc, out), beginner)
 
 
 # Part hints, readability, jargon, orientation cues and skill teaching. They warn while a guide is being
 # rewritten for beginners; a guide that sets `"beginner_ready": true` has been rewritten, so for it they block.
-BEGINNER_RULES = {"P104", "P105", "P106", "P107", "R301", "R302", "R303", "R304", "R305", "R306", "R307", "R308"}
+BEGINNER_RULES = {"P104", "P105", "P106", "P107", "P113", "T206", "R301", "R302", "R303", "R304", "R305", "R306", "R307",
+                  "R308", "R309", "R310"}
 
 
 def promote_beginner_rules(doc, findings, beginner=False):
@@ -585,10 +729,11 @@ def main(argv=None):
 RULE_NAMES = {
     "P101": "plain part name", "P102": "quantity", "P103": "maker and part number or supply", "P104": "picture",
     "P105": "what it is", "P106": "how to recognise it", "P107": "how to tell look-alikes apart", "P108": "BOM counts",
-    "P109": "part never used", "P110": "unknown reference", "P111": "uses count", "T201": "tools list", "T202": "tool not declared",
+    "P109": "part never used", "P110": "unknown reference", "P111": "uses count", "P112": "unknown port", "T201": "tools list", "T202": "tool not declared",
     "T205": "tool label", "R301": "long sentence", "R302": "reading grade", "R303": "several actions on one line",
     "R304": "unexplained jargon", "R305": "orientation cue", "R306": "skill not taught", "R307": "missing unit",
-    "R308": "abbreviation in title", "X401": "undefined reference",
+    "R308": "abbreviation in title", "R309": "title is not an instruction", "R310": "no done-right check",
+    "P113": "bagged item not listed", "T206": "cable kind not said", "X401": "undefined reference",
 }
 
 

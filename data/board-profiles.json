@@ -8,7 +8,8 @@
     "interrupt": "GPIO input interrupt support; not a promise of lossless high-rate edge capture.",
     "bus_functions": "Fixed numbered pinmux names on RP2040; generic GPIO-matrix signal names on Espressif. Peripheral instance limits still apply.",
     "header": "Main-header physical number on Pico; named schematic connector and pin (J1.N/J3.N) on Espressif.",
-    "peripheral_limits": "Total usable hardware instances before reserved_peripherals; SPI excludes memory-only controllers."
+    "peripheral_limits": "Total usable hardware instances before reserved_peripherals; SPI excludes memory-only controllers.",
+    "power_pins": "Power, ground, reference and control pins on the main header (board label, physical header number, kind and function), kept apart from the GPIO pins list."
   },
   "profiles": [
     {
@@ -22,11 +23,12 @@
         "https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf",
         "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
         "https://www.raspberrypi.com/documentation/pico-sdk/hardware.html",
-        "https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/pico.h"
+        "https://github.com/raspberrypi/pico-sdk/blob/master/src/boards/include/boards/pico.h",
+        "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf"
       ],
       "notes": [
         "Only the 26 user GPIOs on the 40-pin main header are listed. Physical numbers refer to that header, viewed using the official diagram.",
-        "GP23/24/25/29 serve SMPS mode/VBUS sensing/onboard LED/VSYS sensing, verified in official SDK boards/pico.h; they are not user header pins. ADC_VREF (35), RUN (30), power and ground are not general GPIO and are omitted.",
+        "GP23/24/25/29 serve SMPS mode/VBUS sensing/onboard LED/VSYS sensing, verified in official SDK boards/pico.h; they are not user header pins. ADC_VREF (35), RUN (30), power and ground are not general GPIO: they are listed under power_pins, not pins.",
         "USB data uses dedicated RP2040 USB signals. Separate SWD pads preserve debug access without taking a listed GPIO.",
         "Hardware UART/I2C/SPI alternatives are fixed pinmux options, not independently instantiated peripherals. Each input signal must be selected on only one GPIO.",
         "PWM channels A/B share one slice counter, divider, wrap and hence frequency. GPIOs differing by 16 can alias the same slice AND channel; they cannot carry independent duty cycles.",
@@ -693,6 +695,106 @@
           "pwm_slice": 6,
           "pwm_channel": "a",
           "source_note": "Pico GPIO-to-header: Hardware design with RP2040, Figure 30 (PDF p30); alternate functions: RP2040 datasheet Table 2, pp12–13."
+        }
+      ],
+      "power_pins": [
+        {
+          "board_label": "GND",
+          "header": "3",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "GND",
+          "header": "8",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "GND",
+          "header": "13",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "GND",
+          "header": "18",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "GND",
+          "header": "23",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "GND",
+          "header": "28",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "RUN",
+          "header": "30",
+          "kind": "control",
+          "function": "RP2040 enable with an on-chip pull-up of about 50 kΩ; pull low to reset",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
+        },
+        {
+          "board_label": "AGND",
+          "header": "33",
+          "kind": "ground",
+          "function": "Analogue ground reference for GPIO26-29; can join digital ground when the ADC is not critical",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
+        },
+        {
+          "board_label": "ADC_VREF",
+          "header": "35",
+          "kind": "reference",
+          "function": "ADC supply and reference, filtered from 3.3 V",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
+        },
+        {
+          "board_label": "3V3(OUT)",
+          "header": "36",
+          "kind": "power_out",
+          "function": "3.3 V supply generated on the board; keep the external load below 300 mA",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
+        },
+        {
+          "board_label": "3V3_EN",
+          "header": "37",
+          "kind": "control",
+          "function": "SMPS enable, pulled up to VSYS through 100 kΩ; pull low to switch the 3.3 V supply off",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
+        },
+        {
+          "board_label": "GND",
+          "header": "38",
+          "kind": "ground",
+          "function": "Ground",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), Figure 2 pinout (PDF p. 5); square ground pads in Figure 4 (PDF p. 8)."
+        },
+        {
+          "board_label": "VSYS",
+          "header": "39",
+          "kind": "power_in",
+          "function": "Main system input, 1.8 V to 5.5 V, feeding the on-board SMPS",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
+        },
+        {
+          "board_label": "VBUS",
+          "header": "40",
+          "kind": "power_in_out",
+          "function": "Micro-USB input voltage, connected to micro-USB pin 1; nominally 5 V, or 0 V with no USB power",
+          "source_note": "Raspberry Pi Pico Datasheet (https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf, release 22), section 2.1 text, PDF p. 9."
         }
       ]
     },
