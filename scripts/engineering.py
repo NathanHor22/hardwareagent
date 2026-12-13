@@ -14,6 +14,7 @@ import re
 GUIDES = {
     "build-guide-spec": "build-guide-spec.md",
     "part-model": "part-model.md",
+    "printed-part": "printed-part.md",
     "fit-and-optics-maths": "fit-and-optics-maths.md",
     "design-dossier": "design-dossier.md",
     "connection-verification": "connection-verification.md",

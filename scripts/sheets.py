@@ -29,6 +29,73 @@ RANK = {name: i for i, name in enumerate(LABELS)}
 KIND_LABEL = {"stated": "CALCULATED", "derived": "CALCULATED", "measured": "MEASURED", "unknown": "UNKNOWN"}
 
 
+def slide_lid_pair(box, lid, profile):
+    """Check the two real prints and remaining rail bearing at full lateral play."""
+    import fits
+
+    if "lid_width" not in lid.get("dims", {}):
+        return {"verdict": "FAIL", "detail": "The grooved box needs a sliding lid"}
+    features = {
+        "width": ("outer_x", lid["dims"]["lid_width"]["value"]),
+        "thickness": ("outer_z", lid["dims"]["lid_thickness"]["value"]),
+        "opening": ("slot_x", box["dims"]["rail_opening"]["value"]),
+        "span": ("slot_x", box["dims"]["rail_span"]["value"]),
+        "height": ("outer_z", box["dims"]["rail_height"]["value"]),
+    }
+    bounds = {}
+    for name, (feature, size) in features.items():
+        model = fits._profile_feature(profile, feature)
+        if model is None:
+            return {"verdict": "UNKNOWN", "detail": f"Measure the {feature} print feature"}
+        bounds[name] = fits.printed_bounds(model, size)
+    width, thickness, opening, span, height = (bounds[key] for key in features)
+    bearing = width[0] - (opening[1] + span[1]) / 2
+    fit_floor = box["generator"]["params"]["fit_close"]
+    minimum = profile["nozzle"]["value_mm"]
+    gap = (span[0] - width[1], span[1] - width[0])
+    height_gap = (height[0] - thickness[1], height[1] - thickness[0])
+    limits = {}
+    for row in box["fits"]:
+        if row["feature"].startswith("slide groove "):
+            limits[row["feature"].split()[-1]] = row["play_limit"]
+    tight_ok = min(gap[0], height_gap[0]) >= fit_floor - 1e-8 and bearing >= minimum
+    loose_ok = all(limits[k] is None or v <= limits[k] + 1e-8 for k, v in (("span", gap[1]), ("height", height_gap[1])))
+    verdict = "FAIL" if not (tight_ok and loose_ok) else "UNKNOWN" if None in limits.values() else "PASS"
+    return {"verdict": verdict, "label": computed_label(profile["label"], *(v["label"] for v in lid["dims"].values())),
+            "rail_bearing_min_mm": bearing, "width_gap_mm": gap, "height_gap_mm": height_gap,
+            "detail": f"Minimum rail bearing {bearing:.3f} mm (requires {minimum:g} mm); width gap {gap[0]:.3f} to "
+                      f"{gap[1]:.3f} mm and height gap {height_gap[0]:.3f} to {height_gap[1]:.3f} mm."}
+
+
+def snap_strain_limit(recipe, store):
+    """Screen one installation against the filament sheet's strain data."""
+    strain = recipe["dims"]["snap_strain"]
+    params = recipe["generator"]["params"]
+    material = params.get("material_sheet")
+    condition = ("X-Y" if recipe["generator"]["name"] == "printed_standoff"
+                 or params.get("axis_up") or params.get("style") == "edge" else "Z")
+    if not material:
+        return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "Give the filament sheet and test a printed snap coupon"}
+    try:
+        datum = store.value(material, "mechanical.elongation", condition)
+    except (KeyError, ValueError) as exc:
+        return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": f"Missing snap strain data: {exc}"}
+    limit = datum.get("min") if datum.get("min") is not None else datum.get("typ")
+    if datum.get("unit") != "%" or limit is None:
+        return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "The filament sheet needs percent elongation data"}
+    # The PolyLite PLA Pro sheet warns that typical values are not design specifications.
+    # Its local sheet requires a safety factor of at least three and a printed trial.
+    if material != "polymaker-polylite-pla-pro":
+        return {"verdict": "UNKNOWN", "label": "UNKNOWN", "detail": "Give a supported material strain limit"}
+    allowable = limit / 300
+    return {"verdict": "PASS" if strain["value"] <= allowable else "FAIL",
+            "label": weakest(strain["label"], "ESTIMATED"),
+            "strain": strain["value"], "limit": allowable, "condition": condition,
+            "source": {"sheet": material, "path": "mechanical.elongation", "page": datum["page"]},
+            "detail": f"Snap strain {strain['value']:.2%} against a {allowable:.2%} screening limit; "
+                      "test a printed coupon for repeatable capture"}
+
+
 def weakest(*labels):
     return min(labels, key=RANK.__getitem__) if labels else "UNKNOWN"
 

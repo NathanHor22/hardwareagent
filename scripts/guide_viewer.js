@@ -1049,6 +1049,14 @@ function go(i) {
       else appendGlossed(li, part.replace(/\*\*/g, ""), glossed); });
     dol.appendChild(li);
   }
+  for (const id of expand(st.prints)) {
+    const part = parts[id]?.spec;
+    const supports = part && modelFor(part)?.orientation?.supports;
+    if (!supports) continue;
+    const li = document.createElement("li");
+    li.textContent = `${part.label || id}. ${supports}`;
+    dol.appendChild(li);
+  }
   const teaching = teachBlocks(st);
   document.getElementById("teachbox").innerHTML = teaching.blocks.map(({name, text}) =>
     `<details class="teach"><summary>How to do this: ${escape(name)}</summary><div>${escape(text)}</div></details>`).join("");
@@ -2327,8 +2335,22 @@ for (const recipe of Object.values(SPEC.models || {})) {
   const button = document.createElement("button");
   button.textContent = recipe.label || recipe.id;
   const how = recipe.orientation || {};
+  function download(data) {
+    const url = URL.createObjectURL(new Blob([data], {type:"model/stl"}));
+    const a = document.createElement("a");
+    a.download = recipe.id + ".stl"; a.href = url; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   button.title = [how.print, how.supports && "Supports: " + how.supports].filter(Boolean).join(" ");
+  if (recipe.print_stl_error) {
+    button.disabled = true;
+    button.title = recipe.print_stl_error;
+  }
   button.onclick = () => {
+    if (recipe.print_stl) {
+      download(Uint8Array.from(atob(recipe.print_stl), c => c.charCodeAt(0)));
+      return;
+    }
     const group = recipeMesh(recipe, true), decals = [];
     group.traverse(o => { if (o.userData.decal) decals.push(o); });
     decals.forEach(o => o.removeFromParent());
@@ -2341,10 +2363,7 @@ for (const recipe of Object.values(SPEC.models || {})) {
     group.position.set(-(rest.min.x + rest.max.x) / 2, -(rest.min.y + rest.max.y) / 2, -rest.min.z);
     group.updateMatrixWorld(true);
     const data = new STLExporter().parse(group, {binary:true});
-    const url = URL.createObjectURL(new Blob([data], {type:"model/stl"}));
-    const a = document.createElement("a");
-    a.download = recipe.id + ".stl"; a.href = url; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    download(data);
   };
   printList.append(button);
 }

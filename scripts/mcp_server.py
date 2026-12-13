@@ -360,7 +360,8 @@ def submit_part_sheet(sheet: dict, save: bool = True, verify_citations: bool = T
 
 @server.tool()
 def list_part_models() -> dict:
-    """List registered 3D part models and their cache status, plus parametric families and their parameters."""
+    """List registered 3D part models and their cache status, parametric families, and the printed-part generators
+    (enclosure, bracket, clip, printed_standoff, hinge, plate, rib) with their parameters, interfaces and ports."""
     return agent.list_part_models()
 
 
@@ -369,7 +370,8 @@ def fetch_part_model(model_id: str) -> dict:
     """Return a model's dimensions, ports, LOD and provenance (plus its part-model document for boards and modules).
 
     fetch_part_model("template") returns the sunday.part-model/v1 template, rules and field reference to fill for a
-    board or module Sunday does not know yet.
+    board or module Sunday does not know yet, plus printed_part: the sunday.printed-part/v1 format with one example
+    per generator.
     """
     return agent.fetch_part_model(model_id)
 
@@ -388,7 +390,8 @@ def submit_part_model(model: dict, save: bool = True) -> dict:
 
 @server.tool()
 def describe_part(ref: str | dict, project: str = "") -> dict:
-    """Describe a model ID or a {family, params} reference, including its named ports, LOD and provenance."""
+    """Describe a model ID, a {family, params} reference or a sunday.printed-part/v1 document: named ports, LOD,
+    provenance and, for printed parts, the solved fits, dims and print orientation (with project's printer profile)."""
     return agent.describe_part(ref, project)
 
 

@@ -1,4 +1,4 @@
-# Sunday build engine contract (0.22.0)
+# Sunday build engine contract (0.23.0)
 
 The build loop, Python entry points and viewer data use the contracts below.
 
@@ -76,6 +76,8 @@ LOD (reported on every recipe, checked by `review_build`):
 | 3 | built from the manufacturer's own file (board file, footprint, drawing): outline, holes, pads, silkscreen, components placed, named ports |
 
 Bought boards and modules are part models (`sunday.part-model/v1`, `scripts/part_models.py`, `references/part-model.md`): one JSON document per part with the outline, thickness, holes, pin and pad rows, connectors, component keep-outs, colour and a `sources` block. Every dimension cites a source (URL, revision, page or figure, or a part sheet value) or is marked `approximate` with the reason. `parts3d.part_model_recipe` is the single code path from document to recipe (`printable: false`, LOD 3 unless a locating dimension is approximate). Reviewed models ship in `data/part-models/`; `submit_part_model` saves a validated one to `<state>/part-models/` as `submitted_unreviewed`.
+
+Printed parts that a generator covers are declared, not drawn (`sunday.printed-part/v1`, `scripts/printed.py`, `references/printed-part.md`): a spec part with `family` set to `enclosure`, `bracket`, `clip`, `printed_standoff`, `hinge`, `plate` or `rib` and its `params`, or a printed-part document. `holds[]` names the spec parts an enclosure holds; their part models give the screw seats, connector cut-outs and display window. `scripts/csg.py` (BSP solids after csg.js, MIT) unions and subtracts prisms, boxes and cylinders into one watertight `solid` piece with ports on the same 1e-7 mm grid as its faces. Every opening is sized by `solve_fit` from a sheet bound, a measurement key (placeholder until recorded, listed in `measure_before_printing`), a printed partner or an assumed envelope, with the project printer profile and a play limit per interface; the recipe is LOD 2, `printable: true` with `orientation.print_up`, and goes through the unchanged review rows. Out-of-range parameters raise `GeneratorError`; legal but poor choices are drawn as asked and the review fails them. A printed part no generator covers stays a placeholder until its printable model exists.
 
 Ports: a named point with an outward unit `dir`. `kind`: `pin`, `pad`, `socket`, `plug`, `hole`, `seat`, `face`, `edge`, `axis`. Every recipe also gets `top`, `bottom`, `left`, `right`, `front`, `back` at the centres of its bounding box (kind `face`). Board pin names are exactly what the maker's file prints; `aliases` may add friendly names (`3V3` → `3V3_OUT`, `5V` → `VBUS`).
 
@@ -225,7 +227,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 - `list_part_models` also lists families with their params and submitted part models; `fetch_part_model` returns `describe()` plus the part-model document, and `fetch_part_model("template")` returns the part-model template and rules. `describe_part(ref)` describes any model. `submit_part_model(model, save=True)` validates a part model and saves it privately (80 tools).
 - Server instructions are read from `scripts/server_instructions.txt` (short; diagram-first is the first sentence).
 - Dependencies: `requirements-mcp.txt` = `mcp`, `pypdf`, `pypdfium2`. `render_datasheet_page` writes PNG with the standard library (zlib), no pillow. The plugin manifests launch without `requirements-camera.txt`. Camera support installs on demand: `setup_camera_support()` runs `uv pip install --target <state>/extras -r requirements-camera.txt`; `mcp_server.py` adds `<state>/extras` to `sys.path` at start when it exists; camera tools without it return a one-line instruction to call `setup_camera_support`.
-- Version 0.22.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
+- Version 0.23.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
 
 ## 5. Data — `data/part-families.json`, `data/models.json`
 

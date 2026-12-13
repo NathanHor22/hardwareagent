@@ -1,0 +1,2486 @@
+{
+  "title": "Desk thermometer in a printed box",
+  "project": "desk-thermometer",
+  "kit": false,
+  "tools": [
+    {
+      "id": "3d-printer",
+      "label": "3D printer"
+    },
+    {
+      "id": "filament",
+      "label": "PLA printer filament (the printed parts' material sheet: Polymaker PolyLite PLA Pro)"
+    },
+    {
+      "id": "calipers",
+      "label": "Digital calipers"
+    },
+    {
+      "id": "ruler",
+      "label": "Ruler"
+    },
+    {
+      "id": "soldering-iron",
+      "label": "Soldering iron"
+    },
+    {
+      "id": "solder",
+      "label": "Solder wire"
+    },
+    {
+      "id": "wire-cutters",
+      "label": "Wire cutters"
+    },
+    {
+      "id": "wire-stripper",
+      "label": "Wire stripper"
+    },
+    {
+      "id": "scissors",
+      "label": "Sharp scissors"
+    },
+    {
+      "id": "multimeter",
+      "label": "Multimeter with a beep setting"
+    },
+    {
+      "id": "hex-key-1.5",
+      "label": "1.5 mm hex key (M2 socket screws)"
+    },
+    {
+      "id": "hex-key-2.5",
+      "label": "2.5 mm hex key (M3 socket screws)"
+    },
+    {
+      "id": "pliers",
+      "label": "Small pliers to hold the nuts"
+    },
+    {
+      "id": "computer",
+      "label": "Computer with Arduino IDE"
+    }
+  ],
+  "floor": 0,
+  "features": [
+    "printed_or_wooden_parts",
+    "carries_current"
+  ],
+  "parts": [
+    {
+      "id": "box",
+      "label": "Printed thermometer box",
+      "shape": "model",
+      "family": "enclosure",
+      "params": {
+        "inner_size": [
+          90,
+          30,
+          44
+        ],
+        "wall": 2,
+        "floor": 3,
+        "lid_thickness": 2,
+        "corner_radius": 3,
+        "lid_style": "screws",
+        "lid_screw": {
+          "screw": "unbrako-120870",
+          "nut": "accu-hpn-m3-a2"
+        },
+        "lip": 2,
+        "lip_axes": "z",
+        "holds": [
+          {
+            "part": "pico",
+            "face": "floor",
+            "at": [
+              17.7,
+              0
+            ],
+            "rot": 0,
+            "mount": "screws",
+            "holes": [
+              3,
+              4
+            ],
+            "standoff": 4,
+            "boss": 6,
+            "screw": {
+              "screw": "unbrako-104159",
+              "nut": "accu-hpn-m2-a2"
+            },
+            "cutouts": [
+              {
+                "port": "usb",
+                "plug_width": {
+                  "measurement": "usb-cable:plug_width",
+                  "nominal": 10.6,
+                  "what": "Width of the micro-USB plug's plastic moulding, across its wide face"
+                },
+                "plug_height": {
+                  "measurement": "usb-cable:plug_height",
+                  "nominal": 7.0,
+                  "what": "Height of the micro-USB plug's plastic moulding, across its narrow face"
+                }
+              }
+            ],
+            "connector_datums": true
+          },
+          {
+            "part": "oled",
+            "face": "lid",
+            "at": [
+              -10,
+              0
+            ],
+            "rot": 0,
+            "mount": "screws",
+            "holes": [
+              3,
+              4
+            ],
+            "standoff": 3,
+            "screw": {
+              "screw": "unbrako-104159",
+              "nut": "accu-hpn-m2-a2"
+            },
+            "window": {
+              "port": "display",
+              "width": {
+                "sheet": "adafruit-326-stemma-qt",
+                "path": "panel_reference.dimensions.active_width"
+              },
+              "height": {
+                "sheet": "adafruit-326-stemma-qt",
+                "path": "panel_reference.dimensions.active_height"
+              },
+              "view_angle": 10
+            }
+          },
+          {
+            "part": "sensor",
+            "face": "floor",
+            "at": [
+              -26,
+              0
+            ],
+            "rot": 0,
+            "mount": "pocket",
+            "outline": {
+              "width": {
+                "measurement": "sensor:board_width",
+                "nominal": 25.4,
+                "what": "Sensor board length along its long edge"
+              },
+              "length": {
+                "measurement": "sensor:board_length",
+                "nominal": 17.8,
+                "what": "Sensor board width along its short edge"
+              }
+            }
+          }
+        ],
+        "vents": [
+          {
+            "wall": "left",
+            "at": [
+              0,
+              15
+            ],
+            "count": 5,
+            "width": 2,
+            "length": 12,
+            "pitch": 5
+          },
+          {
+            "wall": "lid",
+            "at": [
+              25,
+              0
+            ],
+            "count": 4,
+            "width": 2,
+            "length": 14,
+            "pitch": 5
+          }
+        ],
+        "mount_holes": [
+          {
+            "wall": "back",
+            "at": [
+              0,
+              7.666666666666667
+            ],
+            "screw": "unbrako-120870"
+          },
+          {
+            "wall": "back",
+            "at": [
+              0,
+              15.333333333333334
+            ],
+            "screw": "unbrako-120870"
+          }
+        ],
+        "part": "box",
+        "label": "Printed thermometer box",
+        "play_limits": {
+          "lid screw bore": 1.5,
+          "lid screw head pocket": 2.0,
+          "lid lip opening x/z": 3.5,
+          "<part> bore <n>": 1.5,
+          "<part> counterbore": 2.0,
+          "<part> pocket x/z": 2.0,
+          "<part> <port> cut-out width/height": 3.0,
+          "mount hole <n>": 1.5,
+          "pico datum width": 2.0
+        }
+      },
+      "position": [
+        0,
+        3,
+        0
+      ],
+      "what": "The printed box. The Pico and the sensor sit on its floor, and the USB cable plugs in through its side.",
+      "recognise": "An open printed box 94 mm long and 48 mm deep, with a square post in each inside corner (hollow from underneath) and a rectangular hole in one end.",
+      "tell_apart": "The lid is the flat plate with a window. The stand is the small L-shaped piece."
+    },
+    {
+      "id": "lid",
+      "label": "Printed thermometer lid",
+      "shape": "model",
+      "family": "enclosure",
+      "params": {
+        "inner_size": [
+          90,
+          30,
+          44
+        ],
+        "wall": 2,
+        "floor": 3,
+        "lid_thickness": 2,
+        "corner_radius": 3,
+        "lid_style": "screws",
+        "lid_screw": {
+          "screw": "unbrako-120870",
+          "nut": "accu-hpn-m3-a2"
+        },
+        "lip": 2,
+        "lip_axes": "z",
+        "holds": [
+          {
+            "part": "pico",
+            "face": "floor",
+            "at": [
+              17.7,
+              0
+            ],
+            "rot": 0,
+            "mount": "screws",
+            "holes": [
+              3,
+              4
+            ],
+            "standoff": 4,
+            "boss": 6,
+            "screw": {
+              "screw": "unbrako-104159",
+              "nut": "accu-hpn-m2-a2"
+            },
+            "cutouts": [
+              {
+                "port": "usb",
+                "plug_width": {
+                  "measurement": "usb-cable:plug_width",
+                  "nominal": 10.6,
+                  "what": "Width of the micro-USB plug's plastic moulding, across its wide face"
+                },
+                "plug_height": {
+                  "measurement": "usb-cable:plug_height",
+                  "nominal": 7.0,
+                  "what": "Height of the micro-USB plug's plastic moulding, across its narrow face"
+                }
+              }
+            ],
+            "connector_datums": true
+          },
+          {
+            "part": "oled",
+            "face": "lid",
+            "at": [
+              -10,
+              0
+            ],
+            "rot": 0,
+            "mount": "screws",
+            "holes": [
+              3,
+              4
+            ],
+            "standoff": 3,
+            "screw": {
+              "screw": "unbrako-104159",
+              "nut": "accu-hpn-m2-a2"
+            },
+            "window": {
+              "port": "display",
+              "width": {
+                "sheet": "adafruit-326-stemma-qt",
+                "path": "panel_reference.dimensions.active_width"
+              },
+              "height": {
+                "sheet": "adafruit-326-stemma-qt",
+                "path": "panel_reference.dimensions.active_height"
+              },
+              "view_angle": 10
+            }
+          },
+          {
+            "part": "sensor",
+            "face": "floor",
+            "at": [
+              -26,
+              0
+            ],
+            "rot": 0,
+            "mount": "pocket",
+            "outline": {
+              "width": {
+                "measurement": "sensor:board_width",
+                "nominal": 25.4,
+                "what": "Sensor board length along its long edge"
+              },
+              "length": {
+                "measurement": "sensor:board_length",
+                "nominal": 17.8,
+                "what": "Sensor board width along its short edge"
+              }
+            }
+          }
+        ],
+        "vents": [
+          {
+            "wall": "left",
+            "at": [
+              0,
+              15
+            ],
+            "count": 5,
+            "width": 2,
+            "length": 12,
+            "pitch": 5
+          },
+          {
+            "wall": "lid",
+            "at": [
+              25,
+              0
+            ],
+            "count": 4,
+            "width": 2,
+            "length": 14,
+            "pitch": 5
+          }
+        ],
+        "mount_holes": [
+          {
+            "wall": "back",
+            "at": [
+              0,
+              7.666666666666667
+            ],
+            "screw": "unbrako-120870"
+          },
+          {
+            "wall": "back",
+            "at": [
+              0,
+              15.333333333333334
+            ],
+            "screw": "unbrako-120870"
+          }
+        ],
+        "part": "lid",
+        "label": "Printed thermometer lid",
+        "play_limits": {
+          "lid screw bore": 1.5,
+          "lid lip opening x/z": 3.5,
+          "<part> bore <n>": 1.5,
+          "<part> window width/height": 4.0
+        }
+      },
+      "position": [
+        0,
+        -14,
+        -80
+      ],
+      "what": "The printed lid. The screen hangs under it and shows through its window.",
+      "recognise": "A flat printed plate with a rectangular window, a row of slots, a screw hole in each corner and a low rim along its two long edges.",
+      "tell_apart": "The box is the deep open part. The stand is the small L-shaped piece."
+    },
+    {
+      "id": "stand",
+      "label": "Printed stand",
+      "shape": "model",
+      "family": "bracket",
+      "params": {
+        "style": "l",
+        "leg_a": 26,
+        "leg_b": 25,
+        "width": 14,
+        "thickness": 3,
+        "angle": 90,
+        "holes_a": 2,
+        "holes_b": 0,
+        "screw": {
+          "sheet": "unbrako-120870",
+          "path": "mechanical.thread_major_diameter"
+        },
+        "label": "Printed stand",
+        "play_limits": {
+          "hole a<n> / b<n>": 1.5
+        }
+      },
+      "what": "A printed L-shaped foot. It bolts to the back of the box so the box does not tip when you push in the USB plug.",
+      "recognise": "A small printed L, 14 mm wide, with two holes in its short upright leg.",
+      "tell_apart": "It is the only L-shaped printed part."
+    },
+    {
+      "id": "pico",
+      "label": "Raspberry Pi Pico",
+      "shape": "model",
+      "model": "raspberrypi-pico",
+      "position": [
+        10,
+        1,
+        90
+      ],
+      "what": "The controller: a small computer board that reads the sensor and draws on the screen.",
+      "recognise": "A green board 51 mm × 21 mm with a micro-USB socket at one end, a white button marked BOOTSEL and a row of pads with half-holes along each long edge.",
+      "tell_apart": "The screen board is shorter and has a glass display. The sensor board is the smallest board."
+    },
+    {
+      "id": "oled",
+      "label": "Adafruit 326 OLED screen with its supplied pin strip",
+      "shape": "model",
+      "model": "adafruit-326-header",
+      "position": [
+        -40,
+        10,
+        90
+      ],
+      "what": "The screen: a 0.96-inch display that shows the temperature.",
+      "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
+      "tell_apart": "The Pico is longer, green and has a USB socket. The sensor board is smaller and has no glass."
+    },
+    {
+      "id": "sensor",
+      "label": "Adafruit 2652 BME280 temperature sensor board (part model pending)",
+      "shape": "model",
+      "model": "adafruit-2652",
+      "size": [
+        25.4,
+        3.0,
+        17.8
+      ],
+      "position": [
+        -60,
+        1.5,
+        -70
+      ],
+      "what": "The temperature sensor: a small board that measures the air temperature in the box.",
+      "recognise": "A small board with a tiny silver square sensor chip and a small white socket at each end.",
+      "tell_apart": "It is the smallest board and has no display or USB socket."
+    },
+    {
+      "id": "stemma-cable",
+      "label": "Adafruit 4210 STEMMA QT cable, 100 mm",
+      "shape": "model",
+      "family": "jumper_wire",
+      "params": {
+        "length": 100,
+        "color": "#1f2328",
+        "gender": "male",
+        "housing_width": 4.0,
+        "housing_thickness": 3.0,
+        "housing_length": 6.0
+      },
+      "end_state": "wired",
+      "position": [
+        -120,
+        1.5,
+        90
+      ],
+      "what": "A short cable with the same small white plug on each end. It joins the sensor to the screen's spare socket.",
+      "recognise": "A thin four-wire cable (black, red, blue and yellow) with a small white plug on each end that only fits one way round.",
+      "tell_apart": "The jumper wires are longer (177.8 mm) and end in black sockets. This cable is 100 mm long with white plugs."
+    },
+    {
+      "id": "jumpers",
+      "label": "Schmartboard 920-0112-50 female jumper",
+      "qty": 4,
+      "shape": "model",
+      "model": "schmartboard-920-0112-50",
+      "end_state": "wired",
+      "position": [
+        160,
+        1.25,
+        -160
+      ],
+      "what": "Jumper wires: wires with a plastic socket on each end. You cut one socket off each and solder that end to the Pico.",
+      "recognise": "Thin wires 7 inches (177.8 mm) long in assorted colours, with a small plastic socket on each end. This guide uses red, black, blue and yellow.",
+      "tell_apart": "The sensor cable is shorter (100 mm) and ends in small white plugs. These wires end in black sockets."
+    },
+    {
+      "id": "usb",
+      "label": "Micro-USB data cable (USB-A to micro-B)",
+      "shape": "model",
+      "family": "usb_cable",
+      "params": {
+        "length": 300,
+        "ends": "Micro-B-A",
+        "plug_width": 10.6,
+        "plug_height": 7.0,
+        "shell_length": 4.5,
+        "measurement_keys": {
+          "plug_width": "usb-cable:plug_width",
+          "plug_height": "usb-cable:plug_height",
+          "shell_length": "usb-cable:metal_length",
+          "moulding_offset": "usb-cable:shoulder_gap"
+        }
+      },
+      "supply": "own",
+      "what": "The data cable that joins the Pico to your computer, for power and for uploading code.",
+      "recognise": "A cable with a flat rectangular USB-A plug on one end and a small micro-USB plug (flat, with two sloped corners) on the other.",
+      "tell_apart": "A charge-only cable looks the same but cannot upload code. Use one sold as a data cable."
+    },
+    {
+      "id": "pico-screw-3",
+      "label": "Unbrako 104159 M2 × 10 socket screw",
+      "shape": "model",
+      "model": "unbrako-104159",
+      "what": "The small screws. Two hold the Pico and two hold the screen.",
+      "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+      "tell_apart": "These are the thinner screws: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
+    },
+    {
+      "id": "pico-screw-4",
+      "label": "Unbrako 104159 M2 × 10 socket screw",
+      "shape": "model",
+      "model": "unbrako-104159",
+      "what": "The small screws. Two hold the Pico and two hold the screen.",
+      "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+      "tell_apart": "These are the thinner screws: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
+    },
+    {
+      "id": "pico-nut-3",
+      "label": "Accu HPN-M2-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m2-a2",
+      "what": "Small nuts for the M2 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+      "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
+    },
+    {
+      "id": "pico-nut-4",
+      "label": "Accu HPN-M2-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m2-a2",
+      "what": "Small nuts for the M2 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+      "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
+    },
+    {
+      "id": "oled-screw-3",
+      "label": "Unbrako 104159 M2 × 10 socket screw",
+      "shape": "model",
+      "model": "unbrako-104159",
+      "what": "The small screws. Two hold the Pico and two hold the screen.",
+      "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+      "tell_apart": "These are the thinner screws: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
+    },
+    {
+      "id": "oled-screw-4",
+      "label": "Unbrako 104159 M2 × 10 socket screw",
+      "shape": "model",
+      "model": "unbrako-104159",
+      "what": "The small screws. Two hold the Pico and two hold the screen.",
+      "recognise": "Steel screws with a round head 3.8 mm across and a six-sided hole for the 1.5 mm hex key. The thread is 2 mm thick and 10 mm long under the head.",
+      "tell_apart": "These are the thinner screws: 2 mm thread, 3.8 mm head. The M3 screws have a 3 mm thread and a 5.5 mm head and take the 2.5 mm hex key."
+    },
+    {
+      "id": "oled-nut-3",
+      "label": "Accu HPN-M2-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m2-a2",
+      "what": "Small nuts for the M2 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+      "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
+    },
+    {
+      "id": "oled-nut-4",
+      "label": "Accu HPN-M2-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m2-a2",
+      "what": "Small nuts for the M2 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 4 mm across the flats and 1.6 mm thick.",
+      "tell_apart": "The M3 nuts are bigger: 5.5 mm across and 2.4 mm thick. An M2 nut will not go on an M3 screw."
+    },
+    {
+      "id": "lid-screw-1",
+      "label": "Unbrako 120870 M3 × 12 socket screw",
+      "shape": "model",
+      "model": "unbrako-120870",
+      "what": "The bigger screws. Four hold the lid on and two hold the stand.",
+      "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+      "tell_apart": "These are the thicker screws: 3 mm thread, 5.5 mm head. The M2 screws are thinner (2 mm) and take the 1.5 mm hex key."
+    },
+    {
+      "id": "lid-screw-2",
+      "label": "Unbrako 120870 M3 × 12 socket screw",
+      "shape": "model",
+      "model": "unbrako-120870",
+      "what": "The bigger screws. Four hold the lid on and two hold the stand.",
+      "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+      "tell_apart": "These are the thicker screws: 3 mm thread, 5.5 mm head. The M2 screws are thinner (2 mm) and take the 1.5 mm hex key."
+    },
+    {
+      "id": "lid-screw-3",
+      "label": "Unbrako 120870 M3 × 12 socket screw",
+      "shape": "model",
+      "model": "unbrako-120870",
+      "what": "The bigger screws. Four hold the lid on and two hold the stand.",
+      "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+      "tell_apart": "These are the thicker screws: 3 mm thread, 5.5 mm head. The M2 screws are thinner (2 mm) and take the 1.5 mm hex key."
+    },
+    {
+      "id": "lid-screw-4",
+      "label": "Unbrako 120870 M3 × 12 socket screw",
+      "shape": "model",
+      "model": "unbrako-120870",
+      "what": "The bigger screws. Four hold the lid on and two hold the stand.",
+      "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+      "tell_apart": "These are the thicker screws: 3 mm thread, 5.5 mm head. The M2 screws are thinner (2 mm) and take the 1.5 mm hex key."
+    },
+    {
+      "id": "lid-nut-1",
+      "label": "Accu HPN-M3-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m3-a2",
+      "what": "Nuts for the M3 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+      "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
+    },
+    {
+      "id": "lid-nut-2",
+      "label": "Accu HPN-M3-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m3-a2",
+      "what": "Nuts for the M3 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+      "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
+    },
+    {
+      "id": "lid-nut-3",
+      "label": "Accu HPN-M3-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m3-a2",
+      "what": "Nuts for the M3 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+      "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
+    },
+    {
+      "id": "lid-nut-4",
+      "label": "Accu HPN-M3-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m3-a2",
+      "what": "Nuts for the M3 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+      "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
+    },
+    {
+      "id": "stand-screw-1",
+      "label": "Unbrako 120870 M3 × 12 socket screw",
+      "shape": "model",
+      "model": "unbrako-120870",
+      "what": "The bigger screws. Four hold the lid on and two hold the stand.",
+      "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+      "tell_apart": "These are the thicker screws: 3 mm thread, 5.5 mm head. The M2 screws are thinner (2 mm) and take the 1.5 mm hex key."
+    },
+    {
+      "id": "stand-screw-2",
+      "label": "Unbrako 120870 M3 × 12 socket screw",
+      "shape": "model",
+      "model": "unbrako-120870",
+      "what": "The bigger screws. Four hold the lid on and two hold the stand.",
+      "recognise": "Steel screws with a round head 5.5 mm across and a six-sided hole for the 2.5 mm hex key. The thread is 3 mm thick and 12 mm long under the head.",
+      "tell_apart": "These are the thicker screws: 3 mm thread, 5.5 mm head. The M2 screws are thinner (2 mm) and take the 1.5 mm hex key."
+    },
+    {
+      "id": "stand-nut-1",
+      "label": "Accu HPN-M3-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m3-a2",
+      "what": "Nuts for the M3 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+      "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
+    },
+    {
+      "id": "stand-nut-2",
+      "label": "Accu HPN-M3-A2 nut",
+      "shape": "model",
+      "model": "accu-hpn-m3-a2",
+      "what": "Nuts for the M3 screws.",
+      "recognise": "Six-sided stainless steel nuts in bare metal, 5.5 mm across the flats and 2.4 mm thick.",
+      "tell_apart": "The M2 nuts are smaller: 4 mm across and 1.6 mm thick."
+    }
+  ],
+  "steps": [
+    {
+      "title": "Measure the sensor board and the USB plug",
+      "do": [
+        "Do this step before you print anything.",
+        "Measure the sensor board's long edge with the calipers.",
+        "Record it as **sensor:board_width**.",
+        "Measure the sensor board's short edge.",
+        "Record it as **sensor:board_length**.",
+        "Measure the plastic part of the micro-USB plug across its wide face.",
+        "Record it as **usb-cable:plug_width**.",
+        "Measure the same plug across its narrow face.",
+        "Record it as **usb-cable:plug_height**.",
+        "Lay the sensor cable along the ruler.",
+        "Record its length as **stemma-cable:length**.",
+        "The box files are sized from these readings, so measure each one twice.",
+        "Measure the metal nose from its tip to its shoulder.",
+        "Record it as **usb-cable:metal_length**.",
+        "Measure the gap from that shoulder to the plastic.",
+        "Record it as **usb-cable:shoulder_gap**."
+      ],
+      "measures": [
+        "sensor:board_width",
+        "sensor:board_length",
+        "usb-cable:plug_width",
+        "usb-cable:plug_height",
+        "stemma-cable:length",
+        "usb-cable:metal_length",
+        "usb-cable:shoulder_gap"
+      ],
+      "action": [
+        "measure"
+      ],
+      "teach": [
+        "calipers"
+      ],
+      "more": "How to use calipers: switch them on, close the jaws fully and press zero. Open the jaws, place the part between them and close them gently until they just touch; do not squeeze. Read the number in mm. Measure each feature two or three times and write every reading down.",
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Five readings are written down"
+        }
+      ]
+    },
+    {
+      "title": "Print the calibration coupon",
+      "action": [
+        "measure"
+      ],
+      "do": [
+        "Print a coupon with the same spool and settings as the box.",
+        "Measure the coupon.",
+        "Save the new printer settings from your measurements."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The coupon slots are clear and you have saved the measurements"
+        }
+      ]
+    },
+    {
+      "title": "Print the box, the lid and the stand",
+      "add": [
+        "box"
+      ],
+      "do": [
+        "Print a small trial with a USB opening, a side hole and a screw-head seat.",
+        "Check that the plug fits the trial.",
+        "Check that the screws fit the trial.",
+        "Check that the roof of each hole is flat.",
+        "Print the box with its floor on the bed.",
+        "Print the lid with its flat top face on the bed.",
+        "Print the stand lying on its side, so the L shape is flat on the bed.",
+        "Let each print cool, then take it off the bed.",
+        "Clear any loose plastic from the screw holes, the window and the USB hole.",
+        "Print the box floor flat on the bed.",
+        "Pick any supports out of the screw holes."
+      ],
+      "prints": [
+        "box",
+        "lid",
+        "stand"
+      ],
+      "action": [
+        "print"
+      ],
+      "teach": [
+        "printing"
+      ],
+      "more": "How to print a part (first time): download the part file from Print files. Open it in your slicer, the free program that turns a 3D file into printer instructions (for example PrusaSlicer, Cura or Bambu Studio). Choose your printer and PLA filament, then slice and send the file to the printer. Each file is already turned to its print position and resting on the bed, so do not rotate it. Watch the first layer: it should stick flat to the bed. Let the print cool before you take it off.",
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "All three prints are flat and every hole is open"
+        }
+      ]
+    },
+    {
+      "title": "Measure the screws and the two boards",
+      "do": [
+        "Screw an M2 nut by hand onto an M2 × 10 screw, all the way to the head.",
+        "Measure from under the head to the near face of the nut with the calipers.",
+        "Record it as **pico-screw:thread_start** and **oled-screw:thread_start**.",
+        "Turn the nut back to the tip until it is about to come off.",
+        "Measure from under the head to the far face of the nut.",
+        "Record it as **pico-screw:thread_end** and **oled-screw:thread_end**.",
+        "Repeat these two readings with an M3 nut on an M3 × 12 screw.",
+        "Record them as **lid-screw:thread_start**, **lid-screw:thread_end**, **stand-screw:thread_start** and **stand-screw:thread_end**.",
+        "Measure the bare edge of the Pico board beside a mounting hole.",
+        "Record it as **pico:pcb_thickness**.",
+        "Measure the bare edge of the screen board at a mounting hole.",
+        "Record it as **oled:pcb_thickness**."
+      ],
+      "measures": [
+        "pico-screw:thread_start",
+        "oled-screw:thread_start",
+        "pico-screw:thread_end",
+        "oled-screw:thread_end",
+        "lid-screw:thread_start",
+        "lid-screw:thread_end",
+        "stand-screw:thread_start",
+        "stand-screw:thread_end",
+        "pico:pcb_thickness",
+        "oled:pcb_thickness"
+      ],
+      "action": [
+        "measure"
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Ten readings are written down"
+        }
+      ]
+    },
+    {
+      "title": "Solder the pin strip to the screen",
+      "add": [
+        "oled"
+      ],
+      "do": [
+        "Turn the screen glass side up.",
+        "Find the row of eight holes next to the label **VIN** (power in).",
+        "Feed the short ends of the pin strip into those holes from the back, next to the two white sockets.",
+        "Hold the black bar flat against the back of the board.",
+        "Solder each short end on the glass side.",
+        "If the strip came already soldered, inspect those joints instead."
+      ],
+      "flip": [
+        {
+          "part": "oled",
+          "from": [
+            180,
+            0,
+            0
+          ]
+        }
+      ],
+      "arrows": [
+        {
+          "at": "oled:VIN@front",
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "text": "Solder on the glass side"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Eight shiny cones on the glass side; the long pins stick out of the back"
+        }
+      ],
+      "action": [
+        "solder"
+      ],
+      "targets": [
+        "oled"
+      ],
+      "teach": [
+        "soldering"
+      ],
+      "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish."
+    },
+    {
+      "title": "Solder four wires to the Pico",
+      "add": [
+        "pico",
+        "jumpers"
+      ],
+      "do": [
+        "Keep the USB cable unplugged.",
+        "Cut one socket off each of the four jumper wires, close to the socket.",
+        "Strip 3 mm of insulation from each cut end with the wire stripper.",
+        {
+          "text": "Red wire: push the bare end into the Pico hole marked **3V3(OUT)** (3.3 V power out, pin 36).",
+          "color": "#d1242f"
+        },
+        {
+          "text": "Black wire: push the bare end into the **GND** (ground) hole at pin 38.",
+          "color": "#1f2328"
+        },
+        {
+          "text": "Blue wire: push the bare end into hole **GP4** (pin 6).",
+          "color": "#1f6feb"
+        },
+        {
+          "text": "Yellow wire: push the bare end into hole **GP5** (pin 7).",
+          "color": "#bf8700"
+        },
+        "Turn the Pico over.",
+        "Solder each wire on the back of the board.",
+        "Trim each wire end flush with the back of the board using the wire cutters."
+      ],
+      "callouts": [
+        {
+          "at": "pico:3V3(OUT)",
+          "text": "3V3(OUT)",
+          "color": "red"
+        },
+        {
+          "at": "pico:GND_38",
+          "text": "GND",
+          "color": "black"
+        },
+        {
+          "at": "pico:GP4",
+          "text": "GP4",
+          "color": "blue"
+        },
+        {
+          "at": "pico:GP5",
+          "text": "GP5",
+          "color": "yellow"
+        },
+        {
+          "at": "pico:usb",
+          "text": "USB end"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Each wire is in its own hole and no solder joins two holes"
+        }
+      ],
+      "action": [
+        "cut",
+        "solder"
+      ],
+      "targets": [
+        "pico"
+      ],
+      "more": "Pin numbers count from pin 1 next to the USB socket, down one long edge and back up the other. The names are printed on the back of the Pico (Raspberry Pi Pico datasheet, pinout)."
+    },
+    {
+      "title": "Check the Pico for a short with power off",
+      "highlight": [
+        "pico"
+      ],
+      "do": [
+        "Leave the USB cable out.",
+        "Turn the multimeter (a meter for volts that also beeps) to its beep setting.",
+        "Touch the two probe tips together. The meter should beep.",
+        "Hold one probe on the Pico's **3V3(OUT)** joint and the other on its **GND** joint.",
+        "If the beep stays on, inspect the solder joints before you go on."
+      ],
+      "checks": [
+        {
+          "icon": "multimeter",
+          "expect": "No steady beep between 3V3(OUT) and GND"
+        }
+      ],
+      "callouts": [
+        {
+          "at": "pico:3V3(OUT)",
+          "text": "3V3(OUT)",
+          "color": "red"
+        },
+        {
+          "at": "pico:GND_38",
+          "text": "GND",
+          "color": "black"
+        }
+      ],
+      "action": [
+        "test"
+      ],
+      "teach": [
+        "multimeter"
+      ],
+      "more": "How to use the multimeter: plug the black lead into the socket marked COM and the red lead into the socket for volts (usually marked V). The beep setting beeps when the two probe tips touch the same piece of metal. A beep that stops at once between power and ground is normal; a steady beep means power and ground are joined (a short), so do not plug in USB."
+    },
+    {
+      "title": "Put the stand and its two screws on the box",
+      "add": [
+        "stand",
+        "stand-screw-1",
+        "stand-screw-2"
+      ],
+      "mates": [
+        {
+          "part": "stand",
+          "port": "a_hole_1",
+          "to": "box:mount_1"
+        },
+        {
+          "part": "stand-screw-1",
+          "port": "under_head",
+          "to": "box:mount_1_inner"
+        },
+        {
+          "part": "stand-screw-2",
+          "port": "under_head",
+          "to": "box:mount_2_inner"
+        },
+        {
+          "part": "stand-screw-1",
+          "port": "tip_inward",
+          "to": "stand:a_hole_1_back",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "stand-screw-2",
+          "port": "tip_inward",
+          "to": "stand:a_hole_2_back",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        }
+      ],
+      "do": [
+        "Do this before the Pico goes in, while the inside of the box is empty.",
+        "Hold the stand's upright leg against the back of the box, over the two holes.",
+        "Its long flat leg points away from the box, on the desk.",
+        "Push an M3 × 12 screw out through each hole in the back wall from inside the box.",
+        "Push it on through the stand."
+      ],
+      "arrows": [
+        {
+          "at": "stand:base",
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "text": "Flat leg on the desk"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "stand",
+          "rotation": [
+            0,
+            0,
+            180
+          ],
+          "offset": [
+            0,
+            10,
+            0
+          ],
+          "text": "The flat leg goes down on the desk."
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Both screw heads are inside the box and both tips stick out behind the stand"
+        }
+      ]
+    },
+    {
+      "title": "Fit the two stand nuts",
+      "add": [
+        "stand-nut-1",
+        "stand-nut-2"
+      ],
+      "mates": [
+        {
+          "part": "stand-nut-1",
+          "port": "bore_bottom",
+          "to": "stand:a_hole_1_back"
+        },
+        {
+          "part": "stand-nut-2",
+          "port": "bore_bottom",
+          "to": "stand:a_hole_2_back"
+        },
+        {
+          "part": "stand-nut-1",
+          "port": "bore_top",
+          "to": "stand-screw-1:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "stand-nut-2",
+          "port": "bore_top",
+          "to": "stand-screw-2:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        }
+      ],
+      "do": [
+        "Hold an M3 nut on each screw tip behind the stand with the pliers.",
+        "Turn each screw from inside the box with the 2.5 mm hex key until the nut is snug.",
+        "The nuts, not the screw heads, press on the printed stand, so it cannot pull off."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Both nuts sit flat on the stand and the box and stand both sit flat on the desk"
+        }
+      ]
+    },
+    {
+      "title": "Fasten the Pico to the box floor",
+      "add": [
+        "pico-screw-3",
+        "pico-screw-4",
+        "pico-nut-3",
+        "pico-nut-4"
+      ],
+      "mates": [
+        {
+          "part": "pico",
+          "port": "hole_3_back",
+          "to": "box:pico_boss_3"
+        },
+        {
+          "part": "pico-screw-3",
+          "port": "under_head",
+          "to": "box:pico_bore_3_bottom"
+        },
+        {
+          "part": "pico-screw-4",
+          "port": "under_head",
+          "to": "box:pico_bore_4_bottom"
+        },
+        {
+          "part": "pico-screw-3",
+          "port": "tip_inward",
+          "to": "pico:hole_3",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        },
+        {
+          "part": "pico-screw-4",
+          "port": "tip_inward",
+          "to": "pico:hole_4",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        },
+        {
+          "part": "pico-nut-3",
+          "port": "bore_bottom",
+          "to": "pico:hole_3"
+        },
+        {
+          "part": "pico-nut-4",
+          "port": "bore_bottom",
+          "to": "pico:hole_4"
+        },
+        {
+          "part": "pico-nut-3",
+          "port": "bore_top",
+          "to": "pico-screw-3:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        },
+        {
+          "part": "pico-nut-4",
+          "port": "bore_top",
+          "to": "pico-screw-4:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "do": [
+        "Set the Pico on the two round posts in the box, chip side up.",
+        "Point its USB socket at the rectangular hole in the end wall.",
+        "Turn the box on its side.",
+        "Push an M2 × 10 screw up through each hole under the floor.",
+        "Hold an M2 nut on each screw tip above the board with the pliers.",
+        "Turn each screw with the 1.5 mm hex key until the nut is snug.",
+        "The Pico should not move when you push it gently.",
+        "Try the unplugged USB plug in the hole.",
+        "Tighten the Pico screws once the plug fits."
+      ],
+      "arrows": [
+        {
+          "at": "pico:usb",
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "text": "USB socket to the end hole"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "pico",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "offset": [
+            0,
+            10,
+            0
+          ],
+          "text": "The USB socket faces the hole in the end wall."
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The USB socket lines up with the end hole and the board sits flat"
+        }
+      ]
+    },
+    {
+      "title": "Stick the sensor into its pocket",
+      "add": [
+        "sensor"
+      ],
+      "uses": [
+        "foam-tape"
+      ],
+      "mates": [
+        {
+          "part": "sensor",
+          "port": "bottom",
+          "to": "box:sensor_seat"
+        }
+      ],
+      "do": [
+        "Cut a piece of foam tape a little smaller than the sensor board with the scissors.",
+        "Peel one backing and stick the tape to the back of the sensor board.",
+        "Peel the other backing.",
+        "Press the sensor into the low printed frame next to the slots in the box wall, chip side up."
+      ],
+      "arrows": [
+        {
+          "at": "sensor:top",
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "text": "Chip side up"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The sensor sits flat inside its frame and does not lift"
+        }
+      ],
+      "action": [
+        "cut"
+      ]
+    },
+    {
+      "title": "Plug in the screen wires and the sensor cable",
+      "add": [
+        "stemma-cable"
+      ],
+      "highlight": [
+        "oled",
+        "pico",
+        "sensor"
+      ],
+      "do": [
+        {
+          "text": "Red wire. Push its socket onto screen pin **VIN**. Its other end is soldered to Pico 3V3(OUT) (its 3.3 V power pin, pin 36).",
+          "color": "#d1242f"
+        },
+        {
+          "text": "Black wire. Push its socket onto screen pin **GND**. Its other end is soldered to Pico GND (ground, pin 38).",
+          "color": "#1f2328"
+        },
+        {
+          "text": "Blue wire. Push its socket onto screen pin **Data**. Its other end is soldered to Pico GP4 (pin 6).",
+          "color": "#1f6feb"
+        },
+        {
+          "text": "Yellow wire. Push its socket onto screen pin **Clk**. Its other end is soldered to Pico GP5 (pin 7).",
+          "color": "#bf8700"
+        },
+        "Push one plug of the sensor cable into a white socket on the back of the screen.",
+        "Push the other plug into either white socket on the sensor board.",
+        "Each plug only fits one way round. Do not force it."
+      ],
+      "connect": [
+        {
+          "from": "oled:VIN",
+          "to": "pico:3V3(OUT)",
+          "color": "#d1242f",
+          "label": "Red",
+          "cable": "jumpers"
+        },
+        {
+          "from": "oled:GND",
+          "to": "pico:GND_38",
+          "color": "#1f2328",
+          "label": "Black",
+          "cable": "jumpers"
+        },
+        {
+          "from": "oled:Data",
+          "to": "pico:GP4",
+          "color": "#1f6feb",
+          "label": "Blue",
+          "cable": "jumpers"
+        },
+        {
+          "from": "oled:Clk",
+          "to": "pico:GP5",
+          "color": "#bf8700",
+          "label": "Yellow",
+          "cable": "jumpers"
+        },
+        {
+          "from": "oled:CONN1",
+          "to": "sensor:top",
+          "label": "Sensor cable"
+        }
+      ],
+      "callouts": [
+        {
+          "at": "oled:VIN",
+          "text": "VIN",
+          "color": "red"
+        },
+        {
+          "at": "oled:GND",
+          "text": "GND",
+          "color": "black"
+        },
+        {
+          "at": "oled:Data",
+          "text": "Data",
+          "color": "blue"
+        },
+        {
+          "at": "oled:Clk",
+          "text": "Clk",
+          "color": "yellow"
+        },
+        {
+          "at": "oled:CONN1",
+          "text": "Sensor cable socket"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Each wire colour sits on the pin named in its line"
+        }
+      ],
+      "action": [
+        "wire"
+      ]
+    },
+    {
+      "title": "Check for a short again before power",
+      "highlight": [
+        "oled"
+      ],
+      "do": [
+        "Leave the USB cable unplugged.",
+        "Set the screen on a dry block with the glass side up.",
+        "Leave room for the wires below it.",
+        "Set the multimeter to its beep setting.",
+        "Touch one probe to the exposed solder around the screen's VIN pin.",
+        "Touch the other probe to the exposed solder around its GND pin.",
+        "If the beep stays on, find the short before putting the lid on."
+      ],
+      "checks": [
+        {
+          "icon": "multimeter",
+          "expect": "No steady beep between VIN and GND"
+        }
+      ],
+      "action": [
+        "test"
+      ],
+      "callouts": [
+        {
+          "at": "oled:VIN@front",
+          "text": "VIN solder pad",
+          "color": "red"
+        },
+        {
+          "at": "oled:GND@front",
+          "text": "GND solder pad",
+          "color": "black"
+        }
+      ]
+    },
+    {
+      "title": "Put the screen and two screws in the lid",
+      "add": [
+        "lid",
+        "oled-screw-3",
+        "oled-screw-4"
+      ],
+      "mates": [
+        {
+          "part": "oled",
+          "port": "hole_3",
+          "to": "lid:oled_boss_3"
+        },
+        {
+          "part": "oled-screw-3",
+          "port": "under_head",
+          "to": "lid:oled_bore_3_top"
+        },
+        {
+          "part": "oled-screw-4",
+          "port": "under_head",
+          "to": "lid:oled_bore_4_top"
+        },
+        {
+          "part": "oled-screw-3",
+          "port": "tip_inward",
+          "to": "oled:hole_3_back",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        },
+        {
+          "part": "oled-screw-4",
+          "port": "tip_inward",
+          "to": "oled:hole_4_back",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "do": [
+        "Hold the lid upside down so its rim faces up.",
+        "Lay the screen on the two round posts, glass side down, so the glass shows through the window.",
+        "The pin strip goes on the side away from the two posts.",
+        "Push an M2 × 10 screw through each hole in the lid top and on through the screen board.",
+        "Look through the window.",
+        "Check that you can see all four screen edges.",
+        "Then tighten the screen screws."
+      ],
+      "arrows": [
+        {
+          "at": "oled:display",
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "text": "Glass faces the window"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "oled",
+          "rotation": [
+            180,
+            0,
+            0
+          ],
+          "offset": [
+            0,
+            -12,
+            0
+          ],
+          "text": "The glass faces the window, not the box."
+        }
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Through the window you see the whole glass of the screen"
+        }
+      ]
+    },
+    {
+      "title": "Fit the two screen nuts",
+      "add": [
+        "oled-nut-3",
+        "oled-nut-4"
+      ],
+      "mates": [
+        {
+          "part": "oled-nut-3",
+          "port": "bore_bottom",
+          "to": "oled:hole_3_back"
+        },
+        {
+          "part": "oled-nut-4",
+          "port": "bore_bottom",
+          "to": "oled:hole_4_back"
+        },
+        {
+          "part": "oled-nut-3",
+          "port": "bore_top",
+          "to": "oled-screw-3:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        },
+        {
+          "part": "oled-nut-4",
+          "port": "bore_top",
+          "to": "oled-screw-4:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            10
+          ]
+        }
+      ],
+      "do": [
+        "Fit an M2 nut on each screw tip behind the screen with the pliers.",
+        "Tighten each screw with the 1.5 mm hex key until the nut is snug.",
+        "The screen should not move when you push it gently."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Both nuts sit flat on the back of the screen board"
+        }
+      ]
+    },
+    {
+      "title": "Put the lid on and push the four screws up from underneath",
+      "add": [
+        "lid-screw-1",
+        "lid-screw-2",
+        "lid-screw-3",
+        "lid-screw-4"
+      ],
+      "mates": [
+        {
+          "part": "lid",
+          "port": "rim_seat",
+          "to": "box:rim"
+        },
+        {
+          "part": "lid-screw-1",
+          "port": "under_head",
+          "to": "box:post_1_seat"
+        },
+        {
+          "part": "lid-screw-2",
+          "port": "under_head",
+          "to": "box:post_2_seat"
+        },
+        {
+          "part": "lid-screw-3",
+          "port": "under_head",
+          "to": "box:post_3_seat"
+        },
+        {
+          "part": "lid-screw-4",
+          "port": "under_head",
+          "to": "box:post_4_seat"
+        },
+        {
+          "part": "lid-screw-1",
+          "port": "tip_inward",
+          "to": "lid:screw_1_top",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "lid-screw-2",
+          "port": "tip_inward",
+          "to": "lid:screw_2_top",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "lid-screw-3",
+          "port": "tip_inward",
+          "to": "lid:screw_3_top",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "lid-screw-4",
+          "port": "tip_inward",
+          "to": "lid:screw_4_top",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        }
+      ],
+      "do": [
+        "Tuck the wires into the box.",
+        "Lower the lid onto the box so its two long rims drop inside the walls.",
+        "Slide the box to the edge of the table so you can reach under each corner.",
+        "Push an M3 × 12 screw up into the hole under each corner, head last.",
+        "Push until its tip comes out of the corner hole in the lid."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Four screw tips stick out of the lid, one at each corner"
+        }
+      ]
+    },
+    {
+      "title": "Fit the four lid nuts",
+      "add": [
+        "lid-nut-1",
+        "lid-nut-2",
+        "lid-nut-3",
+        "lid-nut-4"
+      ],
+      "mates": [
+        {
+          "part": "lid-nut-1",
+          "port": "bore_bottom",
+          "to": "lid:screw_1_top"
+        },
+        {
+          "part": "lid-nut-2",
+          "port": "bore_bottom",
+          "to": "lid:screw_2_top"
+        },
+        {
+          "part": "lid-nut-3",
+          "port": "bore_bottom",
+          "to": "lid:screw_3_top"
+        },
+        {
+          "part": "lid-nut-4",
+          "port": "bore_bottom",
+          "to": "lid:screw_4_top"
+        },
+        {
+          "part": "lid-nut-1",
+          "port": "bore_top",
+          "to": "lid-screw-1:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "lid-nut-2",
+          "port": "bore_top",
+          "to": "lid-screw-2:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "lid-nut-3",
+          "port": "bore_top",
+          "to": "lid-screw-3:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        },
+        {
+          "part": "lid-nut-4",
+          "port": "bore_top",
+          "to": "lid-screw-4:tip_inward",
+          "fit": "inside",
+          "offset_range": [
+            0,
+            12
+          ]
+        }
+      ],
+      "do": [
+        "Hold an M3 nut on each screw tip on top of the lid with the pliers.",
+        "Turn each screw from underneath with the 2.5 mm hex key until the nut is snug. Do not overtighten.",
+        "The nuts, not the screw heads, press on the printed lid, so it cannot lift off."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The lid sits flat on the box with no gap and a nut sits flat at each corner"
+        }
+      ]
+    },
+    {
+      "title": "Plug the Pico into the computer",
+      "add": [
+        "usb"
+      ],
+      "mates": [
+        {
+          "part": "usb",
+          "port": "end_1_shoulder",
+          "to": "pico:usb",
+          "offset": 0.6
+        }
+      ],
+      "do": [
+        "Hold the box down with one hand.",
+        "Push the micro-USB plug straight through the end hole into the Pico.",
+        "Plug the other end of the data cable into your computer."
+      ],
+      "arrows": [
+        {
+          "at": "box:pico_usb_cutout",
+          "dir": [
+            -1,
+            0,
+            0
+          ],
+          "text": "Plug goes in here"
+        }
+      ],
+      "checks": [
+        {
+          "icon": "usb",
+          "expect": "The plug is fully seated in the Pico"
+        }
+      ],
+      "action": [
+        "power"
+      ],
+      "insert_travel": {
+        "usb": 16
+      }
+    },
+    {
+      "title": "Upload the thermometer program",
+      "highlight": [
+        "pico",
+        "oled"
+      ],
+      "do": [
+        "On your computer, open Arduino IDE (the free program that sends code to the board).",
+        "Add the Raspberry Pi Pico board support, as the link in Details explains.",
+        "In the Tools menu, choose the board Raspberry Pi Pico.",
+        "Choose the port (the computer's name for this USB cable) under Tools > Port.",
+        "Open the Library Manager (the place to add extra code).",
+        "Install Adafruit SSD1306 and Adafruit BME280. Say yes when it asks to add the other code they need.",
+        "Open a new sketch (an Arduino program file) and paste in the program from Details.",
+        "Choose Upload."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The temperature in °C appears on the screen within a few seconds"
+        }
+      ],
+      "action": [
+        "flash",
+        "test"
+      ],
+      "teach": [
+        "firmware"
+      ],
+      "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc). Add the Pico board support by Earle Philhower (search Raspberry Pi Pico/RP2040 in the Boards Manager): https://arduino-pico.readthedocs.io/en/latest/install.html. If no port appears, hold the BOOTSEL button while you plug in the USB cable, then upload again.\n\nThe program reads the sensor every two seconds and shows the temperature. It tries both sensor addresses. It has not been tested on this physical build. Display: https://www.adafruit.com/product/326  Sensor: https://www.adafruit.com/product/2652\n\n#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n#include <Adafruit_BME280.h>\n\nAdafruit_SSD1306 screen(128, 64, &Wire, -1);\nAdafruit_BME280 sensor;\n\nvoid setup() {\n  Wire.setSDA(4);\n  Wire.setSCL(5);\n  Wire.begin();\n  screen.begin(SSD1306_SWITCHCAPVCC, 0x3D);\n  if (!sensor.begin(0x77)) sensor.begin(0x76);\n}\n\nvoid loop() {\n  screen.clearDisplay();\n  screen.setTextColor(SSD1306_WHITE);\n  screen.setTextSize(3);\n  screen.setCursor(0, 20);\n  screen.print(sensor.readTemperature(), 1);\n  screen.print(\" C\");\n  screen.display();\n  delay(2000);\n}"
+    }
+  ],
+  "bom": [
+    {
+      "id": "pico",
+      "part": "Raspberry Pi Pico",
+      "qty": 1,
+      "sheet": "raspberrypi-pico"
+    },
+    {
+      "id": "oled",
+      "part": "Adafruit 326 OLED screen with its supplied pin strip",
+      "qty": 1,
+      "sheet": "adafruit-326-stemma-qt"
+    },
+    {
+      "id": "sensor",
+      "part": "Adafruit 2652 BME280 temperature sensor board",
+      "qty": 1,
+      "gate": "measure",
+      "maker": "Adafruit",
+      "part_number": "2652",
+      "gate_reason": "No part model or board sheet yet: the Bosch BME280 sheet covers the chip, not the board. The floor pocket is sized from your caliper readings.",
+      "measurements": [
+        {
+          "key": "sensor:board_width",
+          "what": "board length along its long edge",
+          "tool": "calipers"
+        },
+        {
+          "key": "sensor:board_length",
+          "what": "board width along its short edge",
+          "tool": "calipers"
+        }
+      ]
+    },
+    {
+      "id": "stemma-cable",
+      "part": "Adafruit 4210 STEMMA QT cable, 100 mm",
+      "qty": 1,
+      "gate": "measure",
+      "maker": "Adafruit",
+      "part_number": "4210",
+      "gate_reason": "No sheet in the library. It is a keyed plug-in cable; only its length matters here.",
+      "measurements": [
+        {
+          "key": "stemma-cable:length",
+          "what": "cable length between the two plugs",
+          "tool": "ruler"
+        }
+      ]
+    },
+    {
+      "id": "jumpers",
+      "part": "Schmartboard 920-0112-50 female jumper",
+      "qty": 4,
+      "sheet": "schmartboard-920-0112-50"
+    },
+    {
+      "id": "usb",
+      "part": "Micro-USB data cable (USB-A to micro-B)",
+      "qty": 1,
+      "gate": "measure",
+      "supply": "own",
+      "gate_reason": "Any micro-USB data cable. The cut-out in the box is sized from your caliper readings of its plug.",
+      "measurements": [
+        {
+          "key": "usb-cable:plug_width",
+          "what": "Width of the micro-USB plug's plastic moulding, across its wide face",
+          "tool": "calipers"
+        },
+        {
+          "key": "usb-cable:plug_height",
+          "what": "Height of the micro-USB plug's plastic moulding, across its narrow face",
+          "tool": "calipers"
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "part": "Printed thermometer box",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "lid",
+      "part": "Printed thermometer lid",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "stand",
+      "part": "Printed stand",
+      "qty": 1,
+      "sheet": "polymaker-polylite-pla-pro"
+    },
+    {
+      "id": "pico-screw-3",
+      "part": "Unbrako 104159 M2 × 10 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-104159"
+    },
+    {
+      "id": "pico-screw-4",
+      "part": "Unbrako 104159 M2 × 10 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-104159"
+    },
+    {
+      "id": "oled-screw-3",
+      "part": "Unbrako 104159 M2 × 10 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-104159"
+    },
+    {
+      "id": "oled-screw-4",
+      "part": "Unbrako 104159 M2 × 10 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-104159"
+    },
+    {
+      "id": "pico-nut-3",
+      "part": "Accu HPN-M2-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m2-a2"
+    },
+    {
+      "id": "pico-nut-4",
+      "part": "Accu HPN-M2-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m2-a2"
+    },
+    {
+      "id": "oled-nut-3",
+      "part": "Accu HPN-M2-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m2-a2"
+    },
+    {
+      "id": "oled-nut-4",
+      "part": "Accu HPN-M2-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m2-a2"
+    },
+    {
+      "id": "lid-screw-1",
+      "part": "Unbrako 120870 M3 × 12 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-120870"
+    },
+    {
+      "id": "lid-nut-1",
+      "part": "Accu HPN-M3-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m3-a2"
+    },
+    {
+      "id": "lid-screw-2",
+      "part": "Unbrako 120870 M3 × 12 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-120870"
+    },
+    {
+      "id": "lid-nut-2",
+      "part": "Accu HPN-M3-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m3-a2"
+    },
+    {
+      "id": "lid-screw-3",
+      "part": "Unbrako 120870 M3 × 12 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-120870"
+    },
+    {
+      "id": "lid-nut-3",
+      "part": "Accu HPN-M3-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m3-a2"
+    },
+    {
+      "id": "lid-screw-4",
+      "part": "Unbrako 120870 M3 × 12 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-120870"
+    },
+    {
+      "id": "lid-nut-4",
+      "part": "Accu HPN-M3-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m3-a2"
+    },
+    {
+      "id": "stand-screw-1",
+      "part": "Unbrako 120870 M3 × 12 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-120870"
+    },
+    {
+      "id": "stand-nut-1",
+      "part": "Accu HPN-M3-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m3-a2"
+    },
+    {
+      "id": "stand-screw-2",
+      "part": "Unbrako 120870 M3 × 12 socket screw",
+      "qty": 1,
+      "sheet": "unbrako-120870"
+    },
+    {
+      "id": "stand-nut-2",
+      "part": "Accu HPN-M3-A2 nut",
+      "qty": 1,
+      "sheet": "accu-hpn-m3-a2"
+    },
+    {
+      "id": "foam-tape",
+      "part": "Double-sided foam tape",
+      "qty": 1,
+      "supply": "consumable",
+      "gate": "none",
+      "gate_reason": "Consumable. Any double-sided foam tape that fits the pocket; the printed frame locates the sensor.",
+      "what": "Sticky foam pads that hold the sensor board in its pocket.",
+      "recognise": "A roll or sheet of soft foam with a peel-off backing on both sides."
+    },
+    {
+      "id": "filament",
+      "part": "PLA printer filament (Polymaker PolyLite PLA Pro)",
+      "qty": 1,
+      "supply": "consumable",
+      "sheet": "polymaker-polylite-pla-pro",
+      "what": "The plastic the box, lid and stand are printed in.",
+      "recognise": "A spool of plastic printer wire, 1.75 mm thick."
+    }
+  ],
+  "screw_engagement": [
+    {
+      "part": "pico-screw-3",
+      "screw_length": {
+        "sheet": "unbrako-104159",
+        "path": "mechanical.length"
+      },
+      "stack": [
+        {
+          "measurement": "pico:pcb_thickness",
+          "what": "bare Pico board edge beside a mounting hole",
+          "tool": "calipers"
+        }
+      ],
+      "nut_thickness": {
+        "sheet": "accu-hpn-m2-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "pico-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of pico-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "pico-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of pico-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Free height above the Pico nuts before the screen's pin strip, in the generated assembly.",
+      "stack_from": "box:pico_bore_3_bottom"
+    },
+    {
+      "part": "pico-screw-4",
+      "screw_length": {
+        "sheet": "unbrako-104159",
+        "path": "mechanical.length"
+      },
+      "stack": [
+        {
+          "measurement": "pico:pcb_thickness",
+          "what": "bare Pico board edge beside a mounting hole",
+          "tool": "calipers"
+        }
+      ],
+      "nut_thickness": {
+        "sheet": "accu-hpn-m2-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "pico-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of pico-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "pico-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of pico-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Free height above the Pico nuts before the screen's pin strip, in the generated assembly.",
+      "stack_from": "box:pico_bore_4_bottom"
+    },
+    {
+      "part": "oled-screw-3",
+      "screw_length": {
+        "sheet": "unbrako-104159",
+        "path": "mechanical.length"
+      },
+      "stack": [
+        {
+          "measurement": "oled:pcb_thickness",
+          "what": "bare screen board edge at the mounting holes",
+          "tool": "calipers"
+        }
+      ],
+      "nut_thickness": {
+        "sheet": "accu-hpn-m2-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "oled-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of oled-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "oled-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of oled-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Free depth under the screen nuts, clear of the sensor frame, in the generated assembly.",
+      "stack_from": "lid:oled_bore_3_top"
+    },
+    {
+      "part": "oled-screw-4",
+      "screw_length": {
+        "sheet": "unbrako-104159",
+        "path": "mechanical.length"
+      },
+      "stack": [
+        {
+          "measurement": "oled:pcb_thickness",
+          "what": "bare screen board edge at the mounting holes",
+          "tool": "calipers"
+        }
+      ],
+      "nut_thickness": {
+        "sheet": "accu-hpn-m2-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "oled-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of oled-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "oled-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of oled-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Free depth under the screen nuts, clear of the sensor frame, in the generated assembly.",
+      "stack_from": "lid:oled_bore_4_top"
+    },
+    {
+      "part": "lid-screw-1",
+      "screw_length": {
+        "sheet": "unbrako-120870",
+        "path": "mechanical.length"
+      },
+      "nut_thickness": {
+        "sheet": "accu-hpn-m3-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "lid-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "lid-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Design limit: the tip stands at most 5 mm above the nut on the lid top.",
+      "stack_from": [
+        "box:post_1_seat",
+        "lid:screw_1_top"
+      ]
+    },
+    {
+      "part": "lid-screw-2",
+      "screw_length": {
+        "sheet": "unbrako-120870",
+        "path": "mechanical.length"
+      },
+      "nut_thickness": {
+        "sheet": "accu-hpn-m3-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "lid-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "lid-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Design limit: the tip stands at most 5 mm above the nut on the lid top.",
+      "stack_from": [
+        "box:post_2_seat",
+        "lid:screw_2_top"
+      ]
+    },
+    {
+      "part": "lid-screw-3",
+      "screw_length": {
+        "sheet": "unbrako-120870",
+        "path": "mechanical.length"
+      },
+      "nut_thickness": {
+        "sheet": "accu-hpn-m3-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "lid-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "lid-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Design limit: the tip stands at most 5 mm above the nut on the lid top.",
+      "stack_from": [
+        "box:post_3_seat",
+        "lid:screw_3_top"
+      ]
+    },
+    {
+      "part": "lid-screw-4",
+      "screw_length": {
+        "sheet": "unbrako-120870",
+        "path": "mechanical.length"
+      },
+      "nut_thickness": {
+        "sheet": "accu-hpn-m3-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "lid-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "lid-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of lid-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 5.0,
+      "max_tip_basis": "Design limit: the tip stands at most 5 mm above the nut on the lid top.",
+      "stack_from": [
+        "box:post_4_seat",
+        "lid:screw_4_top"
+      ]
+    },
+    {
+      "part": "stand-screw-1",
+      "screw_length": {
+        "sheet": "unbrako-120870",
+        "path": "mechanical.length"
+      },
+      "nut_thickness": {
+        "sheet": "accu-hpn-m3-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "stand-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of stand-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "stand-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of stand-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 8.0,
+      "max_tip_basis": "Design limit: the tip stands at most 8 mm behind the nut on the stand, in open air.",
+      "stack_from": [
+        "box:mount_1",
+        "stand:a_hole_1"
+      ]
+    },
+    {
+      "part": "stand-screw-2",
+      "screw_length": {
+        "sheet": "unbrako-120870",
+        "path": "mechanical.length"
+      },
+      "nut_thickness": {
+        "sheet": "accu-hpn-m3-a2",
+        "path": "mechanical.thickness"
+      },
+      "thread_start": {
+        "measurement": "stand-screw:thread_start",
+        "what": "start of the complete threads from the under-head face of stand-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "thread_end": {
+        "measurement": "stand-screw:thread_end",
+        "what": "end of the complete threads from the under-head face of stand-screw",
+        "tool": "calipers and a mating nut"
+      },
+      "max_tip_mm": 8.0,
+      "max_tip_basis": "Design limit: the tip stands at most 8 mm behind the nut on the stand, in open air.",
+      "stack_from": [
+        "box:mount_2",
+        "stand:a_hole_2"
+      ]
+    }
+  ],
+  "retention": [
+    {
+      "part": "pico",
+      "against": [
+        "box",
+        "pico-screw-3",
+        "pico-screw-4",
+        "pico-nut-3",
+        "pico-nut-4",
+        "lid"
+      ]
+    },
+    {
+      "part": "oled",
+      "against": [
+        "lid",
+        "oled-screw-3",
+        "oled-screw-4",
+        "oled-nut-3",
+        "oled-nut-4"
+      ]
+    },
+    {
+      "part": "lid",
+      "against": [
+        "box",
+        "lid-screw-1",
+        "lid-screw-2",
+        "lid-screw-3",
+        "lid-screw-4",
+        "lid-nut-1",
+        "lid-nut-2",
+        "lid-nut-3",
+        "lid-nut-4"
+      ]
+    },
+    {
+      "part": "stand",
+      "against": [
+        "box",
+        "stand-screw-1",
+        "stand-screw-2",
+        "stand-nut-1",
+        "stand-nut-2"
+      ]
+    }
+  ],
+  "glossary": {
+    "shoulder": "The ledge at the back of the metal plug, where the plug stops going in.",
+    "Pico": "The Raspberry Pi Pico: the small controller board that runs the thermometer program.",
+    "OLED": "The type of small screen used here: each dot makes its own light.",
+    "PLA": "The plastic the box is printed in.",
+    "USB": "The standard computer plug. This cable has a big USB-A plug for the computer and a small micro-USB plug for the Pico.",
+    "micro-USB": "The small flat USB plug with two sloped corners that fits the Pico.",
+    "calipers": "A sliding measuring tool with jaws that reads lengths to 0.01 mm.",
+    "STEMMA QT": "Adafruit's small white four-pin plug and socket. It carries power and the two data wires.",
+    "pin strip": "A row of metal pins held in a black plastic bar (also called a header).",
+    "post": "A printed pillar in each corner of the box. The lid screw goes up through it from underneath.",
+    "slicer": "The free program that turns a 3D file into instructions for your printer.",
+    "jumper": "A wire with a plastic socket on its end that pushes onto a pin.",
+    "sketch": "An Arduino program file.",
+    "short": "A short circuit: power touching ground directly. It can damage the board, so check for it before power.",
+    "M2": "Metric screw size: the thread is 2 mm across. M3 is 3 mm across.",
+    "hex key": "An L-shaped six-sided key (Allen key) that turns socket screws.",
+    "coupon": "A small test print that shows how far the printer is from the drawn sizes.",
+    "supports": "Thin bits of plastic that hold a roof up as it prints. You pull them out after the part cools."
+  },
+  "beginner_ready": true,
+  "access": [
+    {
+      "name": "Screen VIN probe path",
+      "steps": [
+        13
+      ],
+      "step_only": true,
+      "radius": 0.5,
+      "start": {
+        "port": "oled:VIN@front",
+        "offset_mm": 12
+      },
+      "end": "oled:VIN@front",
+      "ignore": [
+        "oled"
+      ]
+    },
+    {
+      "name": "Screen GND probe path",
+      "steps": [
+        13
+      ],
+      "step_only": true,
+      "radius": 0.5,
+      "start": {
+        "port": "oled:GND@front",
+        "offset_mm": 12
+      },
+      "end": "oled:GND@front",
+      "ignore": [
+        "oled"
+      ]
+    }
+  ],
+  "measurement_needs": [
+    {
+      "key": "usb-cable:metal_length",
+      "what": "Length of the Micro-B metal nose from its tip to its shoulder",
+      "tool": "calipers"
+    },
+    {
+      "key": "usb-cable:shoulder_gap",
+      "what": "Gap from the metal shoulder to the start of the plastic moulding",
+      "tool": "calipers"
+    }
+  ]
+}

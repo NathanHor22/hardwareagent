@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 import tempfile
 
-CODE_FILES = ("geometry.py", "mates.py", "optics.py", "fits.py", "parts3d.py", "sheets.py", "hardware_agent.py",
+CODE_FILES = ("geometry.py", "mates.py", "optics.py", "fits.py", "parts3d.py", "printed.py", "csg.py", "sheets.py", "hardware_agent.py",
               "review_cache.py")
 FORMAT = "sunday.review-cache/v1"
 MAX_ENTRIES = 256
