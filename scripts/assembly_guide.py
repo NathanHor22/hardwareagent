@@ -386,8 +386,12 @@ def write_guide(spec, out_dir, layout="page", height=560):
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{slug(spec['title'])}{'-embed' if layout == 'embed' else ''}.html"
     path.write_text(page, encoding="utf-8")
-    return {"path": str(path), "uri": path.resolve().as_uri(), **summary,
-            "show_user": "Open this file in a browser (or publish it as an artifact). Lead with it; keep any text to the read-more panel."}
+    if layout == "embed":
+        show_user = ("Show this interactive guide inline in the chat with the host's HTML renderer. "
+                     "Share the file link if inline display is unavailable.")
+    else:
+        show_user = "Share this guide's file link. Use layout='embed' to display the guide inline in chat."
+    return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "show_user": show_user}
 
 
 TEMPLATE = r"""<!doctype html>

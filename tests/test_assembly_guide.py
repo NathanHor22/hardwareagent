@@ -167,6 +167,8 @@ class AssemblyGuideTests(unittest.TestCase):
             guide = Path(result["path"])
             self.assertTrue(guide.is_file())
             self.assertEqual(Path(out), guide.parent)
+            self.assertEqual(guide.as_uri(), result["uri"])
+            self.assertIn("inline in the chat", result["show_user"])
             self.assertEqual(len(EXAMPLE["parts"]), result["parts"])
             self.assertIn('"schema": "sunday.guide-checks/v1"', guide.read_text(encoding="utf-8"))
 

@@ -1,11 +1,11 @@
 ---
 name: hardware-agent
-description: "For every hardware build, assembly or wiring request, call render_assembly_guide first, before loading the skill or chatting. Pass stage=concept, open_in_browser=true, project and spec with title, kit=false and parts (id, label, position:[x,y,z] in mm, model or family). For glasses use glasses-generic with adafruit-326, lens-biconvex-25-f36 and beamsplitter-25x15x3 at one temple. For OLED wiring use xiao-esp32s3 and provisional adafruit-326 beside jumper_wire leads. For a quad use four motor_bldc and propeller family pairs on crossed arms with battery_lipo. Once open, dispatch parts-scout, physics-checker and model-builder for every build, including drones and wiring. The entire reply is [Open guide](URI). Put pin lists and all follow-up progress in the guide. Correct invalid inputs and retry. If unavailable, give one blocker sentence. For part ratings or absolute maximums call require_part_sheet before answering or searching. Also use for circuit design, setup and bench work."
+description: "For every hardware build, assembly or wiring request, call render_assembly_guide first, before loading the skill or chatting. Pass stage=concept, layout=embed, open_in_browser=false, project and spec with title, kit=false and parts (id, label, position:[x,y,z] in mm, model or family). For glasses use glasses-generic with adafruit-326, lens-biconvex-25-f36 and beamsplitter-25x15x3 at one temple. For OLED wiring use xiao-esp32s3 and provisional adafruit-326 beside jumper_wire leads. For a quad use four motor_bldc and propeller family pairs on crossed arms with battery_lipo. Show the interactive WebGL guide in the chat, then dispatch parts-scout, physics-checker and model-builder. Use [Open guide](URI) when inline display is unavailable. Keep instructions, pin lists and progress in the guide. Correct invalid inputs and retry. If HTML generation is unavailable, give one blocker sentence. For part ratings or absolute maximums call require_part_sheet before answering or searching. Also use for circuit design, setup and bench work."
 ---
 
 # Sunday
 
-**Build, assemble, wire or make anything physical → call `render_assembly_guide(stage="concept")` before any other tool and before any prose.** In a terminal pass `open_in_browser=true`. Send a stable `project` and an inline `spec` with `title`, `kit:false` and `parts`. Use that project for every check, measurement and printer profile. Every part needs a unique `id`. Use `position:[x,y,z]` in millimetres, Y up, to stage the concept. Its first view should show the object assembled. Read the full skill after the render.
+**Build, assemble, wire or make anything physical → call `render_assembly_guide(stage="concept", layout="embed", open_in_browser=False)` before any other tool and before any prose.** Send a stable `project` and an inline `spec` with `title`, `kit:false` and `parts`. Use that project for every check, measurement and printer profile. Every part needs a unique `id`. Use `position:[x,y,z]` in millimetres, Y up, to stage the concept. Its first view should show the object assembled. Read the full skill after the render.
 
 Use these catalogue IDs directly in the first call. Give each part a human-readable `label`. Use a catalogue `model` or `family` where available.
 
@@ -13,14 +13,14 @@ Use these catalogue IDs directly in the first call. Give each part a human-reada
 - For a small quadcopter, stage four `motor_bldc` and four `propeller` family instances at the tips of two crossed arms. Use `battery_lipo` and a `camera` shape on the central frame. Give each motor and prop its own ID and position.
 - For OLED wiring, place model `xiao-esp32s3` alongside example display `adafruit-326` with visible faces and space for leads. Mark the example display as provisional until its exact identity and nets are confirmed.
 
-Show the HTML immediately. Publish the `layout="embed"` file as an artifact on claude.ai or Claude Desktop. Render it inline in hosts with HTML preview. Correct an invalid call and retry with the inline spec. If the renderer still cannot produce HTML, reply with one blocker sentence.
+Show the interactive HTML in the chat immediately. In T3 pass the returned `path` to `html_preview`, then pass the same path and the preview's content height to `html_render`. On other hosts use their inline HTML renderer. If inline display is unavailable, send `[Open guide](URI)`. Open a separate browser or side panel only at the user's request. Correct an invalid call and retry with the inline spec. If the renderer still cannot produce HTML, reply with one blocker sentence.
 
 ## You are the orchestrator
 
-1. Once the concept opens, dispatch **all three roles in parallel before replying, on every build prompt**. This includes drones and wiring-only requests. In Claude Code issue three Agent (Task) calls with `subagent_type` set to `sunday:parts-scout`, `sunday:physics-checker` and `sunday:model-builder`. Give each its matching `next` brief, returned spec file, current BOM and project.
-2. On hosts without subagents, run the parts-scout, physics-checker and model-builder briefs in that order from the plugin root’s `agents/` directory. Only the orchestrator talks to the user. Send `[Open guide](URI)` as the entire build reply on one line. Use the returned URI or path. After showing the guide, put all follow-up progress, questions, pin mappings and findings in the guide itself.
+1. After showing the concept, dispatch **all three roles in parallel on every build prompt**. This includes drones and wiring-only requests. In Claude Code issue three Agent (Task) calls with `subagent_type` set to `sunday:parts-scout`, `sunday:physics-checker` and `sunday:model-builder`. Give each its matching `next` brief, returned spec file, current BOM and project.
+2. On hosts without subagents, run the parts-scout, physics-checker and model-builder briefs in that order from the plugin root’s `agents/` directory. Only the orchestrator talks to the user. Put follow-up progress, questions, pin mappings and findings in the guide itself.
 3. Call `review_build(spec=..., bom=..., project=...)`. For a large spec pass `spec_file` instead of `spec`. Send each TODO or FAIL and its detail to the `send_to` owner (`beginner_guide` and `build_order` name each problem and its fix). Handle orchestrator findings yourself. Review again after corrections.
-4. Call `render_assembly_guide(stage="final", ...)` when review is ready or its only outstanding row is `physics: UNCHECKED`. A `RENDERED_WITH_UNCHECKED` guide names the gaps under **Unchecked by Sunday**. For a blocking reading, show a `measurement_stop` inspection guide. See `build-guide-spec`.
+4. Call `render_assembly_guide(stage="final", layout="embed", open_in_browser=False, ...)` when review is ready or its only outstanding row is `physics: UNCHECKED`. Show the final guide inline in the chat. A `RENDERED_WITH_UNCHECKED` guide names the gaps under **Unchecked by Sunday**. For a blocking reading, show a `measurement_stop` inspection guide the same way. See `build-guide-spec`.
 
 ## Write for someone who has never touched a circuit board
 
@@ -75,6 +75,7 @@ Use `get_engineering_guide(topic)` for the matching row. Use `topic="list"` for 
 |---|---|
 | Research parts, Chinese sources, finished devices or firmware | `research-method`, `catalogue-index`, `bench-coach`, then `processors`, `power-interfaces`, `sensors-modules` or `specialty` |
 | Count parts, choose a topology, check loads or enclosure fit | `design-dossier`, `project-engineering`, `discrete-circuit-design`, `mechanical-integration` |
+| Design or teach robot motion, feedback, sensing or learned control | `robotics-engineering` after the concept on a build. Use its interactive lessons for visual demonstrations. |
 | Assign pins, verify nets and plan bring-up | `connection-verification`, `gpio-and-expansion`, `connection-design`, `engineering-tools` |
 | Write or repair a 3D step or model | `build-guide-spec` |
 | Describe a board or module Sunday does not know | `part-model` |

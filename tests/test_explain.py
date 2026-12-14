@@ -59,6 +59,22 @@ class ExplainTests(unittest.TestCase):
         spec['steps'][0]['why_topic'] = 'quantum gravity'
         self.assertEqual(1, self.ex.fill_steps(spec)[1][0]['step'])
 
+    def test_robotics_teaching_topics_resolve_into_guide_steps(self):
+        topics = {
+            'why the arm clips a corner': 'swept_clearance',
+            'how pd control works': 'feedback_damping',
+            'why the pose estimate drifts': 'sensor_uncertainty',
+            'why optical flow needs texture': 'optical_flow_ambiguity',
+            'imitation learning recovery': 'learned_control_recovery',
+        }
+        spec = {'steps': [{'why_topic': prompt} for prompt in topics]}
+        filled, missing = self.ex.fill_steps(spec)
+        self.assertEqual([], missing)
+        for step, key in zip(filled['steps'], topics.values()):
+            with self.subTest(topic=key):
+                self.assertEqual(key, self.ex.resolve(step['why_topic']))
+                self.assertEqual(self.ex.cards[key]['plain'], step['why']['plain'])
+
 
 if __name__ == '__main__':
     unittest.main()

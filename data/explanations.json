@@ -240,6 +240,51 @@
       "fails": "'Close enough' parts and copied listings.",
       "mixups": []
     },
+    "swept_clearance": {
+      "question": "Why check clearance during a turn or insertion?",
+      "plain": "A part occupies space along its entire move. A corner, connector, or cable can hit something between two positions that each look clear.",
+      "metaphor": "A chair can stand on either side of a doorway and still catch its back on the frame as you turn it through.",
+      "mapping": [["part footprint", "the whole chair"], ["fixed obstacles", "the door frame"], ["swept path", "the space the chair passes through"]],
+      "works": "Follow the full move with the actual part shape, its orientation, and any cables it carries.",
+      "fails": "Two clear views hide a collision in the middle of the move.",
+      "mixups": ["A straight insertion check covers its specified path. A separate sweep is needed for a turn."]
+    },
+    "feedback_damping": {
+      "question": "Why does a position controller overshoot or oscillate?",
+      "plain": "The position correction pulls toward the target. A velocity correction can slow the mechanism as it approaches so it crosses the target less often.",
+      "metaphor": "A spring pulls a door closed, and a damper slows the swing before the door hits the frame.",
+      "mapping": [["position correction", "spring pulling the door"], ["velocity correction", "damper resisting the swing"], ["position target", "the closed door position"]],
+      "works": "Check the sensor and motor directions, then compare the target, measured position, and drive command on a time plot for a small step.",
+      "fails": "A reversed feedback sign can drive away from the target. Delay, noisy velocity, or a drive at its limit can change the response.",
+      "mixups": ["Record the sample period and load when comparing response plots."]
+    },
+    "sensor_uncertainty": {
+      "question": "Why does a robot's estimated position drift or jump?",
+      "plain": "A position estimate combines what the robot expects from its motion with what a sensor can observe. Small errors accumulate when it predicts for a long time without a usable observation.",
+      "metaphor": "You keep count of your steps in a hallway, then use a numbered door to correct where you think you are.",
+      "mapping": [["motion prediction", "counting steps"], ["observation", "seeing a numbered door"], ["uncertainty", "how many doors could match your estimate"]],
+      "works": "Give each reading a time and a coordinate frame, and check that an observation is reliable before using it to narrow the estimate.",
+      "fails": "A wheel can slip or a familiar hallway can repeat. A delayed or ambiguous reading can pull the estimate to the wrong place.",
+      "mixups": ["A smooth-looking estimate can still be wrong. Compare it against a reference measurement."]
+    },
+    "optical_flow_ambiguity": {
+      "question": "Why can a camera misread motion over a plain surface?",
+      "plain": "Optical flow tracks image changes. An even surface gives little to track. A straight edge reveals motion across the edge, while a textured corner can reveal both directions.",
+      "metaphor": "Through a small window, a striped card looks the same as it slides along the stripes. A visible corner gives you a fixed feature to follow.",
+      "mapping": [["local image patch", "the small window"], ["edge ambiguity", "sliding along a stripe"], ["two-direction texture", "the card corner"]],
+      "works": "Use a textured target, stable lighting, and known movement to compare image displacements before estimating real speed.",
+      "fails": "Low contrast, camera rotation, changing light, or several motions inside one patch can make the estimate misleading.",
+      "mixups": ["A metric speed estimate also needs timing and a valid scale model, such as known ground distance and calibrated camera geometry."]
+    },
+    "learned_control_recovery": {
+      "question": "Why test how a robot recovers from a small mistake?",
+      "plain": "A learned controller sees new states when its earlier actions move the robot off the examples it learned from. Small mistakes can grow when recovery cases are missing.",
+      "metaphor": "A learner who practiced riding straight down the middle of a lane may need separate practice steering back from the edge.",
+      "mapping": [["demonstration", "a practice run in the middle"], ["distribution shift", "starting from the edge"], ["recovery", "steering back into the lane"]],
+      "works": "Evaluate a recovery case with a known initial offset in a simulator or a bounded fixture, and define when to stop or hand control back.",
+      "fails": "A clean demonstration run hides what happens after a slip, partial obstruction, or delayed sensor input.",
+      "mixups": ["Keep measured limits and stop behavior separate from the learned controller's training score."]
+    },
     "pcb_why_layout": {
       "question": "Why are circuit boards laid out the way they are, instead of just drawing wires anywhere?",
       "plain": "On a board, wires are copper roads. Current needs wide roads, fast signals need short and smooth roads with a solid ground right underneath to return on, power needs local reservoirs (capacitors), and noisy or hot parts need distance from sensitive ones. The 'rules' are just physics made visible.",
@@ -269,6 +314,11 @@
     "tapeout": "pcb_vs_chip_design", "ip": "pcb_vs_chip_design", "datasheet": "datasheet_min_typ_max", "typical": "datasheet_min_typ_max",
     "reset": "wire_drop", "resets": "wire_drop", "brownout": "wire_drop", "brown-out": "wire_drop",
     "license": "pcb_vs_chip_design", "licence": "pcb_vs_chip_design", "nvidia": "pcb_vs_chip_design", "schematic ip": "pcb_vs_chip_design",
-    "bjt.saturation": "bjt_saturation", "load.flyback": "flyback_diode", "drive.base_resistor": "bjt_saturation"
+    "bjt.saturation": "bjt_saturation", "load.flyback": "flyback_diode", "drive.base_resistor": "bjt_saturation",
+    "swept path": "swept_clearance", "swept clearance": "swept_clearance", "clips a corner": "swept_clearance",
+    "pd control": "feedback_damping", "position overshoots": "feedback_damping", "feedback damping": "feedback_damping",
+    "pose estimate drifts": "sensor_uncertainty", "position estimate drifts": "sensor_uncertainty",
+    "optical flow": "optical_flow_ambiguity", "aperture problem": "optical_flow_ambiguity",
+    "learned control recovery": "learned_control_recovery", "imitation learning recovery": "learned_control_recovery"
   }
 }

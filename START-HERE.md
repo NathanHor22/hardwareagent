@@ -14,7 +14,7 @@ Describe the goal, available parts and constraints in ordinary language. Useful 
 - “Identify this finished device, explain its existing functions and show the exact-model first-use path before changing its firmware.”
 - “Compare Chinese alternatives for the missing parts and keep source limitations visible.”
 
-For a build or wiring request, the first result is a draft WebGL guide. It opens inline where supported or in your browser. The orchestrator dispatches all three roles and reviews their work. Chat gets one link. Open the guide for progress, questions and the parts to gather. Each step shows the physical action, printed pin or connector, and orientation.
+For a build or wiring request, the first result is a draft WebGL guide. It appears in the chat on hosts that support inline HTML. Other hosts receive an Open guide link. The orchestrator dispatches all three roles and reviews their work. The guide holds progress, questions and the parts to gather. Each step shows the physical action, printed pin or connector, and orientation.
 
 ## Coverage and evidence
 

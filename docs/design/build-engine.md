@@ -17,16 +17,16 @@ user idea
    │
    ▼
 ORCHESTRATOR (main skill; the only one that talks to the user)
-   1. concept diagram  ── render_assembly_guide(stage="concept")  → WebGL shown, one line of text
+   1. concept diagram  ── render_assembly_guide(stage="concept", layout="embed")  → WebGL shown in chat
    2. spin up subagents in parallel
         parts-scout      resolve each BOM line and the required bench measurements
         physics-checker  infer features, run and log every required check
         model-builder    full spec: families, ports, mates, steps, orientation cues
    3. review_build(spec, bom, project)  → code checks everything; names the subagent to send back
-   4. final guide      ── render_assembly_guide(stage="final")
+   4. final guide      ── render_assembly_guide(stage="final", layout="embed")  → WebGL shown in chat
 ```
 
-Hosts without subagents run the three roles in sequence from the same `agents/*.md` briefs.
+Hosts without subagents run the three roles in sequence from the same `agents/*.md` briefs. Use the host's inline HTML renderer for each guide. Hosts without inline HTML receive a file link. Open a separate browser or side panel on request.
 
 ## Conventions
 

@@ -491,6 +491,9 @@ class RuntimeTests(unittest.TestCase):
             fallback = module.load_server_instructions(path)
             self.assertTrue(fallback.startswith('Diagram first: call render_assembly_guide with stage="concept"'))
             self.assertEqual(fallback.count("."), 3)
+            self.assertIn('layout="embed"', fallback)
+            self.assertIn("open_in_browser=False", fallback)
+            self.assertIn("inline in the chat", fallback)
             path.write_text("  Use the custom instructions.\n", encoding="utf-8")
             self.assertEqual(module.load_server_instructions(path), "Use the custom instructions.")
             with patch.object(module.agent, "crop_bench", side_effect=bench_camera.CameraError(bench_camera.CAMERA_SETUP_MESSAGE)):
