@@ -288,12 +288,17 @@ def slug(text):
 PAGE_CSS = (
     '*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}'
     '#app{position:fixed;inset:0}')
-# Embed: a fixed-height block that inherits the host's theme tokens (chat frames, artifacts).
+# Embed: the diagram and its playback controls. The host puts instructions below it in chat.
 EMBED_CSS = (
     '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
-    '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px)}'
-    '#app{--sidebar-width:min(35%, 300px)}'
-    '#stepno{font-size:40px}#stepname{font-size:22px}.callout{font-size:11px}')
+    '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px);--nav-space:64px}'
+    '#app #sidebar{width:auto;right:var(--inset);bottom:auto;max-height:none;pointer-events:none}'
+    '#app #sidebar>:not(#instructions),#app #instructions>:not(#head),'
+    '#app #head>:not(#titlerow):not(#draft):not(.guide-alert),#app #stepno,#app #kittools,#app #nav>.tool{display:none}'
+    '#app:not(.kit) #stage canvas{clip-path:inset(var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset) round 12px)}'
+    '#app #view{inset:var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset)}'
+    '#stepname{font-size:20px}.callout{font-size:11px}'
+    '.guide-alert{margin:0;color:var(--ask);background:var(--panel);font-size:12px;font-weight:700;padding:3px 7px;border-radius:5px}')
 
 
 def _unchecked_section(rows):
@@ -362,9 +367,16 @@ def render_html(spec, layout="page", height=560):
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
     checks = spec["checks"]
     uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
+    alert = ""
+    if layout == "embed":
+        if spec.get("measurement_stop"):
+            alert = '<p class="guide-alert">Measurement stop. Wait for review before building or powering parts.</p>'
+        elif uncovered:
+            alert = '<p class="guide-alert">Some physics checks are open. See the notes below.</p>'
     substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer, "__ALTERNATIVE__": alternative_link,
-                     "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec)}
-    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP)__", lambda m: substitutions[m[0]], TEMPLATE)
+                     "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec),
+                     "__ALERT__": alert}
+    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP|ALERT)__", lambda m: substitutions[m[0]], TEMPLATE)
     return page, summary
 
 
@@ -388,7 +400,9 @@ def write_guide(spec, out_dir, layout="page", height=560):
     path.write_text(page, encoding="utf-8")
     if layout == "embed":
         show_user = ("Show this interactive guide inline in the chat with the host's HTML renderer. "
-                     "Share the file link if inline display is unavailable.")
+                     "If the host cannot embed it, show the same steps as native inline diagrams or inline images. "
+                     "Put build instructions, parts, safety and review notes underneath in the chat. "
+                     "Use layout='page' for a full guide link only on request.")
     else:
         show_user = "Share this guide's file link. Use layout='embed' to display the guide inline in chat."
     return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "show_user": show_user}
@@ -557,7 +571,7 @@ __BASECSS__
 __UNCHECKED__
 <div id="instructions">
 __MEASUREMENT_STOP__
-<div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><div id="draft" class="badge" hidden></div><div id="kithint" class="kit-hint" hidden>Tap a part's name to see what it is and how to spot it.</div><div id="teachbox"></div><ol id="do"></ol></div>
+<div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><div id="draft" class="badge" hidden></div>__ALERT__<div id="kithint" class="kit-hint" hidden>Tap a part's name to see what it is and how to spot it.</div><div id="teachbox"></div><ol id="do"></ol></div>
 <details id="toolsbox" hidden><summary>Tools you need</summary><ul class="toollist"></ul></details>
 <div id="partsbox"></div>
 <details id="more"><summary id="moresum">Read more</summary><div id="tabs"></div><div id="moretext"></div></details>

@@ -764,6 +764,11 @@ SPEC.steps.forEach((st, i) => {
   dots.append(dot);
 });
 function fitNavigation() {
+  if (EMBED) {
+    dots.hidden = true;
+    counter.hidden = false;
+    return;
+  }
   dots.hidden = false;
   counter.hidden = true;
   const useCounter = nav.scrollWidth > nav.clientWidth;

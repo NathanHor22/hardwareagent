@@ -28,8 +28,9 @@ except ImportError as error:
 
 DEFAULT_INSTRUCTIONS = (
     'Diagram first: call render_assembly_guide with stage="concept", layout="embed", and open_in_browser=False '
-    'before anything else for any build request. Show the interactive guide inline in the chat or share its link '
-    'when inline HTML is unavailable, then gate parts, log physics, refine models, run review_build, and show the final guide the same way. '
+    'before anything else for any build request. Show the interactive guide inline in the chat or use '
+    'native inline diagrams or images, put instructions and open checks below the diagram in chat, '
+    'and complete parts, physics, model and review checks before showing the final guide. '
     'Camera access starts disarmed, requires an explicit human Camera on command per session, and is revoked by Camera off.'
 )
 
@@ -498,8 +499,9 @@ def render_assembly_guide(spec: dict | None = None, output_dir: str = "", layout
     Use get_assembly_guide_example for a full spec. Coordinates are in mm, Y up and front = -Z.
     Use mates and connect for named ports. For chat, use layout="embed" and open_in_browser=False
     and pass the returned path to the host's inline HTML renderer. In T3, use html_preview then
-    html_render. Share the file link if inline display is unavailable. layout="page" fills a
-    browser window, and open_in_browser=True opens a separate window on request.
+    html_render. If the host cannot embed the guide, use native inline diagrams or inline images
+    for the same steps. Put instructions and open checks in chat beneath the diagram.
+    Use layout="page" for a requested full guide link or open_in_browser=True for a requested browser.
 
     Final mode requires assembly to resolve. Declared coverage gaps return RENDERED_WITH_UNCHECKED
     with an Unchecked by Sunday section. Missing checks block the guide unless the user asks for an

@@ -93,9 +93,26 @@ class AssemblyGuideTests(unittest.TestCase):
         self.assertIn('height:480px', page)
         self.assertIn('var(--card', page)
         self.assertIn('const EMBED = true', page)
+        self.assertIn('#app #nav>.tool{display:none}', page)
         self.assertNotIn('height:100%', page)
+        full_page, _ = assembly_guide.render_html(EXAMPLE, layout='page')
+        self.assertNotIn('#app #nav>.tool{display:none}', full_page)
         with self.assertRaises(ValueError):
             assembly_guide.render_html(EXAMPLE, layout='poster')
+
+    def test_embed_keeps_measurement_stop_visible_above_the_diagram(self):
+        spec = {
+            'title': 'Check the bracket',
+            'parts': [{'id': 'bracket', 'shape': 'box', 'end_state': 'bench'}],
+            'steps': [{'action': 'measure', 'add': ['bracket'], 'measures': ['bracket:width']}],
+            'measurement_needs': [{'key': 'bracket:width', 'what': 'Bracket width', 'tool': 'Caliper'}],
+            'measurement_stop': {'keys': ['bracket:width']},
+        }
+        embed, _ = assembly_guide.render_html(spec, layout='embed')
+        page, _ = assembly_guide.render_html(spec, layout='page')
+        self.assertIn('<p class="guide-alert">Measurement stop.', embed)
+        self.assertIn('Record bracket:width.', page)
+        self.assertNotIn('<p class="guide-alert">', page)
 
     def test_script_breakout_is_escaped(self):
         spec = {'title': 'x', 'parts': [{'id': 'a', 'shape': 'box', 'label': '</script><b>'}], 'steps': [{'add': ['a']}]}
@@ -169,6 +186,8 @@ class AssemblyGuideTests(unittest.TestCase):
             self.assertEqual(Path(out), guide.parent)
             self.assertEqual(guide.as_uri(), result["uri"])
             self.assertIn("inline in the chat", result["show_user"])
+            self.assertIn("native inline diagrams or inline images", result["show_user"])
+            self.assertIn("underneath in the chat", result["show_user"])
             self.assertEqual(len(EXAMPLE["parts"]), result["parts"])
             self.assertIn('"schema": "sunday.guide-checks/v1"', guide.read_text(encoding="utf-8"))
 
