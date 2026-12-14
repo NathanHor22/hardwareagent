@@ -10,6 +10,7 @@ explains the transcription (for example "printed as 500 mA").
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import struct
@@ -60,39 +61,83 @@ def write_png(path, width, height, buffer, stride, channels):
 
 
 def fetch_pdf(source, cache_dir):
-    """Return (path, sha256) for a local PDF path or an https URL (downloaded once into cache_dir)."""
+    """Return (path, sha256) for a private PDF or a PDF downloaded from HTTPS."""
     cache_dir = Path(cache_dir)
     if re.match(r"https?://", str(source)):
         if not str(source).startswith("https://"):
             raise ValueError("Only https datasheet URLs are fetched")
         cache_dir.mkdir(parents=True, exist_ok=True)
-        key = hashlib.sha256(str(source).encode()).hexdigest()[:16]
-        path = cache_dir / f"{key}.pdf"
-        if not path.exists():
-            req = urllib.request.Request(str(source), headers={"User-Agent": "Mozilla/5.0 (datasheet citation check)",
-                                                               "Accept": "application/pdf,*/*"})
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = resp.read(60 * 1024 * 1024)
-            if not data.startswith(b"%PDF"):
-                raise ValueError(f"{source} did not return a PDF (got {data[:20]!r}); find the direct PDF link")
-            path.write_bytes(data)
+        path, receipt = _download_paths(source, cache_dir)
+        digest = downloaded_hash(source, cache_dir)
+        if digest and path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+            return path, digest
+        req = urllib.request.Request(str(source), headers={"User-Agent": "Mozilla/5.0 (datasheet citation check)",
+                                                           "Accept": "application/pdf,*/*"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            if not resp.geturl().startswith("https://"):
+                raise ValueError("Datasheet downloads must stay on HTTPS")
+            data = resp.read(60 * 1024 * 1024)
+        digest = _pdf_hash(data)
+        _atomic_bytes(path, data)
+        _atomic_bytes(receipt, digest.encode("ascii"))
+        return path, digest
     else:
-        path = Path(source)
-        if not path.exists():
+        path = _private_path(Path(source), cache_dir)
+        if not path.is_file():
             raise ValueError(f"PDF not found: {source}")
-    data = path.read_bytes()
-    return path, hashlib.sha256(data).hexdigest()
+    return path, _pdf_hash(path.read_bytes())
 
 
-def page_texts(path):
+def _private_path(path, cache_dir):
+    if ".." in path.parts or not path.resolve().is_relative_to(cache_dir.parent.resolve()):
+        raise ValueError("PDF paths must stay inside the private state directory without traversal")
+    return path.resolve()
+
+
+def _download_paths(url, cache_dir):
+    key = hashlib.sha256(str(url).encode("utf-8")).hexdigest()
+    return tuple(_private_path(cache_dir / f"{key}.{ext}", cache_dir) for ext in ("pdf", "sha256"))
+
+
+def downloaded_hash(url, cache_dir):
+    """Read the digest recorded after downloading this exact URL over HTTPS."""
+    _, receipt = _download_paths(url, Path(cache_dir))
+    if receipt.is_file():
+        digest = receipt.read_text(encoding="utf-8")
+        if re.fullmatch(r"[0-9a-f]{64}", digest):
+            return digest
+    return None
+
+
+def _atomic_bytes(path, data):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temp = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.close()
+            temp.replace(path)
+        finally:
+            stream.close()
+            temp.unlink(missing_ok=True)
+
+
+def _pdf_hash(data):
+    if not re.match(rb"%PDF-[0-9]+\.[0-9]+[\r\n]", data) or not data.rstrip().endswith(b"%%EOF"):
+        raise ValueError("Source is not a PDF. Use the direct datasheet PDF link.")
+    return hashlib.sha256(data).hexdigest()
+
+
+def page_texts(path, *, sha256=None):
     """Text of every page (index 0 = PDF page 1), normalised dashes and spaces. Cached per file hash."""
     data = Path(path).read_bytes()
-    key = hashlib.sha256(data).hexdigest()
+    key = _pdf_hash(data)
+    if sha256 and key != sha256:
+        raise ValueError("PDF changed since its SHA-256 was recorded")
     if key not in _TEXT_CACHE:
         import logging
         from pypdf import PdfReader  # imported lazily: only the citation tools need it
         logging.getLogger("pypdf").setLevel(logging.ERROR)
-        reader = PdfReader(str(path))
+        reader = PdfReader(io.BytesIO(data))
         pages = []
         for page in reader.pages:
             try:
@@ -101,8 +146,21 @@ def page_texts(path):
                 text = ""
             text = _GLYPH.sub(_glyph, text)  # fonts exported as /G53 glyph names (older IR/Infineon sheets)
             pages.append(re.sub(r"[ \t ]+", " ", text.translate(DASHES)))
+        if not pages:
+            raise ValueError("PDF has no readable pages")
         _TEXT_CACHE[key] = pages
     return _TEXT_CACHE[key]
+
+
+def identifies_part(pages, identity):
+    """A local copy must identify the maker and part number in its PDF text."""
+    text = "\n".join(pages).casefold()
+    for field in ("manufacturer", "part_number"):
+        words = re.findall(r"[^\W_]+", identity.get(field, "").casefold())
+        pattern = r"[^\w]*".join(re.escape(word) for word in words)
+        if not words or not re.search(rf"(?<!\w){pattern}(?!\w)", text):
+            return False
+    return True
 
 
 def extract(path, pages="", find=None, max_chars=40000):
@@ -165,8 +223,11 @@ def _values(node, path=""):
 
 def verify_sheet(sheet, pdfs, near=2):
     """Check stated values against their PDFs. pdfs = {source_id: path}. Returns per-value results and a summary."""
+    return verify_sheet_text(sheet, {sid: page_texts(p) for sid, p in pdfs.items()}, near)
+
+
+def verify_sheet_text(sheet, texts, near=2):
     offsets = {s.get("id"): int(s.get("page_offset", 0)) for s in sheet.get("sources", [])}
-    texts = {sid: page_texts(p) for sid, p in pdfs.items()}
     results = []
     for path, v in _values(sheet):
         kind = v.get("kind")
@@ -203,16 +264,17 @@ def verify_sheet(sheet, pdfs, near=2):
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     checked = sum(1 for r in results if r["status"] != "no_pdf")
     return {"sheet": sheet.get("id"), "checked": checked, "counts": counts,
-            "passed": checked > 0 and not any(r["status"] in ("not_found", "page_mismatch") for r in results),
+            "passed": counts.get("verified", 0) > 0 and not any(r["status"] in ("not_found", "page_mismatch") for r in results),
             "problems": [r for r in results if r["status"] in ("not_found", "page_mismatch", "no_pdf")],
             "results": results}
 
 
-def stamp(sheet, report, pdf_hashes, date):
+def stamp(sheet, report, date):
     """Record a passed citation check in the sheet's review block."""
     sheet.setdefault("review", {})["citations"] = {
         "checked": date, "values_checked": report["checked"], "counts": report["counts"],
-        "pdf_sha256": pdf_hashes, "tool": "scripts/citations.py"}
+        "status": report["status"], "pdf_sha256": report["pdf_sha256"], "provenance": report["provenance"],
+        "unavailable_sources": report["unavailable_sources"], "tool": "scripts/citations.py"}
     return sheet
 
 

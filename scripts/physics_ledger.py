@@ -5,8 +5,7 @@ Three layers, so a missed check is an error instead of silence:
    merged with what the model declared. Anything inferred but not declared is reported as missed.
 2. PhysicsLedger: every physics_check / analyze_multirotor result is logged per project with an id.
 3. coverage(): required checks (from the features) versus logged results. render_assembly_guide
-   refuses to render while any required check is missing, unless explicitly overridden, in which
-   case every step carries red "unchecked" chips.
+   blocks missing checks. Declared coverage gaps render with a visible list of unchecked items.
 """
 
 from __future__ import annotations
@@ -28,8 +27,36 @@ ROLE_WORDS = {
     "overhang_or_arm": ("arm", "bracket", "cantilever", "boom", "overhang", "hook", "mount-arm", "jib", "lever"),
     "holds_load": ("shelf", "beam", "deck", "rail", "crossbar", "frame", "table", "tabletop", "seat", "platform", "rack", "bridge", "hanger"),
     "rotating_shaft": ("shaft", "axle", "spindle", "hub", "pulley", "gear", "bearing", "wheel", "rotor", "turntable"),
-    "accelerates_mass": ("flywheel", "spinner", "wheel", "winch", "drum", "turntable", "rotor"),
+    "accelerates_mass": ("flywheel", "spinner", "wheel", "winch", "drum", "turntable", "rotor", "rotating-mass"),
 }
+FEATURE_NEEDS = {
+    "flaps_wings": ("flapping_dynamics", "Unsteady lift and stroke loads"),
+    "uses_spring": ("spring_behavior", "Spring load, travel and fatigue"),
+    "charges_battery": ("battery_charging", "Charge termination, protection, polarity and temperature at the exact cell and charger revisions"),
+    "worn_on_body": ("skin_contact", "Skin contact and wear conditions"),
+    "exposed_to_water": ("water_exposure", "Water exposure and ingress"),
+    "winged_flight": ("flight_validation", "Thrust versus drag, centre of gravity, stability, trim, and observed launch and landing performance"),
+    "crank_linkage": ("cyclic_drive", "Crank dead centres, cycle peak torque, reversals, pivot fatigue and swept interference"),
+    "watch_retention": ("watch_retention", "Spring-bar travel and engagement, strap pullout, lug fatigue, and case retention after impact"),
+    "battery_motor": ("drive_electrical_thermal", "Loaded cell sag, startup and stall current, controller and protection limits, and winding temperature over the duty cycle"),
+    "bonded_structure": ("bond_durability", "Joint or membrane creep, peel and fatigue under the actual load cycle and temperature"),
+}
+NEED_TITLES = dict(FEATURE_NEEDS.values())
+OPEN_FEATURE_PATTERNS = {
+    "winged_flight": r"\b(?:wings?(?! nuts?\b)|ornithopters?|flapping|gliders?|model aircraft)\b",
+    "flaps_wings": r"\b(?:flaps? (?:the )?wings?|flapping|wingbeats?|ornithopters?)\b",
+    "geared_transmission": r"\b(?:gears?|gear train|geartrain|gearbox|pinions?)\b",
+    "uses_spring": r"\b(?:springs?|mainsprings?|hairsprings?)\b",
+    "accelerates_mass": r"\b(?:rotating (?:mass|masses)|flywheels?)\b",
+    "charges_battery": r"\b(?:(?:battery|lipo|li ion|coin cell|onboard|on board) charg(?:e|er|ing)|charg(?:e|es|ing) (?:the |a |its )?(?:battery|cell)s?)\b",
+    "worn_on_body": r"\b(?:wearable|wrist ?watch(?:es)?|watch straps?|skin contact|body worn|worn on (?:the )?(?:body|skin|wrist|arm|head))\b",
+    "exposed_to_water": r"\b(?:water (?:exposure|resistance|resistant|ingress)|waterproof|underwater|submersible|splash ?proof|immersion)\b",
+    "crank_linkage": r"\b(?:cranks?|eccentric linkage|wing linkage)\b",
+    "watch_retention": r"\b(?:watch straps?|spring bars?|strap lugs?)\b",
+    "battery_powered": r"\b(?:coin cells?|battery packs?|lipo batteries|lipo battery|rechargeable cell)\b",
+    "motor_driven": r"\b(?:gearmotors?|gear motors?|brushed motors?|stepper motors?)\b",
+}
+CUSTOM_NEED = re.compile(r"custom:[a-z][a-z0-9_]*\Z")
 PRINTED_WORDS = ("pla", "petg", "abs", "asa", "tpu", "nylon", "printed", "3d-print", "resin", "wood", "pine", "oak", "plywood",
                  "mdf", "timber", "birch", "bamboo", "cardboard")
 CATEGORY_FEATURES = {
@@ -37,10 +64,14 @@ CATEGORY_FEATURES = {
     "stepper_motor": ["motor_driven", "rotating_shaft"], "servo": ["motor_driven", "overhang_or_arm"],
     "linear_motion": ["motor_driven", "holds_load"], "actuator_solenoid": ["motor_driven", "carries_current"],
     "propeller": ["spinning_rotor_turned", "rotating_shaft"], "flight_controller": ["flies_multirotor"],
-    "bearing": ["rotating_shaft"], "gear": ["rotating_shaft"], "wheel_tire": ["rotating_shaft", "accelerates_mass", "holds_load"],
+    "bearing": ["rotating_shaft"], "gear": ["rotating_shaft", "geared_transmission"], "wheel_tire": ["rotating_shaft", "accelerates_mass", "holds_load"],
     "battery_lipo": ["battery_powered", "carries_current"], "battery_li_ion": ["battery_powered", "carries_current"],
+    "battery_coin_cell": ["battery_powered", "carries_current"], "battery_charger": ["charges_battery", "carries_current"],
+    "battery": ["battery_powered", "carries_current"], "motor": ["motor_driven", "rotating_shaft"],
+    "strap": ["worn_on_body"], "watch_strap": ["worn_on_body", "watch_retention"],
+    "adhesive": ["bonded_structure"], "membrane": ["bonded_structure"],
     "power_supply": ["carries_current"], "voltage_regulator": ["carries_current"], "wire_cable": ["carries_current"],
-    "connector": ["carries_current"], "structural_profile": ["holds_load"], "spring": ["holds_load"], "fastener": ["holds_load"],
+    "connector": ["carries_current"], "structural_profile": ["holds_load"], "spring": ["holds_load", "uses_spring"], "fastener": ["holds_load"],
 }
 # Things code cannot see from geometry; the user is always asked these.
 ALWAYS_ASK = [
@@ -62,8 +93,30 @@ FEATURE_ICONS = {
     "battery_powered": "battery", "carries_current": "wire", "printed_or_wooden_parts": "printed",
 }
 DISPLAY_FEATURE = "display_optics"
+BUILT_IN_CHECKS = mechanics.CHECKS.keys() | {"multirotor_statics", "display_path"}
+OPTICAL_PART = re.compile(
+    r"\b(?:lens(?:es)?|(?:beam ?)?splitters?|mirrors?|prisms?|waveguides?|projectors?|collimators?|"
+    r"optical (?:path|display|combiner)|(?:projection|near eye) display|display optics|see through reflector)\b"
+)
+
+
+def _optical_part(item, *metadata):
+    return OPTICAL_PART.search(" ".join(_words(
+        *(item.get(key) for key in ("id", "label", "part", "name", "category", "shape", "family", "model", "role", "purpose")),
+        *metadata,
+    )))
+
+
 FEATURE_MARKS[DISPLAY_FEATURE] = "◇ display path"
 FEATURE_ICONS[DISPLAY_FEATURE] = "eye"
+for feature, mark in {"geared_transmission": "gears", "winged_flight": "wing lift", "flaps_wings": "wing strokes",
+                      "uses_spring": "spring", "charges_battery": "charging", "worn_on_body": "skin contact",
+                      "exposed_to_water": "water exposure"}.items():
+    FEATURE_MARKS[feature] = mark
+    FEATURE_ICONS[feature] = "calc"
+for feature in {*FEATURE_NEEDS, "direct_view_display"}:
+    FEATURE_MARKS.setdefault(feature, feature.replace("_", " "))
+    FEATURE_ICONS.setdefault(feature, "calc")
 
 
 def _words(*texts):
@@ -80,10 +133,16 @@ def _add(found, feature, reason):
         found[feature].append(reason)
 
 
-def infer_from_spec(spec):
+def _open_features(found, what, *texts):
+    text = " ".join(_words(*texts))
+    for feature, pattern in OPEN_FEATURE_PATTERNS.items():
+        if match := re.search(pattern, text):
+            _add(found, feature, f"{what} mentions {match[0]}")
+
+
+def infer_from_spec(spec, entries):
     found = {}
     parts = spec.get("parts", []) if isinstance(spec, dict) else []
-    entries = parts3d.registry() if any(p.get("model") for p in parts) else {}
     motors = props = 0
     for p in parts:
         if p.get("qty", 1) == 0:
@@ -92,9 +151,13 @@ def infer_from_spec(spec):
         shape = p.get("shape")
         metadata = parts3d.part_metadata(p, entries)
         category = metadata["category"]
+        entry = entries.get(p.get("model"), {})
+        if _optical_part(p, metadata["family"], metadata["label"], category, entry.get("label"), entry.get("category")):
+            _add(found, DISPLAY_FEATURE, f"part {pid} has an optical role")
         for feature in (*metadata["features"], *CATEGORY_FEATURES.get(category, ())):
             _add(found, feature, f"part {pid} is {metadata['label']}")
         words = _words(pid, p.get("label"), p.get("group"), p.get("role"), p.get("material"))
+        _open_features(found, f"part {pid}", pid, metadata["label"], p.get("role"), p.get("group"))
         if shape == "motor" or category == "bldc_motor":
             motors += 1
             _add(found, "motor_driven", f"part {pid} is a motor")
@@ -105,6 +168,8 @@ def infer_from_spec(spec):
         if shape == "battery":
             _add(found, "battery_powered", f"part {pid} is a battery")
             _add(found, "carries_current", f"part {pid} supplies current")
+        if re.search(r"\b(?:coin cell|battery pack|lipo battery)\b", " ".join(words)):
+            _add(found, "battery_powered", f"part {pid} looks like a battery")
         for feature, keys in ROLE_WORDS.items():
             hit = next((k for k in keys if k in words or ("-" in k and k in "-".join(words))), None)
             if hit:
@@ -122,8 +187,13 @@ def infer_from_spec(spec):
             _add(found, "rotating_shaft", f"step {i + 1} shows rotation")
         if step.get("forces"):
             _add(found, "holds_load", f"step {i + 1} shows force arrows")
-    if isinstance(spec, dict) and "display_path" in spec:
-        _add(found, DISPLAY_FEATURE, "spec declares a display path")
+    if isinstance(spec, dict):
+        if "display_path" in spec:
+            _add(found, DISPLAY_FEATURE, "spec declares a display path")
+        _open_features(found, "project description", spec.get("title"), spec.get("description"), spec.get("use_case"))
+        project_words = " ".join(_words(spec.get("title"), spec.get("description")))
+        if "flies_multirotor" not in found and re.search(r"\bflight\b(?! controllers?\b| control\b)", project_words):
+            _add(found, "winged_flight", "project description mentions flight")
     return found
 
 
@@ -132,8 +202,13 @@ def infer_from_bom(bom):
     for item in bom or []:
         if isinstance(item, str):
             item = {"part": item}
+        if item.get("qty", 1) == 0:
+            continue
         name = item.get("part") or item.get("name") or "?"
         cat = item.get("category", "")
+        if _optical_part(item):
+            _add(found, DISPLAY_FEATURE, f"{name} has an optical role")
+        _open_features(found, name, name, item.get("id"), item.get("role"), item.get("purpose"))
         for alt in cat.split("|"):
             for feature in CATEGORY_FEATURES.get(alt.strip(), []):
                 _add(found, feature, f"{name} is {_an(alt.strip())}")
@@ -149,32 +224,57 @@ def infer_from_bom(bom):
     return found
 
 
-def infer_features(spec=None, bom=None, declared=None):
+def infer_features(spec=None, bom=None, declared=None, model_cache=None):
+    spec = spec or {}
     declared = list(declared or [])
-    order = [*mechanics.FEATURE_CHECKS, DISPLAY_FEATURE]
+    order = list(dict.fromkeys([*mechanics.FEATURE_CHECKS, DISPLAY_FEATURE, *FEATURE_NEEDS]))
     unknown = [f for f in declared if f not in order]
     if unknown:
         raise ValueError(f"Unknown features {unknown}; use {sorted(order)}")
     evidence = {}
-    for source in (infer_from_spec(spec or {}), infer_from_bom(bom)):
+    bom = spec.get("bom") if bom is None else bom
+    entries = parts3d.registry() if any(p.get("model") for p in spec.get("parts", [])) else {}
+    if entries and model_cache is not None:
+        import part_models
+
+        for model_id, document in part_models.submitted(model_cache).items():
+            entries.setdefault(model_id, part_models.registry_entry(document, origin="user"))
+    for source in (infer_from_spec(spec, entries), infer_from_bom(bom)):
         for f, reasons in source.items():
             for r in reasons:
                 _add(evidence, f, r)
-    for f in (spec or {}).get("features", []) if isinstance(spec, dict) else []:
-        if f in order and f not in declared:
+    for f in spec.get("features", []):
+        if f not in order:
+            raise ValueError(f"Unknown features {[f]}; use {sorted(order)}")
+        if f not in declared:
             declared.append(f)
+    if {"motor_driven", "battery_powered"} <= (evidence.keys() | set(declared)):
+        _add(evidence, "battery_motor", "the battery supplies a motor")
+    if DISPLAY_FEATURE in evidence or DISPLAY_FEATURE in declared:
+        declared = [feature for feature in declared if feature != "direct_view_display"]
+    else:
+        displays = [p.get("id") for p in spec.get("parts", []) if p.get("qty", 1) and
+                    (parts3d.part_metadata(p, entries)["category"] == "display" or
+                     p.get("shape") in ("display", "oled_panel"))]
+        displays += [row.get("id") or row.get("part") for row in bom or [] if isinstance(row, dict)
+                     and row.get("qty", 1) and row.get("category") == "display"]
+        for display in displays:
+            _add(evidence, "direct_view_display", f"part {display} is a direct-view display candidate")
     features = sorted(set(evidence) | set(declared), key=order.index)
     missed = [f for f in features if f in evidence and f not in declared]
-    plan = mechanics.plan_checks([f for f in features if f != DISPLAY_FEATURE])
-    required = [c["check"] for c in plan["checks"]]
-    if DISPLAY_FEATURE in features:
-        required.append("display_path")
+    plan = plan_checks(features)
+    needs = spec.get("physics_needs", [])
+    if not isinstance(needs, list) or any(not isinstance(c, str) or not CUSTOM_NEED.fullmatch(c) for c in needs):
+        raise ValueError("physics_needs must be a list of custom:snake_case need IDs")
+    required = list(dict.fromkeys([*(c["check"] for c in plan["checks"]), *needs]))
     return {
         "features": features,
         "evidence": {f: evidence.get(f, ["declared"]) for f in features},
         "missed_by_model": missed,
         "declared_only": [f for f in declared if f not in evidence],
         "required_checks": required,
+        "uncovered_candidates": [*plan["uncovered_candidates"], *(_need_candidate(c, c.split(":", 1)[1].replace("_", " "))
+                                                               for c in needs)],
         "gate_parts_first": plan["gate_parts_first"],
         "confirm_with_user": {
             "show": "the 3D model with one icon per feature on the part that caused it; the user taps ✓ or ✗ and adds missing ones",
@@ -183,9 +283,27 @@ def infer_features(spec=None, bom=None, declared=None):
         },
         "confirm_step": confirm_step(spec, evidence, features),
         "instruction": ("Use `features` (not your own list) for plan_physics_checks. "
-                        + (f"You missed {missed}: run their checks too. " if missed else "")
+                        + (f"You missed {missed}: resolve their checks or coverage gaps too. " if missed else "")
                         + "Confirm features with the user (always_ask) before building; add any they report."),
     }
+
+
+def _need_candidate(check, name):
+    return {"check": check, "name": name, "run_with": f"physics_check('{check}', inputs, uncovered=True)"}
+
+
+def plan_checks(features):
+    plan = mechanics.plan_checks([f for f in features if f != DISPLAY_FEATURE and
+                                  (f not in FEATURE_NEEDS or f in mechanics.FEATURE_CHECKS)])
+    plan["available_features"] = sorted(set(plan["available_features"]) | {DISPLAY_FEATURE} | FEATURE_NEEDS.keys())
+    if DISPLAY_FEATURE in features:
+        plan["checks"].append({"check": "display_path", "run_with": "check_display_path(config, project)",
+                               "teaches": "bounded focus and sampled display and scene clipping"})
+    candidates = [_need_candidate(check, title)
+                  for feature, (check, title) in FEATURE_NEEDS.items() if feature in features]
+    plan["checks"].extend(candidates)
+    plan["uncovered_candidates"] = candidates
+    return plan
 
 
 def confirm_step(spec, evidence, features):
@@ -206,7 +324,7 @@ def confirm_step(spec, evidence, features):
     step = {"title": "Confirm what it does", "add": ids, "explode": [0, 0, 0], "hideParts": True, "callouts": callouts, "checks": checks,
             "more": "Tick each mark that is true and reject the rest; answer the ? questions:\n"
                     + "\n".join("• " + q["ask"] for q in ALWAYS_ASK)
-                    + "\nEvery ticked mark decides which physics checks must pass before the build guide is shown."}
+                    + "\nEvery ticked mark adds a physics check or a coverage gap to resolve before the build guide is shown."}
     return step if ids else None
 
 
@@ -301,8 +419,11 @@ class PhysicsLedger:
         """Entries still in force. The ledger keeps history, but a newer run of the same
         named (check, part) supersedes the older row, e.g. a replay after calibration."""
         entries = self.load(project)["entries"]
-        last = {(e["check"], e["part"]): i for i, e in enumerate(entries) if e.get("part")}
-        return [e for i, e in enumerate(entries) if not e.get("part") or last[(e["check"], e["part"])] == i]
+        last_named = {(e["check"], e["part"]): i for i, e in enumerate(entries) if e.get("part") and not e.get("uncovered")}
+        resolved = {(e["check"], e["part"]): i for i, e in enumerate(entries) if e.get("waived") or e["pass"] is True}
+        return [e for i, e in enumerate(entries) if
+                (i > resolved.get((e["check"], e["part"]), -1) if e.get("uncovered") else
+                 not e.get("part") or last_named[(e["check"], e["part"])] == i)]
 
     def guide_records(self, project):
         """Export calculator results and evidence without exporting private bench records."""
@@ -332,22 +453,63 @@ class PhysicsLedger:
         return {"id": entry["id"], "project": slug, "check": check, "waived": entry["waived"],
                 "note": "Waivers are shown on the guide and in coverage; they are not a pass."}
 
+    def declare_uncovered(self, project, check, inputs, part):
+        if check in BUILT_IN_CHECKS:
+            raise ValueError(f"{check} is a built-in check. Run it with sourced inputs or record an engineering waiver.")
+        if check not in NEED_TITLES and not CUSTOM_NEED.fullmatch(check):
+            raise ValueError("Use a planned need ID or custom:snake_case for an uncovered need")
+
+        def nonempty(value):
+            return isinstance(value, str) and bool(value.strip())
+
+        if not isinstance(part, str):
+            raise ValueError("An uncovered declaration's part scope must be a part ID string")
+        text_fields = ("name", "why_it_matters", "relation", "worked_estimate")
+        if (not isinstance(inputs, dict) or inputs.keys() != {*text_fields, "inputs_needed"}
+                or any(not nonempty(inputs[key]) for key in text_fields)):
+            raise ValueError("An uncovered declaration needs name, why_it_matters, relation, worked_estimate and inputs_needed")
+        needed = inputs["inputs_needed"]
+        if (not isinstance(needed, list) or not needed or any(
+                not isinstance(row, dict) or row.keys() != {"name", "source"}
+                or any(not nonempty(row[k]) for k in row) for row in needed)):
+            raise ValueError("Each inputs_needed entry needs a name and source (or where to get the missing input)")
+        key = json.dumps([check, part], ensure_ascii=False)
+        entry = {"id": "uncovered-" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:10], "check": check,
+                 "part": part, "label": "ESTIMATED", "pass": None, "failed": [], "status": "UNCHECKED",
+                 "uncovered": inputs, "inputs": {}, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        slug = self._store(project, entry)
+        return {"project": slug, **self._unchecked_record(entry)}
+
+    @staticmethod
+    def _unchecked_record(entry):
+        return {**{key: entry[key] for key in ("id", "check", "part", "label", "status", "pass")}, **entry["uncovered"]}
+
     def coverage(self, project, required):
         entries = self.current(project)
         done = {}
         for e in entries:
+            if e.get("uncovered") and e["check"] in BUILT_IN_CHECKS:
+                continue
             done.setdefault(e["check"], []).append(e)
+        if "motor_endurance" in done and "battery_runtime" in required:
+            done.setdefault("battery_runtime", []).extend(e for e in done["motor_endurance"] if not e.get("waived") and not e.get("uncovered"))
         if "display_path" in done:
             done["display_path"] = done["display_path"][-1:]
-        missing = [c for c in required if c not in done or any(
-            e.get("verdict") == "UNKNOWN" for e in done[c])]
+        missing = [c for c in required if not done.get(c) or any(
+            not e.get("waived") and not e.get("uncovered") and
+            (e["label"] == "UNKNOWN" or e.get("verdict") == "UNKNOWN" or
+             (e["pass"] is None and (e["check"] in mechanics.SOURCED_CHECKS or
+                                     e.get("calculation", {}).get("verdicts"))))
+            for e in done[c])]
         failing = [{"check": e["check"], "id": e["id"], "part": e["part"], "failed": e["failed"]}
                    for c in required for e in done.get(c, []) if e["pass"] is False]
         weak = [{"check": e["check"], "id": e["id"], "label": e["label"]}
-                for c in required for e in done.get(c, []) if e["label"] in ("ESTIMATED", "UNKNOWN")]
+                for c in required for e in done.get(c, []) if e["label"] in ("ESTIMATED", "UNKNOWN") and not e.get("uncovered")]
         waived = [{"check": e["check"], "reason": e["waived"]} for c in required for e in done.get(c, []) if e.get("waived")]
+        uncovered = [self._unchecked_record(e) for e in entries if e.get("uncovered") and e["check"] not in BUILT_IN_CHECKS]
         return {"project": _slug(project), "required": list(required), "done": {c: [e["id"] for e in v] for c, v in done.items()},
-                "missing": missing, "failing": failing, "estimated_inputs": weak, "waived": waived, "complete": not missing}
+                "missing": missing, "failing": failing, "estimated_inputs": weak, "waived": waived,
+                "uncovered": uncovered, "complete": not missing and not uncovered}
 
 
 def _guide_inputs(inputs, units):
@@ -361,7 +523,11 @@ def _guide_inputs(inputs, units):
                 visit(f"{name}.{key}", child, {**section_units, "magnitude": "N", "at": "mm"}.get(key, ""))
         elif isinstance(value, list) and any(isinstance(item, dict) for item in value):
             for i, child in enumerate(value, 1):
-                visit(f"{name} {i}", child, unit)
+                if isinstance(unit, dict):
+                    for key, quantity in child.items():
+                        visit(f"{name} {i}.{key}", quantity, unit.get(key, ""))
+                else:
+                    visit(f"{name} {i}", child, unit)
         elif value is not None:
             quantity = value if isinstance(value, dict) else {"value": value}
             rows.append({"name": name, **{key: quantity[key] for key in ("value", "min", "max") if key in quantity},
@@ -385,13 +551,17 @@ def _finite_json(value):
 
 
 def mark_unchecked(spec, coverage):
-    """Return a copy of spec whose every step carries red chips for missing and failing checks."""
-    spec = json.loads(json.dumps(spec))
+    """Add physics chips to the steps where they apply."""
+    spec = json.loads(json.dumps(spec, ensure_ascii=False))
     chips = [{"icon": "calc", "expect": f"unchecked: {c}", "bad": True} for c in coverage["missing"]]
     chips += [{"icon": "calc", "expect": f"FAIL: {f['check']}", "bad": True} for f in coverage["failing"]]
-    # waivers stay in the physics record (render result, coverage), not as chips on every step
+    groups = {part["id"]: part.get("group") for part in spec["parts"]}
     for step in spec["steps"]:
-        step["checks"] = list(step.get("checks", [])) + chips
+        shown = set(step.get("add", [])) | set(step.get("highlight", []))
+        scoped = [{"icon": "calc", "expect": f"UNCHECKED: {row['name']}", "bad": True}
+                  for row in coverage["uncovered"] if row["part"] and
+                  (row["part"] in shown or groups.get(row["part"]) in shown)]
+        step["checks"] = [*step.get("checks", []), *chips, *scoped]
     if not chips:
         return spec
     note = "Physics not fully checked: " + ", ".join(coverage["missing"]) if coverage["missing"] else ""

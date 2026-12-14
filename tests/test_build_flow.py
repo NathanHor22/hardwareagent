@@ -49,7 +49,9 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(result["status"], "CONCEPT_RENDERED")
         self.assertTrue(Path(result["path"]).is_file())
         rendered = self.writer.call_args.args[0]
-        self.assertEqual(rendered["steps"], [{"title": "How it fits together", "add": ["base"]}])
+        self.assertEqual(rendered["steps"][0]["add"], ["base"])
+        self.assertTrue(rendered["steps"][0]["do"])
+        self.assertTrue(rendered["steps"][0]["checks"])
         self.assertEqual(rendered["draft"], {"text": "Draft: parts and physics not checked yet"})
         self.assertEqual(rendered["parts"][0]["shape"], "box")
         self.assertNotIn("steps", spec)
@@ -74,7 +76,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(run["features"], coverage["features"])
         self.assertEqual(run["required_checks"], coverage["missing"])
         self.assertEqual(set(run["required_checks"]), {"planar_equilibrium", "simply_supported_beam", "fastener_joint",
-                                                       "cantilever", "wire_drop"})
+                                                       "cantilever", "wire_drop", "display_path"})
         categories = self.agent.plan_physics_checks([])["part_categories"]
         registry = parts3d.registry()
         self.assertTrue(all(parts3d.part_metadata({"model": ident}, registry)["category"] in categories
@@ -142,7 +144,7 @@ class BuildFlowTests(unittest.TestCase):
         spec = guide_spec() | {"features": ["holds_load"]}
         required = self.agent.infer_project_features(spec)["required_checks"]
         failing, *other = required
-        self.agent.physics.record("load", failing, {}, {"verdicts": [{"check": "fixture load", "pass": False}]})
+        self.agent.physics.record("load", failing, {}, {"label": "ESTIMATED", "verdicts": [{"check": "fixture load", "pass": False}]})
         for check in other:
             self.agent.waive_physics_check(check, "The unloaded fixture carries no test load.", project="load")
         final = self.agent.render_assembly_guide(spec, project="load")
@@ -172,7 +174,7 @@ class BuildFlowTests(unittest.TestCase):
         self.mates.check.return_value = {"ok": False, "problems": [
             {"code": "print_clearance", "level": "error", "message": "Give the seat 0.1 mm of print clearance."}]}
         review = checks(self.agent.review_build(guide_spec()))
-        self.assertEqual("PASS", review["assembly"]["status"])
+        self.assertEqual("N/A", review["assembly"]["status"])
         self.assertEqual("FAIL", review["print_clearance"]["status"])
         self.assertEqual("model-builder", review["print_clearance"]["send_to"])
 
@@ -236,7 +238,7 @@ class BuildFlowTests(unittest.TestCase):
         review = self.agent.review_build(spec, bom=bom, project="bench")
         self.assertEqual("PASS", checks(review)["parts_gated"]["status"])
         # The bare BOM lines have no quantity, maker or beginner hints, so only the beginner standard still blocks.
-        self.assertEqual(["beginner_guide"], [c["id"] for c in review["checks"] if c["status"] != "PASS"])
+        self.assertEqual(["beginner_guide"], [c["id"] for c in review["checks"] if c["status"] not in ("PASS", "N/A")])
         self.assertFalse(review["ready"])
 
     def test_review_holds_every_guide_to_the_beginner_standard(self):
@@ -299,7 +301,7 @@ class BuildFlowTests(unittest.TestCase):
         self.parts3d.load_for_spec.return_value = models, []
         review = checks(self.agent.review_build(spec))["models_lod"]
         self.assertEqual("TODO", review["status"])
-        self.assertEqual("Build LOD 2 or better models for base.", review["detail"])
+        self.assertIn("Unresolved models: base.", review["detail"])
         self.assertEqual(models, self.mates.check.call_args.args[1])
 
     def test_saved_fit_accepts_recipe_and_spec_limits(self):

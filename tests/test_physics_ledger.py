@@ -72,6 +72,13 @@ class LedgerGateTests(unittest.TestCase):
 
     def test_render_blocked_until_checks_logged(self):
         spec = shelf_spec(features=['holds_load'])
+        screw_gate = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf')
+        self.assertEqual('BLOCKED_BUILD_CHECKS', screw_gate['status'])
+        self.assertIn('screw_engagement', {row['id'] for row in screw_gate['pending']})
+        # Test the ledger gate on a bench fixture with no installed screw.
+        spec['title'] = 'Shelf board on a test support'
+        spec['parts'] = spec['parts'][:2]
+        spec['steps'][0]['add'].remove('screw-1')
         blocked = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf')
         self.assertEqual('BLOCKED_PHYSICS_UNCHECKED', blocked['status'])
         self.assertIn('simply_supported_beam', blocked['missing'])

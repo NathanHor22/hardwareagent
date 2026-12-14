@@ -77,13 +77,13 @@ class UnseenBuildAgent(unittest.TestCase):
         texts = [f["text"] for f in self.agent.lint_guide(spec=spec, project="t")["findings"] if f["rule"] == "P112"]
         self.assertEqual(["connect: pico:GP99"], texts)
 
-    def test_vacuous_rows_stay_pass_without_printed_parts(self):
+    def test_print_rows_are_inapplicable_without_printed_parts(self):
         findings = {key: ("PASS", "x") for key in ("fits", "print_clearance", "min_wall", "retention")}
         spec = box_spec()
         spec["parts"] = [spec["parts"][2]]
         self.agent._printed_part_rows(findings, spec, {}, None, {})
-        self.assertEqual(("PASS", "No printed parts or printed fits are declared."), findings["fits"])
-        self.assertEqual(("PASS", "No printable parts are declared."), findings["min_wall"])
+        self.assertEqual("N/A", findings["fits"][0])
+        self.assertEqual(("N/A", "No printable parts are declared."), findings["min_wall"])
 
     def test_describe_part_lists_registered_boards(self):
         with self.assertRaises(ValueError) as caught:
@@ -93,11 +93,15 @@ class UnseenBuildAgent(unittest.TestCase):
             self.assertIn(board, message)
 
     def test_maker_and_part_number_resolve_one_sheet(self):
-        for query in ("Adafruit 326 Monochrome 0.96 inch 128x64 OLED STEMMA QT", "Adafruit 326", "Würth 61300711121 header"):
+        for query in ("Adafruit 326 Monochrome 0.96 inch 128x64 OLED STEMMA QT", "Adafruit 326"):
             result = self.agent.require_part_sheet(query, "display")
             self.assertEqual("OK", result["status"], query)
             self.assertEqual("exact", result["match"], query)
         self.assertEqual("adafruit-326-stemma-qt", self.agent.require_part_sheet("Adafruit 326", "display")["sheet_id"])
+        header = self.agent.require_part_sheet("Würth 61300711121 header", "connector")
+        self.assertEqual(("OK", "exact"), (header["status"], header["match"]))
+        self.assertEqual("BLOCKED_NEEDS_DATASHEET",
+                         self.agent.require_part_sheet("Würth 61300711121 header", "display")["status"])
         self.assertEqual("CONFIRM_EXACT_PART", self.agent.require_part_sheet("ESP32", "mcu_module")["status"])
         self.assertEqual("CONFIRM_EXACT_PART", self.agent.require_part_sheet("Pico", "dev_board")["status"])
         self.assertEqual("BLOCKED_NEEDS_DATASHEET", self.agent.require_part_sheet("Adafruit 4210", "wire_cable")["status"])

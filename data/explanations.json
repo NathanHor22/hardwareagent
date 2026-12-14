@@ -119,6 +119,46 @@
       "fails": "Using the label capacity at full discharge, or ignoring motor peaks.",
       "mixups": ["mAh alone is not energy; multiply by voltage."]
     },
+    "gear_train": {
+      "question": "How do the gears change speed and turning force?",
+      "plain": "Count the teeth in each pair. The ratios multiply along the train, and each pair loses some power. A loaded motor turns slower than it does when it spins freely.",
+      "metaphor": "On a bicycle, a low gear makes a climb easier while the bike moves less for each turn of the pedals.",
+      "mapping": [["gear reduction", "low bicycle gear"], ["output speed", "road speed"], ["output torque", "turning force at the rear wheel"]],
+      "works": "The train meets the stated ratio or the required speed and turning force under load.",
+      "fails": "The ratio is outside the target range, or the motor falls short of the required speed or turning force."
+    },
+    "wing_lift": {
+      "question": "When does the wing produce enough lift?",
+      "plain": "The wing needs enough upward force to support the whole build. Lift rises with wing area and the square of the air speed at the stated wing condition.",
+      "metaphor": "A tray stays level when the hands below it push up as hard as the load presses down.",
+      "mapping": [["upward lift", "the hands pushing up"], ["weight", "the tray and its load"]],
+      "works": "The least upward force in the stated range supports the heaviest build in the range.",
+      "fails": "At the weakest flight condition the wing produces less upward force than the build weighs."
+    },
+    "motor_endurance": {
+      "question": "How does the time the motor runs affect battery life?",
+      "plain": "The average draw combines the power used with the motor running and the power used between runs. Usable battery energy divided by that average gives the runtime.",
+      "metaphor": "A water tank drains through a tap that switches between a fast stream and a trickle.",
+      "mapping": [["usable battery energy", "water above the outlet"], ["running power", "the fast stream"], ["idle power", "the trickle"], ["duty cycle", "the share of time the fast stream runs"]],
+      "works": "The battery lasts for the required time even at the largest average draw.",
+      "fails": "Under the least favorable load and capacity, the battery runs out before the required time."
+    },
+    "charger_limits": {
+      "question": "Can this charger stay within the cell's voltage and current limits?",
+      "plain": "Compare the full charger voltage range with the cell's allowed charge range. Compare the highest charger current with the cell's lowest current limit at the same conditions.",
+      "metaphor": "A filling valve must start and stop within the marks on a container, and its fastest flow must stay within what the inlet can handle.",
+      "mapping": [["charge voltage range", "height between the filling marks"], ["charge current", "flow through the inlet"]],
+      "works": "The charger stays in the allowed voltage band and below the cell's current limit at the stated conditions.",
+      "fails": "The charger exceeds the current limit or can regulate outside the cell's allowed voltage band."
+    },
+    "direct_view_aperture": {
+      "question": "Will the bezel cover any of the display you need to see?",
+      "plain": "Compare the smallest clear opening with the largest projected viewing region. Allow for how far the screen and opening can shift apart.",
+      "metaphor": "A picture behind a window needs extra room around its edges so the frame cannot hide it when the picture shifts.",
+      "mapping": [["projected view", "the area of the picture to show"], ["clear aperture", "the opening in the frame"], ["offset", "the picture's shift"]],
+      "works": "The required viewing region fits in the smallest opening on both axes across the stated positions.",
+      "fails": "One edge of the opening can hide part of the required viewing region."
+    },
     "multirotor_statics": {
       "question": "Why must a drone have spare thrust, and why does balance matter?",
       "plain": "To hover, total thrust equals weight and the motors must balance around the centre of gravity. You need spare thrust to climb, turn and recover.",

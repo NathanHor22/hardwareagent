@@ -13,6 +13,7 @@ from contextlib import closing, contextmanager
 from copy import deepcopy
 from datetime import date, datetime, timezone
 import hashlib
+from inspect import Parameter, signature
 import json
 import math
 import os
@@ -41,7 +42,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.23.0"
+VERSION = "0.24.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -1039,14 +1040,25 @@ class HardwareAgent:
     def list_physics_checks(self):
         return mechanics.describe_checks()
 
-    def physics_check(self, check, inputs, project="", part="", *, anchors=None):
+    def physics_check(self, check, inputs, project="", part="", *, anchors=None, uncovered=False):
+        project = project or "default"
+        if uncovered:
+            if anchors is not None:
+                raise ValueError("An uncovered declaration cannot carry beam anchors")
+            entry = self.physics.declare_uncovered(project, check, inputs, part)
+            return {**entry, "ledger": entry}
         if anchors is not None:
             if check != "cantilever":
                 raise ValueError("Beam anchors belong on a cantilever run")
             anchors = self._beam_anchors(anchors)
             part = part or anchors["part"]
-        result = mechanics.run_check(check, inputs)
-        result["ledger"] = self.physics.record(project or "default", check, inputs, result, part, anchors)
+        sourced = check in mechanics.SOURCED_CHECKS
+        if sourced:
+            inputs = {key: self._replay_input(value, project, bounded=True,
+                                              max_limit=(check, key) == ("charger_limits", "cell_charge_current_limit"))
+                      for key, value in (inputs or {}).items()}
+        result = mechanics.run_check(check, inputs, resolved_sources=sourced)
+        result["ledger"] = self.physics.record(project, check, inputs, result, part, anchors)
         result["why"] = self.explainer.for_result(check, result)
         return result
 
@@ -1059,18 +1071,32 @@ class HardwareAgent:
 
     def infer_project_features(self, spec=None, bom=None, declared=None):
         """Deterministic features from the 3D spec and parts list, merged with the model's own list."""
-        return physics_ledger.infer_features(spec, bom, declared)
+        return self._infer_features(spec, bom, declared) | self.sheets.category_vocabulary()
+
+    def _infer_features(self, spec, bom, declared):
+        rows = []
+        for row in (bom if bom is not None else (spec or {}).get("bom")) or []:
+            if isinstance(row, dict):
+                category = self.sheets.category(row.get("category") or "generic")
+                query = row.get("sheet") or row.get("part_number") or _part_to_gate(row)["part"]
+                exact = [sid for sid in self.sheets.find(query) if self.sheets.match_kind(query, sid) == "exact"]
+                if category in ("generic", "battery", "motor") and len(exact) == 1:
+                    category = self.sheets.category(self.sheets.sheets[exact[0]]["category"])
+                row = {**row, "category": category}
+            rows.append(row)
+        return physics_ledger.infer_features(spec, rows, declared, model_cache=self.state_dir / "models")
 
     def physics_coverage(self, project="", spec=None, bom=None, features=None):
         """Required checks for the project's features versus the checks actually logged."""
-        inferred = physics_ledger.infer_features(spec, bom, features)
+        inferred = self._infer_features(spec, bom, features)
         cov = self.physics.coverage(project or (spec or {}).get("project") or "default", inferred["required_checks"])
         return {**cov, "features": inferred["features"], "missed_by_model": inferred["missed_by_model"],
                 "evidence": inferred["evidence"]}
 
     def waive_physics_check(self, check, reason, project=""):
         """Record that a required check does not apply, with the engineering reason. Shown on the guide."""
-        if check not in mechanics.CHECKS and check != "multirotor_statics":
+        if (check not in mechanics.CHECKS and check != "multirotor_statics" and check not in physics_ledger.NEED_TITLES
+                and not physics_ledger.CUSTOM_NEED.fullmatch(check)):
             raise ValueError(f"Unknown check {check}")
         return self.physics.waive(project or "default", check, reason)
 
@@ -1304,9 +1330,9 @@ class HardwareAgent:
         """optics.check_display_path on already-resolved inputs, through the result cache."""
         return self._cached("optics.check_display_path", resolved, lambda: optics.check_display_path(resolved))
 
-    def _replay_input(self, value, project=""):
+    def _replay_input(self, value, project="", *, bounded=False, max_limit=False):
         if isinstance(value, list):
-            return [self._replay_input(item, project) for item in value]
+            return [self._replay_input(item, project, bounded=bounded) for item in value]
         if not isinstance(value, dict):
             return value
         if {"sheet", "path"} <= value.keys():
@@ -1317,10 +1343,25 @@ class HardwareAgent:
             datum = result["value"]
             lo = datum.get("min", datum.get("typ"))
             hi = datum.get("max", datum.get("typ"))
+            label, evidence = result["label"], result["evidence"]
+            if max_limit and datum.get("max") is not None and datum.get("min") is None:
+                lo = hi = datum["max"]
+            elif bounded and not {"min", "max"} <= datum.keys() and label != "UNKNOWN":
+                if "min" in datum or "max" in datum or datum.get("typ") is None:
+                    raise ValueError(f'{value["sheet"]}.{value["path"]} needs both production bounds or a bounded observation')
+                label = part_sheets.weakest(label, "ESTIMATED")
+                evidence += " (typical only; screening estimate)"
             if lo is None or hi is None or result["label"] == "UNKNOWN":
                 raise ValueError(f'{value["sheet"]}.{value["path"]} needs finite bounds for the physics check')
-            return {"min": lo, "max": hi, "unit": datum["unit"], "label": result["label"], "why": result["evidence"],
-                    "source": {**value, "evidence": result["evidence"]}}
+            return {"min": lo, "max": hi, "unit": datum["unit"], "label": label, "why": evidence,
+                    "source": {**value, "evidence": evidence}}
+        if bounded and "measurement" in value:
+            if value.keys() != {"measurement"}:
+                raise ValueError("A measurement reference accepts only the measurement key")
+            reading = self._dimension_inputs(value, project, strict=False)
+            if reading["label"] == "UNKNOWN":
+                raise ValueError(f'Record bounded measurement {value["measurement"]} before running this check')
+            return {**reading, "min": reading["value"] - reading["minus"], "max": reading["value"] + reading["plus"]}
         if {"part", "dim"} <= value.keys():
             if value.keys() != {"part", "dim"} or not all(isinstance(item, str) for item in value.values()):
                 raise ValueError("A dimension reference needs a model ID in part and a dimension name in dim")
@@ -1340,7 +1381,7 @@ class HardwareAgent:
                     "source": {"part": value["volume_of"], "method": "Signed tetrahedra of current tessellated solid"}}
         if "calculation" in value:
             operation = value["calculation"]
-            operands = [self._replay_input(x, project) for x in value["operands"]]
+            operands = [self._replay_input(x, project, bounded=bounded) for x in value["operands"]]
             quantities = [mechanics.from_input(x, x["unit"]) for x in operands]
             first, *rest = quantities
             for quantity in rest:
@@ -1355,7 +1396,10 @@ class HardwareAgent:
             low, high = first.to(value["unit"])
             return {"min": low, "max": high, "unit": value["unit"], "label": first.label,
                     "source": {"calculation": operation, "operands": operands}}
-        return {key: self._replay_input(item, project) for key, item in value.items()}
+        if bounded and value.keys() & {"value", "min", "max"}:
+            return mechanics.estimate_input(value)
+        return {key: item if bounded and key == "source" else self._replay_input(item, project, bounded=bounded)
+                for key, item in value.items()}
 
     @staticmethod
     def _replay_basis(value, basis, seen=frozenset()):
@@ -1420,7 +1464,8 @@ class HardwareAgent:
                 if "project" in args:
                     raise ValueError("Set the replay project at the file or tool level")
                 args = self._replay_basis(args, spec.get("basis", {}))
-                resolved = args if tool in native else self._replay_input(args, project)
+                resolve_in_check = tool == "physics_check" and (row["check"] in mechanics.SOURCED_CHECKS or args.get("uncovered"))
+                resolved = args if tool in native or resolve_in_check else self._replay_input(args, project)
                 if "anchors" in run:
                     if row["check"] != "cantilever" or tool not in ("physics_check", "beam_bending"):
                         raise ValueError("Beam anchors belong on a cantilever run")
@@ -1434,13 +1479,8 @@ class HardwareAgent:
         return {"project": project, "rows": rows}
 
     def plan_physics_checks(self, features):
-        plan = mechanics.plan_checks([f for f in features if f != physics_ledger.DISPLAY_FEATURE])
-        plan["available_features"] = sorted([*plan["available_features"], physics_ledger.DISPLAY_FEATURE])
-        if physics_ledger.DISPLAY_FEATURE in features:
-            plan["checks"].append({"check": "display_path", "run_with": "check_display_path(config, project)",
-                                   "teaches": "bounded focus and sampled display and scene clipping"})
-        plan["part_categories"] = sorted(self.sheets.requirements.get("categories", {}))
-        return plan
+        plan = physics_ledger.plan_checks(features)
+        return plan | self.sheets.category_vocabulary()
 
     def require_part_sheet(self, part, category, purpose=""):
         """Accuracy gate: return a complete sourced sheet, or a precise brief of what to fetch before answering."""
@@ -1449,7 +1489,8 @@ class HardwareAgent:
             return self.sheets.research_brief(part, category, purpose, "No sheet in the library for this exact part")
         sid = hits[0]
         sheet = self.sheets.sheets[sid]
-        if self.sheets.match_kind(part, sid) == "partial":
+        match = self.sheets.match_kind(part, sid)
+        if match == "partial" or (part != sid and sum(self.sheets.match_kind(part, h) == match for h in hits) > 1):
             return {"status": "CONFIRM_EXACT_PART", "query": part, "candidates": [
                         {"sheet_id": h, "part_number": self.sheets.sheets[h]["identity"].get("part_number"),
                          "manufacturer": self.sheets.sheets[h]["identity"].get("manufacturer")} for h in hits[:5]],
@@ -1457,21 +1498,48 @@ class HardwareAgent:
                                     "with these candidates as choices). Values from one brand or variant must not be used for "
                                     "another. If it is a candidate, call require_part_sheet again with its part number; "
                                     "otherwise treat it as a new part (BLOCKED_NEEDS_DATASHEET flow).")}
+        requested = self.sheets.category(category)
+        actual = self.sheets.category(sheet["category"])
+        broad = {"battery": {"battery_lipo", "battery_li_ion", "battery_coin_cell"},
+                 "motor": {"bldc_motor", "dc_gearmotor", "stepper_motor", "servo"}}
+        category_ok = requested in ("generic", actual) or actual in broad.get(requested, ())
         comp = self.sheets.completeness(sheet)
+        requested_comp = self.sheets.completeness(sheet, requested)
         source_problems = self.sheets.check_sources(sheet)
+        citation = sheet.get("review", {}).get("citations", {})
+        if self.sheets.origin[sid] == "user":
+            for source in sheet["sources"]:
+                ident = source["id"]
+                evidence = citation.get("provenance", {}).get(ident, {})
+                if source["type"] != "measurement" and not (
+                    evidence.get("url") == source.get("url") and evidence.get("verified", 0) > 0 and
+                    re.fullmatch(r"[0-9a-f]{64}", evidence.get("sha256", "")) and
+                    (evidence.get("origin") == "url" or
+                     evidence.get("origin") == "local" and evidence.get("binding") in ("url_download", "library_pin"))
+                ):
+                    source_problems.append(f"Cited source {ident} was not verified against its official PDF. "
+                                           "Use its HTTPS PDF URL or a matching private copy with a recorded hash.")
+        if not category_ok:
+            source_problems.append(f"Sheet category {actual} does not satisfy requested category {requested}.")
         result = {"sheet_id": sid, "origin": self.sheets.origin[sid], "category": sheet["category"],
                   "review": sheet.get("review", {}).get("status"), "completeness": comp, "source_problems": source_problems,
-                  "other_matches": hits[1:]}
-        if sheet["category"] != category:
-            result["warning"] = f"Matched sheet is category {sheet['category']}, not {category}; confirm it is the same part"
-        if comp["missing_required"] or source_problems:
-            brief = self.sheets.research_brief(part, sheet["category"], purpose, "Sheet exists but is incomplete or badly sourced")
-            brief["must_extract"] = comp["missing_required"]
+                  "other_matches": hits[1:], "match": self.sheets.match_kind(part, sid)}
+        if not comp["complete"] or source_problems:
+            research_category = actual if comp["category_known"] and category_ok else requested
+            brief = self.sheets.research_brief(part, research_category, purpose, "Sheet exists but is incomplete or badly sourced")
+            target = comp if research_category == actual else requested_comp
+            if target["category_known"]:
+                brief["must_extract"] = target["missing_required"]
+            if not comp["category_known"]:
+                brief["reason"] = f"Submitted category {actual!r} has no requirements. Use the exact part category and resubmit."
+            if not category_ok:
+                result["completeness"] = {**comp, "complete": False}
             return {**result, **brief}
+        if match == "prefix":
+            return {**result, "status": "CONFIRM_EXACT_PART",
+                    "instruction": "Confirm the exact order code or select the sheet ID before using any values."}
         result["status"] = "OK"
-        result["match"] = self.sheets.match_kind(part, sid)
-        result["instruction"] = (("Matched by part-number prefix: tell the user which exact part this sheet covers. "
-                                  if result["match"] == "prefix" else "") + "Use only values from this sheet (get_part_sheet / query_part_value) and report their labels. "
+        result["instruction"] = ("Use only values from this sheet (get_part_sheet / query_part_value) and report their labels. "
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 
@@ -1582,32 +1650,66 @@ class HardwareAgent:
                     citations.write_png(out, bitmap.width, bitmap.height, bitmap.buffer, bitmap.stride, bitmap.n_channels)
         return {"source": source, "page": page, "page_count": page_count, "image_path": str(out), "sha256": sha}
 
+    def _local_citation_binding(self, url, sha):
+        if sha == citations.downloaded_hash(url, self.state_dir / "datasheets"):
+            return "url_download"
+        for sid, sheet in self.sheets.sheets.items():
+            if self.sheets.origin[sid] == "library":
+                pinned = sheet.get("review", {}).get("citations", {}).get("pdf_sha256", {})
+                if any(source.get("url") == url and pinned.get(source["id"]) == sha for source in sheet["sources"]):
+                    return "library_pin"
+        return None
+
     def verify_part_citations(self, sheet_id="", sheet=None, pdfs=None):
         """Check every stated number in a sheet appears on its cited page of the official PDF."""
         if sheet is None:
             sheet = self.sheets.require(sheet_id)
-        pdfs = dict(pdfs or {})
-        hashes, unavailable = {}, {}
+        pdfs = pdfs or {}
+        texts, provenance, unavailable = {}, {}, {}
         for src in sheet.get("sources", []):
-            sid = src.get("id")
-            target = pdfs.get(sid) or src.get("url")
-            if not target:
+            sid, url = src.get("id"), src.get("url")
+            if src.get("type") == "measurement":
                 continue
             try:
+                if not isinstance(url, str) or not url.startswith("https://"):
+                    raise ValueError("Cite the official HTTPS document URL")
+                target = pdfs.get(sid) or url
+                local = target != url
+                if local and re.match(r"https?://", str(target), re.I):
+                    raise ValueError("A PDF URL must match the cited document URL")
                 path, sha = self._pdf(target)
-                pdfs[sid], hashes[sid] = path, sha
-            except Exception as error:  # web pages and unreachable links are reported, not guessed
-                pdfs.pop(sid, None)
+                pages = citations.page_texts(path, sha256=sha)
+                evidence = provenance[sid] = {"origin": "local" if local else "url", "sha256": sha, "url": url}
+                if local:
+                    if not citations.identifies_part(pages, sheet.get("identity", {})):
+                        raise ValueError("Local PDF text must identify this manufacturer and part number")
+                    evidence["binding"] = self._local_citation_binding(url, sha)
+                    if not evidence["binding"]:
+                        raise ValueError("Local PDF SHA-256 has no matching HTTPS download or reviewed library pin for this URL")
+                texts[sid] = pages
+            except Exception as error:  # include unreadable and unavailable documents in the report
                 unavailable[sid] = str(error)[:300]
-        report = citations.verify_sheet(sheet, pdfs)
+        report = citations.verify_sheet_text(sheet, texts)
+        hashes = {}
+        for sid, evidence in provenance.items():
+            evidence["verified"] = sum(row["status"] == "verified" and row["source"] == sid for row in report["results"])
+            if evidence["verified"]:
+                hashes[sid] = evidence["sha256"]
+        status = ("local_copy_unreviewed" if any(e["origin"] == "local" and sid not in texts
+                                                 for sid, e in provenance.items()) else
+                  "verified_local_copy" if hashes and any(provenance[sid]["origin"] == "local" for sid in hashes) else
+                  "verified" if hashes else "unverified")
         report.pop("results") if len(report["results"]) > 80 else None
-        return {**report, "pdf_sha256": hashes, "unavailable_sources": unavailable}
+        return {**report, "status": status, "pdf_sha256": hashes, "provenance": provenance,
+                "unavailable_sources": unavailable}
 
     def submit_part_sheet(self, sheet, save=True, verify_citations=True, pdfs=None):
         """Validate a sheet extracted from an official source; save it to the private sheet library if it passes."""
         if not isinstance(sheet, dict):
             raise ValueError("sheet must be an object")
+        sheet = deepcopy(sheet)
         sheet.setdefault("schema", part_sheets.SCHEMA)
+        sheet.setdefault("review", {}).pop("citations", None)
         errors, counts = part_sheets.validate_sheet(sheet, sheet.get("id", "submitted"))
         problems = self.sheets.check_sources(sheet)
         if errors or problems:
@@ -1621,8 +1723,7 @@ class HardwareAgent:
                         "instruction": ("These numbers are not printed on their cited pages. Re-read the datasheet "
                                         "(fetch_datasheet / render_datasheet_page), fix the value or page, then resubmit. "
                                         "Use citation_note only for honest transcriptions such as unit conversions or drawings.")}
-            if cite["checked"]:
-                citations.stamp(sheet, cite, cite["pdf_sha256"], datetime.now(timezone.utc).date().isoformat())
+            citations.stamp(sheet, cite, datetime.now(timezone.utc).date().isoformat())
         sid = sheet["id"]
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", sid):
             raise ValueError("sheet id must be a lowercase slug (manufacturer-part)")
@@ -1637,14 +1738,10 @@ class HardwareAgent:
             path = folder / f"{sid}.json"
             write_json(path, sheet)
             self.sheets = part_sheets.SheetStore(self.root, self.state_dir / "sheets")
-        if cite is not None and not cite["checked"]:
-            sheet["review"]["citations"] = {"status": "unverified", "reason": cite["unavailable_sources"] or "no PDF sources"}
-            if path:
-                write_json(path, sheet)
         return {"status": "SAVED" if comp["complete"] else "SAVED_INCOMPLETE", "sheet_id": sid, "path": str(path) if path else None,
-                "citations": None if cite is None else {k: cite[k] for k in ("checked", "counts", "unavailable_sources")},
+                "citations": None if cite is None else {k: cite[k] for k in ("status", "checked", "counts", "provenance", "unavailable_sources")},
                 "values": sum(counts.values()), "unknown_values": counts.get("unknown", 0), "completeness": comp,
-                "instruction": ("Complete: values may be used, labelled CALCULATED; mention the sheet is unreviewed."
+                "instruction": ("Run require_part_sheet before using these values. Preserve each value's label and mention that the sheet is unreviewed."
                                 if comp["complete"] else
                                 "Incomplete: the missing fields stay UNKNOWN. Tell the user which numbers cannot be given yet and why.")}
 
@@ -1697,34 +1794,69 @@ class HardwareAgent:
         return "PASS", "The steps use plain language."
 
     @staticmethod
-    def _review_assembly(report):
+    def _review_assembly(report, spec=None, model_parts=None):
         assembly = [problem for problem in report["problems"] if problem["code"] != "print_clearance"]
         clearance = [problem["message"] for problem in report["problems"] if problem["code"] == "print_clearance"]
         status = "FAIL" if any(problem["level"] == "error" for problem in assembly) else "PASS"
         detail = " ".join(problem["message"] for problem in assembly)
+        if status == "PASS" and spec is not None:
+            pending = (spec.get("measurement_stop") or {}).get("pending_parts", [])
+            active = [part["id"] for part, recipe in model_parts.values()
+                      if part.get("end_state") not in ("bench", "removed", "wired") and part["id"] not in pending
+                      and part.get("category") not in ("marker", "sight_marker") and recipe.get("family") != "sight_marker"]
+            scopes = any(spec.get(key) for key in ("access", "sight")) or any(
+                step.get("mates") or step.get("insert_dir") for step in spec["steps"])
+            if not scopes and len(active) < 2:
+                status = "N/A"
+                detail = detail or "No assembly interfaces are in scope."
+            elif (coverage := report.get("geometry_coverage")) is not None:
+                missing = set(active).difference(coverage["parts"])
+                manual = {}
+                for ident in sorted(missing):
+                    part, recipe = model_parts[ident]
+                    inspection = part.get("geometry_inspection")
+                    if recipe.get("family") != "retention_cord" or not isinstance(inspection, dict):
+                        continue
+                    reason = inspection.get("reason")
+                    if isinstance(reason, str) and reason.strip() and any(
+                            ident in step.get("add", []) and any(check.get("icon") == "eye" and check.get("expect")
+                                                              for check in step.get("checks", []))
+                            for step in spec["steps"]):
+                        manual[ident] = reason
+                if manual:
+                    missing.difference_update(manual)
+                    coverage["manual_inspections"] = manual
+                    detail = " ".join(filter(None, [detail, *(f"Manual geometry inspection for {ident}: {why}"
+                                                              for ident, why in manual.items())]))
+                if missing or not coverage["parts"] or len(active) > 1 and not coverage["pairs"]:
+                    status = "TODO"
+                    problem = "Exact geometry was not checked for " + ", ".join(sorted(missing)) if missing else "No installed geometry was checked together"
+                    detail = f"{problem}. {detail}".strip()
         return (status, detail or "Assembly checks passed."), (
             ("FAIL", " ".join(clearance)) if clearance else ("PASS", "Printed mating features meet their named clearances."))
 
     @staticmethod
-    def _review_models_lod(spec, models, lod, missing):
+    def _review_models_lod(spec, models, lod, missing, bom=None):
         import mates
 
         errors = [f"{part['id']}: {recipe['generator_error']}" for part in spec["parts"]
                   if (recipe := models.get(mates.model_key(part), {})).get("generator_error")]
-        if errors:
-            return "FAIL", ". ".join(errors)
+        from guide_common import Guide
+
+        guide = Guide({**spec, "bom": bom}) if bom is not None else Guide(spec)
         missing_main = [part["id"] for part in spec["parts"] if mates.model_key(part) in missing
                         and mates.requires_detailed_model(part, {})]
-        if missing_main:
-            return "FAIL", ("Missing recipes for main parts: " + ", ".join(missing_main) + ". A board or module without a "
-                            "model needs a part model: fill fetch_part_model('template') and call submit_part_model.")
+        placeholders = [p["id"] for p in spec["parts"] if p.get("qty", 1) and (
+            p.get("placeholder") is True or guide.is_printed(p["id"]) and not
+            models.get(mates.model_key(p), {}).get("printable"))]
         pending = [part["id"] for part in spec["parts"] if part.get("shape") == "model" and mates.model_key(part) in missing]
-        if pending:
-            return "TODO", ("Pending part models (drawn as sized placeholders): " + ", ".join(pending)
-                            + ". Fill fetch_part_model('template') from the maker's drawing and call submit_part_model.")
         low = _main_models_below_lod(spec, models, lod)
-        if low:
-            return "TODO", "Build LOD 2 or better models for " + ", ".join(low) + "."
+        unresolved = list(dict.fromkeys([*missing_main, *pending, *placeholders, *low]))
+        failed = bool(errors or missing_main)
+        if unresolved:
+            errors.append("Unresolved models: " + ", ".join(unresolved) + ". Use a detailed recipe or submit a model from the maker's drawing.")
+        if errors:
+            return ("FAIL" if failed else "TODO"), " ".join(errors)
         return "PASS", "All main parts have LOD 2 or better models."
 
     def _review_parts_gated(self, spec, bom, models, observations, pending_fits, needs):
@@ -1733,6 +1865,8 @@ class HardwareAgent:
         needs, failures = dict(needs), []
         sheet_by_part, non_sheet_parts, bom_gates = {}, set(), []
         measured = {row["key"]: fits.measurement_contributor(row)["label"] for row in observations["measurements"]}
+        by_id = {item["id"]: item for item in bom or [] if isinstance(item, dict) and "id" in item and item.get("qty", 1) != 0}
+        spec_parts = {part["id"]: part for part in spec["parts"] if part.get("qty", 1) != 0}
         for item in bom or []:
             if isinstance(item, dict) and item.get("qty", 1) == 0:
                 continue
@@ -1740,6 +1874,18 @@ class HardwareAgent:
             item = item if isinstance(item, dict) else {}
             ident = item.get("id", part["part"])
             gate, reason = item.get("gate", "sheet"), item.get("gate_reason")
+            exact = item.get("sheet") or item.get("part_number") or part["part"]
+            category = part["category"]
+            printed_item = gate == "sheet" and item.get("supply") == "printed"
+            if printed_item:
+                occurrence = spec_parts.get(ident, {})
+                model = models.get(mates.model_key(occurrence), {}) if occurrence else {}
+                stock = by_id.get(item.get("from"), {}) if isinstance(item.get("from"), str) else {}
+                if not item.get("sheet") and stock.get("category") == "material" and stock.get("gate", "sheet") == "sheet" and stock.get("supply") != "printed":
+                    exact = stock.get("sheet") or _part_to_gate(stock)["part"]
+                elif not item.get("sheet"):
+                    exact = ""
+                category = "material"
             bom_row = {"id": ident, "part": part["part"], "gate": gate, "status": "FAIL", "label": "UNKNOWN"}
             bom_gates.append(bom_row)
             if gate != "sheet":
@@ -1766,16 +1912,22 @@ class HardwareAgent:
                     bom_row.update(status="FAIL", detail=str(exc))
                     failures.append(f"{part['part']}: {exc}.")
                 continue
-            exact = item.get("sheet") or part["part"]
-            result = self.require_part_sheet(exact, part["category"], part["purpose"])
+            if printed_item and (not model.get("printable") or not exact):
+                bom_row["detail"] = f'{part["part"]} needs a printable recipe and a material sheet or a counted material row in "from".'
+                failures.append(bom_row["detail"])
+                continue
+            result = self.require_part_sheet(exact, category, part["purpose"])
             sid = result.get("sheet_id")
             if sid:
                 sheet_by_part[ident] = sid
             required = set(result.get("completeness", {}).get("missing_required", []))
-            if result.get("match") == "prefix":
+            number = item.get("part_number")
+            if not printed_item and sid and number and self.sheets.match_kind(number, sid) != "exact":
+                failures.append(f"{part['part']} lists order code {number}, which does not identify sheet {sid}.")
+            elif result.get("match") == "prefix":
                 failures.append(f"{part['part']} needs a sheet for the exact order code {exact}.")
-            elif result["status"] != "OK":
-                reason = ", ".join([*sorted(required), *result.get("source_problems", [])]) or result["status"]
+            elif result["status"] != "OK" or (printed_item and result["category"] != "material"):
+                reason = ", ".join([*sorted(required), *result.get("source_problems", [])]) or result.get("reason", "provide the exact stock material sheet")
                 failures.append(f"{part['part']} needs exact sheet {exact} ({reason}).")
             else:
                 bom_row["status"] = "PASS"
@@ -1885,7 +2037,7 @@ class HardwareAgent:
         low = minimum - dimension["mating_max"]
         high = maximum - dimension["mating_min"]
         play = dimension["play_limit"]
-        return low, high, play is None or high <= play
+        return low, high, None if play is None else high <= play
 
     @staticmethod
     def _fit_play_limit(entry, args, declaration, result):
@@ -1914,7 +2066,7 @@ class HardwareAgent:
             if limit is not None and (type(limit) not in (int, float) or not math.isfinite(limit) or limit < 0):
                 raise ValueError("play_limit must be a nonnegative number of mm")
             high = dimension.get("clearance_max")
-            loose = None if high is None else limit is None or high <= limit or math.isclose(high, limit, rel_tol=0, abs_tol=1e-12)
+            loose = None if high is None or limit is None else high <= limit or math.isclose(high, limit, rel_tol=0, abs_tol=1e-12)
             if retention := dimension.get("retention"):
                 retain = retention.get("capture_ok", retention.get("loose_ok"))
                 loose = False if False in (loose, retain) else None if None in (loose, retain) else True
@@ -1942,6 +2094,7 @@ class HardwareAgent:
         profile = fits.load_printer_profile(self._printer_dir(project))
         pending, evidence, reports, warnings, needs = [], [], [], [], {}
         for ident, feature in dict.fromkeys([*recipes, *declared]):
+            evidence_start = len(evidence)
             label = f"{ident}/{feature}"
             entry = recipes.get((ident, feature), {})
             declaration = declared.get((ident, feature), {})
@@ -2041,6 +2194,7 @@ class HardwareAgent:
                                 if isinstance(key, str):
                                     if key not in recorded:
                                         needs.setdefault(key, {"key": key, "what": name, "tool": "calipers"})
+                                        evidence.append(f"{label} needs a bounded reading for {key}.")
                                     if key not in recorded or "measured" in source:
                                         continue
                             if (contributor.get("label") == "ESTIMATED" and "printer" in source
@@ -2071,8 +2225,10 @@ class HardwareAgent:
                 else {key: item.get("floor_mm") for key, item in result["dimensions"].items()},
                 "play_limit": result.get("play_limit"),
                 "play_limit_basis": declaration.get("play_limit_basis", entry.get("play_limit_basis")),
-                "verdict": ("FAIL" if (capture or {}).get("verdict") == "FAIL" or
+                "verdict": ("FAIL" if result.get("verdict") == "FAIL" or (capture or {}).get("verdict") == "FAIL" or
                             any(row["verdict"] == "FAIL" for row in (inspection or {}).values())
+                            else "UNKNOWN" if len(evidence) > evidence_start or any(
+                                row["verdict"] == "UNKNOWN" for row in (inspection or {}).values())
                             else result.get("verdict", "UNKNOWN")),
                 "cad_verdict": result.get("verdict", "UNKNOWN"), "finished_inspection": inspection,
                 "mesh_capture": capture,
@@ -2084,13 +2240,21 @@ class HardwareAgent:
                                   for axis, d in (result.get("dimensions") or {"size": result}).items()},
             })
         warnings = list(dict.fromkeys(warnings))
-        detail = [*errors, *pending, *warnings]
-        return (("FAIL" if errors else "TODO" if pending else "PASS",
+        detail = [*errors, *pending, *evidence, *warnings]
+        return (("FAIL" if errors else "TODO" if pending or evidence else "PASS",
                  " ".join(detail) or "All declared printed fits pass."), reports, evidence, warnings, needs)
 
     def _review_screws(self, spec, model_parts, bom, project):
+        screw_name = re.compile(r"\b(?:screws?|bolts?)\b(?!\s+(?:holes?|heads?|inserts?|seats?|mounts?)\b)", re.I)
         screws = {ident for ident, (part, recipe) in model_parts.items()
-                  if "screw" in (part.get("shape"), part.get("family"), recipe.get("family"))}
+                  if ({"screw", "bolt"} & {part.get("shape"), part.get("family"), recipe.get("family"), part.get("category")}
+                      or not recipe.get("family") and screw_name.search(part.get("label") or ident))
+                  and part.get("end_state") not in ("bench", "removed")}
+        screw_seats = {ident for ident, (part, recipe) in model_parts.items()
+                       if recipe.get("screw_stacks") or any(
+                           isinstance(feature, dict) and feature.get("screw")
+                           for field in ("holes", "slots", "mount_holes")
+                           for feature in part.get("params", {}).get(field, []))}
         for item in bom or []:
             data = item if isinstance(item, dict) else {"part": item}
             if not data.get("qty", 1):
@@ -2101,11 +2265,14 @@ class HardwareAgent:
             sid = query if query in self.sheets.sheets else next(
                 (key for key in self.sheets.find(query) if self.sheets.match_kind(query, key) == "exact"), None)
             stock = self.sheets.sheets.get(sid, {})
-            if ident and (data.get("category") in ("screw", "bolt") or
+            if ident and (data.get("category") in ("screw", "bolt", "fastener") or
+                          not stock and screw_name.search(name) or
                           (stock.get("category") == "fastener" and "thread" in stock.get("mechanical", {}))):
                 screws.add(ident)
         declared, errors = self._check_rows(spec, "screw_engagement", ("part",), model_parts.keys() | screws)
         pending, reports = [], []
+        if screw_seats and not (screws or declared):
+            pending.append("Declare the installed screws and engagement for the screw seats on " + ", ".join(sorted(screw_seats)) + ".")
         fields = ("screw_length", "stack", "nut_thickness", "thread_start", "thread_end", "max_tip_mm")
         for ident in sorted(screws | {part for part, in declared}):
             row = declared.get((ident,), {})
@@ -2144,8 +2311,9 @@ class HardwareAgent:
                             "margin_min_mm": None, "margin_max_mm": None, "thread_start_margin_mm": None,
                             "thread_end_margin_mm": None, "tip_clearance_mm": None, **result,
                             "missing": [*missing, *result.get("missing", [])]})
-        return ("FAIL" if errors else "TODO" if pending else "PASS",
-                " ".join([*errors, *pending]) or "All installed screws pass the engagement check."), reports
+        return ("FAIL" if errors else "TODO" if pending else "PASS" if reports else "N/A",
+                " ".join([*errors, *pending]) or ("All installed screws pass the engagement check." if reports
+                                                  else "No screw engagement is in scope.")), reports
 
     @staticmethod
     def _measurement_inspections(spec, observations):
@@ -2164,9 +2332,11 @@ class HardwareAgent:
             rows[key] = row
         return rows
 
-    def _review_optics(self, spec, resolved, project):
+    def _review_optics(self, spec, resolved, project, bom=None):
         if "display_path" not in spec:
-            return ("PASS", "No display path is declared."), None
+            if physics_ledger.DISPLAY_FEATURE in self._infer_features(spec, bom, None)["features"]:
+                return ("TODO", "Declare display_path.config for the optical parts in this build."), None
+            return ("N/A", "No projection display path is in scope."), None
         path = spec["display_path"]
         report = {"results": {}, "formulas": [], "rays": [], "label": "UNKNOWN", "verdict": "UNKNOWN",
                   "missing_inputs": []}
@@ -2300,10 +2470,13 @@ class HardwareAgent:
             detail.append("Checks with failing results: " + ", ".join(failing) + ".")
         if coverage["waived"]:
             detail.append("Waived: " + ", ".join(entry["check"] for entry in coverage["waived"]) + ".")
+        for entry in coverage["uncovered"]:
+            scope = f" ({entry['part']})" if entry["part"] else ""
+            detail.append(f"UNCHECKED: {entry['name']}{scope} [{entry['check']}].")
         if coverage["estimated_inputs"]:
             detail.append("Check input labels: " + ", ".join(
                 f"{entry['check']} ({entry['label']})" for entry in coverage["estimated_inputs"]) + ".")
-        return ("FAIL" if failing else "TODO" if missing else "PASS"), (
+        return ("FAIL" if failing else "TODO" if missing else "UNCHECKED" if coverage["uncovered"] else "PASS"), (
             " ".join(detail) or "All required checks have been logged.")
 
     def _build_review(self, spec, project, validity, findings=None, models=None, lod=None, missing=(), physics=None, bom=None):
@@ -2315,7 +2488,7 @@ class HardwareAgent:
             ("spec_valid", "model-builder", validity),
             ("plain_language", "model-builder", self._review_plain_language(spec) if valid else pending_spec),
             ("assembly", "model-builder", findings.get("assembly", pending_spec)),
-            ("models_lod", "model-builder", self._review_models_lod(spec, models, lod, missing) if valid else pending_spec),
+            ("models_lod", "model-builder", self._review_models_lod(spec, models, lod, missing, bom) if valid else pending_spec),
             ("print_clearance", "model-builder", findings.get("print_clearance", pending_spec)),
             ("parts_gated", "parts-scout", findings.get("parts_gated", pending_spec)),
             ("fits", "model-builder", findings.get("fits", pending_spec)),
@@ -2338,8 +2511,15 @@ class HardwareAgent:
             results.append((key, owner, row))
         checks = [{"id": ident, "status": status, "detail": detail, "send_to": owner}
                   for ident, owner, (status, detail) in results]
-        pending = [check["id"] for check in checks if check["status"] != "PASS"]
-        summary = "Build is ready." if not pending else "Resolve " + ", ".join(pending) + " before finalizing the build."
+        if valid and spec.get("measurement_stop"):
+            checks.append({"id": "measurement_stop", "status": "TODO", "send_to": "orchestrator",
+                           "detail": "Inspection guide only. Record " + ", ".join(spec["measurement_stop"]["keys"])
+                           + ", then review a build spec with the remaining steps."})
+        pending = [check["id"] for check in checks if check["status"] not in ("PASS", "N/A")]
+        if pending == ["physics"] and physics[0] == "UNCHECKED":
+            summary = "The final guide can render with the declared physics items marked Unchecked by Sunday."
+        else:
+            summary = "Build is ready." if not pending else "Resolve " + ", ".join(pending) + " before finalizing the build."
         return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary, "guide_findings": guide}
 
     def _fit_state(self, project):
@@ -2545,8 +2725,7 @@ class HardwareAgent:
     @staticmethod
     def _printed_part_rows(findings, spec, models, bom, walls):
         """No vacuous passes: a printed part drawn as a placeholder (legacy shape or non-printable recipe) has no
-        printable geometry, so fits, print_clearance, min_wall and retention cannot have checked it. Specs with no
-        printed parts keep PASS and say that nothing is declared."""
+        printable geometry, so fits, print_clearance, min_wall and retention cannot have checked it."""
         import mates
         from guide_common import Guide
 
@@ -2568,20 +2747,20 @@ class HardwareAgent:
             names = ", ".join(placeholders)
             for key, what in rows.items():
                 status, detail = findings[key]
-                if status == "PASS":
+                if status in ("PASS", "N/A"):
                     findings[key] = ("TODO", f"Printed part(s) {names} have no printable model yet (a placeholder shape with no "
                                              f"real geometry or declared fits), so their {what} cannot be checked. Build each "
                                              "from a printable family (list_part_models, describe_part) with named seats and "
                                              "declared fits, then review again.")
         elif not printed:
-            if findings["fits"][0] == "PASS" and not spec.get("fits"):
-                findings["fits"] = ("PASS", "No printed parts or printed fits are declared.")
+            if findings["fits"][0] == "PASS" and not spec.get("fits") and not any(r.get("fits") for r in models.values()):
+                findings["fits"] = ("N/A", "No printed parts or printed fits are declared.")
             if findings["print_clearance"][0] == "PASS":
-                findings["print_clearance"] = ("PASS", "No printed parts are declared.")
+                findings["print_clearance"] = ("N/A", "No printed parts are declared.")
             if findings["min_wall"][0] == "PASS" and not walls:
-                findings["min_wall"] = ("PASS", "No printable parts are declared.")
+                findings["min_wall"] = ("N/A", "No printable parts are declared.")
             if findings["retention"][0] == "PASS" and not spec.get("retention"):
-                findings["retention"] = ("PASS", "No printed parts or retention checks are declared.")
+                findings["retention"] = ("N/A", "No printed parts or retention checks are declared.")
 
     def _build_findings(self, spec, resolved, models, project, bom):
         import mates
@@ -2598,7 +2777,7 @@ class HardwareAgent:
             needs.setdefault(key, {"key": key, "what": row.get("what") or key, "tool": row.get("tool") or "calipers"})
         parts_check, measurements, bom_gates = self._review_parts_gated(resolved, bom, models, observations, missing_evidence, needs)
         screw_check, screw_rows = self._review_screws(spec, model_parts, bom, project)
-        optics_check, optical = self._review_optics(spec, resolved, project)
+        optics_check, optical = self._review_optics(spec, resolved, project, bom)
         if optical and "lens-ring:focus_travel" in inspections:
             travel = optical["results"].get("stock_adjustment", {}).get("required_rail_travel_mm")
             observed = inspections["lens-ring:focus_travel"]
@@ -2618,9 +2797,12 @@ class HardwareAgent:
             if rays:
                 sight = {"name": "Display path rays", "rays": rays, "ignore": spec["display_path"].get("sight_ignore", [])}
                 audit_spec = {**spec, "sight": [*spec.get("sight", []), sight]}
-        report = self._cached("mates.check", (audit_spec, models),
-                              lambda: mates.check(audit_spec, models, exact=True))
-        assembly, clearance = self._review_assembly(report)
+        report = self._cached("mates.check", (audit_spec, models, "geometry_coverage"),
+                              lambda: mates.check(audit_spec, models, exact=True, coverage=True))
+        assembly, clearance = self._review_assembly(report, spec, model_parts)
+        if not fit_rows and clearance[0] == "PASS":
+            fit_check = ("N/A", "No printed mating clearances are in scope.") if fit_check[0] == "PASS" else fit_check
+            clearance = ("N/A", "No printed mating clearances are in scope.")
         profile = fits.load_printer_profile(self._printer_dir(project))
         retention = self._cached(
             "retention", (spec.get("retention", []), resolved, model_parts, profile, fit_rows),
@@ -2676,9 +2858,10 @@ class HardwareAgent:
         findings = {"assembly": assembly, "print_clearance": clearance, "parts_gated": parts_check,
                     "fits": fit_check, "min_wall": (wall_status, wall_detail or "Printable walls pass the mesh screen and each part is one watertight body."),
                     "retention": ("FAIL", "Escape is possible or uncertified for " + ", ".join(escape) + ".") if escape
-                    else ("PASS", "The declared parts have geometric stops in each checked direction."),
+                    else ("PASS", "The declared parts have geometric stops in each checked direction.") if retention
+                    else ("N/A", "No directional retention geometry is in scope."),
                     "screw_engagement": screw_check, "optics": optics_check}
-        rank = {"PASS": 0, "TODO": 1, "FAIL": 2}
+        rank = {"N/A": -1, "PASS": 0, "TODO": 1, "FAIL": 2}
         generated = {}
         for step in spec.get("steps", []):
             for mate in step.get("mates", []):
@@ -2714,6 +2897,7 @@ class HardwareAgent:
         payload["min_wall"] = walls
         payload["wire_reach"] = wires
         payload["measurement_inspections"] = inspections
+        payload["geometry_coverage"] = report.get("geometry_coverage", {})
         payload["retention"] = retention
         payload["generated"] = generated
         payload["ray_clearance"] = ray_clearance
@@ -2742,6 +2926,7 @@ class HardwareAgent:
             physics = "FAIL", str(exc)
         else:
             physics = self._review_physics(coverage)
+            payload["unchecked_physics"] = coverage["uncovered"]
         review = self._build_review(spec, project, validity, findings, models, lod, missing, physics, bom)
         return {**review, "guide_checks": {**payload, **review.pop("guide_findings"), "review_checks": review["checks"]}}
 
@@ -2765,10 +2950,12 @@ class HardwareAgent:
                     if isinstance(part, dict):
                         part.setdefault("shape", "model" if part.get("model") or part.get("family") else "box")
                 if not spec.get("steps"):
-                    spec["steps"] = [{"title": "How it fits together", "add": [p["id"] for p in spec["parts"]]}]
+                    spec["steps"] = [{"title": "Look at the planned parts", "add": [p["id"] for p in spec["parts"]],
+                                      "do": ["Turn the preview to see where each part may go."],
+                                      "checks": [{"icon": "eye", "expect": "Find the parts you want to include."}]}]
             assembly_guide.validate_spec(spec)
             spec["project"] = project
-            inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
+            inferred = self._infer_features(spec, bom, spec.get("features"))
             concept_file = self._build_path(project).with_suffix(".concept.json")
             write_json(concept_file, spec)
             brief_context = {"project": project, "spec_file": str(concept_file)}
@@ -2783,9 +2970,10 @@ class HardwareAgent:
             return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
                     "missing_models": missing, "next": {
                         "parts-scout": {**brief_context, "brief": "Gate sheet items with require_part_sheet and measure specimen items.",
-                                        "parts": parts_to_gate},
-                        "physics-checker": {**brief_context, "brief": "Run and log the required checks using sourced inputs.",
-                                            "required_checks": inferred["required_checks"], "features": inferred["features"]},
+                                        "parts": parts_to_gate, **self.sheets.category_vocabulary()},
+                        "physics-checker": {**brief_context, "brief": "Run sourced checks and declare uncovered physics needs.",
+                                            "required_checks": inferred["required_checks"], "features": inferred["features"],
+                                            "uncovered_candidates": inferred["uncovered_candidates"]},
                         "model-builder": {**brief_context, "brief": "Build detailed recipes, resolve mates and write plain steps.",
                                           "models_below_lod_2": _main_models_below_lod(spec, models, lod),
                                           "pending_part_models": [key for key in missing if models.get(key, {}).get("pending_part_model")],
@@ -2808,11 +2996,28 @@ class HardwareAgent:
         review = self._build_review(spec, project, validity, findings, models, lod, missing, self._review_physics(coverage), bom)
         payload.update(review.pop("guide_findings"))
         payload["review_checks"] = review["checks"]
+        payload["unchecked_physics"] = coverage["uncovered"]
         review["guide_checks"] = payload
         errors = list(dict.fromkeys(problem["message"] for problem in [*pose_report["problems"], *report["problems"]]
                                     if problem["level"] == "error"))
         if errors:
-            return {"status": "BLOCKED_ASSEMBLY", "problems": errors, "review": review}
+            return {"status": "BLOCKED_ASSEMBLY", "problems": errors,
+                    "pending": [row for row in review["checks"] if row["status"] not in ("PASS", "N/A")],
+                    "review": review}
+        if stop := spec.get("measurement_stop"):
+            observations = fits.load_measurements(self.state_dir, project)["measurements"]
+            recorded = {row["key"] for row in observations}
+            waiting = [key for key in stop["keys"] if key not in recorded]
+            blocking = [row for row in review["checks"] if row["id"] in
+                        {"diagram_first", "plain_language", "beginner_guide", "build_order"} and row["status"] != "PASS"]
+            if not waiting or blocking:
+                return {"status": "BLOCKED_MEASUREMENT_STOP", "waiting_for": waiting, "pending": blocking, "review": review,
+                        "instruction": "Fix the inspection steps, or review the full build once the readings are recorded."}
+            resolved["models"] = self._guide_models(resolved, models)
+            resolved["checks"] = payload
+            resolved["draft"] = {"text": "Inspection only · stop after measuring"}
+            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
+            return {**result, "status": "RENDERED_MEASUREMENT_STOP", "waiting_for": waiting, "review": review}
         if missing:
             return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing, "review": review,
                     "instruction": ("Use fetch_part_model or describe_part to prepare each missing model. A board or module "
@@ -2825,7 +3030,7 @@ class HardwareAgent:
             resolved["models"][coupon["id"]] = coupon
         resolved.pop("draft", None)
         if confirm_features:
-            inferred = physics_ledger.infer_features(spec, bom, spec.get("features"))
+            inferred = self._infer_features(spec, bom, spec.get("features"))
             confirm = dict(resolved, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
             result = assembly_guide.write_guide(confirm, target, layout, height)
             return {**result, "status": "CONFIRM_FEATURES", "features": inferred["features"], "evidence": inferred["evidence"],
@@ -2836,28 +3041,31 @@ class HardwareAgent:
                   any(key in spec for key in ("fits", "screw_engagement", "display_path")) or
                   any(recipe.get("family") == "screw" for recipe in models.values()))
         if not has_build_evidence:
-            required.intersection_update({"min_wall", "retention"})
+            required.intersection_update({"min_wall", "retention", "optics", "screw_engagement"})
+        else:
+            required |= {"assembly", "models_lod", "print_clearance"}
         required |= {"beginner_guide", "build_order"}   # every guide shown to a user meets the beginner standard
-        if has_build_evidence and coverage["failing"]:
+        if (has_build_evidence or coverage["uncovered"]) and coverage["failing"]:
             required.add("physics")
-        pending = [check for check in review["checks"] if check["id"] in required and check["status"] != "PASS"]
+        pending = [check for check in review["checks"] if check["id"] in required and check["status"] not in ("PASS", "N/A")]
         if pending and not allow_unchecked:
             return {"status": "BLOCKED_BUILD_CHECKS", "project": project, "pending": pending, "review": review}
         if coverage["missing"] and not allow_unchecked:
             return {"status": "BLOCKED_PHYSICS_UNCHECKED", "project": coverage["project"], "missing": coverage["missing"],
                     "features": coverage["features"], "evidence": coverage["evidence"],
                     "missed_by_model": coverage["missed_by_model"], "review": review,
-                    "instruction": ("Run each missing check with physics_check(..., project) (analyze_multirotor for "
-                                    "multirotor_statics) using part-sheet values, or waive_physics_check with a real reason "
-                                    "if it truly does not apply. Then render again. Only pass allow_unchecked=True if the "
+                    "instruction": ("Run each missing check with sourced inputs, declare an unsupported need with "
+                                    "physics_check(..., uncovered=True), or waive inapplicability with an engineering reason. "
+                                    "Then render again. Only pass allow_unchecked=True if the "
                                     "user explicitly wants a draft: it marks every step as unchecked.")}
         checked = physics_ledger.mark_unchecked(resolved, coverage)
         if pending:
             checked["draft"] = {"text": "Draft: " + ", ".join(check["id"] for check in pending) + " need review"}
         result = self._write_build_guide(checked, target, layout, height, open_in_browser, why_missing)
-        result["physics"] = {k: coverage[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs")}
+        result["physics"] = {k: coverage[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs", "uncovered")}
         result["status"] = ("RENDERED_UNCHECKED" if coverage["missing"] or pending else
-                            "RENDERED_WITH_FAILURES" if coverage["failing"] else "RENDERED")
+                            "RENDERED_WITH_FAILURES" if coverage["failing"] else
+                            "RENDERED_WITH_UNCHECKED" if coverage["uncovered"] else "RENDERED")
         return {**result, "review": review}
 
     @staticmethod
@@ -2942,7 +3150,7 @@ class HardwareAgent:
                 "schema_notes": {"shapes": sorted(assembly_guide.SHAPES), "check_icons": sorted(assembly_guide.CHECK_ICONS),
                                  "units": "mm, y up, front = -z",
                                  "spec_keys": ["access", "sight", "clearance_min", "insert_travel", "fits",
-                                               "screw_engagement", "display_path", "measurement_needs", "bom",
+                                               "screw_engagement", "display_path", "measurement_needs", "measurement_stop", "bom",
                                                "tools", "glossary", "beginner_ready", "lint_waivers", "sim_waivers"],
                                  "part_keys": ["label", "qty", "what", "recognise", "tell_apart", "maker", "part_number",
                                                "supply", "from", "orientation_sensitive", "end_state"],
@@ -2983,24 +3191,32 @@ class HardwareAgent:
             out[part["id"]] = mates.port_names(part, models.get(key, {}) if key is not None else {})
         return out
 
-    def lint_guide(self, spec=None, spec_file="", project=""):
+    def lint_guide(self, spec=None, spec_file="", project="", *, bom=None):
         """Check a draft guide against the beginner standard: the review's beginner_guide row, without the full review.
         `project` has the same meaning as in review_build (models, printer profile and measurements)."""
         spec = _guide_spec(spec, spec_file)
         if not isinstance(spec, dict):
             raise ValueError("Pass a guide spec object or a spec_file.")
+        if bom is not None:
+            spec["bom"] = bom
+        if "measurement_stop" in spec:
+            assembly_guide.validate_spec(spec)
         project = _build_project(project, spec)
         findings = guide_findings(spec, "lint", self._spec_ports(spec, project))
         (status, detail), owner = guide_findings_row(findings, "The guide meets the beginner standard.", "findings")
         return {"id": "beginner_guide", "status": status, "detail": detail, "send_to": owner, "findings": findings,
                 "project": project}
 
-    def simulate_build(self, spec=None, spec_file="", project=""):
+    def simulate_build(self, spec=None, spec_file="", project="", *, bom=None):
         """Dry-run the steps in order as a first-time builder: the review's build_order row, without the full review.
         `project` has the same meaning as in review_build."""
         spec = _guide_spec(spec, spec_file)
         if not isinstance(spec, dict):
             raise ValueError("Pass a guide spec object or a spec_file.")
+        if bom is not None:
+            spec["bom"] = bom
+        if "measurement_stop" in spec:
+            assembly_guide.validate_spec(spec)
         import build_sim
 
         project = _build_project(project, spec)
@@ -3010,12 +3226,26 @@ class HardwareAgent:
                 "final_state": build_sim.simulate(spec)[1], "project": project}
 
     def call(self, name, arguments):
-        methods = {x: getattr(self, x) for x in TOOL_NAMES}
-        if name not in methods:
+        if name not in TOOL_NAMES:
             raise ValueError(f"Unknown tool: {name}")
         if not isinstance(arguments, dict):
             raise ValueError("Tool arguments must be an object")
-        return methods[name](**arguments)
+        method = getattr(self, name)
+        try:
+            signature(method).bind(**arguments)
+        except TypeError as exc:
+            raise ValueError(f"{name} arguments: {exc}. Run call {name} --schema for accepted fields.") from exc
+        return method(**arguments)
+
+    @classmethod
+    def call_schema(cls, name):
+        method = getattr(cls, name)
+        params = list(signature(method).parameters.values())[1:]
+        return {"tool": name, "description": (method.__doc__ or "").strip(),
+                "arguments": {p.name: ({"required": True} if p.default is Parameter.empty else
+                                        {"required": False, "default": p.default}) for p in params},
+                "units": part_sheets.unit_vocabulary(),
+                **({"checks": mechanics.describe_checks()} if name == "physics_check" else {})}
 
 
 TOOL_NAMES = (
@@ -3062,11 +3292,15 @@ def main():
     call.add_argument("tool", choices=TOOL_NAMES)
     call.add_argument("--args", default="{}")
     call.add_argument("--args-file", type=Path)
+    call.add_argument("--schema", action="store_true", help="Show this tool's JSON argument names, defaults and units")
     ingest = sub.add_parser("import")
     ingest.add_argument("path", type=Path)
     ingest.add_argument("--name", required=True)
     args = parser.parse_args()
     try:
+        if args.command == "call" and args.schema:
+            print(json.dumps(HardwareAgent.call_schema(args.tool), ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
         agent = HardwareAgent(args.root, args.state_dir)
         agent.camera.add_extras_path()
         if args.command == "stats":

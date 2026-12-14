@@ -245,7 +245,7 @@ def check_counts(g):
                            "Refer only to part ids or groups in `parts` (and BOM ids in `uses`)."))
     for p in g.parts:
         pid = p.get("id")
-        if g.qty(pid) > 0 and pid not in used:
+        if g.qty(pid) > 0 and pid not in used and pid not in g.pending_parts:
             out.append(finding("P109", ERROR, f"part {pid}", g.label(pid),
                                "Add this part in the step where the reader fits it, or remove it from the parts list."))
     if g.bom:
@@ -345,7 +345,7 @@ def check_ports(g, ports):
 def tool_needs(g):
     """-> list of (step number or 0, alternatives, why)."""
     needs = []
-    printed = [p.get("id") for p in g.parts if g.qty(p.get("id")) > 0 and g.is_printed(p.get("id"))]
+    printed = [p["id"] for p in g.parts if g.qty(p.get("id")) > 0 and p["id"] not in g.pending_parts and g.is_printed(p["id"])]
     first_print = None
     for i, s in enumerate(g.steps, 1):
         text = step_text(s)

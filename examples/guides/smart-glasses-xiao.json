@@ -297,6 +297,9 @@
    "qty": 1,
    "shape": "model",
    "model": "retention-cord",
+   "geometry_inspection": {
+    "reason": "The slack cord changes shape with the knots and hinge position. Inspect both knots and move the hinge through its full travel."
+   },
    "position": [
     125,
     0,

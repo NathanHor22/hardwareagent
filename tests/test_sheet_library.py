@@ -34,11 +34,14 @@ class LibraryTests(unittest.TestCase):
             self.assertNotIn('not_found', cite['counts'], sid)
             self.assertNotIn('page_mismatch', cite['counts'], sid)
 
-    def test_exact_and_prefix_names_pass_the_gate(self):
-        for part, sid in [('IRLZ44N', 'infineon-irlz44n'), ('LM2596S', 'ti-lm2596'), ('ESP32-WROOM-32E', 'espressif-esp32-wroom-32e'),
-                          ('Arduino Uno R3', 'arduino-uno-r3'), ('TMC2209', 'adi-tmc2209'), ('ST4118L1804', 'nanotec-st4118l1804')]:
+    def test_exact_names_pass_the_gate_and_prefixes_need_confirmation(self):
+        for part, sid in [('ESP32-WROOM-32E', 'espressif-esp32-wroom-32e'),
+                          ('Arduino Uno R3', 'arduino-uno-r3'), ('TMC2209', 'adi-tmc2209')]:
             r = self.agent.require_part_sheet(part, 'generic')
             self.assertEqual(('OK', sid), (r['status'], r.get('sheet_id')), part)
+        for part in ('IRLZ44N', 'LM2596S', 'ST4118L1804'):
+            r = self.agent.require_part_sheet(part, 'generic')
+            self.assertEqual(('CONFIRM_EXACT_PART', 'prefix'), (r['status'], r['match']), part)
 
     def test_generic_or_different_parts_are_not_silently_matched(self):
         for part in ('PETG', 'ESP32', 'Arduino Uno', 'AO3400', 'Pico'):

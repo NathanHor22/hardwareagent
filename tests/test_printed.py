@@ -150,7 +150,11 @@ class Generators(unittest.TestCase):
             with self.subTest(generator=name):
                 self.assertEqual([row["feature"] for row in recipe["fits"]], recipe["fit_features"])
                 for row in recipe["fits"]:
-                    self.assertEqual("PASS", row["result"]["verdict"], (name, row["feature"]))
+                    expected = "UNKNOWN" if row["play_limit"] is None else "PASS"
+                    self.assertEqual(expected, row["result"]["verdict"], (name, row["feature"]))
+                    self.assertTrue(row["result"]["tight_ok"], (name, row["feature"]))
+                    if row["play_limit"] is None:
+                        self.assertIsNone(row["result"]["loose_ok"], (name, row["feature"]))
                     self.assertAlmostEqual(row["result"]["feature_nominal"], row["drawn_mm"], places=6)
                     self.assertGreaterEqual(row["drawn_mm"] - row["nominal_mm"], 0.1)
                     self.assertLessEqual(set(row["ports"]), set(recipe["ports"]))
@@ -374,7 +378,8 @@ class Guardrails(unittest.TestCase):
         cable = {"measurement": "cable:outer_diameter", "nominal": 4.2, "what": "cable"}
         # Default mouth: the widest whose largest print still captures the smallest cable by the 0.1 mm floor.
         row = build("clip", {"cylinder": cable}, self.cache)["fits"][0]
-        self.assertEqual("PASS", row["result"]["verdict"])
+        self.assertEqual("UNKNOWN", row["result"]["verdict"])
+        self.assertTrue(row["result"]["retention"]["capture_ok"])
         self.assertAlmostEqual(0.1, row["result"]["retention"]["min"], places=6)
         row = build("clip", {"cylinder": cable, "mouth": .8}, self.cache)["fits"][0]
         self.assertEqual("FAIL", row["result"]["verdict"])        # the snap no longer captures at the low bound
@@ -383,7 +388,7 @@ class Guardrails(unittest.TestCase):
         # takes up only 0.38 mm of diameter and fails, as does a 1.5 mm limit the designer sets.
         rod = {"printed": 8, "feature": "pin"}
         clamp = build("bracket", {"style": "rod_clamp", "rod": rod}, self.cache)
-        self.assertEqual("PASS", clamp["fits"][0]["result"]["verdict"])
+        self.assertEqual("UNKNOWN", clamp["fits"][0]["result"]["verdict"])
         self.assertIsNone(clamp["fits"][0]["play_limit"])
         self.assertAlmostEqual(clamp["fits"][0]["result"]["clearance_max"], clamp["dims"]["split_take_up"]["value"], places=6)
         self.assertTrue(any(f["check"] == "assembly" and f["status"] == "FAIL" for f in clamp["findings"]))
@@ -487,8 +492,11 @@ class AcceptanceBuilds(unittest.TestCase):
                                   if f["level"] == "ERROR"])
             review = agent.review_build(spec=spec, project="desk-thermometer", bom=spec["bom"])
         rows = {c["id"]: c for c in review["checks"]}
-        for key in ("spec_valid", "assembly", "fits", "print_clearance", "min_wall", "retention", "beginner_guide", "build_order"):
+        for key in ("spec_valid", "assembly", "print_clearance", "min_wall", "retention", "beginner_guide", "build_order"):
             self.assertEqual("PASS", rows[key]["status"], (key, rows[key]["detail"]))
+        self.assertEqual("TODO", rows["fits"]["status"], rows["fits"]["detail"])
+        self.assertIn("pico:datum_width", rows["fits"]["detail"])
+        self.assertIn("sensor:board_length", rows["fits"]["detail"])
         # Non-vacuous: the generated box, lid and stand were checked as printable geometry.
         walls = review["guide_checks"]["min_wall"]
         self.assertEqual(3, len([key for key in walls if key.startswith("family:")]))   # box, lid and stand

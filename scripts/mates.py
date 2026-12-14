@@ -552,6 +552,8 @@ class _Assembly:
         self.pair_results = {}
         self.close_pairs = set()
         self.zones = []
+        self.geometry_parts = set()
+        self.geometry_pairs = set()
 
     def issue(self, code, step, part, *args, **fields):
         return _record(self.problems, code, step, part, *args, **fields)
@@ -642,6 +644,9 @@ class _Assembly:
 
     def check_print_fits(self, part, recipe):
         fits = recipe.get("fits")
+        if fits == [] and recipe.get("family") == "plate" and recipe.get("fit_features") == []:
+            # A generated blank has no sized opening. Inside mates still require a named fit.
+            return
         if not isinstance(fits, list) or not fits:
             self.issue("print_clearance", None, part, "the mating features")
             return
@@ -950,6 +955,8 @@ class _Assembly:
                     if pair not in self.colliding:
                         self.issue("collision", number, a, b, boxes[a], boxes[b], level=level)
                 continue
+            if first.bounds is not None and second.bounds is not None:
+                self.geometry_pairs.add(pair)
             gap = geometry.bounds_gap(first.bounds, second.bounds)
             minimum = 0 if pair in mated else clearance
             if gap > 0 and gap >= minimum:
@@ -1169,7 +1176,8 @@ class _Assembly:
             recipe = self.recipes[part]
             authored = self.parts[part]
             kinds = (authored.get("shape"), authored.get("family"), recipe.get("family"))
-            if any(kind in BOARD_KINDS for kind in kinds if isinstance(kind, str)):
+            if not (self.spec.get("measurement_stop") and authored.get("end_state") == "bench") and any(
+                    kind in BOARD_KINDS for kind in kinds if isinstance(kind, str)):
                 self.issue("never_connected", None, part, self.pins(part), self.wired)
             self.issue("lod_low", None, part, part_lod(authored, recipe), requires_detailed_model(authored, recipe))
             if part in boxes:
@@ -1235,6 +1243,7 @@ class _Assembly:
                 if exact:
                     meshes = {part: mesh for part in self.parts if part in visible and part in self.real
                               and (mesh := self.mesh(part)) is not None}
+                    self.geometry_parts.update(part for part, mesh in meshes.items() if mesh.bounds is not None)
                     self.check_collisions(meshes, boxes if audit else {}, number, level, extra_pairs, clearance)
                     self.check_insertion(step, number, new, installed, primary, meshes, travel)
                     self.check_zones(meshes, number)
@@ -1243,6 +1252,7 @@ class _Assembly:
             visible = self.parts if staged else self.visible
             meshes = {part: mesh for part in self.parts if part in visible and part in self.real
                       and (mesh := self.mesh(part)) is not None}
+            self.geometry_parts.update(part for part, mesh in meshes.items() if mesh.bounds is not None)
             if not checked_step:
                 self.check_collisions(meshes, self.boxes(visible) if audit else {}, None, level, last_extra_pairs, clearance)
             self.check_zones(meshes, None)
@@ -1252,12 +1262,16 @@ class _Assembly:
             self.final_checks(boxes, floor, level)
 
 
-def _resolve(spec, models, audit, exact):
+def _resolve(spec, models, audit, exact, coverage=False):
     if not isinstance(spec, dict) or not spec.get("parts"):
         raise ValueError("Provide a guide object with at least one part.")
     assembly = _Assembly(deepcopy(spec), models)
     assembly.run(audit, exact)
-    return assembly.spec, _report(assembly.problems)
+    report = _report(assembly.problems)
+    if coverage:
+        report["geometry_coverage"] = {"parts": sorted(assembly.geometry_parts),
+                                       "pairs": sorted(sorted(pair) for pair in assembly.geometry_pairs)}
+    return assembly.spec, report
 
 
 def resolve(spec, models, *, exact=True):
@@ -1265,10 +1279,10 @@ def resolve(spec, models, *, exact=True):
     return _resolve(spec, models, audit=False, exact=exact)
 
 
-def check(spec, models, *, exact=True):
+def check(spec, models, *, exact=True, coverage=False):
     """Resolve a guide and run all assembly checks without changing the input."""
     try:
-        return _resolve(spec, models, audit=True, exact=exact)[1]
+        return _resolve(spec, models, audit=True, exact=exact, coverage=coverage)[1]
     except (ValueError, TypeError, OverflowError, RecursionError):
         problems = []
         _record(problems, "invalid_spec", None, None, "provide a guide object with a readable list of parts.")

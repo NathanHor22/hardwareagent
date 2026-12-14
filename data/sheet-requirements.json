@@ -27,6 +27,13 @@
    "If sources conflict, keep both with their sources; do not average."
   ]
  },
+ "aliases": {
+  "watch_strap": "strap",
+  "coin_cell": "battery_coin_cell",
+  "wing_membrane": "membrane",
+  "wing_spar": "structural_profile",
+  "glue": "adhesive"
+ },
  "categories": {
   "mcu_module": {
    "required": [
@@ -108,6 +115,16 @@
     "electrical.internal_resistance"
    ],
    "where": "Manufacturer product page / label"
+  },
+  "battery_coin_cell": {
+   "required": ["identity.chemistry", "electrical.nominal_voltage", "electrical.capacity", "mechanical.diameter", "mechanical.thickness"],
+   "recommended": ["electrical.continuous_discharge_current", "electrical.pulse_discharge_current", "electrical.charge_limits"],
+   "where": "Exact cell datasheet. Record the load, temperature and cutoff voltage for capacity, and whether the cell is rechargeable."
+  },
+  "battery_charger": {
+   "required": ["power_inputs", "electrical.supported_chemistries", "electrical.charge_voltage", "electrical.charge_current", "electrical.termination"],
+   "recommended": ["protection", "thermal"],
+   "where": "Charger datasheet or reference design. Record regulation tolerances and the conditions for termination and protection."
   },
   "flight_controller": {
    "required": [
@@ -283,6 +300,26 @@
    ],
    "where": "Spring maker's datasheet"
   },
+  "strap": {
+   "required": ["material", "mechanical.width", "mechanical.length"],
+   "recommended": ["mechanical.thickness", "mechanical.attachment", "ratings.load", "environmental.skin_contact"],
+   "where": "Strap maker's drawing or product sheet. Include the adjustment range, contact materials and test conditions where published."
+  },
+  "membrane": {
+   "required": ["material", "mechanical.thickness", "mechanical.areal_mass"],
+   "recommended": ["mechanical.tensile_strength", "mechanical.elongation", "environmental.water_resistance"],
+   "where": "Film or membrane supplier's technical sheet. Record test direction, temperature and humidity."
+  },
+  "fabric": {
+   "required": ["material", "mechanical.areal_mass", "mechanical.width"],
+   "recommended": ["mechanical.thickness", "mechanical.tensile_strength", "mechanical.tear_strength", "mechanical.elongation"],
+   "where": "Fabric supplier's technical sheet. Keep warp and weft ratings separate and record test conditions."
+  },
+  "adhesive": {
+   "required": ["material", "application.substrates", "application.cure_conditions"],
+   "recommended": ["application.working_time", "ratings.shear_strength", "ratings.peel_strength", "environmental.service_temperature"],
+   "where": "Exact glue technical data sheet. Record the substrate, surface preparation, bond thickness and cure used for any strength value."
+  },
   "power_supply": {
    "required": [
     "power_inputs",
@@ -386,7 +423,9 @@
     "material"
    ],
    "recommended": [
-    "ratings.torque"
+    "ratings.torque",
+    "mechanical.bore_diameter",
+    "mechanical.mass"
    ],
    "where": "Gear maker's catalogue"
   },

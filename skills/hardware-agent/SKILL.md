@@ -20,7 +20,7 @@ Show the HTML immediately. Publish the `layout="embed"` file as an artifact on c
 1. Once the concept opens, dispatch **all three roles in parallel before replying, on every build prompt**. This includes drones and wiring-only requests. In Claude Code issue three Agent (Task) calls with `subagent_type` set to `sunday:parts-scout`, `sunday:physics-checker` and `sunday:model-builder`. Give each its matching `next` brief, returned spec file, current BOM and project.
 2. On hosts without subagents, run the parts-scout, physics-checker and model-builder briefs in that order from the plugin root’s `agents/` directory. Only the orchestrator talks to the user. Send `[Open guide](URI)` as the entire build reply on one line. Use the returned URI or path. After showing the guide, put all follow-up progress, questions, pin mappings and findings in the guide itself.
 3. Call `review_build(spec=..., bom=..., project=...)`. For a large spec pass `spec_file` instead of `spec`. Send each TODO or FAIL and its detail to the `send_to` owner (`beginner_guide` and `build_order` name each problem and its fix). Handle orchestrator findings yourself. Review again after corrections.
-4. When `ready` is true, call `render_assembly_guide(stage="final", ...)` with the reviewed spec, BOM and project. Use the final guide on success. If blocked, keep the concept available and show open checks there.
+4. Call `render_assembly_guide(stage="final", ...)` when review is ready or its only outstanding row is `physics: UNCHECKED`. A `RENDERED_WITH_UNCHECKED` guide names the gaps under **Unchecked by Sunday**. For a blocking reading, show a `measurement_stop` inspection guide. See `build-guide-spec`.
 
 ## Write for someone who has never touched a circuit board
 
@@ -32,7 +32,7 @@ The reader may know what an Arduino is, nothing more: never soldered, owns no me
 - **Steps.** Title each step with an instruction. One physical action per `do` line, short sentences, the same name for the same object every time. Name visible landmarks, wire colours and printed pin labels. Explain each technical word at first use, inline as `GND (ground)` or in `glossary`.
 - **Skills.** Teach every skill the reader lacks (soldering, calipers, multimeter, slicing/printing, uploading code) in the step that needs it, via `teach` with a "How to…" in `more`, or a linked lesson.
 - **Cues and results.** Put a wrong-way cue (`wrong`, `flip`, `arrows` or `callouts`) on anything that can go in backwards. Every step says what "done right" looks or feels like (`checks` or a closing `do` line). Check for a short with a meter, power off, before first power after soldering.
-- **Machine-readable order.** Set each step's `action` (`print`, `measure`, `cut`, `solder`, `wire`, `test`, `power`, `flash`, `unpower`), plus `prints`, `measures` and `uses`, so the simulation can follow.
+- **Machine-readable order.** Set each step's `action`, `prints`, `measures` and `uses` so the simulation can follow. See the mechanical and electrical actions in `build-guide-spec`.
 - **Models.** Use `list_part_models` and `describe_part(ref, project=...)`; place with `mates`, wire with `connect`. Formulas, caveats and code go in `more`.
 - **New boards and modules.** Give an unlisted board its `model` id and a `size` in the concept; it renders as a sized placeholder. Then fill `fetch_part_model("template")` from the maker's mechanical drawing and call `submit_part_model`. Cite every dimension or mark it approximate with the reason; never invent one. The same id then renders in full.
 - **Printed parts.** Generate cases, brackets, clips, spacers, hinges, plates and wing ribs: a part with `family` set to the generator and its `params` (`list_part_models` lists the `generators`; read `get_engineering_guide("printed-part")`). Name held boards in `holds`; give each mating size a sheet path, a measurement key or a printed partner, never a guessed clearance or a loosened play limit. Nuts, heads or snap barbs, not screw heads, bear on printed parts. A shape no generator covers stays a placeholder.
@@ -45,10 +45,10 @@ Run `lint_guide` and `simulate_build` on the draft with the same `project` (or `
 
 | Gate result | Action |
 |---|---|
-| `OK` | Read values with `get_part_sheet` or `query_part_value`. Disclose unreviewed status. For a prefix match, confirm the exact order code and gate that sheet again. |
+| `OK` | Read values with `get_part_sheet` or `query_part_value`. Disclose unreviewed status. |
 | `CONFIRM_EXACT_PART` | Ask one short question with the returned candidates. Gate the chosen exact manufacturer and variant again. Never borrow another variant’s values. |
 | `BLOCKED_NEEDS_DATASHEET` | Find the exact maker’s PDF, or its own product page/test report if no PDF exists. Use `fetch_datasheet` for page-marked PDF text. Extract `must_extract` with PDF page, section, units and test conditions. Read drawings/graphs with `render_datasheet_page` and record a specific `citation_note`. |
-| Submission | Use `verify_part_citations` and `submit_part_sheet` with verification enabled. For `REJECTED_CITATIONS`, reread the page and fix the number or page. Use the returned page for `page_mismatch`, or the source’s `page_offset` for a cover page. Never use a vague note to bypass verification. Gate the saved sheet again. |
+| Submission | Verify citations and gate the saved sheet again. For an offline check, pass a PDF from private state through `pdfs` keyed by source ID. Its text identifies the maker and part number, and its SHA-256 matches a prior HTTPS fetch or reviewed library hash for the cited URL. Use the returned page for `page_mismatch`, or the source's `page_offset` for a cover page. |
 
 Keep min/typ/max as printed. Typical values carry no guarantee. Retain conflicting values with both sources. Missing values stay `unknown`: name the blocked decision and the documented alternative or measurement that would unlock it. Resellers, marketplaces, blogs, forums, videos, AI answers and memory cannot supply missing values.
 
@@ -56,9 +56,9 @@ Keep min/typ/max as printed. Typical values carry no guarantee. Retain conflicti
 
 Before relying on a fit, get the printable coupon with `get_calibration_coupon(render=True)`. Ask the user to print it with the intended settings and orientation and measure it with calipers. Save the readings with `save_printer_profile`, regenerate the parts and rerun the checks. A fit is confirmed only when the actual print and mating part are measured and meet both clearance limits. Keep the solver’s confidence label unchanged.
 
-**Screws and optics.** Run `check_screw_engagement` for each installed screw. Check reach, full-thread coverage and tip protrusion. Run `check_display_path` for any build with a lens or display. Put the formula, inputs, verdict and missing measurements in the guide. See `get_engineering_guide("fit-and-optics-maths")`.
+**Screws and optics.** Run `check_screw_engagement` for each installed screw. Check reach, full-thread coverage and tip protrusion. Declare `display_path` and run `check_display_path` for builds with lenses, splitters or other projection optics. For a direct-view screen, check the aperture and necessary sight lines in the assembly. Put the formula, inputs, verdict and missing measurements in the guide. See `get_engineering_guide("fit-and-optics-maths")`.
 
-**Physics.** Use `infer_project_features`, including `missed_by_model`, then `plan_physics_checks`. Confirm the marked features visually with the user and add confirmed ones to `spec.features`. Log every required check under this project and inspect `physics_coverage`. Redesign on failure. Waive only genuine inapplicability with the engineering reason.
+**Physics.** Use `infer_project_features`, including `missed_by_model`, then `plan_physics_checks`. Confirm the marked features visually and add confirmed ones to `spec.features`. Log checks under the project and inspect `physics_coverage`. Redesign on failure. Waive only genuine inapplicability. When no built-in model applies, use `physics_check(..., uncovered=True)` with the need, why it matters, governing relation, inputs and their sources, and a worked estimate. See `get_engineering_guide("mechanical-integration")`.
 
 **Exact assembly.** Supply full part recipes, a minimum gap, insertion directions and travel, and the relevant access and sight zones. Review collision, clearance, insertion path, tool or connector access and lines of sight in `review_build`. Fix errors, report warnings and rerun the exact checks after changes.
 

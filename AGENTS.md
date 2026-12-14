@@ -23,7 +23,7 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
 | `scripts/review_cache.py` | Content-addressed review gate results in the private state directory |
 | `scripts/guide_lint.py`, `scripts/build_sim.py`, `scripts/guide_common.py` | Beginner guide lint and step-by-step build simulation, run in CI (`.github/workflows/ci.yml`) and by `review_build` (`beginner_guide`, `build_order`), `lint_guide` and `simulate_build` |
-| `scripts/mcp_server.py` | MCP adapter exposing 80 tools in 0.23.0 |
+| `scripts/mcp_server.py` | MCP adapter exposing 80 tools in 0.24.0 |
 | `data/sheets/` | Sourced part sheets (`sunday.component-sheet/v1`) for published ratings, dimensions and tolerances |
 | `data/part-families.json` | Manufacturer-sourced dimensions for standard part families |
 | `data/part-models/` | Reviewed part models; submitted ones (`submit_part_model`) live in private state |

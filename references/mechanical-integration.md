@@ -84,6 +84,32 @@ Separate software travel limits from mechanical stops and a fault-stop strategy.
 Decide whether loss of power should release, hold, brake or lower a load.
 For a gravity load, removing power can create movement rather than stop it.
 
+## Physics checks for unfamiliar builds
+
+After the concept, run `infer_project_features` and `plan_physics_checks`. Confirm the proposed needs from the mechanism and how it will be used. Current inference can pick up gears, winged flight, flapping, springs, rotating mass, battery charging, wear against skin and water exposure. Add essential project-specific IDs such as `custom:escapement_timing` to `spec.physics_needs`.
+
+- `gear_train` multiplies driven/driver tooth-count ratios and per-mesh efficiencies along a serial gear path. Use `ratio_band` to check a watch train or similar transmission. For a DC motor with a supported linear curve, supply bounds on `no_load_speed`, `stall_torque` and `continuous_torque` at the same voltage and operating conditions, plus `output_speed_required` and `output_torque_required`. The no-load output speed is `n₀/i` and the extrapolated stall torque is `T_stall·i·η`. Sunday checks torque and speed together at the required operating point and caps available torque by the continuous rating. Use separate checks or declarations for backlash, tooth stress, lubrication and gearbox limits. [maxon speed–torque model and operating conditions](https://support.maxongroup.com/hc/en-us/articles/360013761160-Motor-data-and-simulation)
+- `wing_lift` compares the lowest vertical lift `½ρSV²C_L,vertical` with the heaviest build’s weight `mg`. Supply sourced bounds on air density, reference area, relative airspeed, vertical lift coefficient and total mass at the stated condition. For flapping, use an area-appropriate RMS relative airspeed and a vertical coefficient bounded across the stroke, or an equivalent model supported by test data. The force budget leaves unsteady flow, cyclic loads and flight stability open. Declare `flapping_dynamics` as an uncovered need if it applies. [NASA Glenn lift equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/) and [lift-coefficient test conditions](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-coefficient/)
+- `motor_endurance` can cover `battery_runtime` with `P_avg = D·P_running + (1−D)·P_idle` and `t = E·k_usable/P_avg`. Supply bounded total electrical power for both states, including controllers and other loads, plus the required runtime. Check peak current and voltage drop separately.
+- `charger_limits` checks that the entire charger regulation range lies inside the cell's permitted charge band and that the highest charger current is within the lowest allowable cell limit. Use the exact cell and charger revisions at the same charge conditions. Track termination, polarity, protection and temperature with `battery_charging` until separately assessed.
+- `direct_view_aperture` checks the clear bezel opening on both axes using edge margin `(aperture − projected view span)/2 − |offset|`. Use the required visible rectangular region projected to the bezel plane across the required view angles and a bound on misregistration. For curved or irregular apertures, use a conservative unobstructed rectangle or declare the geometry uncovered. A projected display uses `check_display_path`.
+
+For an ornithopter, record wing loading `W/S`, lift margin, the required thrust and measured drag at the stated speed. Keep stability and launch, trim and landing evidence under `flight_validation` until demonstrated. A gear output envelope can screen a measured crank load at a stated speed. Use `cyclic_drive` for changing leverage, reversals, fatigue and swept travel until you have the linkage geometry, load spectrum and clearances through a full stroke. Use `drive_electrical_thermal` for actual startup, current, voltage sag and heating over the duty cycle. Use `watch_retention` for strap, lug and spring-bar loads and impact. Use `bond_durability` for adhesive and membrane loads over the relevant time and environment.
+
+For each quantitative input give units and an exact sheet reference (`sheet`, `path`, optional `condition`), or numeric bounds with a source and the tool’s confidence label. Cite the exact revision, page and conditions for a manufacturer rating. Identify an assumed bound as `ESTIMATED`. A typical-only sheet value is a screening estimate.
+
+If the physics needs a model Sunday lacks, call `physics_check("custom:escapement_timing", inputs, project=..., uncovered=True)` or use the inferred check ID. Give `inputs` these fields.
+
+| Field | What to record |
+|---|---|
+| `name` | The short name shown to the builder |
+| `why_it_matters` | The design or use decision it affects |
+| `relation` | The governing relation in words or equations |
+| `inputs_needed` | One `{name, source}` row per input, including the intended source or measurement for anything missing |
+| `worked_estimate` | The calculation, assumptions and result or remaining evidence needed to establish a bound |
+
+The ledger fixes the estimate label at `ESTIMATED`. Review lists each declaration as `UNCHECKED`. The final guide can render once the other required gates pass and all applicable needs have a disposition. The guide identifies each declaration under **Unchecked by Sunday**. A missing check stays `TODO`, a failing calculation stays `FAIL`, and a waiver needs an engineering reason for inapplicability.
+
 ## Thermal, vibration and electromagnetic placement
 
 Locate heat sources from calculated loss and measure under the intended enclosure, orientation and duty cycle.

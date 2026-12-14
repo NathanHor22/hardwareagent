@@ -1,10 +1,12 @@
 from pathlib import Path
 import copy
 import importlib.util
+import io
 import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -44,7 +46,7 @@ SHEET = {
         "ratio": {"kind": "derived", "min": 1.1, "unit": "", "derived": {"formula": "x"}}},
     "sources": [{"id": "src-1", "type": "datasheet", "url": "https://example.com/ldo.pdf", "title": "LDO-33", "revision": "Rev A, 2026"}],
 }
-PAGES = ["LDO-33 Low dropout regulator", "Absolute maximum VIN 16 V\nVOUT 3.234 3.300 3.366 V",
+PAGES = ["Acme LDO-33 Low dropout regulator", "Absolute maximum VIN 16 V\nVOUT 3.234 3.300 3.366 V",
          "Dropout .5 V at 800 mA\nQuiescent current 5 mA"]
 
 
@@ -113,6 +115,16 @@ class CitationTests(unittest.TestCase):
     @NEEDS_PDF_READER
     def test_submit_rejects_miscited_sheet_and_stamps_good_one(self):
         agent = HardwareAgent(ROOT, self.tmp.name)
+        url = SHEET["sources"][0]["url"]
+        response = io.BytesIO(self.pdf.read_bytes())
+        response.geturl = lambda: url
+        with patch.object(c.urllib.request, "urlopen", return_value=response):
+            _, digest = agent._pdf(url)
+        elsewhere = copy.deepcopy(SHEET)
+        elsewhere["sources"][0]["url"] = "https://example.com/other.pdf"
+        unmatched = agent.verify_part_citations(sheet=elsewhere, pdfs={"src-1": str(self.pdf)})
+        self.assertEqual("local_copy_unreviewed", unmatched["status"])
+        self.assertFalse(unmatched["passed"])
         bad = copy.deepcopy(SHEET)
         bad["electrical"]["IQ"]["typ"] = 50
         r = agent.submit_part_sheet(bad, pdfs={"src-1": str(self.pdf)})
@@ -120,7 +132,50 @@ class CitationTests(unittest.TestCase):
         ok = agent.submit_part_sheet(copy.deepcopy(SHEET), pdfs={"src-1": str(self.pdf)})
         self.assertIn(ok["status"], ("SAVED", "SAVED_INCOMPLETE"))
         saved = json.loads(Path(ok["path"]).read_text(encoding="utf-8"))
-        self.assertEqual(4, saved["review"]["citations"]["values_checked"])
+        stamp = saved["review"]["citations"]
+        self.assertEqual(4, stamp["values_checked"])
+        self.assertEqual("verified_local_copy", stamp["status"])
+        self.assertEqual({"origin": "local", "url": url, "sha256": digest, "binding": "url_download", "verified": 4},
+                         stamp["provenance"]["src-1"])
+
+    @NEEDS_PDF_READER
+    def test_numbers_only_pdf_cannot_pass_parts_gate(self):
+        agent = HardwareAgent(ROOT, self.tmp.name)
+        sheet = copy.deepcopy(agent.get_part_sheet("onsemi-pn2222a")["content"])
+        sheet["id"] = "acme-fake-npn"
+        sheet["identity"].update(manufacturer="Acme", part_number="FAKE-NPN-1")
+        offsets = {source["id"]: source.get("page_offset", 0) for source in sheet["sources"]}
+        pages = {}
+        for row in c.verify_sheet(sheet, {})["results"]:
+            source = row["source"]
+            page = row["page"] + offsets[source]
+            pages.setdefault(source, {}).setdefault(page, []).extend(map(str, row["numbers"].values()))
+        paths = {}
+        for source, numbers in pages.items():
+            path = Path(self.tmp.name) / f"{source}.pdf"
+            make_pdf(path, [" ".join(numbers.get(page, [])) for page in range(1, max(numbers) + 1)])
+            paths[source] = str(path)
+        self.assertEqual(41, c.verify_sheet(sheet, paths)["counts"]["verified"])
+        submitted = agent.submit_part_sheet(sheet, pdfs=paths)
+        self.assertEqual("local_copy_unreviewed", submitted["citations"]["status"])
+        self.assertEqual(0, submitted["citations"]["checked"])
+        self.assertIn("manufacturer and part number", submitted["citations"]["unavailable_sources"]["src-1"])
+        bom = [{"id": "switch", "part": "FAKE-NPN-1", "sheet": sheet["id"], "category": "transistor_bjt"}]
+        status, _, rows = agent._review_parts_gated({"parts": [{"id": "switch"}]}, bom, {}, {"measurements": []}, (), {})
+        self.assertNotEqual("PASS", status[0])
+        self.assertNotEqual("PASS", rows[0]["status"])
+
+    def test_local_pdf_path_and_format_are_checked(self):
+        state = Path(self.tmp.name) / "state"
+        state.mkdir()
+        agent = HardwareAgent(ROOT, state)
+        inside = state / "not.pdf"
+        inside.write_text("Not a PDF", encoding="utf-8")
+        for path, reason in ((self.pdf, "private state"), (state / ".." / "ldo.pdf", "traversal"), (inside, "not a PDF")):
+            with self.subTest(path=path):
+                report = agent.verify_part_citations(sheet=SHEET, pdfs={"src-1": str(path)})
+                self.assertIn(reason, report["unavailable_sources"]["src-1"])
+                self.assertFalse(report["passed"])
 
     def test_unreachable_source_is_saved_as_unverified(self):
         agent = HardwareAgent(ROOT, self.tmp.name)

@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from copy import deepcopy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -47,10 +48,38 @@ class AccuracyGateTests(unittest.TestCase):
         self.assertEqual('BLOCKED_NEEDS_DATASHEET', gate['status'])
         self.assertNotIn('identity.kv', gate['must_extract'])
 
+    def test_unrecognized_category_never_passes_an_exact_recheck(self):
+        sheet = dict(MOTOR, category='motor', sources=[{'id': 's', 'url': 'https://www.tmotor.com/f1404',
+                                                        'type': 'manufacturer_page', 'revision': '2026'}])
+        self.assertEqual('SAVED_INCOMPLETE', self.agent.submit_part_sheet(sheet, verify_citations=False)['status'])
+        gate = self.agent.require_part_sheet(sheet['id'], 'bldc_motor')
+        self.assertEqual('BLOCKED_NEEDS_DATASHEET', gate['status'])
+        self.assertFalse(gate['completeness']['complete'])
+        self.assertIn('performance.thrust_table', gate['must_extract'])
+
     def test_library_sheets_cannot_be_overwritten_by_submission(self):
         sheet = self.agent.get_part_sheet('onsemi-pn2222a')['content']
         with self.assertRaises(ValueError):
             self.agent.submit_part_sheet(dict(sheet), verify_citations=False)
+
+    def test_submitted_bom_never_passes_on_an_incomplete_or_unverified_sheet(self):
+        sheet = deepcopy(self.agent.get_part_sheet('onsemi-pn2222a')['content'])
+        sheet['id'] = 'trial-transistor'
+        sheet['identity']['part_number'] = 'Trial Transistor'
+        bom = [{'id': 'switch', 'part': 'Trial Transistor', 'sheet': sheet['id'], 'category': 'transistor_bjt'}]
+        spec = {'parts': [{'id': 'switch'}]}
+        for incomplete in (False, True):
+            candidate = deepcopy(sheet)
+            if incomplete:
+                candidate['pinout'] = {}
+            result = self.agent.submit_part_sheet(candidate, verify_citations=False)
+            self.assertEqual(result['status'], 'SAVED_INCOMPLETE' if incomplete else 'SAVED')
+            status, _, rows = self.agent._review_parts_gated(spec, bom, {}, {'measurements': []}, (), {})
+            self.assertEqual(status[0], 'FAIL')
+            self.assertEqual(rows[0]['status'], 'FAIL')
+            self.assertIn('was not verified', rows[0]['detail'])
+            if incomplete:
+                self.assertIn('pinout', rows[0]['detail'])
 
     def test_esp32_values_are_page_cited(self):
         v = self.agent.query_part_value('espressif-esp32-s3-wroom-1', 'recommended_operating.VDD33')

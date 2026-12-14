@@ -205,7 +205,7 @@ def _fit_dimension(mating, profile, feature, play_limit, gap, cad_floor, design_
     if math.isclose(low, gap, rel_tol=0, abs_tol=1e-12):
         low = gap
     tight_ok = drawn > 0 and _at_least(low, gap)
-    loose_ok = play_limit is None or _at_least(play_limit, high)
+    loose_ok = None if play_limit is None else _at_least(play_limit, high)
     size_range = model.get("range_mm")
     extrapolated = size_range is not None and not size_range[0] <= drawn <= size_range[1]
     printer_label = weakest(profile["label"], model["label"])
@@ -215,7 +215,7 @@ def _fit_dimension(mating, profile, feature, play_limit, gap, cad_floor, design_
         "feature_nominal": drawn, "clearance_min": low, "clearance_max": high,
         "tight_ok": tight_ok, "loose_ok": loose_ok,
         "floor_applied": cad_floor is not None and _at_least(part["nominal"] + cad_floor, drawn),
-        "label": computed_label(part["label"], printer_label), "verdict": "PASS" if tight_ok and loose_ok else "FAIL",
+        "label": computed_label(part["label"], printer_label), "verdict": _verdict(tight_ok, loose_ok),
         "drawn_allowance": drawn - part["nominal"], "extrapolated": extrapolated,
     }
 
@@ -234,7 +234,7 @@ def inspect_opening(observation, prediction):
     floor = next(item["gap_min"] for item in prediction["inputs"] if "gap_min" in item)
     limit = prediction["play_limit"]
     tight = _at_least(low, floor)
-    loose = limit is None or _at_least(limit, high)
+    loose = None if limit is None else _at_least(limit, high)
     return {**result, "clearance_min": low, "clearance_max": high, "floor": floor, "play_limit": limit,
             "tight_ok": tight, "loose_ok": loose, "verdict": _verdict(tight, loose),
             "label": computed_label(observation["label"], prediction["label"])}

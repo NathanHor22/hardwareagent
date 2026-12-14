@@ -123,7 +123,8 @@ _MASS = (1, 1, 3, 0, -2)
 _DERIVED = {
     "kg": (1.0, _MASS), "g": (1e-3, _MASS), "mg": (1e-6, _MASS), "N": (1.0, (1, 1, 1, 0, -1)), "Pa": (1.0, (1, 1, 1, 0, -3)), "hPa": (100.0, (1, 1, 1, 0, -3)),
     "J": (1.0, (1, 1, 1, 0, 0)), "N·m": (1.0, (1, 1, 1, 0, 0)), "N·cm": (1e-2, (1, 1, 1, 0, 0)), "N·mm": (1e-3, (1, 1, 1, 0, 0)),
-    "Wh": (3600.0, (1, 1, 1, 0, 0)), "Ah": (3600.0, (0, 1, 1, 0, 0)), "rpm": (2 * 3.141592653589793 / 60, (0, 0, -1, 0, 0)),
+    "h": (3600.0, (0, 0, 1, 0, 0)), "Wh": (3600.0, (1, 1, 1, 0, 0)), "Ah": (3600.0, (0, 1, 1, 0, 0)),
+    "rpm": (2 * 3.141592653589793 / 60, (0, 0, -1, 0, 0)),
     "°": (3.141592653589793 / 180, NONE_DIM if "NONE_DIM" in globals() else (0, 0, 0, 0, 0)),
     "m²": (1.0, (0, 0, 0, 0, 2)), "mm²": (1e-6, (0, 0, 0, 0, 2)), "cm²": (1e-4, (0, 0, 0, 0, 2)),
     "m³": (1.0, (0, 0, 0, 0, 3)), "cm³": (1e-6, (0, 0, 0, 0, 3)), "mm³": (1e-9, (0, 0, 0, 0, 3)),
@@ -156,6 +157,11 @@ def parse_unit(unit):
         s2, d2 = parse_unit(den)
         return s1 / s2, tuple(a - b for a, b in zip(d1, d2))
     return _parse_simple(unit)
+
+
+def unit_vocabulary():
+    return {"dimensionless": "", "base_and_derived": sorted((set(_BASE) | set(_DERIVED)) - {""}),
+            "prefixes": dict(_PREFIX), "quotients": "Join unit tokens with /. Examples: m/s, kg/m³, °C/W."}
 
 
 def _dim_name(dim):
@@ -228,6 +234,20 @@ class Q:
         value = fmt(lo) if math.isclose(lo, hi, rel_tol=1e-12) else f"{fmt(lo)}–{fmt(hi)}"
         return {"value": value, "unit": unit, "min": None if math.isinf(lo) else lo,
                 "max": None if math.isinf(hi) else hi, "label": self.label}
+
+
+def minimum_verdict(check, available, required):
+    """A minimum requirement passes only at the least favorable ends of both intervals."""
+    margin = available - required
+    return {"check": check, "pass": None if margin.label == "UNKNOWN" else margin.lo >= 0}
+
+
+def operating_band_verdict(check, actual, allowed):
+    """Every possible operating value must lie within the permitted band."""
+    if actual.dim != allowed.dim:
+        raise ValueError("Operating and permitted intervals need compatible units")
+    return {"check": check, "pass": None if weakest(actual.label, allowed.label) == "UNKNOWN"
+            else allowed.lo <= actual.lo <= actual.hi <= allowed.hi}
 
 
 # ---------------------------------------------------------------- sheets
@@ -676,7 +696,11 @@ class SheetStore:
     def _names(self, sid):
         """Normalised full names and core part numbers (first token, e.g. 'LM2596' from 'LM2596 (-3.3, ...)')."""
         s = self.sheets[sid]
-        raw = [s["identity"].get("part_number", "")] + list(s["identity"].get("orderable", []))
+        identity = s["identity"]
+        number = identity.get("part_number", "")
+        raw = [number, str(identity.get("sku") or ""), *identity.get("orderable", [])]
+        if " (" in number:
+            raw.append(number.split(" (", 1)[0])
         full = [re.sub(r"[^a-z0-9]", "", n.lower()) for n in [sid] + raw if n]
         cores = [re.sub(r"[^a-z0-9]", "", re.split(r"[\s(/]", n.strip())[0].lower()) for n in raw if n]
         return full, [c for c in cores if c]
@@ -739,8 +763,23 @@ class SheetStore:
                 hits.append((rank[self.match_kind(query, sid)], sid))
         return [sid for _, sid in sorted(hits)]
 
-    def completeness(self, sheet):
-        cat = self.requirements.get("categories", {}).get(sheet["category"], {})
+    def category(self, category):
+        return self.requirements.get("aliases", {}).get(category, category)
+
+    def category_vocabulary(self):
+        return {"part_categories": sorted(self.requirements.get("categories", {})),
+                "part_category_aliases": self.requirements.get("aliases", {})}
+
+    def completeness(self, sheet, category=None):
+        cat = self.requirements.get("categories", {}).get(self.category(category or sheet["category"]), {})
+
+        def known(node):
+            if isinstance(node, dict):
+                return node["kind"] != "unknown" if "kind" in node else any(map(known, node.values()))
+            if isinstance(node, list):
+                return any(map(known, node))
+            return node is not None and node != ""
+
         def present(path, bounded=False):
             node = sheet
             for k in path.split("."):
@@ -749,7 +788,7 @@ class SheetStore:
                 node = node[k]
             if bounded:
                 return has_explicit_bounds(node)
-            return not (isinstance(node, dict) and node.get("kind") == "unknown")
+            return known(node)
         def ok(path):
             return any(present(alt.strip(), path in cat.get("bounded", ())) for alt in path.split(" or "))
         missing = [p for p in cat.get("required", []) if not ok(p)]
@@ -759,6 +798,7 @@ class SheetStore:
 
     def research_brief(self, part, category, purpose="", reason="no sheet"):
         cats = self.requirements.get("categories", {})
+        category = self.category(category)
         cat = cats.get(category) or cats.get("generic")
         policy = self.requirements.get("source_policy", {})
         return {
@@ -767,6 +807,7 @@ class SheetStore:
                             "manufacturer source for the exact part, extract the fields below with page/section and test conditions, "
                             "then call submit_part_sheet. Tell the user what you are fetching and why."),
             "must_extract": cat.get("required", []) if cat else ["(unknown category: extract absolute maximum ratings, recommended operating conditions, electrical characteristics, pinout, mechanical outline)"],
+            "category_known": category in cats,
             "should_extract": cat.get("recommended", []) if cat else [],
             "where_to_look": cat.get("where", "Manufacturer datasheet for the exact part number") if cat else "Manufacturer datasheet for the exact part number",
             "accepted_sources": policy.get("accepted_types", {}), "rejected_sources": policy.get("rejected_types", []),
