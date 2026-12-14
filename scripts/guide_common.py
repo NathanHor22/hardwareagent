@@ -126,6 +126,8 @@ class Guide:
     def __init__(self, doc, path="<spec>"):
         self.doc = doc
         self.path = str(path)
+        stop = doc.get("measurement_stop")
+        self.pending_parts = set(stop.get("pending_parts", [])) if isinstance(stop, dict) else set()
         self.parts = [p for p in doc.get("parts", []) if isinstance(p, dict)]
         self.part = {}
         self.duplicate_parts = []
@@ -312,7 +314,7 @@ SHORT_CHECK = [r"\b(?:multi-?meter|the meter|probes?|beep|continuity|smoke stopp
 SHORT_WORDS = [r"\bshorts?\b(?! (?:length|end|ends|side|piece|pins?)\b)", r"\bcontinuity\b", r"\bbeeps?\b"]
 # A result the guide promises the reader will see.
 PROMISES = [r"\b(?:screen|display) shows\b", r"\btest (?:word|message|pattern)\b", r"\bword test\b",
-            r"\b(?:appears?|shows?|see|read|displayed|lights? up|visible)\b[^.]{0,30}\bon (?:the )?screen\b",
+            r"\b(?:appears?|shows?|see|read|displayed|lights? up|visible)\b[^.\n]{0,30}\bon (?:the )?screen\b(?!\s+(?:box|bag|packaging|wrapper)\b)",
             r"\bcamera picture\b", r"\bfirst hover\b", r"\bshows \S*hello\b"]
 
 SKILLS = {
@@ -415,7 +417,8 @@ def tool_declared(guide, tid):
         names = [guide.label(p) for p in guide.part] + [str(b.get("part", "")) for b in guide.bom]
         return any(find_any(pats, n) for n in names)
     # Consumables are bought, so they sit on the BOM (`supply: "consumable"`), which the parts page shows before step 1.
-    return bool(pats) and any(b.get("supply") == "consumable" and find_any(pats, str(b.get("part", ""))) for b in guide.bom)
+    return any(b.get("supply") == "consumable" and b.get("qty", 1) != 0 and
+               (b.get("id") == tid or (pats and find_any(pats, str(b.get("part", ""))))) for b in guide.bom)
 
 
 def measurement_tool_needs(tool_text):

@@ -11,8 +11,9 @@ SI throughout. g is the standard gravity constant (exact by definition).
 from __future__ import annotations
 
 import math
+from inspect import Parameter, signature
 
-from sheets import Q, computed_label, weakest
+from sheets import Q, computed_label, minimum_verdict, operating_band_verdict, parse_unit, weakest
 
 
 # Dimension vectors in the (V, A, s, K, m) basis used by sheets.Q.
@@ -45,7 +46,7 @@ def q(lo, hi=None, unit="", label="ESTIMATED", why=""):
 
 
 def _show(x, unit, digits=3):
-    scale, dim = _UNITS[unit]
+    scale, dim = _UNITS[unit] if unit in _UNITS else parse_unit(unit)
     if dim != x.dim:
         raise ValueError(f"Result is not expressible in {unit}")
     lo, hi = x.lo / scale, x.hi / scale
@@ -464,11 +465,162 @@ def wire_drop(current, length_one_way, cross_section, resistivity, supply_voltag
     return out
 
 
+def _battery_duration(energy, average_power, usable_fraction):
+    return energy * usable_fraction / _pos(average_power, "average_power")
+
+
 def battery_runtime(energy, average_power, usable_fraction):
     """Runtime t = E·usable/P_avg."""
-    t = energy * usable_fraction / _pos(average_power, "average_power")
+    t = _battery_duration(energy, average_power, usable_fraction)
     return {"runtime": _show(t, "h"), "formulas": ["t = E·k_usable / P_avg"],
             "teaches": "Peak power drains faster and sags voltage; size for average, check peaks separately.", "label": t.label}
+
+
+def _bounded(value, unit, name, minimum=0, maximum=math.inf, *, positive=False):
+    lo, hi = value.to(unit)
+    if (not math.isfinite(lo) or not math.isfinite(hi) or not minimum <= lo <= hi <= maximum
+            or (positive and lo == 0)):
+        raise ValueError(f"{name} needs finite bounds within {'(' if positive else '['}{minimum}, {maximum}]")
+    return value
+
+
+MESH_INPUTS = {"driver_teeth": "", "driven_teeth": "", "efficiency": ""}
+
+
+def _remaining_fraction(used):
+    return Q.of(max(0, 1 - used.hi), max(0, 1 - used.lo), label=used.label)
+
+
+def gear_train(meshes, ratio_band=None, no_load_speed=None, stall_torque=None, continuous_torque=None,
+               output_speed_required=None, output_torque_required=None):
+    """Serial gear meshes. Check a ratio band and/or a linear DC motor envelope at one supply and duty."""
+    efficiency = Q.of(1, label="VERIFIED")
+    driver_min = driver_max = driven_min = driven_max = 1
+    tooth_labels = []
+    if not meshes:
+        raise ValueError("Supply at least one serial gear mesh")
+    for mesh in meshes:
+        driver, driven = (mesh[key] for key in ("driver_teeth", "driven_teeth"))
+        for teeth in (driver, driven):
+            _bounded(teeth, "", "Tooth count", minimum=1)
+            if teeth.lo % 1 or teeth.hi % 1:
+                raise ValueError("Tooth counts must be whole numbers")
+        driver_min *= int(driver.lo)
+        driver_max *= int(driver.hi)
+        driven_min *= int(driven.lo)
+        driven_max *= int(driven.hi)
+        tooth_labels.extend((driver.label, driven.label))
+        efficiency *= _bounded(mesh["efficiency"], "", "Mesh efficiency", maximum=1, positive=True)
+    ratio = Q.of(driven_min / driver_max, driven_max / driver_min, label=computed_label(*tooth_labels))
+    formulas = ["i = product(driven teeth / driver teeth)", "η = product(mesh efficiencies)"]
+    verdicts = []
+    labels = [ratio.label, efficiency.label]
+    result = {"ratio": _show(ratio, ""), "efficiency": _show(efficiency, ""),
+              "formulas": formulas, "verdicts": verdicts, "teaches": "Each mesh trades speed for torque and loses some power."}
+    if ratio_band is not None:
+        _bounded(ratio_band, "", "Acceptable ratio band", positive=True)
+        lower = Q.of(ratio_band.lo, label=ratio_band.label)
+        upper = Q.of(ratio_band.hi, label=ratio_band.label)
+        verdicts.extend((minimum_verdict("Ratio meets the minimum", ratio, lower),
+                         minimum_verdict("Ratio meets the maximum", upper, ratio)))
+        labels.append(ratio_band.label)
+    motor = {"no_load_speed": (no_load_speed, "rpm"), "stall_torque": (stall_torque, "N·m"),
+             "continuous_torque": (continuous_torque, "N·m"), "output_speed_required": (output_speed_required, "rpm"),
+             "output_torque_required": (output_torque_required, "N·m")}
+    if any(value is not None for value, _ in motor.values()):
+        if any(value is None for value, _ in motor.values()):
+            raise ValueError("The DC motor check requires " + ", ".join(motor))
+        for name, (value, unit) in motor.items():
+            _bounded(value, unit, name, positive=name != "output_torque_required")
+            labels.append(value.label)
+        output_no_load = no_load_speed / ratio
+        output_stall = stall_torque * ratio * efficiency
+        speed_at_load = output_no_load * _remaining_fraction(output_torque_required / output_stall)
+        speed_limited = output_stall * _remaining_fraction(output_speed_required / output_no_load)
+        continuous = continuous_torque * ratio * efficiency
+        available = Q(min(speed_limited.lo, continuous.lo), min(speed_limited.hi, continuous.hi),
+                      output_stall.dim, computed_label(speed_limited.label, continuous.label))
+        verdicts.extend((minimum_verdict("Output speed at required torque meets target", speed_at_load, output_speed_required),
+                         minimum_verdict("Output torque at required speed meets load and continuous duty", available, output_torque_required)))
+        formulas.extend(("n_out,no-load = n_motor,no-load / i", "T_out,stall = T_motor,stall · i · η",
+                         "n_out(T) = n_out,no-load · max(0, 1 − T/T_out,stall)",
+                         "T_out(n) = min(T_out,stall · max(0, 1 − n/n_out,no-load), T_motor,continuous · i · η)"))
+        result.update(output_no_load_speed=_show(output_no_load, "rpm"), output_stall_torque=_show(output_stall, "N·m"),
+                      output_speed_at_required_torque=_show(speed_at_load, "rpm"),
+                      output_torque_at_required_speed=_show(available, "N·m"),
+                      torque_margin=_show(available - output_torque_required, "N·m"))
+    if not verdicts:
+        raise ValueError("Supply an acceptable ratio_band or the full motor and output requirements")
+    return {**result, "label": computed_label(*labels)}
+
+
+def wing_lift(mass, air_density, wing_area, airspeed, lift_coefficient):
+    """Steady vertical lift or a cycle-averaged screen with bounded vertical CL and RMS relative airspeed."""
+    for value, unit, name in ((mass, "kg", "Mass"), (air_density, "kg/m³", "Air density"),
+                              (wing_area, "m²", "Wing area"), (airspeed, "m/s", "Relative airspeed"),
+                              (lift_coefficient, "", "Vertical lift coefficient")):
+        _bounded(value, unit, name, minimum=-math.inf if name == "Vertical lift coefficient" else 0,
+                 positive=name in ("Mass", "Air density", "Wing area"))
+    lift = 0.5 * air_density * wing_area * airspeed * airspeed * lift_coefficient
+    weight = mass * G
+    return {"lift": _show(lift, "N"), "weight": _show(weight, "N"), "lift_margin": _show(lift - weight, "N"),
+            "wing_loading": _show(weight / wing_area, "N/m²"),
+            "formulas": ["L_vertical = ½ · ρ · S · V² · CL_vertical", "W = m · g", "wing loading = W / S"],
+            "verdicts": [minimum_verdict("Minimum vertical lift supports maximum weight", lift, weight)],
+            "teaches": "Lift changes with the square of the relative airspeed. This screens weight support at the stated conditions.",
+            "label": computed_label(lift.label, weight.label)}
+
+
+def motor_endurance(energy, usable_fraction, running_power, idle_power, duty_cycle, runtime_required):
+    """Battery-endurance budget using total electrical input power in the running and idle states."""
+    for value, unit, name in ((energy, "Wh", "Battery energy"), (running_power, "W", "Running power"),
+                              (idle_power, "W", "Idle power"), (runtime_required, "h", "Required runtime")):
+        _bounded(value, unit, name, positive=name in ("Battery energy", "Required runtime"))
+    _bounded(usable_fraction, "", "Usable fraction", maximum=1, positive=True)
+    _bounded(duty_cycle, "", "Duty cycle", maximum=1)
+    # Use the same duty bound for both states, since their fractions always sum to one.
+    low = min(d * running_power.lo + (1 - d) * idle_power.lo for d in (duty_cycle.lo, duty_cycle.hi))
+    high = max(d * running_power.hi + (1 - d) * idle_power.hi for d in (duty_cycle.lo, duty_cycle.hi))
+    average = Q.of(low, high, "W", computed_label(running_power.label, idle_power.label, duty_cycle.label))
+    runtime = _battery_duration(energy, average, usable_fraction)
+    return {"runtime": _show(runtime, "h"), "average_power": _show(average, "W"),
+            "runtime_margin": _show(runtime - runtime_required, "h"),
+            "formulas": ["P_avg = D · P_running + (1 − D) · P_idle", "t = E·k_usable / P_avg"],
+            "verdicts": [minimum_verdict("Minimum runtime meets required duration", runtime, runtime_required)],
+            "label": computed_label(runtime.label, runtime_required.label)}
+
+
+def charger_limits(charge_voltage, cell_voltage_band, charge_current, cell_charge_current_limit):
+    """Check voltage regulation and charge-current limits at the same specified charging conditions."""
+    _bounded(charge_voltage, "V", "Charge voltage", positive=True)
+    _bounded(cell_voltage_band, "V", "Permitted cell voltage band", positive=True)
+    _bounded(charge_current, "A", "Charge current", positive=True)
+    _bounded(cell_charge_current_limit, "A", "Cell charge current limit", positive=True)
+    return {"formulas": ["V_cell,min ≤ V_charger,min ≤ V_charger,max ≤ V_cell,max",
+                         "I_margin = I_cell,limit,min − I_charger,max"],
+            "current_margin": _show(cell_charge_current_limit - charge_current, "A"),
+            "verdicts": [operating_band_verdict("Charger regulation lies in the cell's allowed charge band",
+                                              charge_voltage, cell_voltage_band),
+                         minimum_verdict("Charger current stays within cell limit", cell_charge_current_limit, charge_current)],
+            "label": computed_label(charge_voltage.label, cell_voltage_band.label, charge_current.label,
+                                    cell_charge_current_limit.label)}
+
+
+def direct_view_aperture(view_width, view_height, aperture_width, aperture_height, horizontal_offset, vertical_offset):
+    """Check a rectangular viewing envelope projected to the bezel plane at the required angles."""
+    axes = {"width": (view_width, aperture_width, horizontal_offset),
+            "height": (view_height, aperture_height, vertical_offset)}
+    verdicts, margins = [], {}
+    for axis, (view, aperture, offset) in axes.items():
+        _bounded(view, "mm", f"Projected view {axis}", positive=True)
+        _bounded(aperture, "mm", f"Clear aperture {axis}", positive=True)
+        _bounded(offset, "mm", f"Absolute {axis} offset")
+        demand = view + 2 * offset
+        margins[axis] = _show((aperture - demand) * 0.5, "mm")
+        verdicts.append(minimum_verdict(f"Bezel does not clip the required {axis}", aperture, demand))
+    return {"formulas": ["edge margin = (clear aperture − projected view span) / 2 − |offset|"],
+            "margins": margins, "verdicts": verdicts,
+            "label": computed_label(*(q.label for axis in axes.values() for q in axis))}
 
 
 CHECKS = {
@@ -499,10 +651,37 @@ CHECKS = {
                   "supply_voltage": "V"}, "teaches": "voltage drop and heat in wires"},
     "battery_runtime": {"fn": battery_runtime, "inputs": {"energy": "Wh", "average_power": "W", "usable_fraction": ""},
                         "teaches": "how long a battery lasts"},
+    "gear_train": {"fn": gear_train, "inputs": {"meshes": MESH_INPUTS, "ratio_band": "", "no_load_speed": "rpm",
+                   "stall_torque": "N·m", "continuous_torque": "N·m", "output_speed_required": "rpm", "output_torque_required": "N·m"},
+                   "teaches": "serial gear ratios and loaded DC motor output"},
+    "wing_lift": {"fn": wing_lift, "inputs": {"mass": "kg", "air_density": "kg/m³", "wing_area": "m²",
+                  "airspeed": "m/s", "lift_coefficient": ""}, "teaches": "vertical lift versus weight at a stated flight condition"},
+    "motor_endurance": {"fn": motor_endurance, "inputs": {"energy": "Wh", "usable_fraction": "", "running_power": "W",
+                        "idle_power": "W", "duty_cycle": "", "runtime_required": "h"},
+                        "teaches": "motor battery endurance at a stated duty cycle"},
+    "charger_limits": {"fn": charger_limits, "inputs": {"charge_voltage": "V", "cell_voltage_band": "V",
+                       "charge_current": "A", "cell_charge_current_limit": "A"},
+                       "teaches": "charger regulation and cell current compatibility"},
+    "direct_view_aperture": {"fn": direct_view_aperture, "inputs": {"view_width": "mm", "view_height": "mm",
+                             "aperture_width": "mm", "aperture_height": "mm", "horizontal_offset": "mm",
+                             "vertical_offset": "mm"}, "teaches": "bezel clearance for a direct-view display"},
 }
 
+SOURCED_CHECKS = {"gear_train", "wing_lift", "motor_endurance", "charger_limits", "direct_view_aperture"}
 
-def run_check(name, inputs):
+
+def estimate_input(value):
+    """A literal quantity can state an assumption but cannot attest its own provenance."""
+    return {**value, "label": weakest(value.get("label", "ESTIMATED"), "ESTIMATED")}
+
+
+def _sourced_quantity(value, unit, resolved):
+    if not isinstance(value, dict) or not (value.get("source") or value.get("why")):
+        raise ValueError(f"Supply a source or stated assumption for every {unit or 'dimensionless'} quantity")
+    return from_input(value if resolved else estimate_input(value), unit)
+
+
+def run_check(name, inputs, *, resolved_sources=False):
     if name == "multirotor_statics":
         raise ValueError("Use the analyze_multirotor tool for multirotors")
     spec = CHECKS.get(name)
@@ -541,15 +720,27 @@ def run_check(name, inputs):
     for key, value in inputs.items():
         if key in ("count", "shear_planes", "end_condition"):
             kwargs[key] = value
+        elif key == "meshes" and name == "gear_train":
+            if not isinstance(value, list) or any(not isinstance(mesh, dict) or mesh.keys() != MESH_INPUTS.keys() for mesh in value):
+                raise ValueError("Each mesh needs driver_teeth, driven_teeth and efficiency")
+            kwargs[key] = [{k: _sourced_quantity(v, MESH_INPUTS[k], resolved_sources) for k, v in mesh.items()} for mesh in value]
+        elif key in spec["inputs"] and name in SOURCED_CHECKS:
+            kwargs[key] = _sourced_quantity(value, spec["inputs"][key], resolved_sources)
         elif key in spec["inputs"]:
             kwargs[key] = from_input(value, spec["inputs"][key])
         else:
             raise ValueError(f"{name} has no input {key!r}; inputs: {sorted(spec['inputs'])}")
+    params = signature(spec["fn"]).parameters
+    missing = [key for key, param in params.items() if param.default is Parameter.empty and key not in kwargs]
+    if missing:
+        raise ValueError(f"{name} requires inputs: {', '.join(missing)}. See list_physics_checks for units and argument details.")
     return spec["fn"](**kwargs)
 
 
 def describe_checks():
     return {name: {"teaches": spec["teaches"], "inputs": spec["inputs"], "needs_section": bool(spec.get("section")),
+                   "arguments": {key: {"required": param.default is Parameter.empty}
+                                 for key, param in signature(spec["fn"]).parameters.items()},
                    "doc": (spec["fn"].__doc__ or "").strip()} for name, spec in CHECKS.items()} | {
         "_conventions": "Quantities are {min,max|value, unit, label}; omit unit to use the default shown. Sections: "
                         "{type: rect, width, height} | {type: round, diameter} | {type: tube, outer, inner} | {type: given, I, c}. "
@@ -570,6 +761,10 @@ FEATURE_CHECKS = {
     "battery_powered": ["battery_runtime", "wire_drop"],
     "carries_current": ["wire_drop"],
     "printed_or_wooden_parts": ["cantilever", "fastener_joint"],
+    "geared_transmission": ["gear_train"],
+    "winged_flight": ["wing_lift"],
+    "direct_view_display": ["direct_view_aperture"],
+    "charges_battery": ["charger_limits"],
 }
 FEATURE_PARTS = {
     "holds_load": ["material", "fastener", "structural_profile"], "overhang_or_arm": ["material", "fastener"],
@@ -579,6 +774,7 @@ FEATURE_PARTS = {
     "flies_multirotor": ["bldc_motor", "propeller", "battery_lipo", "flight_controller"],
     "battery_powered": ["battery_lipo | battery_li_ion", "voltage_regulator"], "carries_current": ["wire_cable", "connector"],
     "printed_or_wooden_parts": ["material"],
+    "geared_transmission": ["gear"], "winged_flight": ["fabric | membrane"],
 }
 
 

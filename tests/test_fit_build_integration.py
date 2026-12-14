@@ -169,25 +169,30 @@ class FitBuildIntegrationTests(unittest.TestCase):
 
     def test_fit_gate_bounded_fixture_warning_fail_and_rendered_payload(self):
         build = spec()
+        bom = [{"id": "plate-stock", "part": "Plain test plate", "qty": 1, "supply": "own",
+                "what": "The plate the test slot holds.", "recognise": "A thin flat plate.",
+                "picture": "https://example.com/plate.jpg",
+                "gate": "measure", "gate_reason": "The supplied test plate is checked by its measured thickness.",
+                "measurements": [{"key": "plate:thickness", "what": "plate thickness at the jaws", "tool": "micrometer"}]}]
         fit = {"part": "base", "feature": "plate slot", "kind": "slot-for-plate",
-               "mating": {"measurement": "plate:thickness", "tool": "micrometer", "what": "glass at the jaws"},
+               "mating": {"measurement": "plate:thickness", "tool": "micrometer", "what": "plate thickness at the jaws"},
                "play_limit": 2}
         build["fits"] = [fit]
         project = "fit guide"
-        concept = self.agent.render_assembly_guide(build, bom=BOM, stage="concept", project=project)
+        concept = self.agent.render_assembly_guide(build, bom=bom, stage="concept", project=project)
         self.assertEqual([], guide_data(concept["path"])["checks"]["fits"])
-        review = self.agent.review_build(build, bom=BOM, project=project)
+        review = self.agent.review_build(build, bom=bom, project=project)
         self.assertFalse(review["ready"])
         self.assertEqual("TODO", checks(review)["fits"]["status"])
         self.assertEqual("micrometer", review["guide_checks"]["measurements_needed"][0]["tool"])
         self.agent.record_measurement(record("plate:thickness"), project=project)
         fit["play_limit"] = .1
-        blocked = self.agent.render_assembly_guide(build, bom=BOM, project=project)
+        blocked = self.agent.render_assembly_guide(build, bom=bom, project=project)
         self.assertEqual("BLOCKED_BUILD_CHECKS", blocked["status"])
         self.assertEqual("FAIL", checks(blocked["review"])["fits"]["status"])
         fit["play_limit"] = 2
-        final = self.agent.render_assembly_guide(build, bom=BOM, project=project)
-        self.assertEqual("RENDERED", final["status"])
+        final = self.agent.render_assembly_guide(build, bom=bom, project=project)
+        self.assertEqual("RENDERED", final["status"], final.get("pending"))
         self.assertTrue(final["review"]["ready"])
         data = guide_data(final["path"])
         row, = data["checks"]["fits"]

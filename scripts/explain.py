@@ -72,10 +72,11 @@ class Explainer:
             return None
         verdicts = result.get("verdicts") or []
         failed = [v["check"] for v in verdicts if isinstance(v, dict) and v.get("pass") is False]
+        outcome = "fails" if failed else "works" if verdicts and all(v.get("pass") is True for v in verdicts) else "info"
         c = self.cards[key]
+        because = c.get("works") if not verdicts else c.get(outcome)
         return {"topic": key, "plain": c["plain"], "metaphor": c["metaphor"], "mapping": c.get("mapping", []),
-                "outcome": "fails" if failed else ("works" if verdicts else "info"),
-                "because": c.get("fails") if failed else c.get("works"), "failed_verdicts": failed}
+                "outcome": outcome, "because": because, "failed_verdicts": failed}
 
     def fill_steps(self, spec):
         """Resolve step.why_topic into step.why (plain, metaphor, mapping, works, fails) for the guide's Why? panel."""

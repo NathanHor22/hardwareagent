@@ -15,6 +15,8 @@ python scripts/hardware_agent.py component m5stack-cardputer-k132
 
 Without MCP, run the same tools from the plugin root (two levels above `skills/hardware-agent/SKILL.md`). Use `python scripts/hardware_agent.py call <tool> --args-file <file>` with a JSON argument object. For example, pass `{"query":"millimeter wave radar"}` to `search_components`, then pass `{"component_id":"<result-id>"}` to `get_component`. For build renders pass a large spec by its own `spec_file` path inside that argument object. The CLI returns JSON. For a bench inspection the host must open the actual returned pixels.
 
+Run `python scripts/hardware_agent.py call <tool> --schema` for argument names, required fields and defaults. The `physics_check` schema includes the per-check inputs and units. To list canonical part categories and aliases before a lookup, run `python scripts/hardware_agent.py call infer_project_features`. For an offline citation check, pass a private state PDF via `submit_part_sheet` and `pdfs:{"source-id":"path/to/source.pdf"}`. Its text must name the maker and part number, and its SHA-256 must match a prior HTTPS fetch or a reviewed library hash for the exact cited URL.
+
 ## Local MCP setup on Windows
 
 Create an isolated environment. Python 3.11 is the tested development version:

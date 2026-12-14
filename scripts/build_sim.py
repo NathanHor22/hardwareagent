@@ -22,7 +22,13 @@ from guide_common import (  # noqa: E402
     do_lines, more_text, plain, sentences,
 )
 
-POWER_SOURCE = re.compile(r"\busb\b|\bbattery\b|\bpower bank\b|\blipo\b", re.I)
+POWER_SOURCE = re.compile(r"\b(?:usb|batter(?:y|ies)|power bank|lipo|(?:coin|button|aa|aaa) cells?|(?:aa|aaa|battery) holder)\b", re.I)
+PROGRAMMABLE = {"dev_board", "mcu_module", "flight_controller"}
+ELECTRICAL = PROGRAMMABLE | {"battery_charger", "battery_coin_cell", "battery_li_ion", "battery_lipo", "power_supply",
+                            "voltage_regulator", "wire_cable", "display", "motor_driver", "dc_gearmotor", "bldc_motor",
+                            "stepper_motor", "servo", "actuator_solenoid", "connector", "sensor_ic", "led", "battery"}
+PROGRAMMABLE_LABEL = re.compile(r"\b(?:controller board|flight board|flight controller|esp32|arduino|raspberry pi|xiao)\b", re.I)
+ELECTRICAL_LABEL = re.compile(r"\b(?:display|oled|lcd|leds?|screen board|motor|circuit board|pcb|chip|sensor|breadboard)\b", re.I)
 
 
 class State:
@@ -78,22 +84,53 @@ def _matches(key, patterns):
     return any(key == p or fnmatch.fnmatchcase(key, p) for p in patterns)
 
 
+def _electrical_requirements(g, step_metadata):
+    categories, labels = set(), []
+    for item in g.parts + g.bom:
+        if item.get("qty", 1) == 0:
+            continue
+        model = g.model_entry(item.get("id"))
+        categories.update((item.get("category"), model.get("category")))
+        labels.extend(item.get(key) or "" for key in ("id", "label", "part", "model"))
+        if (item.get("pads") or {item.get("shape"), g.family(item.get("id"))} &
+                {"battery", "motor", "board", "camera", "display", "oled_panel", "led", "breadboard"}):
+            categories.add("power_supply")
+    programmable = bool(categories & PROGRAMMABLE or any(PROGRAMMABLE_LABEL.search(label) for label in labels)
+                        or any("flash" in actions or "firmware" in as_list(step.get("teach"))
+                               for step, (actions, _, _) in zip(g.steps, step_metadata)))
+    electrical = bool(programmable or categories & ELECTRICAL or
+                      any(POWER_SOURCE.search(label) or ELECTRICAL_LABEL.search(label) for label in labels) or
+                      any(step.get("connect") or actions & {"wire", "solder", "power", "unpower"}
+                          for step, (actions, _, _) in zip(g.steps, step_metadata)))
+    return electrical, programmable
+
+
 def simulate(doc, path="<spec>"):
     kind = guide_kind(doc)
     if kind != "guide":
         return [finding("I000", INFO, "file", f"{kind}: nothing to simulate", "Add steps to simulate a build.")], None
     g = Guide(doc, path)
+    if "measurement_stop" in doc:
+        from assembly_guide import validate_measurement_stop
+
+        try:
+            validate_measurement_stop(doc, g.part.keys())
+        except ValueError as exc:
+            return [finding("S118", ERROR, "guide", str(exc), "Use bench staging and steps that only inspect or measure.")], None
     st = State(g)
+    step_metadata = [step_actions(step) for step in g.steps]
+    electrical, programmable = _electrical_requirements(g, step_metadata)
     out = []
     keys = measurement_keys(doc)
+    if stop := doc.get("measurement_stop"):
+        keys = {key: keys[key] for key in stop["keys"] if key in keys}
     uses_mates = any(s.get("mates") for s in g.steps)
     promise_steps, promise_text = [], {}
     cut_items = {x.get("id"): x.get("from") or "stock" for x in g.parts + g.bom if x.get("supply") == "cut" and x.get("id")}
     cut_reported = set()
 
-    for i, s in enumerate(g.steps, 1):
+    for i, (s, (acts, inferred, why)) in enumerate(zip(g.steps, step_metadata), 1):
         where = f"step {i}"
-        acts, inferred, why = step_actions(s)
         if inferred and acts:
             out.append(finding("S000", INFO, where, "inferred actions: " + ", ".join(f"{k} ('{v}')" for k, v in sorted(why.items())),
                                "Set the step's `action` to make these explicit.", inferred=True))
@@ -281,7 +318,7 @@ def simulate(doc, path="<spec>"):
             out.append(finding("S104", ERROR, f"part {pid}", f"{g.label(pid)} is taken out at step {st.removed_at[pid]} and never put back",
                                "Add it back in a later step, or set the part's `end_state` to \"removed\" (test piece, spare) "
                                "or \"wired\" (shown as wires)."))
-        elif state in ("kit", "unprinted") and pid not in st.added_at:
+        elif state in ("kit", "unprinted") and pid not in st.added_at and pid not in g.pending_parts:
             out.append(finding("S104", ERROR, f"part {pid}", f"{g.label(pid)} is never installed",
                                "Add it in the step where it is fitted."))
         elif state == "bench" and uses_mates and end == "installed":
@@ -318,8 +355,11 @@ def simulate(doc, path="<spec>"):
     if promise_steps:
         last = promise_steps[-1]
         if not any(s <= last for s in st.flash_steps):
+            fix = 'Add a step that uploads the program ("action": "flash") before this one.'
+            if electrical and not programmable:
+                fix = "Identify the controller and upload its program before this step."
             out.append(finding("S109", ERROR, f"step {last}", f"\"{promise_text[last]}\" promises a working result, but no step uploads code",
-                               "Add a step that uploads the program (\"action\": \"flash\") before this one."))
+                               fix))
         if not any(s <= last for s in st.power_steps):
             out.append(finding("S109", ERROR, f"step {last}", f"\"{promise_text[last]}\" promises a working result, but no step powers the device",
                                "Add a step that connects power (\"action\": \"power\") before this one."))
@@ -360,6 +400,7 @@ RULE_NAMES = {
     "S107": "upload with no power", "S108": "measurement missing or out of order", "S109": "promised result with no upload or power",
     "S110": "more items used than bought", "S112": "part added twice", "S113": "removing a part that is not there",
     "S114": "access checked only at the end", "S115": "tool fetched mid-build", "S116": "power after soldering with no short check",
+    "S118": "measurement stop changes the build or omits what to measure",
     "S117": "cut-from-stock item never cut",
 }
 

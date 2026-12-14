@@ -189,6 +189,32 @@ class Measurements(unittest.TestCase):
 
 
 class Results(unittest.TestCase):
+    def test_mechanical_output_does_not_require_electronics_steps(self):
+        doc = {"title": "Turn the picture wheel", "tools": [],
+               "parts": [{"id": "screen", "label": "Paper screen", "shape": "box"}],
+               "steps": [{"title": "Set down the screen", "add": ["screen"], "do": ["Set down the paper screen."]},
+                         {"title": "Turn the wheel", "do": ["Turn it by hand.", "Look at the picture on the paper."]}]}
+        findings, state = run(doc)
+        self.assertFalse(state["powered"])
+        self.assertFalse(any(f["rule"] in {"S109", "S116"} for f in findings))
+
+    def test_electrical_promise_still_gates_upload_without_a_declared_controller(self):
+        doc = {"title": "Fit the watch cell", "tools": [],
+               "parts": [{"id": "cell", "label": "Coin cell", "category": "battery_coin_cell"},
+                         {"id": "screen", "label": "Watch screen", "category": "display"}],
+               "steps": [{"title": "Add the cell", "action": "assemble", "add": ["cell", "screen"]},
+                         {"title": "Read the time", "action": "test", "do": ["The screen shows the time."]}]}
+        self.assertTrue(has(doc, "S109"))
+        doc["steps"][0]["action"] = "power"
+        self.assertTrue(has(doc, "S109"))
+
+    def test_unlabelled_electrical_categories_cannot_bypass_the_breadboard_promise(self):
+        doc = {"title": "Counter", "tools": [],
+               "parts": [{"id": "seg", "label": "Seven-segment display"}, {"id": "chip", "label": "Counter chip"}],
+               "steps": [{"title": "Place parts", "add": ["seg", "chip"], "do": ["Push the chip into the breadboard."]},
+                         {"title": "Look", "do": ["The number appears on the screen."]}]}
+        self.assertIn(("S109", "ERROR"), codes(doc))
+
     def test_s109_promise_without_upload_or_power(self):
         doc = good()
         doc["steps"][5]["action"] = ["power"]
@@ -204,6 +230,8 @@ class Results(unittest.TestCase):
         doc["steps"][5]["action"] = ["power"]
         f = next(x for x in run(doc)[0] if x["rule"] == "S109")
         self.assertIn('"The screen shows HELLO."', f["text"])
+        doc["steps"][6]["do"] = ["Read the label on the screen box."]
+        self.assertFalse(has(doc, "S109"))
         doc["steps"][6]["do"] = ["Push one plug into a white socket on the screen."]
         self.assertFalse(has(doc, "S109"))
         doc["steps"][6]["do"] = ["The word appears on the screen."]

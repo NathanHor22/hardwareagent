@@ -231,8 +231,7 @@ def get_engineering_guide(topic: str) -> dict:
 def plan_physics_checks(features: list[str]) -> dict:
     """For ANY physical project: list which physics checks must run and which part types to gate first.
 
-    features (pick all that apply): holds_load, overhang_or_arm, legs_struts_columns, rotating_shaft, motor_driven,
-    accelerates_mass, spinning_rotor_turned, flies_multirotor, battery_powered, carries_current, printed_or_wooden_parts.
+    Pass the features from infer_project_features. The plan includes needs without a built-in check.
     """
     return agent.plan_physics_checks(features)
 
@@ -244,16 +243,17 @@ def list_physics_checks() -> dict:
 
 
 @server.tool()
-def physics_check(check: str, inputs: dict, project: str = "", part: str = "") -> dict:
-    """Run one worst-case physics check: planar_equilibrium, simply_supported_beam, cantilever, euler_buckling, shaft_torsion,
-    fastener_joint, drive_requirement, rotational_dynamics, gyroscopic_bearing_load, bearing_life, wire_drop, battery_runtime.
+def physics_check(check: str, inputs: dict, project: str = "", part: str = "", uncovered: bool = False) -> dict:
+    """Run a worst-case physics check from list_physics_checks and log it in the project ledger.
 
     inputs are quantities {min,max|value, unit, label}; sections {type: rect|round|tube|given, ...} in mm.
     Material and part properties must come from require_part_sheet sources or be labelled ESTIMATED. Returns values,
     formulas, verdicts, what it teaches and a propagated confidence label.
-    Every run is logged to the project's physics ledger (project, default "default"); render_assembly_guide checks it.
+    For a need without an applicable calculation, pass uncovered=True and the planned check ID or custom:snake_case.
+    Give inputs with name, why_it_matters, relation, inputs_needed ([{name, source}]), and worked_estimate. Sunday
+    logs it as UNCHECKED and ESTIMATED and lists it on the guide. Use the same project for all runs.
     """
-    return agent.physics_check(check, inputs, project, part)
+    return agent.physics_check(check, inputs, project, part, uncovered=uncovered)
 
 
 @server.tool()
@@ -261,7 +261,8 @@ def infer_project_features(spec: dict | None = None, bom: list | None = None, de
     """Work out what a build does from its 3D spec and parts list (bom: [{part, category}]), merged with your own list.
 
     Deterministic: motors, props, batteries, wires, arms/legs/shelves/shafts by name, printed or wooden materials, and part
-    categories. Returns the features, the evidence for each, which ones you missed, the required checks and the
+    categories. Also flags likely gear, wing, spring, charging, skin contact and water exposure physics needs.
+    Returns the features, the evidence for each, which ones you missed, the required checks and the
     questions to always ask the user. Use its features, not your own, for plan_physics_checks.
     """
     return agent.infer_project_features(spec, bom, declared)
@@ -269,8 +270,8 @@ def infer_project_features(spec: dict | None = None, bom: list | None = None, de
 
 @server.tool()
 def physics_coverage(project: str = "", spec: dict | None = None, bom: list | None = None, features: list[str] | None = None) -> dict:
-    """Required physics checks for the build versus the checks logged in the project's ledger: missing, failing, waived,
-    and results resting on ESTIMATED inputs. Call before rendering a guide."""
+    """Required physics checks versus the project ledger: missing, failing, waived, uncovered, and estimated inputs.
+    Call before rendering a guide."""
     return agent.physics_coverage(project, spec, bom, features)
 
 
@@ -414,7 +415,7 @@ def list_explanations() -> dict:
 
 @server.tool()
 def fetch_datasheet(source: str, pages: str = "", find: list[str] | None = None) -> dict:
-    """Download the OFFICIAL datasheet PDF (https URL from the manufacturer) into the private cache, or open a local PDF,
+    """Download the OFFICIAL datasheet PDF (https URL from the manufacturer) into private state, or open a PDF from private state,
     and return page-marked text: pages="1-3,7" and/or find=["Absolute Maximum", "VCE"] (pages containing a term).
     Extract values from this text with the PDF page number from the markers. PDFs are never committed."""
     return agent.fetch_datasheet(source, pages, find)
@@ -435,7 +436,8 @@ def render_datasheet_page(source: str, page: int, scale: float = 1.6) -> CallToo
 def verify_part_citations(sheet_id: str = "", sheet: dict | None = None, pdfs: dict | None = None) -> dict:
     """Prove a sheet: every stated min/typ/max must be printed on its cited page of the official PDF.
     Reports verified, page_mismatch (with the right page), not_found, explained (citation_note) and unreachable sources.
-    pdfs optionally maps source id -> local path or URL; default is each source's url."""
+    Uses each cited HTTPS URL. pdfs optionally maps source IDs to paths inside private state, with each copy
+    identified by the maker and part number in its PDF text and a SHA-256 bound to the cited URL."""
     return agent.verify_part_citations(sheet_id, sheet, pdfs)
 
 
@@ -496,8 +498,9 @@ def render_assembly_guide(spec: dict | None = None, output_dir: str = "", layout
     Use mates and connect for named ports. layout="embed" fits inline; layout="page" fills a
     browser window. open_in_browser=True opens the guide when the host cannot display it inline.
 
-    Final mode requires assembly to resolve. Missing physics checks block the guide unless the
-    user asks for an unchecked draft (allow_unchecked=True). confirm_features=True displays the
+    Final mode requires assembly to resolve. Declared coverage gaps return RENDERED_WITH_UNCHECKED
+    with an Unchecked by Sunday section. Missing checks block the guide unless the user asks for an
+    unchecked draft (allow_unchecked=True). confirm_features=True displays the
     inferred feature checklist. Each final result includes the build review.
     """
     return agent.render_assembly_guide(spec, output_dir, layout, height, project, bom, allow_unchecked,
@@ -515,7 +518,7 @@ def review_build(spec: dict | None = None, spec_file: str = "", bom: list | None
 
 
 @server.tool()
-def lint_guide(spec: dict | None = None, spec_file: str = "", project: str = "") -> dict:
+def lint_guide(spec: dict | None = None, spec_file: str = "", project: str = "", bom: list | None = None) -> dict:
     """Check a draft guide against the beginner standard before the full review (review_build's beginner_guide row).
 
     Pass the same project as review_build: its models give the ports that mate and connect endpoints must name.
@@ -523,18 +526,18 @@ def lint_guide(spec: dict | None = None, spec_file: str = "", project: str = "")
     Returns status, a detail that quotes each problem with its plain fix, send_to and the full findings list.
     Every guide shown to a user must pass: fix each finding, or waive it in lint_waivers with a real reason.
     """
-    return agent.lint_guide(spec, spec_file, project)
+    return agent.lint_guide(spec, spec_file, project, bom=bom)
 
 
 @server.tool()
-def simulate_build(spec: dict | None = None, spec_file: str = "", project: str = "") -> dict:
+def simulate_build(spec: dict | None = None, spec_file: str = "", project: str = "", bom: list | None = None) -> dict:
     """Dry-run a draft guide's steps in order as a first-time builder (review_build's build_order row).
 
     Flags parts used before they are printed or cut, soldering after mounting, power before a short check,
     missing measurements and tools fetched mid-build. Returns status, detail, send_to, findings and final_state.
     Pass the same project as review_build.
     """
-    return agent.simulate_build(spec, spec_file, project)
+    return agent.simulate_build(spec, spec_file, project, bom=bom)
 
 
 @server.tool()

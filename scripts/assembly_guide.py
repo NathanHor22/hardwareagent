@@ -41,7 +41,7 @@ def _check_inputs(inputs):
 
 
 def checks_payload(*, fits=(), optics=None, problems=(), screws=(), measurements=(), warnings=(),
-                   bom_gates=(), physics=(), review_checks=()):
+                   bom_gates=(), physics=(), review_checks=(), unchecked_physics=()):
     geometry = []
     for problem in problems:
         code = problem["code"]
@@ -56,7 +56,7 @@ def checks_payload(*, fits=(), optics=None, problems=(), screws=(), measurements
             "optics": optics, "geometry": geometry,
             "screw_engagement": [{**row, "inputs": _check_inputs(row["inputs"])} for row in screws],
             "measurements_needed": list(measurements), "warnings": list(warnings), "bom_gates": list(bom_gates),
-            "physics": list(physics), "review_checks": list(review_checks)}
+            "physics": list(physics), "review_checks": list(review_checks), "unchecked_physics": list(unchecked_physics)}
 
 
 def place_optical_rays(rays, frame, spec):
@@ -191,13 +191,65 @@ def validate_spec(spec):
             _vec(f.get("dir"), f"{where}.forces.dir")
             if not isinstance(f.get("newtons"), (int, float)) or f["newtons"] <= 0:
                 raise ValueError(f"{where}.forces need a positive 'newtons' magnitude for arrow length")
-        for chk in step.get("checks", []):
+        for j, chk in enumerate(step.get("checks", [])):
+            if not isinstance(chk, dict):
+                raise ValueError(f"{where}.checks[{j}] must be an object with an icon and an expect message")
             if chk.get("icon") not in CHECK_ICONS:
-                raise ValueError(f"{where}.checks icon must be one of {sorted(CHECK_ICONS)}")
+                raise ValueError(f"{where}.checks[{j}].icon must be one of {sorted(CHECK_ICONS)}")
         for d in step.get("do", []):
             if not isinstance(d, str) and not (isinstance(d, dict) and isinstance(d.get("text"), str)):
                 raise ValueError(f"{where}.do items must be strings or {{text, color?}}")
+    if "measurement_stop" in spec:
+        validate_measurement_stop(spec, ids)
     return {"parts": len(ids), "steps": len(spec["steps"]), "groups": sorted(groups), "plain_language": plain_language(spec)}
+
+
+def validate_measurement_stop(spec, ids):
+    """Enforce that an inspection-only guide leaves the build untouched."""
+    from guide_common import ACTIONS, find_any, plain, step_text
+
+    stop = spec["measurement_stop"]
+    if not isinstance(stop, dict):
+        raise ValueError("measurement_stop must be an object")
+    pending, keys = stop.get("pending_parts", []), stop.get("keys")
+    if not isinstance(pending, list) or any(not isinstance(p, str) or p not in ids for p in pending):
+        raise ValueError("measurement_stop.pending_parts must list known part IDs")
+    if not isinstance(keys, list) or not keys or any(not isinstance(k, str) or not all(k.strip().partition(":")) for k in keys):
+        raise ValueError("measurement_stop.keys must list part-id:dimension measurement keys")
+    declared = {row["key"] for row in (spec.get("measurement_needs") or []) if isinstance(row, dict)
+                and isinstance(row.get("key"), str) and all(isinstance(row.get(k), str) and row[k].strip() for k in ("what", "tool"))}
+    for i, step in enumerate(spec["steps"]):
+        action = step.get("action")
+        measured = step.get("measures", [])
+        if (not isinstance(measured, list) or any(not isinstance(k, str) or k not in declared for k in measured) or
+                (action == "measure") != bool(measured)):
+            raise ValueError(f"steps[{i}] must name what is measured with measures and measurement_needs entries")
+        if any(key.split(":", 1)[0] in pending or key.split(":", 1)[0] not in ids for key in measured):
+            raise ValueError("A measurement stop must measure an available part")
+        changed = ("remove", "wires", "connect", "mates", "poses", "prints", "spins", "firmware", "uses", "targets")
+        text = step_text(step, include_more=True) + "\n" + "\n".join(
+            plain(row.get(key)) for rows, fields in ((step.get("callouts", []), ("text",)),
+                                                    (step.get("checks", []), ("expect", "fix")))
+            for row in rows for key in fields if isinstance(row.get(key), str))
+        changing_prose = (
+            r"(?:^|[.!?]\s+|\n|[,;]\s+|\bthen\s+|\band\s+)"
+            r"(?:assemble|align|attach|connect|disconnect|insert|join|install|mount|mate|pin|seat|push|press|snap|clip|glue|bond|tape|"
+            r"fasten|screw|bolt|tighten|loosen|clamp|crimp|solder|weld|heat|drill|sand|file|cut|trim|tension|wire|plug|unplug|"
+            r"power|switch|turn on|turn (?:each|the) (?:screw|bolt|nut)|switch on|energize|upload|flash|apply|dispense|spread|dab|coat)\b",
+            r"\b(?:put|add|use|take|squeeze)\b[^.\n]*\b(?:glue|epoxy|adhesive|soldering iron|heat gun|screwdriver|drill bit)\b",
+            r"\b(?:put|slide|drop|fit|set|place|feed)\b[^.\n]*\b(?:into|through)\b",
+        )
+        if (action not in ("kit", "inspect", "measure") or any(step.get(key) for key in changed) or
+                find_any(changing_prose, text) or
+                any(find_any(ACTIONS[k], text) for k in ("wire", "solder", "power", "unpower", "flash", "print", "cut", "file"))):
+            raise ValueError(f"steps[{i}] in a measurement-stop guide must only stage, inspect or measure loose, unpowered parts")
+        staged = set(step.get("add", []))
+        for part in spec["parts"]:
+            if part["id"] in staged or part.get("group") in staged:
+                if part["id"] in pending or part.get("end_state") != "bench":
+                    raise ValueError(f"steps[{i}] can only add available parts with end_state set to bench")
+    if not set(keys) <= set(spec["steps"][-1].get("measures", [])):
+        raise ValueError("Declare every measurement_stop key in measurement_needs and measure it in the last step")
 
 
 # Words a first-time builder will not know. Allowed in a step's "do" text or "more" only when explained there.
@@ -242,6 +294,24 @@ EMBED_CSS = (
     '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px)}'
     '#app{--sidebar-width:min(35%, 300px)}'
     '#stepno{font-size:40px}#stepname{font-size:22px}.callout{font-size:11px}')
+
+
+def _unchecked_section(rows):
+    if not rows:
+        return ""
+    entries = []
+    for row in rows:
+        name = html.escape(row["name"])
+        scope = f' ({html.escape(row["part"])})' if row["part"] else ""
+        why = html.escape(row["why_it_matters"])
+        relation = html.escape(row["relation"])
+        estimate = html.escape(row["worked_estimate"])
+        inputs = "".join(f'<li>{html.escape(item["name"])} — {html.escape(item["source"])}</li>' for item in row["inputs_needed"])
+        entries.append(f'<li><b>{name}{scope}</b> <span class="gate-UNCHECKED">UNCHECKED</span>'
+                       f'<details><summary>Read how it was estimated</summary><p>{why}</p><p>{relation}</p>'
+                       f'<ul>{inputs}</ul><p><b>ESTIMATED</b> {estimate}</p></details></li>')
+    return ('<details class="unchecked-physics" open><summary>Unchecked by Sunday</summary>'
+            '<p>Sunday has not verified these items.</p><ul>' + "".join(entries) + '</ul></details>')
 
 
 def render_html(spec, layout="page", height=560):
@@ -290,9 +360,24 @@ def render_html(spec, layout="page", height=560):
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     viewer = Path(__file__).with_name("guide_viewer.js").read_text(encoding="utf-8")
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
-    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer, "__ALTERNATIVE__": alternative_link}
-    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE)__", lambda m: substitutions[m[0]], TEMPLATE)
+    checks = spec["checks"]
+    uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
+    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer, "__ALTERNATIVE__": alternative_link,
+                     "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec)}
+    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP)__", lambda m: substitutions[m[0]], TEMPLATE)
     return page, summary
+
+
+def _measurement_stop_section(spec):
+    stop = spec.get("measurement_stop")
+    if not stop:
+        return ""
+    from html import escape
+    keys = ", ".join(escape(key) for key in stop["keys"])
+    pending = ", ".join(escape(str(p.get("label", p["id"]))) for p in spec["parts"] if p["id"] in stop.get("pending_parts", []))
+    return ('<details class="unchecked" open><summary>Stop after measuring</summary>'
+            f'<p>Record {keys}. Wait for a reviewed build guide before making, fitting or powering parts.</p>'
+            + (f'<p>Pending parts: {pending}.</p>' if pending else "") + '</details>')
 
 
 def write_guide(spec, out_dir, layout="page", height=560):
@@ -412,7 +497,7 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 #auditbtn,#glossbtn{width:auto!important;padding:0 8px;font-size:12px!important}#glossbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 #app.inspect{--sidebar-width:min(43%, 430px)}
 #app.inspect #sidebar{width:var(--sidebar-width);right:auto;bottom:var(--nav-space);pointer-events:auto}
-#app.inspect #sidebar>:not(#inspection){display:none}
+#app.inspect #sidebar>:not(#inspection):not(.unchecked-physics){display:none}
 #inspection{min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:13px;overflow:hidden}
 #inspection header{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-bottom:1px solid var(--line)}
 #inspection h2{font-size:16px;line-height:1.2;margin:0}
@@ -426,7 +511,10 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 .audit-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px;font-weight:700}
 .audit-gate summary{cursor:pointer;font-weight:700}.audit-gate summary b{margin-left:4px}
 .evidence,.audit-muted{color:var(--muted)}.evidence{font-size:11px;font-weight:750;letter-spacing:.025em}
-.gate-PASS{color:var(--ok)}.gate-FAIL{color:var(--bad)}.gate-UNKNOWN,.gate-TODO{color:var(--ask)}
+.gate-PASS{color:var(--ok)}.gate-FAIL{color:var(--bad)}.gate-UNKNOWN,.gate-TODO,.gate-UNCHECKED{color:var(--ask)}
+.unchecked-physics{font-size:13px;background:var(--panel);border:1px solid var(--ask);border-radius:8px;padding:7px 9px;pointer-events:auto;overflow-wrap:anywhere;max-height:180px;overflow:auto}
+.unchecked-physics summary{cursor:pointer;font-weight:700;color:var(--ask)}
+.unchecked-physics p,.unchecked-physics ul{margin:4px 0}.unchecked-physics ul{padding-left:19px}
 .math{font-size:12px}.math summary{cursor:pointer;font-weight:700;color:var(--accent);margin:5px 0}
 .math code{font-size:11px;white-space:normal;overflow-wrap:anywhere}.math dt{font-weight:700}.math dd{margin:0 0 6px 10px;color:var(--muted)}
 .math-steps{padding-left:20px}.math-steps li{margin:5px 0 9px}.math-steps li>div{margin-top:2px;color:var(--muted)}
@@ -461,7 +549,10 @@ __BASECSS__
 <div id="app"><div id="stage"><div id="view" aria-hidden="true"></div></div><div id="labels"></div>
 <div id="portdots" hidden></div><div class="callout" id="porttip" role="status" hidden></div>
 <canvas id="gizmo" width="174" height="120" role="img" aria-label="Up and front directions" hidden></canvas>
-<aside id="sidebar"><div id="instructions">
+<aside id="sidebar">
+__UNCHECKED__
+<div id="instructions">
+__MEASUREMENT_STOP__
 <div id="head"><div id="titlerow"><div id="stepno">1</div><h2 id="stepname"></h2></div><div id="draft" class="badge" hidden></div><div id="kithint" class="kit-hint" hidden>Tap a part's name to see what it is and how to spot it.</div><div id="teachbox"></div><ol id="do"></ol></div>
 <details id="toolsbox" hidden><summary>Tools you need</summary><ul class="toollist"></ul></details>
 <div id="partsbox"></div>

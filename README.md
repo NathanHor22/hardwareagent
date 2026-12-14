@@ -47,7 +47,7 @@ For a printed fit, Sunday checks the tightest and loosest tolerance combinations
 
 ## Install (one step, as a plugin)
 
-The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. Version 0.23.0 exposes 80 tools. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
+The **sunday** plugin bundles the `hardware-agent` and `learn-visual` skills, three build-role briefs and the `hardware-agent` MCP server. Version 0.24.0 exposes 80 tools. The launcher uses uv to fetch Python 3.12 and the default server dependencies on first start. [Install uv](https://docs.astral.sh/uv/).
 
 **Claude Code:**
 
