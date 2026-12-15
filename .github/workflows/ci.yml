@@ -43,7 +43,7 @@ jobs:
         run: python scripts/hardware_agent.py validate
 
       - name: Lint guides (blocking on ERROR)
-        run: python scripts/guide_lint.py examples/guides/*.json
+        run: python scripts/guide_lint.py tests/guides/*.json
 
       - name: Guide warnings to job summary
         if: always() && matrix.python-version == '3.12'
@@ -51,13 +51,13 @@ jobs:
           {
             echo "### Guide lint warnings"
             echo
-            python scripts/guide_lint.py --markdown examples/guides/*.json || true
+            python scripts/guide_lint.py --markdown tests/guides/*.json || true
             echo
             echo "Run \`python scripts/guide_lint.py <guide.json>\` locally for every finding and its fix."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Simulate guides (blocking on ERROR)
-        run: python scripts/build_sim.py examples/guides/*.json
+        run: python scripts/build_sim.py tests/guides/*.json
 
       - name: Unit tests
         run: python -m unittest discover -s tests

@@ -136,31 +136,26 @@ async def run():
                 trace(mode, "tool listing received")
                 names = {tool.name for tool in listing.tools}
                 assert len(names) == expected_tools, (len(names), expected_tools)
-                assert {"start_camera_session", "inspect_camera_session", "stop_camera_session", "setup_camera_support",
-                        "buffered_camera_status"}.issubset(names), names
-                initial = payload(await client.call_tool("buffered_camera_status"))
+                assert "camera" in names, names
+                initial = payload(await client.call_tool('camera', {'action': 'status'}))
                 trace(mode, "initial status received without device access")
                 assert initial["active"] is False
                 started = None
                 try:
-                    invalid = wire(await client.call_tool("start_camera_session", {
-                        "command": "please inspect this", "cue": False}))
+                    invalid = wire(await client.call_tool('camera', {'action': 'on', 'args': {'cue': False}, 'command': "please inspect this"}))
                     assert invalid.get("isError") is True, invalid
                     trace(mode, "invalid camera command rejected")
                     assert not list(state.rglob("*.jpg"))
-                    started = payload(await client.call_tool("start_camera_session", {
-                        "command": "camera on", "camera_index": 0,
-                        "idle_timeout_seconds": 30, "width": 160, "height": 120,
-                        "buffer_seconds": 7, "fps": 3, "cue": False}))
+                    started = payload(await client.call_tool('camera', {'action': 'on', 'args': {'camera_index': 0, 'idle_timeout_seconds': 30, 'width': 160, 'height': 120, 'buffer_seconds': 7, 'cue': False}, 'command': "camera on", 'fps': 3}))
                     sid = started["session"]["session_id"]
                     trace(mode, "synthetic camera buffer started")
                     assert started["session"]["camera_authorized"] is True
                     assert started["camera"]["active"] is True
                     assert started["continuous_model_awareness"] is False
                     assert not list(state.rglob("*.jpg")), "Background buffer must not save frames"
-                    result = wire(await client.call_tool("inspect_camera_session", {
+                    result = wire(await client.call_tool('camera', {'action': 'look', 'args': {
                         "session_id": sid, "duration_seconds": 2,
-                        "max_frames": 3, "lookback_seconds": 1}))
+                        "max_frames": 3, "lookback_seconds": 1}}))
                     assert not result.get("isError"), result
                     structured = result["structuredContent"]
                     trace(mode, "two-second multi-frame inspection received")
@@ -196,18 +191,18 @@ async def run():
                     assert timestamps == sorted(timestamps)
                     assert len(list((state / "camera").glob("*.jpg"))) == len(captures)
                     assert not list(state.rglob("*.mp4"))
-                    stopped = payload(await client.call_tool("stop_camera_session", {"command": "camera off"}))
+                    stopped = payload(await client.call_tool('camera', {'action': 'off', 'command': "camera off"}))
                     trace(mode, "camera off received")
                     assert stopped["camera_authorized"] is False
                     assert stopped["camera"]["active"] is False
                     assert stopped["camera"]["memory_bytes"] == 0
-                    status = payload(await client.call_tool("buffered_camera_status"))
+                    status = payload(await client.call_tool('camera', {'action': 'status'}))
                     assert status["active"] is False
-                    forbidden = wire(await client.call_tool("inspect_camera_session", {"session_id": sid}))
+                    forbidden = wire(await client.call_tool('camera', {'action': 'look', 'args': {"session_id": sid}}))
                     assert forbidden.get("isError") is True, forbidden
                     assert not any(item["type"] == "image" for item in forbidden["content"])
                     assert len(list((state / "camera").glob("*.jpg"))) == len(captures)
-                    session = payload(await client.call_tool("get_bench_session", {"session_id": sid}))
+                    session = payload(await client.call_tool('camera', {'action': 'session_status', 'args': {"session_id": sid}}))
                     assert session["camera_authorized"] is False
                     trace(mode, "post-off inspection rejected; preparing client shutdown")
                     reports.append({"mode": mode, "selected_jpeg_images": len(images),
@@ -216,7 +211,7 @@ async def run():
                         "camera_off_and_post_off_rejection": "passed"})
                 finally:
                     if started is not None:
-                        await client.call_tool("stop_camera_session", {"command": "camera off"})
+                        await client.call_tool('camera', {'action': 'off', 'command': "camera off"})
             trace(mode, "client shutdown complete")
     print(json.dumps({"mcp_buffered_image_roundtrip": "passed", "synthetic_fixture": True,
                       "physical_camera_accessed": False, "microphone_accessed": False,

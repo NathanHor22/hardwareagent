@@ -447,12 +447,12 @@ class Modes(unittest.TestCase):
 
     def test_rewritten_example_guides_are_beginner_ready(self):
         for name in ("smart-glasses-xiao", "smart-glasses-xiao-screwless", "mini-fpv-3in", "smart-glasses-hud"):
-            doc = json.loads((ROOT / "examples" / "guides" / f"{name}.json").read_text(encoding="utf-8"))
+            doc = json.loads((ROOT / "tests" / "guides" / f"{name}.json").read_text(encoding="utf-8"))
             self.assertIs(True, doc.get("beginner_ready"), name)
             self.assertEqual([], [f for f in guide_lint.lint(doc) if f["level"] in ("ERROR", "WARN")], name)
 
     def test_example_guides_have_no_errors(self):
-        for path in sorted((ROOT / "examples" / "guides").glob("*.json")):
+        for path in sorted((ROOT / "tests" / "guides").glob("*.json")):
             doc = json.loads(path.read_text(encoding="utf-8"))
             errors = [f for f in guide_lint.lint(doc, path) if f["level"] == "ERROR"]
             self.assertEqual([], errors, path.name)

@@ -1276,7 +1276,9 @@
     "Turn the multimeter (a meter for volts that also beeps) to its beep setting.",
     "Touch the two probe tips together. The meter should beep.",
     "Hold one probe on the XIAO's **3V3** pin and the other on its **GND** pin.",
-    "If the beep stays on, inspect the solder joints and wires before you connect USB."
+    "If the beep stays on, inspect the solder joints and wires before you connect USB.",
+    "Check that the red wire goes from 3V3 to VIN.",
+    "Check the polarity of the black wire. It goes from GND to GND."
    ],
    "checks": [
     {
@@ -3124,6 +3126,7 @@
    ],
    "do": [
     "Hold the glasses open over the bench.",
+    "Check for blunt edges on the side facing your eye.",
     "Look through the right lens from the eye marker's side.",
     "Look for the reflected word and the scene beyond the plate.",
     "If the word is cut off at an edge, move the rail on the link over the bench.",

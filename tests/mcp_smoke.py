@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 
 from mcp.client import Client
@@ -22,6 +23,12 @@ def payload(result):
     return json.loads(next(c["text"] for c in data["content"] if c["type"] == "text"))
 
 
+def cli(tool, state, args=None):
+    output = subprocess.check_output([sys.executable, str(ROOT / "scripts" / "hardware_agent.py"),
+                                      "--state-dir", state, "call", tool, "--args", json.dumps(args or {})])
+    return json.loads(output.decode("utf-8"))
+
+
 async def run():
     reports = []
     scratch = Path.cwd() / "work" / "hardware-agent-tests"
@@ -34,137 +41,142 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == 80 and 'replay_physics' in names and 'submit_part_model' in names, names
-                assert {'search_finished_devices','get_device_guide','get_catalog_audit',
-                        'start_camera_session','inspect_camera_session',
-                        'buffered_camera_status','stop_camera_session','setup_camera_support',
-                        'describe_part','review_build','lint_guide','simulate_build','solve_fit','check_screw_engagement','get_calibration_coupon',
-                        'save_printer_profile','record_measurement','list_measurements','check_display_path'} <= names
-                stats = payload(await client.call_tool("hardware_library_stats"))
-                assert stats["version"] == "0.24.0"
+                assert names == {"show_steps", "check_safety", "find_part", "add_part", "my_parts",
+                                 "camera", "plan_wiring", "calculate", "check_build", "teach"}, names
+                for tool in listing.tools:
+                    assert tool.description and "\n\n" not in tool.description.strip(), tool.name
+                unknown = payload(await client.call_tool('find_part', {'action': 'unknown'}))
+                assert 'require_sheet' in unknown['valid_actions'], unknown
+                stats = cli("stats", state)
+                assert stats["version"] == "0.25.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
-                devices = payload(await client.call_tool('search_finished_devices',{'query':'Cardputer'}))
+                devices = cli('search_finished_devices', state, {'query':'Cardputer'})
                 assert len(devices['results']) == 3, devices
-                device = payload(await client.call_tool('get_device_guide',{
-                    'component_id':devices['results'][0]['id'],'workflow':'first_use'}))
+                device = cli('get_device_guide', state, {'component_id':devices['results'][0]['id'],'workflow':'first_use'})
                 assert device['guide']['steps'] and device['claim_evidence'], device
-                audit = payload(await client.call_tool('get_catalog_audit'))
+                audit = cli('get_catalog_audit', state)
                 assert audit['baseline_counts']['components'] == 139, audit
-                sheets_list = payload(await client.call_tool('list_part_sheets'))
+                sheets_list = payload(await client.call_tool('find_part', {'action': 'sheets'}))
                 assert any(x['id'] == 'onsemi-pn2222a' for x in sheets_list['sheets']), sheets_list
-                design = payload(await client.call_tool('design_bjt_switch',{'sheet_id':'onsemi-pn2222a',
-                    'drive_v_min':3.3,'drive_v_max':3.3,'load_v':5,'load_current_ma':100,'inductive_load':True}))
+                design = payload(await client.call_tool('calculate', {'action': 'bjt', 'args': {'sheet_id':'onsemi-pn2222a',
+                    'drive_v_min':3.3,'drive_v_max':3.3,'load_v':5,'load_current_ma':100,'inductive_load':True}}))
                 assert design['base_resistor']['nominal_ohm'] == 200.0 and design['verdict'] == 'pass', design
-                sequence = payload(await client.call_tool('plan_power_sequence',{'rails':[
-                    {'id':'5V','voltage_v':5},{'id':'3V3','parent':'5V','voltage_v':3.3}]}))
+                sequence = payload(await client.call_tool('plan_wiring', {'action': 'power_sequence', 'args': {'rails':[
+                    {'id':'5V','voltage_v':5},{'id':'3V3','parent':'5V','voltage_v':3.3}]}}))
                 assert sequence['rail_order'] == ['5V','3V3'], sequence
-                example = payload(await client.call_tool('get_assembly_guide_example'))
-                feats = payload(await client.call_tool('infer_project_features',{'spec':example['spec']}))
+                example = cli('get_assembly_guide_example', state, {'name': 'mini-fpv-3in'})
+                feats = payload(await client.call_tool('calculate', {'action': 'features', 'args': {'spec':example['spec']}}))
                 assert 'flies_multirotor' in feats['features'], feats
                 spec = {'title':'Motor mount','floor':0,'features':['motor_driven'],'tools':[], 'parts':[
                     {'id':'base','label':'Base plate','shape':'box','size':[10, 2, 10],'position':[0, 1, 0],'supply':'own',
                      'what':'A flat block that holds the motor.','recognise':'A square block 10 mm wide.'}]}
-                args = {'spec':spec,'output_dir':state,'project':f'smoke-{mode}'}
-                concept = payload(await client.call_tool('render_assembly_guide', args | {'stage':'concept'}))
+                args = {'spec':spec,'project':f'smoke-{mode}'}
+                stop = payload(await client.call_tool('check_safety', {'description': 'Build a heater without a cutoff.'}))
+                assert stop['status'] == 'STOP', stop
+                concept = payload(await client.call_tool('show_steps', {'action': 'concept', **(args)}))
                 assert concept['status'] == 'CONCEPT_RENDERED' and concept['path'].endswith('.html'), concept
                 spec['steps'] = [{'title':'Set down the base','add':['base'],'do':['Set the base flat on the bench.']}]
-                draft = payload(await client.call_tool('lint_guide', {'spec':spec}))
+                draft = payload(await client.call_tool('check_build', {'action': 'lint', **({'spec':spec})}))
                 assert draft['status'] == 'PASS', draft
-                order = payload(await client.call_tool('simulate_build', {'spec':spec}))
+                order = payload(await client.call_tool('check_build', {'action': 'simulate', **({'spec':spec})}))
                 assert order['status'] == 'PASS' and order['final_state']['parts']['base'] == 'bench', order
-                blocked = payload(await client.call_tool('render_assembly_guide', args))
+                blocked = payload(await client.call_tool('show_steps', {'action': 'final', **(args)}))
                 assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and blocked['missing'], blocked
-                review = payload(await client.call_tool('review_build', {'spec':spec,'project':args['project']}))
+                review = payload(await client.call_tool('check_build', {'action': 'review', **({'spec':spec,'project':args['project']})}))
                 assert next(c for c in review['checks'] if c['id'] == 'diagram_first')['status'] == 'PASS', review
-                guide = payload(await client.call_tool('render_assembly_guide', args | {'allow_unchecked':True}))
+                guide = payload(await client.call_tool('show_steps', {'action': 'final', **(args | {'allow_unchecked':True})}))
                 assert guide['status'] == 'RENDERED_UNCHECKED' and guide['path'].endswith('.html'), guide
-                models = payload(await client.call_tool('list_part_models'))
+                models = payload(await client.call_tool('find_part', {'action': 'models'}))
                 assert 'params' in models['families']['washer'], models['families']['washer']
-                washer = payload(await client.call_tool('describe_part', {'ref':{'family':'washer'}}))
+                washer = payload(await client.call_tool('find_part', {'action': 'describe_model', 'args': {'ref':{'family':'washer'}}}))
                 assert washer['lod'] == 2 and 'top' in washer['ports'], washer
-                statics = payload(await client.call_tool('analyze_multirotor',{'mass':{'value':200,'unit':'g'},
-                    'motor_positions_mm':[[50,50],[50,-50],[-50,50],[-50,-50]],'max_thrust_per_motor':{'value':5,'unit':'N'}}))
+                statics = cli('analyze_multirotor', state, {'mass': {'value': 200, 'unit': 'g'},
+                    'motor_positions_mm': [[50, 50], [50, -50], [-50, 50], [-50, -50]],
+                    'max_thrust_per_motor': {'value': 5, 'unit': 'N'}})
                 assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
-                gate = payload(await client.call_tool('require_part_sheet',{'part':'T-Motor F1404 3800KV','category':'bldc_motor'}))
+                gate = payload(await client.call_tool('find_part', {'action': 'require_sheet', 'args': {'part':'T-Motor F1404 3800KV','category':'bldc_motor'}}))
                 assert gate['status'] == 'BLOCKED_NEEDS_DATASHEET', gate
-                plan = payload(await client.call_tool('plan_physics_checks',{'features':['holds_load','motor_driven']}))
+                plan = payload(await client.call_tool('calculate', {'action': 'plan', 'args': {'features':['holds_load','motor_driven']}}))
                 assert any(c['check'] == 'simply_supported_beam' for c in plan['checks']), plan
-                shelf = payload(await client.call_tool('physics_check',{'check':'simply_supported_beam','inputs':{'span':{'value':800},
+                shelf = payload(await client.call_tool('calculate', {'action': 'run', 'args': {'check':'simply_supported_beam','inputs':{'span':{'value':800},
                     'section':{'type':'rect','width':{'value':200},'height':{'value':18}},'youngs_modulus':{'value':10},
-                    'strength':{'value':35},'udl':{'value':367,'unit':'N/m'}}}))
+                    'strength':{'value':35},'udl':{'value':367,'unit':'N/m'}}}}))
                 assert shelf['verdicts'][0]['pass'] and shelf['ledger']['id'].startswith('chk-'), shelf
                 replay_file = Path(state) / 'checks.json'
                 replay_file.write_text(json.dumps({'schema':'sunday.physics-replay/v1','project':args['project'],
                     'runs':[{'tool':'waive_physics_check','args':{'check':'wire_drop',
                         'reason':'The smoke fixture is a solid block without wiring.'}}]}), encoding='utf-8')
-                replay = payload(await client.call_tool('replay_physics',{'checks_file':str(replay_file)}))
+                replay = payload(await client.call_tool('calculate', {'action': 'replay', 'args': {'checks_file':str(replay_file)}}))
                 assert [{k: v for k, v in row.items() if k != 'id'} for row in replay['rows']] == [{'check':'wire_drop','verdicts':[],'label':'WAIVED','error':None}], replay
                 project = args['project']
-                coupon = payload(await client.call_tool('get_calibration_coupon', {'project':project}))
+                coupon = payload(await client.call_tool('show_steps', {'action': 'calibration_coupon', **{'project':project}}))
+                assert coupon['guide']['layout'] == 'embed', coupon
                 assert coupon['recipe']['printable'] and coupon['measurement_form']['measurements'], coupon
                 readings = {row['id']:[row['nominal_mm']] for row in coupon['measurement_form']['measurements']}
-                profile = payload(await client.call_tool('save_printer_profile', {'project':project, 'measured':{
-                    'tool':'caliper','resolution_mm':.01,'layer_height_mm':.2,'nozzle_mm':.4,'readings':readings}}))
+                profile = payload(await client.call_tool('my_parts', {'action': 'printer_profile', 'args': {'project':project, 'measured':{
+                    'tool':'caliper','resolution_mm':.01,'layer_height_mm':.2,'nozzle_mm':.4,'readings':readings}}}))
                 assert profile['label'] == 'MEASURED', profile
                 key = 'splitter:thickness'
                 measurement = {'key':key,'value_mm':3,'tool':'caliper','resolution_mm':.01,'repeats':[3.01],'date':'2026-12-11'}
-                stored = payload(await client.call_tool('record_measurement', {'measurement':measurement,'project':project}))
+                stored = payload(await client.call_tool('my_parts', {'action': 'measure', 'args': {'measurement':measurement,'project':project}}))
                 assert stored['contributor']['label'] == 'MEASURED', stored
-                measured = payload(await client.call_tool('list_measurements', {'project':project}))
+                measured = payload(await client.call_tool('my_parts', {'action': 'measurements', 'args': {'project':project}}))
                 assert measured['measurements'] == [measurement], measured
-                fit = payload(await client.call_tool('solve_fit', {'mating':{'measurement':key},'kind':'slot-for-plate',
-                                                                 'play_limit':1,'project':project}))
+                fit = payload(await client.call_tool('calculate', {'action': 'fit', 'args': {'mating':{'measurement':key},'kind':'slot-for-plate',
+                                                                 'play_limit':1,'project':project}}))
                 assert fit['verdict'] == 'PASS' and fit['printer_profile_label'] == 'MEASURED', fit
-                engaged = payload(await client.call_tool('check_screw_engagement', {'project':project,
-                    'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}))
+                engaged = payload(await client.call_tool('calculate', {'action': 'screw', 'args': {'project':project,
+                    'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}}))
                 assert engaged['reaches_far_face'], engaged
-                display = payload(await client.call_tool('check_display_path', {'project':project,'config':{}}))
+                display = payload(await client.call_tool('calculate', {'action': 'display', 'args': {'project':project,'config':{}}}))
                 assert display['verdict'] == 'UNKNOWN' and display['ledger']['pass'] is None, display
-                waived = payload(await client.call_tool('waive_physics_check',{'check':'fastener_joint','reason':'shelf rests on cleats, no bolts carry load'}))
-                cov = payload(await client.call_tool('physics_coverage',{'features':['holds_load']}))
+                waived = payload(await client.call_tool('calculate', {'action': 'waive', 'args': {'check':'fastener_joint','reason':'shelf rests on cleats, no bolts carry load'}}))
+                cov = payload(await client.call_tool('calculate', {'action': 'coverage', 'args': {'features':['holds_load']}}))
                 assert 'simply_supported_beam' in cov['done'] and cov['missing'] == ['planar_equilibrium'], cov
-                why = payload(await client.call_tool('explain_why',{'topic':'tapeout','style':'metaphor'}))
+                why = payload(await client.call_tool('teach', {'action': 'explain', 'args': {'topic':'tapeout','style':'metaphor'}}))
                 assert why['topic'] == 'pcb_vs_chip_design' and why['mapping'], why
                 assert shelf['why']['topic'] == 'simply_supported_beam', shelf['why']
-                buffer_status = payload(await client.call_tool('buffered_camera_status'))
+                buffer_status = payload(await client.call_tool('camera', {'action': 'status'}))
                 assert not buffer_status['active'], buffer_status
-                found = payload(await client.call_tool("search_components",{"query":"LD2410C","limit":3}))
+                found = payload(await client.call_tool('find_part', {'action': 'search', 'args': {"query":"LD2410C","limit":3}}))
                 assert found["results"][0]["id"] == "hlk-ld2410c", found
-                part = payload(await client.call_tool("get_component",{"component_id":"hlk-ld2410c"}))
+                part = payload(await client.call_tool('find_part', {'action': 'details', 'args': {"component_id":"hlk-ld2410c"}}))
                 assert part["sourcing"]["availability"] == "not_checked"
-                calc = payload(await client.call_tool("check_i2c_pullups",{
+                calc = payload(await client.call_tool('plan_wiring', {'action': 'i2c', 'args': {
                     "pullup_voltage_v":3.3,"vol_max_v":0.4,"sink_current_ma":3,
-                    "bus_capacitance_pf":100,"rise_time_ns":300,"resistor_ohms":2200}))
+                    "bus_capacitance_pf":100,"rise_time_ns":300,"resistor_ohms":2200}}))
                 assert calc["chosen_resistor_within_range"]
-                observation = payload(await client.call_tool("record_observation",{
-                    "observation":{"description":"Smoke-test unknown module","confidence":1.0}}))
+                observation = payload(await client.call_tool('my_parts', {'action': 'observe', 'args': {
+                    "observation":{"description":"Smoke-test unknown module","confidence":1.0}}}))
                 assert observation["status"] == "unconfirmed"
-                inventory = payload(await client.call_tool("list_inventory"))
+                inventory = payload(await client.call_tool('my_parts', {'action': 'inventory'}))
                 assert inventory["inventory"] == []
-                boards=payload(await client.call_tool('list_board_profiles'))
+                boards=payload(await client.call_tool('find_part', {'action': 'boards'}))
                 assert len(boards['boards'])==3
-                pinplan=payload(await client.call_tool('plan_gpio',{'board_id':'raspberry-pi-pico-rp2040-r3',
-                    'signals':[{'name':'coil','function':'digital_output','gpio':'GP14'}]}))
+                pinplan=payload(await client.call_tool('plan_wiring', {'action': 'gpio', 'args': {'board_id':'raspberry-pi-pico-rp2040-r3',
+                    'signals':[{'name':'coil','function':'digital_output','gpio':'GP14'}]}}))
                 assert pinplan['assignments'][0]['physical_header']=='19'
-                count=payload(await client.call_tool('instantiate_circuit_block',{'block_id':'nmos-low-side-switch','channels':2}))
+                count=payload(await client.call_tool('plan_wiring', {'action': 'instantiate', 'args': {'block_id':'nmos-low-side-switch','channels':2}}))
                 assert count['external_discrete_transistor_count']==2
-                guide=payload(await client.call_tool('get_engineering_guide',{'topic':'mechanical-integration'}))
+                guide=payload(await client.call_tool('teach', {'action': 'guide', 'args': {'topic':'mechanical-integration'}}))
                 assert len(guide['content'])>1000
-                voice=payload(await client.call_tool('get_engineering_guide',{'topic':'voice-workbench'}))
+                match = payload(await client.call_tool('teach', {'action':'guide', 'args':{'topic':'match-this'}}))
+                assert match["content"].startswith("# Match this"), match
+                voice=payload(await client.call_tool('teach', {'action': 'guide', 'args': {'topic':'voice-workbench'}}))
                 assert len(voice['content'])>1000
-                camera=payload(await client.call_tool('camera_status'))
+                camera=payload(await client.call_tool('camera', {'action': 'adapter_status'}))
                 assert camera is not None
-                session=payload(await client.call_tool('begin_bench_session'))
+                session=payload(await client.call_tool('camera', {'action': 'begin_session'}))
                 assert session['mode']=='planning'
                 assert not session['camera_authorized']
-                consent=payload(await client.call_tool('camera_control',{'session_id':session['session_id'],'command':'camera on'}))
+                consent=payload(await client.call_tool('camera', {'action': 'session_command', 'args': {'session_id': session['session_id']}, 'command': 'camera on'}))
                 assert consent['camera_authorized']
-                active=payload(await client.call_tool('set_bench_mode',{'session_id':session['session_id'],
-                    'mode':'identify','camera_index':0}))
+                active=payload(await client.call_tool('camera', {'action': 'set_mode', 'args': {'session_id':session['session_id'],
+                    'mode':'identify','camera_index':0}}))
                 assert active['inspection_status']=='camera_unavailable'
                 assert active['capture'] is None
-                paused=payload(await client.call_tool('set_bench_mode',{'session_id':session['session_id'],'mode':'paused'}))
+                paused=payload(await client.call_tool('camera', {'action': 'set_mode', 'args': {'session_id':session['session_id'],'mode':'paused'}}))
                 assert paused['capture'] is None
                 assert not paused['session']['camera_required']
                 reports.append({"mode":mode,"tools":len(names),"components":stats["components"],
@@ -172,6 +184,7 @@ async def run():
                                           "printed fit, screw engagement, coupon, project measurements and optics",
                                           "part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
     print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
+    print("MCP smoke passed: exactly 10 tools in both modes.")
 
 
 if __name__ == "__main__":

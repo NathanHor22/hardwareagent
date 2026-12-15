@@ -1769,7 +1769,9 @@
         "Touch the two probe tips together. The meter should beep.",
         "Hold one probe on the red wire's joint at the XIAO's **3V3** pad.",
         "Hold the other probe on the black wire's joint at its **GND** pad.",
-        "If the beep stays on, inspect the solder joints and wires before you connect USB."
+        "If the beep stays on, inspect the solder joints and wires before you connect USB.",
+        "Check that the red wire goes from 3V3 to VIN.",
+    "Check the polarity of the black wire. It goes from GND to GND."
       ],
       "checks": [
         {
@@ -1835,6 +1837,7 @@
       "title": "Focus, lock, and recheck the view",
       "do": [
         "Pull the focus wedge out to unlock the carriage.",
+        "Check for blunt edges on the side facing your eye.",
         "Slide only the screen carriage until the test word looks sharp.",
         "Press the wedge back in all the way.",
         "PLA can slowly creep. Check the focus again once the mount has warmed up.",

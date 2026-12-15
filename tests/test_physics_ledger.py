@@ -36,7 +36,7 @@ class InferenceTests(unittest.TestCase):
         self.assertEqual(r['missed_by_model'], r['features'])  # nothing declared, so all were missed
 
     def test_drone_spec_infers_multirotor_and_power(self):
-        spec = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
+        spec = json.loads((ROOT / 'tests/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
         r = pl.infer_features(spec, declared=['flies_multirotor'])
         for f in ('flies_multirotor', 'motor_driven', 'spinning_rotor_turned', 'battery_powered', 'carries_current'):
             self.assertIn(f, r['features'])
@@ -88,11 +88,13 @@ class LedgerGateTests(unittest.TestCase):
         self.assertNotIn('simply_supported_beam', cov['missing'])
         for check in cov['missing']:
             self.agent.waive_physics_check(check, f'test waiver for {check} with a reason', project='shelf')
-        ok = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf')
-        self.assertEqual('RENDERED', ok['status'])
-        self.assertTrue(ok['physics']['waived'])
-        html = Path(ok['path']).read_text(encoding='utf-8')
-        self.assertNotIn('waived: ', html)  # recorded in the result, not cluttering the model
+        final = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf')
+        self.assertEqual('BLOCKED_BUILD_CHECKS', final['status'])
+        draft = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf', allow_unchecked=True)
+        self.assertEqual('RENDERED_UNCHECKED', draft['status'])
+        self.assertTrue(draft['physics']['waived'])
+        html = Path(draft['path']).read_text(encoding='utf-8')
+        self.assertIn('FIX: Required check', html)
 
     def test_allow_unchecked_puts_red_chips_on_every_step(self):
         out = self.agent.render_assembly_guide(shelf_spec(), self.tmp.name, project='draft', allow_unchecked=True)

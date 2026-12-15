@@ -13,7 +13,7 @@ from unittest.mock import patch
 from scripts import fits, geometry, mates, parts3d
 
 
-GUIDE = parts3d.ROOT / "examples/guides/smart-glasses-xiao-screwless.json"
+GUIDE = parts3d.ROOT / "tests/guides/smart-glasses-xiao-screwless.json"
 
 
 def build(role, **params):

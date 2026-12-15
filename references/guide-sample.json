@@ -1,0 +1,44 @@
+{
+  "title": "Set a block on the bench",
+  "beginner_ready": true,
+  "kit": false,
+  "tools": [],
+  "parts": [
+    {
+      "id": "block",
+      "label": "Wooden block",
+      "shape": "box",
+      "size": [
+        25,
+        10,
+        25
+      ],
+      "position": [
+        0,
+        5,
+        0
+      ],
+      "supply": "own",
+      "what": "A small block to set on the bench.",
+      "recognise": "Look for a square top and flat sides."
+    }
+  ],
+  "steps": [
+    {
+      "title": "Set down the block",
+      "action": "assemble",
+      "add": [
+        "block"
+      ],
+      "do": [
+        "Set the block flat on the bench."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The block rests flat with no wobble."
+        }
+      ]
+    }
+  ]
+}

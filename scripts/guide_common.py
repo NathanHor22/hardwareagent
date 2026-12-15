@@ -1,6 +1,6 @@
 """Shared, standard-library helpers for guide_lint.py and build_sim.py.
 
-Both tools read `sunday` build specs (examples/guides/*.json) without touching the
+Both tools read `sunday` build specs (tests/guides/*.json) without touching the
 geometry, mate or fit engines. Everything here is deterministic: keyword tables are
 plain regular expressions so a finding can always be traced to the text that caused it.
 """
@@ -403,8 +403,8 @@ ACTIONS = {
 # Text that asserts the device is unpowered at this step (no action, but a contradiction if powered).
 ASSERT_UNPOWERED = [r"\b(?:with|keep|leave)\b[^.]*\b(?:usb|battery)\b[^.]*\b(?:unplugged|disconnected|out)\b",
                     r"\bleave the usb cable out\b", r"\bkeep usb disconnected\b"]
-# A power-off check for a short between power and ground: it needs a meter (or a current-limiting plug), not just a look.
-SHORT_CHECK = [r"\b(?:multi-?meter|the meter|probes?|beep|continuity|smoke stopper|current-limiting plug)\b"]
+# A power-off check for a short between power and ground: it needs a meter.
+SHORT_CHECK = [r"\b(?:multi-?meter|the meter|probes?|beep|continuity)\b"]
 SHORT_WORDS = [r"\bshorts?\b(?! (?:length|end|ends|side|piece|pins?)\b)", r"\bcontinuity\b", r"\bbeeps?\b"]
 # A result the guide promises the reader will see.
 PROMISES = [r"\b(?:screen|display) shows\b", r"\btest (?:word|message|pattern)\b", r"\bword test\b",

@@ -83,7 +83,7 @@ def rebuild_catalogue(verification):
         '', 'This is a human index of the local library. Orderable suffixes, component package-pad mapping, market stock and complete circuits require further verification. Use the tools to read full records and sources.', '',
         f"The engineering layer adds {stats['engineering']['circuit_blocks']} circuit blocks, {stats['engineering']['board_profiles']} specific board/header profiles and {stats['engineering']['engineering_checklists']} evidence checklists. See [project engineering](project-engineering.md), [discrete circuits](discrete-circuit-design.md) and [GPIO/expansion](gpio-and-expansion.md).", '',
         '## Completed-device guides', '',
-        'Use `search_finished_devices` and `get_device_guide` for exact-variant identification, existing firmware, first use and programming. Documentary guides are not physical tests or GPIO profiles. Confirm the exact unit before wiring or uploading.', '',
+        'See the [CLI tool table](../docs/design/tools.md) for exact-variant identification, existing firmware, first use and programming. Documentary guides are not physical tests or GPIO profiles. Confirm the exact unit before wiring or uploading.', '',
         '| ID | Model | SKU / revision scope |', '|---|---|---|']
     for component in sorted(agent.components.values(), key=lambda c:c['id']):
         device = component.get('finished_device')

@@ -32,7 +32,8 @@ def good():
             {"title": "Fit the board", "action": "assemble", "add": ["case"],
              "mates": [{"part": "board", "port": "bottom", "to": "case:seat"}], "do": ["Fit it."]},
             {"title": "Wire the screen", "action": ["wire", "test"], "connect": [{"from": "board:GND", "to": "screen:GND"}],
-             "do": ["Wire it.", "Set the meter to beep and touch the probes to 3V3 and GND. It must not beep (no short)."]},
+             "do": ["Wire it.", "Set the meter to beep and touch the probes to 3V3 and GND. It must not beep (no short).",
+                    "Check the polarity of the power wires."]},
             {"title": "Plug in and upload", "action": ["power", "flash"], "add": ["usb"],
              "mates": [{"part": "usb", "port": "end", "to": "board:usb"}, {"part": "screen", "port": "back", "to": "case:lid"}],
              "do": ["Plug it in."]},
@@ -286,12 +287,13 @@ class ShortCheckAndCutting(unittest.TestCase):
         doc["steps"][4]["do"] = ["Wire it.", "Touch the meter probes to 3V3 and GND: no beep."]
         self.assertFalse(has(doc, "S116"))
 
-    def test_no_soldering_no_short_check_rule(self):
+    def test_wiring_without_soldering_still_needs_short_check(self):
         doc = good()
-        doc["steps"][2]["action"] = "assemble"
+        doc["steps"][2].update(action="assemble", do=["Set down the board and screen."])
         doc["steps"][4]["action"] = "wire"
         doc["steps"][4]["do"] = ["Wire it."]
         self.assertFalse(has(doc, "S116"))
+        self.assertTrue(has(doc, "S120"))
 
     def test_s117_cut_item_used_before_any_step_cuts_it(self):
         doc = good()
@@ -359,7 +361,7 @@ class Inference(unittest.TestCase):
             self.assertEqual(["WAIVED"], [f["level"] for f in report["findings"] if f["rule"] == "S101"])
 
     def test_example_guides_simulate_without_errors(self):
-        for path in sorted((ROOT / "examples" / "guides").glob("*.json")):
+        for path in sorted((ROOT / "tests" / "guides").glob("*.json")):
             doc = json.loads(path.read_text(encoding="utf-8"))
             errors = [f for f in build_sim.simulate(doc, path)[0] if f["level"] == "ERROR"]
             self.assertEqual([], errors, path.name)

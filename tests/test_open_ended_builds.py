@@ -190,7 +190,7 @@ class OpenBuilds(unittest.TestCase):
         self.assert_guide(WATCH, project, ["Mainspring fatigue", "Skin contact"])
         coverage = self.agent.physics_coverage(project, WATCH)
         step = physics_ledger.mark_unchecked(WATCH, coverage)["steps"][0]
-        self.assertIn("UNCHECKED: Skin contact", {check["expect"] for check in step["checks"]})
+        self.assertIn("UNCHECKED: Skin contact", {check["warning"] for check in step["checks"] if "warning" in check})
 
     def test_ornithopter_retains_unsteady_physics_with_lift_calculation(self):
         project = "ornithopter"
@@ -203,15 +203,19 @@ class OpenBuilds(unittest.TestCase):
         self.agent.physics_check("flight_validation", estimate("Flight stability"), project, uncovered=True)
         self.assert_guide(ORNITHOPTER, project, ["Loads during the wing stroke", "Flight stability"])
 
-    def test_unsupported_needs_can_be_waived_with_reason(self):
+    def test_waived_required_needs_can_only_render_as_draft(self):
         spec = {**ORNITHOPTER, "physics_needs": ["custom:hinge_fatigue"]}
         project = "bench-only"
         self.agent.render_assembly_guide(spec, self.output, project=project, stage="concept")
         for check in self.agent.physics_coverage(project, spec)["missing"]:
             self.agent.waive_physics_check(check, "The stationary mock-up is a pattern for tracing only.", project)
         result = self.agent.render_assembly_guide(spec, self.output, project=project)
-        self.assertEqual(result["status"], "RENDERED")
-        self.assertEqual(len(result["physics"]["waived"]), 4)
+        self.assertEqual(result["status"], "BLOCKED_BUILD_CHECKS")
+        self.assertFalse(result["review"]["ready"])
+        draft = self.agent.render_assembly_guide(spec, self.output, project=project, allow_unchecked=True)
+        self.assertEqual(draft["status"], "RENDERED_UNCHECKED")
+        self.assertEqual(len(draft["physics"]["waived"]), 4)
+        self.assertIn("FIX: Required check", Path(draft["path"]).read_text(encoding="utf-8"))
 
     def test_declaration_does_not_mask_failed_and_unknown_checks(self):
         spec = {**ORNITHOPTER, "physics_needs": ["custom:hinge_fatigue"]}
@@ -264,7 +268,7 @@ class OpenBuilds(unittest.TestCase):
         self.assertEqual(["battery_runtime"], self.agent.physics.coverage("default", ["battery_runtime"])["missing"])
 
     def test_optical_parts_require_display_path_even_with_direct_view_declared(self):
-        path = ROOT / "examples" / "guides" / "smart-glasses-xiao.json"
+        path = ROOT / "tests" / "guides" / "smart-glasses-xiao.json"
         spec = json.loads(path.read_text(encoding="utf-8"))
         self.assertIn("display_path", self.agent.infer_project_features(spec)["required_checks"])
         del spec["display_path"]

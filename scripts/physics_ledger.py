@@ -553,12 +553,12 @@ def _finite_json(value):
 def mark_unchecked(spec, coverage):
     """Add physics chips to the steps where they apply."""
     spec = json.loads(json.dumps(spec, ensure_ascii=False))
-    chips = [{"icon": "calc", "expect": f"unchecked: {c}", "bad": True} for c in coverage["missing"]]
-    chips += [{"icon": "calc", "expect": f"FAIL: {f['check']}", "bad": True} for f in coverage["failing"]]
+    chips = [{"icon": "calc", "warning": f"unchecked: {c}", "bad": True} for c in coverage["missing"]]
+    chips += [{"icon": "calc", "warning": f"FAIL: {f['check']}", "bad": True} for f in coverage["failing"]]
     groups = {part["id"]: part.get("group") for part in spec["parts"]}
     for step in spec["steps"]:
         shown = set(step.get("add", [])) | set(step.get("highlight", []))
-        scoped = [{"icon": "calc", "expect": f"UNCHECKED: {row['name']}", "bad": True}
+        scoped = [{"icon": "calc", "warning": f"UNCHECKED: {row['name']}", "bad": True}
                   for row in coverage["uncovered"] if row["part"] and
                   (row["part"] in shown or groups.get(row["part"]) in shown)]
         step["checks"] = [*step.get("checks", []), *chips, *scoped]

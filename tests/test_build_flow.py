@@ -64,7 +64,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["steps"], rendered["steps"])
 
     def test_concept_brief_infers_actual_parts_and_matches_physics_gate(self):
-        spec = json.loads((ROOT / "examples/guides/concept-minimal.json").read_text(encoding="utf-8"))
+        spec = json.loads((ROOT / "tests/guides/concept-minimal.json").read_text(encoding="utf-8"))
         spec["parts"].append({"id": "fixture", "family": "mount_rail", "label": "Slotted support"})
         briefs = self.agent.render_assembly_guide(spec, stage="concept")["next"]
         parts = briefs["parts-scout"]["parts"]
@@ -136,9 +136,13 @@ class BuildFlowTests(unittest.TestCase):
         for check in result["missing"]:
             self.agent.waive_physics_check(check, "The unloaded fixture carries no test load.", project="load")
         final = self.agent.render_assembly_guide(spec, project="load")
-        self.assertEqual(final["status"], "RENDERED")
+        self.assertEqual(final["status"], "BLOCKED_BUILD_CHECKS")
         self.assertEqual(checks(final["review"])["physics"]["status"], "PASS")
-        self.assertTrue(final["physics"]["waived"])
+        self.assertEqual(checks(final["review"])["safety"]["status"], "FIX")
+        draft = self.agent.render_assembly_guide(spec, project="load", allow_unchecked=True)
+        self.assertEqual(draft["status"], "RENDERED_UNCHECKED")
+        self.assertTrue(draft["physics"]["waived"])
+        self.assertIn("safety", self.writer.call_args.args[0]["draft"]["text"])
 
     def test_failing_physics_still_renders_with_failure_chips(self):
         spec = guide_spec() | {"features": ["holds_load"]}
@@ -146,7 +150,7 @@ class BuildFlowTests(unittest.TestCase):
         failing, *other = required
         self.agent.physics.record("load", failing, {}, {"label": "ESTIMATED", "verdicts": [{"check": "fixture load", "pass": False}]})
         for check in other:
-            self.agent.waive_physics_check(check, "The unloaded fixture carries no test load.", project="load")
+            self.agent.physics.record("load", check, {}, {"label": "CALCULATED", "verdicts": [{"check": "fixture", "pass": True}]})
         final = self.agent.render_assembly_guide(spec, project="load")
         self.assertEqual(final["status"], "RENDERED_WITH_FAILURES")
         self.assertEqual(checks(final["review"])["physics"]["status"], "FAIL")
@@ -489,16 +493,16 @@ class RuntimeTests(unittest.TestCase):
                 self.assertIn(str(extras.resolve()), sys.path)
             path = Path(state) / "instructions.txt"
             fallback = module.load_server_instructions(path)
-            self.assertTrue(fallback.startswith('Diagram first: call render_assembly_guide with stage="concept"'))
+            self.assertTrue(fallback.startswith('Call show_steps with action="concept"'))
             self.assertEqual(fallback.count("."), 3)
-            self.assertIn('layout="embed"', fallback)
-            self.assertIn("open_in_browser=False", fallback)
+            self.assertIn("interactive WebGL", fallback)
+            self.assertIn("if the app cannot show 3D", fallback)
             self.assertIn("inline in the chat", fallback)
             path.write_text("  Use the custom instructions.\n", encoding="utf-8")
             self.assertEqual(module.load_server_instructions(path), "Use the custom instructions.")
             with patch.object(module.agent, "crop_bench", side_effect=bench_camera.CameraError(bench_camera.CAMERA_SETUP_MESSAGE)):
                 with self.assertRaisesRegex(RuntimeError, "^Call setup_camera_support.*\\.$"):
-                    module.crop_bench("test", 0, 0, 1, 1)
+                    module.camera("crop", {"capture_id": "test", "left": 0, "top": 0, "right": 1, "bottom": 1})
 
 
 if __name__ == "__main__":

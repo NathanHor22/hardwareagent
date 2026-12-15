@@ -2510,7 +2510,8 @@
     "Set the meter to its beep setting.",
     "Touch the probes together to hear the test tone.",
     "Place one probe on **BAT+** and one on **GND**.",
-    "If the tone stays on, find the short before connecting power."
+    "If the tone stays on, find the short before connecting power.",
+    "Check the polarity by following the red lead to BAT+ and the black lead to GND."
    ],
    "action": [
     "test"
@@ -2674,6 +2675,7 @@
     }
    ],
    "do": [
+    "Keep the propellers off and the antenna fitted.",
     "Plug the flight board into the computer using the USB data cable.",
     "Start the setup app on the computer. Its name is Betaflight Configurator.",
     "Pick the firmware (flight software) for your exact board.",

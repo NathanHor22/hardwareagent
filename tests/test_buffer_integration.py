@@ -367,11 +367,23 @@ class MCPBufferIntegrationTests(IntegrationFixture):
         # separate and this test must not start an event loop or stdio service.
         tools = self.adapter.server._tool_manager.list_tools()
         by_name = {tool.name: tool for tool in tools}
-        start_schema = by_name["start_camera_session"].parameters
-        self.assertEqual("integer", start_schema["properties"]["fps"]["type"])
-        stop_schema = by_name["stop_camera_session"].parameters
-        self.assertNotIn("session_id", stop_schema["properties"])
-        self.assertEqual("camera off", stop_schema["properties"]["command"]["default"])
+        camera_schema = by_name["camera"].parameters
+        self.assertEqual("integer", camera_schema["properties"]["fps"]["type"])
+        self.assertNotIn("session_id", camera_schema["properties"])
+        self.assertEqual("camera off", camera_schema["properties"]["command"]["default"])
+        self.assertNotIn("args", camera_schema["required"])
+        with patch.object(self.adapter, "agent", self.agent):
+            self.assertFalse(self.adapter.camera("off").structured_content["camera_authorized"])
+
+    def test_camera_off_revokes_snapshot_grants_without_session_id(self):
+        with patch.object(self.adapter, "agent", self.agent):
+            sessions = [self.adapter.camera("begin_session").structured_content["session_id"] for _ in range(2)]
+            for session_id in sessions:
+                result = self.adapter.camera("session_command", {"session_id": session_id}, command="camera on")
+                self.assertTrue(result.structured_content["camera_authorized"])
+            self.adapter.camera("off", command="camera off")
+            for session_id in sessions:
+                self.assertFalse(self.agent.get_bench_session(session_id)["camera_authorized"])
 
     def test_mcp_post_encoding_revocation_discards_all_selected_artifacts(self):
         from mcp.types import CallToolResult, TextContent
@@ -386,7 +398,7 @@ class MCPBufferIntegrationTests(IntegrationFixture):
         with patch.object(self.adapter, "agent", self.agent), \
                 patch.object(self.adapter, "camera_image_result", side_effect=encode_then_revoke):
             with self.assertRaisesRegex(ValueError, "authorization changed"):
-                self.adapter.inspect_camera_session(session_id)
+                self.adapter.camera("look", {"session_id": session_id})
         self.assertEqual(3, len(self.agent.camera.stored))
         for capture in self.agent.camera.stored[1:]:
             for path in self.agent.camera._paths(capture["capture_id"]):

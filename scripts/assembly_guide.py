@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html
 import json
+from html import escape
 import math
 from pathlib import Path
 import re
@@ -353,7 +354,7 @@ EMBED_CSS = (
     '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
     '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px);--nav-space:64px}'
     '#app #sidebar{width:auto;right:var(--inset);bottom:auto;max-height:none;pointer-events:none}'
-    '#app #sidebar>:not(#instructions),#app #instructions>:not(#head),'
+    '#app #sidebar>:not(#instructions):not(.safety-alert),#app #instructions>:not(#head),'
     '#app #head>:not(#titlerow):not(#draft):not(.guide-alert),#app #stepno,#app #kittools,#app #nav>.tool{display:none}'
     '#app:not(.kit) #stage canvas{clip-path:inset(var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset) round 12px)}'
     '#app #view{inset:var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset)}'
@@ -454,6 +455,8 @@ def render_html(spec, layout="page", height=560):
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
     checks = spec["checks"]
     uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
+    notice = spec.get("safety_notice")
+    safety_alert = f'<p class="safety-alert" role="alert">{escape(notice)}</p>' if notice else ""
     alert = ""
     if layout == "embed":
         if spec.get("measurement_stop"):
@@ -463,8 +466,8 @@ def render_html(spec, layout="page", height=560):
     substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": f"/*!\n{license_notice}*/\n{bundle}\n{viewer}",
                      "__ALTERNATIVE__": alternative_link,
                      "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec),
-                     "__ALERT__": alert}
-    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP|ALERT)__", lambda m: substitutions[m[0]], TEMPLATE)
+                     "__ALERT__": alert, "__SAFETY_ALERT__": safety_alert}
+    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP|ALERT|SAFETY_ALERT)__", lambda m: substitutions[m[0]], TEMPLATE)
     return page, summary
 
 
@@ -488,12 +491,11 @@ def write_guide(spec, out_dir, layout="page", height=560):
     path.write_text(page, encoding="utf-8")
     if layout == "embed":
         show_user = ("Show this interactive guide inline in the chat with the host's HTML renderer. "
-                     "If the host cannot embed it, show the same steps as native inline diagrams or inline images. "
-                     "Put build instructions, parts, safety and review notes underneath in the chat. "
-                     "Use layout='page' for a full guide link only on request.")
+                     "If the host cannot show 3D inline, say so in one sentence. "
+                     "Put short build instructions, parts, safety and review notes underneath in the chat.")
     else:
         show_user = "Share this guide's file link. Use layout='embed' to display the guide inline in chat."
-    return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "show_user": show_user}
+    return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "layout": layout, "show_user": show_user}
 
 
 TEMPLATE = r"""<!doctype html>
@@ -530,6 +532,7 @@ TEMPLATE = r"""<!doctype html>
 .inset span{position:absolute;left:0;top:0;max-width:100%;box-sizing:border-box;padding:2px 8px;border-radius:9px 0 8px 0;background:var(--panel);font-size:11px;font-weight:700}
 .callout.red{border-color:#f06062}.callout.green{border-color:#34a865}.callout.black{border-color:var(--muted)}.callout.blue{border-color:#5698fc}.callout.yellow{border-color:#c99925}
 #sidebar{position:absolute;top:var(--inset);left:var(--inset);bottom:var(--nav-space);width:var(--sidebar-width);display:flex;flex-direction:column;gap:8px;z-index:2}
+.safety-alert{margin:0;padding:5px 8px;border:1px solid var(--bad);border-radius:7px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:700;overflow:auto;max-height:6em;pointer-events:auto}
 #instructions{min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:8px}
 .alternative-guide{color:var(--accent);justify-self:start}
 #head{display:grid;justify-items:start;gap:6px}
@@ -661,6 +664,7 @@ __BASECSS__
 <div id="insets"></div>
 <canvas id="gizmo" width="174" height="120" role="img" aria-label="Up and front directions" hidden></canvas>
 <aside id="sidebar">
+__SAFETY_ALERT__<p id="step-warning" class="safety-alert" role="alert" hidden></p>
 __UNCHECKED__
 <div id="instructions">
 __MEASUREMENT_STOP__

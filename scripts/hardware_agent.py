@@ -35,6 +35,7 @@ import fits
 import optics
 import part_models
 import physics_ledger
+import safety
 import citations
 import explain
 from bench_camera import BenchCamera
@@ -42,7 +43,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.24.0"
+VERSION = "0.25.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -940,7 +941,7 @@ class HardwareAgent:
             ident = self._camera_session_id
             if ident is None and self._buffered_camera is not None:
                 ident = self._buffered_camera.cached_status().get('session_id')
-            session = self.bench_sessions.camera_control(ident, 'camera off') if ident else None
+            session = self.bench_sessions.revoke_camera_access(ident)
             if self._buffered_camera is not None:
                 camera = self._buffered_camera.stop(reason='explicit_camera_off')
             else:
@@ -1262,7 +1263,7 @@ class HardwareAgent:
         result = self._screw_engagement(**args, project=project)
         return self._log_build_check(project, "screw_engagement", args, result, part)
 
-    def get_calibration_coupon(self, project="", output_dir="", open_in_browser=False, render=False):
+    def get_calibration_coupon(self, project="", output_dir="", open_in_browser=False, render=False, *, layout="page"):
         """Return the coupon recipe and form, with an optional printable 3D guide."""
         project = project or "default"
         recipe = fits.calibration_coupon()
@@ -1274,7 +1275,7 @@ class HardwareAgent:
                     "parts": [{"id": ident, "shape": "model", "model": ident}],
                     "models": {ident: recipe}, "steps": [{"title": "Print the calibration coupon", "add": [ident]}]}
             target = Path(output_dir) if output_dir else self.state_dir / "guides"
-            result["guide"] = self._write_build_guide(spec, target, "page", 560, open_in_browser, [])
+            result["guide"] = self._write_build_guide(spec, target, layout, 560, open_in_browser, [])
         args = {"output_dir": output_dir, "open_in_browser": open_in_browser, "render": render}
         return self._log_build_check(project, "calibration_coupon", args, result)
 
@@ -2479,11 +2480,16 @@ class HardwareAgent:
         return ("FAIL" if failing else "TODO" if missing else "UNCHECKED" if coverage["uncovered"] else "PASS"), (
             " ".join(detail) or "All required checks have been logged.")
 
-    def _build_review(self, spec, project, validity, findings=None, models=None, lod=None, missing=(), physics=None, bom=None):
+    def _build_review(self, spec, project, validity, findings=None, models=None, lod=None, missing=(), physics=None,
+                      bom=None, safety_report=None):
         pending_spec = ("TODO", "Provide a valid guide spec first.")
         valid = validity[0] == "PASS"
         findings = findings or {}
+        safety_report = safety_report or self.check_safety(spec, bom, project)
+        safety_detail = self._safety_text(safety_report) or safety_report["summary"]
+        safety_status = "PASS" if safety_report["status"] == "NOTE" else safety_report["status"]
         results = [
+            ("safety", "safety-checker", (safety_status, safety_detail)),
             ("diagram_first", "orchestrator", self._review_diagram_first(project)),
             ("spec_valid", "model-builder", validity),
             ("plain_language", "model-builder", self._review_plain_language(spec) if valid else pending_spec),
@@ -2521,7 +2527,8 @@ class HardwareAgent:
             summary = "The final guide can render with the declared physics items marked Unchecked by Sunday."
         else:
             summary = "Build is ready." if not pending else "Resolve " + ", ".join(pending) + " before finalizing the build."
-        return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary, "guide_findings": guide}
+        return {"ready": not pending, "checks": checks, "lod": lod or {}, "summary": summary,
+                "safety": safety_report, "guide_findings": guide}
 
     def _fit_state(self, project):
         return {"printer_profile": fits.load_printer_profile(self._printer_dir(project)),
@@ -2773,7 +2780,7 @@ class HardwareAgent:
                 if status in ("PASS", "N/A"):
                     findings[key] = ("TODO", f"Printed part(s) {names} have no printable model yet (a placeholder shape with no "
                                              f"real geometry or declared fits), so their {what} cannot be checked. Build each "
-                                             "from a printable family (list_part_models, describe_part) with named seats and "
+                                             "from a printable family (find_part/models, find_part/describe_model) with named seats and "
                                              "declared fits, then review again.")
         elif not printed:
             if findings["fits"][0] == "PASS" and not spec.get("fits") and not any(r.get("fits") for r in models.values()):
@@ -2929,13 +2936,46 @@ class HardwareAgent:
         payload["ray_clearance"] = ray_clearance
         return findings, report, payload
 
-    def review_build(self, spec=None, spec_file="", bom=None, project=""):
+    @staticmethod
+    def _safety_text(report):
+        return " ".join(
+            f"{row['level']}: " + (f"Step {row['step']}. " if "step" in row else "")
+            + f"{row['reason']} {row['what_to_do']}" for row in report["findings"])
+
+    def _blocked_safety(self, report):
+        return {"status": "BLOCKED_SAFETY", "project": report["project"], "safety": report,
+                "instruction": self._safety_text(report)}
+
+    def check_safety(self, spec=None, bom=None, project="", description="", *, coverage=None):
+        """Screen known build hazards and return findings with next steps."""
+        project = _build_project(project, spec)
+        concept_path = self._build_path(project).with_suffix(".concept.json")
+        concept = read_json(concept_path) if concept_path.is_file() else {}
+        if spec is None:
+            spec = concept
+        if bom is None and isinstance(spec, dict) and "bom" not in spec:
+            bom = concept.get("bom")
+        description = description or concept.get("description", "")
+        if coverage is None and isinstance(spec, dict):
+            try:
+                coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
+            except ValueError:
+                coverage = {}
+        waived = (coverage or {}).get("waived", [])
+        if waived:
+            passed = {entry["check"] for entry in self.physics.current(project)
+                      if entry["pass"] is True and not entry.get("part")}
+            waived = [entry for entry in waived if entry["check"] not in passed]
+        return safety.check(spec, bom, project, description, waived)
+
+    def review_build(self, spec=None, spec_file="", bom=None, project="", description=""):
         """Check build readiness and route each outstanding check to its subagent."""
         spec = _guide_spec(spec, spec_file)
         project = _build_project(project, spec)
         validity = self._review_spec_valid(spec)
         if validity[0] != "PASS":
-            review = self._build_review(spec, project, validity)
+            review = self._build_review(spec, project, validity,
+                                        safety_report=self.check_safety(spec, bom, project, description))
             review.pop("guide_findings")
             return review
         import geometry
@@ -2949,16 +2989,17 @@ class HardwareAgent:
         try:
             coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
         except ValueError as exc:
-            physics = "FAIL", str(exc)
+            physics, coverage = ("FAIL", str(exc)), {}
         else:
             physics = self._review_physics(coverage)
             payload["unchecked_physics"] = coverage["uncovered"]
-        review = self._build_review(spec, project, validity, findings, models, lod, missing, physics, bom)
+        safety_report = self.check_safety(spec, bom, project, description, coverage=coverage)
+        review = self._build_review(spec, project, validity, findings, models, lod, missing, physics, bom, safety_report)
         return {**review, "guide_checks": {**payload, **review.pop("guide_findings"), "review_checks": review["checks"]}}
 
     def render_assembly_guide(self, spec=None, output_dir="", layout="page", height=560, project="", bom=None,
                               allow_unchecked=False, confirm_features=False, open_in_browser=False,
-                              stage="final", spec_file=""):
+                              stage="final", spec_file="", *, description="", require_measurement_stop=False):
         """Diagram first. Call with stage="concept" before anything else for any build request."""
         import mates
 
@@ -2969,6 +3010,8 @@ class HardwareAgent:
         if isinstance(spec, dict) and bom is None:
             bom = spec.get("bom")
         target = Path(output_dir) if output_dir else self.state_dir / "guides"
+        if require_measurement_stop and (not isinstance(spec, dict) or not spec.get("measurement_stop")):
+            raise ValueError("The measurement_stop action requires a measurement_stop spec.")
 
         if stage == "concept":
             if isinstance(spec, dict) and isinstance(spec.get("parts"), list):
@@ -2981,6 +3024,11 @@ class HardwareAgent:
                                       "checks": [{"icon": "eye", "expect": "Find the parts you want to include."}]}]
             assembly_guide.validate_spec(spec)
             spec["project"] = project
+            if description:
+                spec["description"] = description
+            if bom is not None:
+                spec["bom"] = bom
+            safety_report = self.check_safety(spec, bom, project, description)
             inferred = self._infer_features(spec, bom, spec.get("features"))
             concept_file = self._build_path(project).with_suffix(".concept.json")
             write_json(concept_file, spec)
@@ -2991,11 +3039,13 @@ class HardwareAgent:
             resolved, report = mates.resolve(spec, models, exact=False)
             resolved["checks"] = assembly_guide.checks_payload(problems=report["problems"])
             resolved.update(models=self._guide_models(resolved, models), draft={"text": "Draft: parts and physics not checked yet"})
+            resolved["safety_notice"] = self._safety_text(safety_report)
             result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
             write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
             return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
+                    "safety": safety_report,
                     "missing_models": missing, "next": {
-                        "parts-scout": {**brief_context, "brief": "Gate sheet items with require_part_sheet and measure specimen items.",
+                        "parts-scout": {**brief_context, "brief": "Gate sheet items with find_part/require_sheet and measure specimen items.",
                                         "parts": parts_to_gate, **self.sheets.category_vocabulary()},
                         "physics-checker": {**brief_context, "brief": "Run sourced checks and declare uncovered physics needs.",
                                             "required_checks": inferred["required_checks"], "features": inferred["features"],
@@ -3004,14 +3054,17 @@ class HardwareAgent:
                                           "models_below_lod_2": _main_models_below_lod(spec, models, lod),
                                           "pending_part_models": [key for key in missing if models.get(key, {}).get("pending_part_model")],
                                           "pending_instruction": ("Each pending part model is drawn as a sized placeholder. Research the "
-                                                                  "maker's mechanical drawing, fill fetch_part_model('template') and call "
-                                                                  "submit_part_model; the same model id then renders in full."),
+                                                                  "maker's mechanical drawing, use find_part/model with model_id=template, then call "
+                                                                  "add_part/model; the same model id then renders in full."),
                                           "problems": report["problems"]},
                     }}
 
         validity = self._review_spec_valid(spec)
         if validity[0] != "PASS":
             raise ValueError(validity[1])
+        safety_report = self.check_safety(spec, bom, project, description, coverage={})
+        if safety_report["status"] == "STOP":
+            return self._blocked_safety(safety_report)
         models, missing, lod = self._load_build_models(spec, project)
         spec, why_missing = self.explainer.fill_steps(spec)
         resolved, pose_report = mates.resolve(spec, models, exact=False)
@@ -3019,7 +3072,12 @@ class HardwareAgent:
         with geometry.shared_tessellations():
             findings, report, payload = self._build_findings(spec, resolved, models, project, bom)
         coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
-        review = self._build_review(spec, project, validity, findings, models, lod, missing, self._review_physics(coverage), bom)
+        safety_report = self.check_safety(spec, bom, project, description, coverage=coverage)
+        if safety_report["status"] == "STOP":
+            return self._blocked_safety(safety_report)
+        review = self._build_review(spec, project, validity, findings, models, lod, missing,
+                                    self._review_physics(coverage), bom, safety_report)
+        resolved["safety_notice"] = self._safety_text(safety_report)
         payload.update(review.pop("guide_findings"))
         payload["review_checks"] = review["checks"]
         payload["unchecked_physics"] = coverage["uncovered"]
@@ -3046,9 +3104,9 @@ class HardwareAgent:
             return {**result, "status": "RENDERED_MEASUREMENT_STOP", "waiting_for": waiting, "review": review}
         if missing:
             return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing, "review": review,
-                    "instruction": ("Use fetch_part_model or describe_part to prepare each missing model. A board or module "
-                                    "without a model needs a part model: fill fetch_part_model('template') from the maker's "
-                                    "drawing and call submit_part_model, then render again.")}
+                    "instruction": ("Use find_part/model or find_part/describe_model to prepare each missing model. A board or module "
+                                    "without a model needs a part model: use the find_part/model template and the maker's "
+                                    "drawing with add_part/model, then render again.")}
         resolved["models"] = self._guide_models(resolved, models)
         resolved["checks"] = payload
         if any("calibration coupon" in warning for warning in payload["warnings"]):
@@ -3056,6 +3114,7 @@ class HardwareAgent:
             resolved["models"][coupon["id"]] = coupon
         resolved.pop("draft", None)
         if confirm_features:
+            resolved["draft"] = {"text": "Draft: confirm what the build does"}
             inferred = self._infer_features(spec, bom, spec.get("features"))
             confirm = dict(resolved, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
             result = assembly_guide.write_guide(confirm, target, layout, height)
@@ -3070,7 +3129,7 @@ class HardwareAgent:
             required.intersection_update({"min_wall", "retention", "optics", "screw_engagement"})
         else:
             required |= {"assembly", "models_lod", "print_clearance"}
-        required |= {"beginner_guide", "build_order"}   # every guide shown to a user meets the beginner standard
+        required |= {"safety", "beginner_guide", "build_order"}   # every guide shown to a user meets the beginner standard
         if (has_build_evidence or coverage["uncovered"]) and coverage["failing"]:
             required.add("physics")
         pending = [check for check in review["checks"] if check["id"] in required and check["status"] not in ("PASS", "N/A")]
@@ -3081,12 +3140,14 @@ class HardwareAgent:
                     "features": coverage["features"], "evidence": coverage["evidence"],
                     "missed_by_model": coverage["missed_by_model"], "review": review,
                     "instruction": ("Run each missing check with sourced inputs, declare an unsupported need with "
-                                    "physics_check(..., uncovered=True), or waive inapplicability with an engineering reason. "
+                                    "calculate/run with uncovered=True, or document inapplicability with an engineering reason. "
                                     "Then render again. Only pass allow_unchecked=True if the "
                                     "user explicitly wants a draft: it marks every step as unchecked.")}
         checked = physics_ledger.mark_unchecked(resolved, coverage)
         if pending:
             checked["draft"] = {"text": "Draft: " + ", ".join(check["id"] for check in pending) + " need review"}
+        elif coverage["missing"] or coverage["failing"]:
+            checked["draft"] = {"text": "Draft: unresolved physics checks"}
         result = self._write_build_guide(checked, target, layout, height, open_in_browser, why_missing)
         result["physics"] = {k: coverage[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs", "uncovered")}
         result["status"] = ("RENDERED_UNCHECKED" if coverage["missing"] or pending else
@@ -3161,19 +3222,18 @@ class HardwareAgent:
                                 {**inputs, "C": bearing_dynamic_rating, "C0": bearing_static_rating}, result["bearing"])
         return result
 
-    def get_assembly_guide_example(self, name="mini-fpv-3in"):
-        path = self.root / "examples" / "guides" / f"{name}.json"
-        if not path.exists():
-            raise ValueError("Unknown example; available: " + ", ".join(p.stem for p in (self.root / "examples" / "guides").glob("*.json")))
-        spec = read_json(path)
-        reference = spec.get("beginner_ready") is True
+    def get_assembly_guide_example(self, name="guide-sample"):
+        """Read the installed format sample or a named fixture in a development checkout."""
+        fixtures = {path.stem: path for path in (self.root / "tests" / "guides").glob("*.json")
+                    if not path.name.endswith(".checks.json")}
+        paths = {"guide-sample": self.root / "references" / "guide-sample.json", **fixtures}
+        if name not in paths:
+            raise ValueError("Unknown example; available: " + ", ".join(sorted(paths)))
+        spec = read_json(paths[name])
         return {"name": name, "spec": spec,
-                "reference": ("Reference for wording: this guide meets the beginner standard (build-guide-spec, \"Beginner standard\"). "
-                              "Copy its part hints (what, recognise, tell_apart), tools list, glossary, one-action do lines, "
-                              "teach blocks, wrong-way cues and step actions." if reference else
-                              "Concept or legacy example: not a wording reference. Use mini-fpv-3in or smart-glasses-xiao for wording."),
-                "beginner_ready_examples": sorted(p.stem for p in path.parent.glob("*.json")
-                                                  if read_json(p).get("beginner_ready") is True),
+                "reference": "Guide format sample. See Match this for the level of detail to use in a new build.",
+                "beginner_ready_examples": sorted(key for key, path in paths.items()
+                                                  if read_json(path).get("beginner_ready") is True),
                 "schema_notes": {"shapes": sorted(assembly_guide.SHAPES), "check_icons": sorted(assembly_guide.CHECK_ICONS),
                                  "units": "mm, y up, front = -z",
                                  "spec_keys": ["access", "sight", "clearance_min", "insert_travel", "fits",
@@ -3292,7 +3352,7 @@ TOOL_NAMES = (
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence",
-    "render_assembly_guide", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
+    "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
     "plan_physics_checks", "list_physics_checks", "physics_check",

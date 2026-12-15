@@ -483,7 +483,7 @@ class AcceptanceBuilds(unittest.TestCase):
         self.assertTrue(all(a > b for a, b in zip(sections, sections[1:])), sections)
 
     def test_desk_thermometer_rows(self):
-        spec = json.loads((ROOT / "examples" / "guides" / "desk-thermometer.json").read_text(encoding="utf-8"))
+        spec = json.loads((ROOT / "tests" / "guides" / "desk-thermometer.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as state:
             agent = HardwareAgent(ROOT, state)
             self.assertEqual([], [f for f in agent.lint_guide(spec=spec, project="t")["findings"]

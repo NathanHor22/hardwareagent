@@ -44,8 +44,8 @@ async def run():
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 names = {tool.name for tool in (await client.list_tools()).tools}
                 assert len(names) == expected_tools, (len(names), expected_tools)
-                assert {'setup_camera_support', 'get_bench_capture', 'crop_bench'} <= names, names
-                result = await client.call_tool('get_bench_capture', {'capture_id':fixture['capture_id']})
+                assert 'camera' in names, names
+                result = await client.call_tool('camera', {'action': 'saved_capture', 'args': {'capture_id':fixture['capture_id']}})
                 wire = result.model_dump(mode='json', by_alias=True)
                 assert not wire.get('isError'), wire
                 metadata = wire['structuredContent']
@@ -55,8 +55,8 @@ async def run():
                 assert received == encoded.tobytes()
                 assert hashlib.sha256(received).hexdigest() == metadata['image_sha256']
                 assert metadata['is_live'] is False
-                crop = await client.call_tool('crop_bench', {'capture_id':fixture['capture_id'],
-                    'left':0.5,'top':0,'right':1,'bottom':1})
+                crop = await client.call_tool('camera', {'action': 'crop', 'args': {'capture_id':fixture['capture_id'],
+                    'left':0.5,'top':0,'right':1,'bottom':1}})
                 cropped = crop.model_dump(mode='json', by_alias=True)
                 assert not cropped.get('isError'), cropped
                 cm = cropped['structuredContent']

@@ -16,8 +16,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import safety
 from guide_common import (  # noqa: E402
-    ASSERT_UNPOWERED, ERROR, INFO, PROMISES, SHORT_CHECK, SHORT_WORDS, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
+    ASSERT_UNPOWERED, ERROR, INFO, PROMISES, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
     load_json, measurement_keys, ref_part, render_text, step_actions, step_text, tool_declared,
     do_lines, more_text, plain, sentences,
 )
@@ -46,9 +47,6 @@ class State:
         self.measured = {}       # key -> step
         self.powered = False
         self.power_steps, self.flash_steps = [], []
-        self.soldered_at = None   # first soldering step: from then on power needs a short check first
-        self.changed_at = None    # last step that soldered or changed wiring
-        self.short_check_at = None
         self.cut = set()          # cut-from-stock items a step has cut so far
         self.uses_left = {b.get("id"): (b.get("qty") if isinstance(b.get("qty"), int) else 1) for b in g.bom}
         self.tools_in_hand = [t.get("id") if isinstance(t, dict) else t for t in g.tools or []]
@@ -74,15 +72,6 @@ class State:
             "prepared": {f"{p}:{what}": s for (p, what), s in self.prepared.items()},
             "powered": self.powered, "tools_in_hand": self.tools_in_hand,
         }
-
-
-def _ready_made(g, step, wire):
-    """A soldered lead between two pieces of one bought thing, such as a battery and its plug, arrives wired."""
-    if not isinstance(wire, dict) or wire.get("soldered") != "both":
-        return False
-    ends = [g.part.get(ref_part(wire.get(end)), {}) for end in ("from", "to")]
-    added = _expand(g, step.get("add"))
-    return bool(ends[0].get("group")) and ends[0]["group"] == ends[1].get("group") and all(p["id"] in added for p in ends)
 
 
 def _expand(g, names):
@@ -251,7 +240,7 @@ def simulate(doc, path="<spec>"):
                 st.attached.setdefault(part, {})[target] = i
 
         # 8. Wires.
-        wiring = "wire" in acts or any(not _ready_made(g, s, c) for c in as_list(s.get("connect")))
+        wiring = safety.wiring_changed(s, g.part, acts)
         for c in as_list(s.get("connect")):
             if not isinstance(c, dict):
                 continue
@@ -287,20 +276,7 @@ def simulate(doc, path="<spec>"):
                 out.append(finding("S106", ERROR, where, f"solders while powered since step {st.power_steps[-1]}",
                                    "Unplug all power before soldering."))
 
-        # 10. Power, code upload, power off. Order inside a step: (a check after this step's wiring), power, flash, unpower.
-        if wiring or "solder" in acts:
-            st.changed_at = i
-            if "solder" in acts and st.soldered_at is None:
-                st.soldered_at = i
-        if acts & {"test", "measure"} and find_any(SHORT_CHECK, text) and find_any(SHORT_WORDS, text):
-            st.short_check_at = i
-        if "power" in acts and st.soldered_at is not None and (st.short_check_at is None or st.short_check_at < st.changed_at):
-            since = f"soldering at step {st.soldered_at}" + (f" and the wiring change at step {st.changed_at}" if st.changed_at != st.soldered_at else "")
-            out.append(finding("S116", ERROR, where, f"applies power after {since} with no short check since",
-                               "Add a step before this one, with power off: set the multimeter to its beep setting, hold one probe on the "
-                               "board's power pin (such as 3V3) and one on GND, and expect no steady beep. Mark it \"action\": \"test\", "
-                               "teach the meter (`teach`: [\"multimeter\"]) and list the multimeter in `tools`."))
-            st.short_check_at = i      # report once per change
+        # 10. Power, code upload, power off.
         if "power" in acts:
             st.powered = True
             st.power_steps.append(i)
@@ -400,7 +376,15 @@ def simulate(doc, path="<spec>"):
     except ImportError:  # pragma: no cover
         pass
 
-    return apply_waivers(doc, out, key="sim_waivers"), st.snapshot()
+    required = {"S106", "S116", "S120", "S121"}
+    ordered = [finding(row["rule"], ERROR, f"step {row['step']}", row["reason"], row["what_to_do"])
+               for row in safety.step_findings(doc)
+               if row["rule"] in required]
+    ordered = [row for row in ordered if not any(old["rule"] == row["rule"] and old["where"] == row["where"]
+                                                for old in out)]
+    can_waive = [row for row in out if row["rule"] not in required]
+    cannot_waive = [row for row in out if row["rule"] in required]
+    return [*apply_waivers(doc, can_waive, key="sim_waivers"), *cannot_waive, *ordered], st.snapshot()
 
 
 RULE_NAMES = {
@@ -409,6 +393,7 @@ RULE_NAMES = {
     "S107": "upload with no power", "S108": "measurement missing or out of order", "S109": "promised result with no upload or power",
     "S110": "more items used than bought", "S112": "part added twice", "S113": "removing a part that is not there",
     "S114": "access checked only at the end", "S115": "tool fetched mid-build", "S116": "power after soldering with no short check",
+    "S120": "power after wiring with no short check", "S121": "missing or out-of-order polarity check",
     "S118": "measurement stop changes the build or omits what to measure",
     "S117": "cut-from-stock item never cut",
 }

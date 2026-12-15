@@ -1355,11 +1355,33 @@ function layoutKit(w, h) {
 
 // ---- voice: read each step aloud; listen for "next", "back", "repeat", "show text"
 let voiceOn = false;
+function stepWarnings(st) {
+  const warnings = [];
+  if (st.stop) warnings.push("Stop: " + st.stop);
+  if (st.warning) warnings.push("Warning: " + st.warning);
+  for (const item of st.do || []) {
+    const line = (typeof item === "string" ? item : item.text).replace(/\*\*/g, "").trim();
+    if (/^stop\b|^if\b.*\b(?:unplug|disconnect power|stop)\b/i.test(line)) warnings.push(line);
+  }
+  for (const check of st.checks || []) {
+    if (check.stop) warnings.push("Stop: " + check.stop);
+    if (check.warning) warnings.push("Warning: " + check.warning);
+    if (typeof check.bad === "string") warnings.push("Warning: " + check.bad);
+    if (check.bad === true && !check.stop && !check.warning) warnings.push("Stop and resolve the check before continuing.");
+  }
+  return warnings;
+}
+function showStepWarnings(st) {
+  const alert = document.getElementById("step-warning");
+  const warnings = stepWarnings(st);
+  alert.textContent = warnings.join(" ");
+  alert.hidden = !warnings.length;
+}
 function spoken(st) {
-  if (st.say) return st.say;
+  const warnings = stepWarnings(st);
+  if (st.say) return [...warnings, st.say].join(" ");
   const lines = (st.do || []).map(d => (typeof d === "string" ? d : d.text).replace(/\*\*/g, "").replace(/→/g, " to "));
-  const warn = (SPEC.draft ? [] : st.checks || []).filter(c => c.bad).map(c => "Careful: " + c.expect);
-  return [`Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. ${st.title || ""}.`, ...lines, ...warn].join(" ");
+  return [`Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. ${st.title || ""}.`, ...warnings, ...lines].join(" ");
 }
 function speak() {
   if (!voiceOn || !("speechSynthesis" in window)) return;
@@ -1372,6 +1394,7 @@ function go(i) {
   if (step !== next) raysVisible = accessVisible = false;
   step = next;
   const st = SPEC.steps[step];
+  showStepWarnings(st);
   hidePop(glossTip); hidePop(kitCard);
   pinnedFit = hoveredFit = null;
   bendVisible = false;
@@ -1547,7 +1570,7 @@ function go(i) {
   for (const [k, c] of counts) if (!c.n) counts.delete(k);   // moved parts (qty 0) are not new parts to fetch
   box.innerHTML = [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${safeColor(p.color)}"></span><span class="qty">${n}×</span><span>${escape(k)}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${escape(b)}</span>`).join("")}</div>` : "")).join("");
   box.hidden = !!st.hideParts || !counts.size;
-  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).map(c => `<div class="check ${c.ask ? 'ask' : c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
+  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).filter(c => !c.bad && c.expect).map(c => `<div class="check${c.ask ? ' ask' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
   showMore(st);
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
@@ -1776,7 +1799,7 @@ const verdict = status => status ? `<b class="gate-${escape(status)}">${escape(s
 const datum = (name, value, unit) => value == null ? "" : `<dt>${escape(name)}</dt><dd>${escape(mm(value, unit))}</dd>`;
 const missing = names => names?.length ? `<p>Needed: ${names.map(escape).join(", ")}</p>` : "";
 const structuralPattern = /\b(?:bend(?:ing)?|strength margin|pull margin|shear margin|deflection)\b/i;
-const structuralChecks = st => (st.checks || []).filter(c => c.icon === "calc" && structuralPattern.test(c.expect)).map(c => c.expect);
+const structuralChecks = st => (st.checks || []).filter(c => c.icon === "calc" && structuralPattern.test(c.expect || "")).map(c => c.expect);
 
 function renderSource(source) {
   if (source == null) return "Source unavailable";

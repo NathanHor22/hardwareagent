@@ -1862,7 +1862,9 @@
         "Set the multimeter to its beep setting.",
         "Touch one probe to the exposed solder around the screen's VIN pin.",
         "Touch the other probe to the exposed solder around its GND pin.",
-        "If the beep stays on, find the short before putting the lid on."
+        "If the beep stays on, find the short before putting the lid on.",
+        "Check that the red wire goes from 3V3(OUT) to VIN.",
+        "Check the polarity of the black wire. It goes from GND to GND."
       ],
       "checks": [
         {

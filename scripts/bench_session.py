@@ -295,6 +295,24 @@ class BenchSession:
             self._save(state)
             return self._view(state, now)
 
+    def revoke_camera_access(self, session_id=None):
+        """Revoke this controller's grants, including any pending buffer session."""
+        if session_id is None and not self.state_dir.exists():
+            return None
+        with self.lock_factory():
+            session_ids = set(self._camera_grants)
+            if session_id:
+                session_ids.add(session_id)
+            current = None
+            for ident in sorted(session_ids):
+                state = self._load(ident)
+                self._revoke_camera(state)
+                state["last_activity_reason"] = "explicit_camera_off"
+                self._save(state)
+                if ident == session_id:
+                    current = self._view(state, _utc(self.clock()))
+            return current
+
     def _authorize_access(self, session_id, inspection):
         self._path(session_id)
         with self.lock_factory():
