@@ -3175,8 +3175,8 @@ def registered_boards(cache_dir=None):
     return ", ".join(f"{ident} ({label})" for ident, label in boards.items())
 
 
-PART_MODEL_HINT = ("Any other board or module needs a part model: get the template with fetch_part_model('template'), "
-                   "fill it from the maker's mechanical drawing and call submit_part_model")
+PART_MODEL_HINT = ("Any other board or module needs a part model: get the template with find_part/model('template'), "
+                   "fill it from the maker's mechanical drawing and call add_part/model")
 
 
 def _sheet_store(cache):

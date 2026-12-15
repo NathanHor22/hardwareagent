@@ -27,7 +27,7 @@ Optional `finished_device` records add `identity` (model, SKU where known, revis
 
 `claim_checks` link each checked claim to registered component source URLs, an ISO `checked_on` date and `supported`, `unresolved` or `inferred` status. Supported means the recorded source supports that claim; it is not independent physical testing. Guides expose the access status for each claim's sources, including indexed-only evidence. Recipe steps are labelled `engineering_synthesis_not_physically_tested`. Unknown SKU, pin mapping or installed firmware remains unknown; a similar enclosure or controller is insufficient.
 
-Use `search_finished_devices` for candidates and `get_device_guide` for overview, identify, first_use, programming, firmware, interfaces or projects sections. A finished-device guide is distinct from an exact GPIO allocation profile. Product-name words appearing in exclusion notes can affect lexical ranking; read variant restrictions before selecting any result.
+Use the CLI completed-device search for candidates and the CLI completed-device guide for overview, identify, first_use, programming, firmware, interfaces or projects sections. A finished-device guide is distinct from an exact GPIO allocation profile. Product-name words appearing in exclusion notes can affect lexical ranking; read variant restrictions before selecting any result.
 
 Patterns store `id`, `title`, `applies_to` (existing component IDs), `prerequisites`, `connections` (`from`, `to`, `note`), `checks`, `pitfalls`, and source objects. These are conditional logical templates. Exact physical endpoints and all support requirements must be resolved before use.
 
@@ -44,7 +44,7 @@ Import rejects malformed documents, duplicate IDs, unknown pattern references an
 
 State lives at `HARDWARE_AGENT_STATE` if set, otherwise `<current-working-directory>/work/hardware-agent-state`. Set an absolute directory shared by your desired chats when persistent cross-project bench inventory is useful. No state directory is created by read-only searches.
 
-`record_observation` accepts:
+`my_parts/observe` accepts:
 
 ```json
 {
@@ -58,7 +58,7 @@ State lives at `HARDWARE_AGENT_STATE` if set, otherwise `<current-working-direct
 
 It returns an observation ID with `status: unconfirmed`. Caller-supplied confidence or status cannot promote it to inventory. Actual confirmation uses that ID, a valid component ID, quantity and `confirmation_note`. The model must obtain real user confirmation/evidence before invoking it; the storage layer cannot authenticate whether a model's statement accurately represents a user. Confirmed identity is still `electrically_untested`. Retrying the same confirmation does not double-count stock.
 
-`save_project` requires a lowercase `project_id` and a `project` object containing `requirements`. Useful fields include `component_ids`, `decisions`, `connection_plan`, `source_refs`, `firmware`, `measurements`, `unresolved`, and `next_step`. New revisions are appended, preserving previous decisions. Project files are JSON; attached binaries stay in ordinary local files referenced by path. Do not put credentials in project notes.
+`my_parts/save_note` requires a lowercase `project_id` and a `project` object containing `requirements`. Useful fields include `component_ids`, `decisions`, `connection_plan`, `source_refs`, `firmware`, `measurements`, `unresolved`, and `next_step`. New revisions are appended, preserving previous decisions. Project files are JSON; attached binaries stay in ordinary local files referenced by path. Do not put credentials in project notes.
 
 Bench updates use an OS-released cross-process lock around the full read/modify/write transaction and atomic file replacement. Writers wait for a bounded interval and report a busy state rather than overwriting a concurrent update. Project revisions use separate unique files. Share an absolute state directory across local chats when desired; this is not a network or multi-user database.
 
@@ -78,7 +78,7 @@ Add physical pin mappings only as a separate evidence-bearing contract for the e
 
 Camera JPEGs and JSON metadata live under `<state>/camera`, outside inventory observations. Generated capture IDs select only registered files, with size/dimension/hash checks and original capture time. Metadata records the delivered resolution, requested resolution, backend, advisory quality measurements and provenance. Capture time is the host's UTC time after a successful frame read, not an independently measured sensor exposure timestamp.
 
-Crops reference parent/root capture IDs and retain the original capture time; derivation time does not imply a new observation. `is_live=false` applies to every saved image. Camera snapshots and quality scores do not confirm identity, electrical state or wiring. `record_observation.evidence_refs` can reference image/capture IDs, but observations remain unconfirmed until the existing confirmation workflow is satisfied.
+Crops reference parent/root capture IDs and retain the original capture time; derivation time does not imply a new observation. `is_live=false` applies to every saved image. Camera snapshots and quality scores do not confirm identity, electrical state or wiring. `my_parts/observe.evidence_refs` can reference image/capture IDs, but observations remain unconfirmed until the existing confirmation workflow is satisfied.
 
 The MCP camera tools return image content as well as metadata. The dependency-free CLI returns metadata; its host must actually open the image before claiming to have inspected it. Native voice and image reasoning belong to the chat host, not the local Python catalogue.
 

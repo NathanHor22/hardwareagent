@@ -805,7 +805,7 @@ class SheetStore:
             "status": "BLOCKED_NEEDS_DATASHEET", "reason": reason, "part": part, "category": category, "purpose": purpose,
             "instruction": ("Do not give numbers, wiring, limits or physics for this part yet. Search the web for the OFFICIAL "
                             "manufacturer source for the exact part, extract the fields below with page/section and test conditions, "
-                            "then call submit_part_sheet. Tell the user what you are fetching and why."),
+                            "then call add_part/sheet. Tell the user what you are fetching and why."),
             "must_extract": cat.get("required", []) if cat else ["(unknown category: extract absolute maximum ratings, recommended operating conditions, electrical characteristics, pinout, mechanical outline)"],
             "category_known": category in cats,
             "should_extract": cat.get("recommended", []) if cat else [],
@@ -813,7 +813,7 @@ class SheetStore:
             "accepted_sources": policy.get("accepted_types", {}), "rejected_sources": policy.get("rejected_types", []),
             "rules": policy.get("rules", []),
             "sheet_format": "sunday.component-sheet/v1: every value {min/typ/max, unit, condition, kind: stated|derived|measured|unknown, source, page, section}; sources[] with https url, revision, type",
-            "example_sheet": "get_part_sheet('espressif-esp32-s3-wroom-1') or get_part_sheet('onsemi-pn2222a')"}
+            "example_sheet": "find_part/sheet('espressif-esp32-s3-wroom-1') or find_part/sheet('onsemi-pn2222a')"}
 
     def check_sources(self, sheet):
         rejected = set(self.requirements.get("source_policy", {}).get("rejected_types", []))
@@ -831,7 +831,7 @@ class SheetStore:
 
     def require(self, sheet_id):
         if sheet_id not in self.sheets:
-            raise ValueError(f"Unknown part sheet: {sheet_id}. Use list_part_sheets.")
+            raise ValueError(f"Unknown part sheet: {sheet_id}. Use find_part/sheets.")
         return self.sheets[sheet_id]
 
     def list(self, category=""):
@@ -1052,7 +1052,7 @@ def design_bjt_switch(store, sheet_id, drive_v, load_v, load_i, forced_beta=None
     """Low-side NPN switch: choose the base resistor and check it against the sheet. Inputs are Q values."""
     sheet = store.require(sheet_id)
     if sheet["category"] != "transistor_bjt":
-        raise ValueError("design_bjt_switch needs a transistor_bjt sheet")
+        raise ValueError("calculate/bjt needs a transistor_bjt sheet")
     vbe_entry = store.at_current(sheet_id, "electrical.VBE_sat", load_i.hi)
     vce_entry = store.at_current(sheet_id, "electrical.VCE_sat", load_i.hi)
     if vbe_entry is None or vce_entry is None:

@@ -8,7 +8,7 @@ The engineering layer adds 14 circuit blocks, 3 specific board/header profiles a
 
 ## Completed-device guides
 
-Use `search_finished_devices` and `get_device_guide` for exact-variant identification, existing firmware, first use and programming. Documentary guides are not physical tests or GPIO profiles. Confirm the exact unit before wiring or uploading.
+See the [CLI tool table](../docs/design/tools.md) for exact-variant identification, existing firmware, first use and programming. Documentary guides are not physical tests or GPIO profiles. Confirm the exact unit before wiring or uploading.
 
 | ID | Model | SKU / revision scope |
 |---|---|---|

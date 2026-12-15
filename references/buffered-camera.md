@@ -4,15 +4,15 @@ Sunday supports an explicitly authorized local camera buffer in addition to the 
 
 ## Spoken workflow
 
-Only the actual user's deliberate **Camera on** command may call `start_camera_session(command="camera on", camera_index=...)`. This one setup operation creates an isolated session, enters identification mode, arms it, and opens the selected camera. Retain the returned session ID. Startup, imports and tool discovery never open a device.
+Only the actual user's deliberate **Camera on** command may call `camera/on(command="camera on", camera_index=...)`. This one setup operation creates an isolated session, enters identification mode, arms it, and opens the selected camera. Retain the returned session ID. Startup, imports and tool discovery never open a device.
 
-During the session, use `inspect_camera_session(session_id, duration_seconds=2, max_frames=3, lookback_seconds=3)` when the user asks to look, finishes a wiring step, or completes a requested adjustment. A deliberate multi-angle scan can collect up to seven seconds. The seven-second default rolling buffer can include a brief presentation before the host tool call arrives; host/approval latency can still exceed that window. Do not promise a two-second response without measuring it.
+During the session, use `camera/look(session_id, duration_seconds=2, max_frames=3, lookback_seconds=3)` when the user asks to look, finishes a wiring step, or completes a requested adjustment. A deliberate multi-angle scan can collect up to seven seconds. The seven-second default rolling buffer can include a brief presentation before the host tool call arrives; host/approval latency can still exceed that window. Do not promise a two-second response without measuring it.
 
 The local worker chooses candidate frames using temporal coverage and scene-dependent sharpness. It does not identify objects, certify readable text, prove different viewing angles or check wiring. The host must inspect the returned pixels together. A crop preserves the original exposure context and cannot recover unreadable characters.
 
 A short Windows system sound is requested after an authorized inspection has acquired frames. It confirms capture, not correct identification. Sound settings, output selection and actual audibility need testing. There is no independent microphone listener or spoken hotword recognizer.
 
-For an actual **Camera off**, use `stop_camera_session(command="camera off")`; this does not require an ID and can cancel pending startup. The older `camera_control(session_id,"camera off")` remains available for a specific known session. Planning, pause, stop, a selected-camera change, idle expiry and runtime exit also stop acquisition. Re-entry and restart require fresh Camera-on consent. A software-upgrade instruction is not permission to test a physical camera.
+For an actual **Camera off**, use `camera/off(command="camera off")`; this does not require an ID and can cancel pending startup. The older `camera/session_command(session_id,"camera off")` remains available for a specific known session. Planning, pause, stop, a selected-camera change, idle expiry and runtime exit also stop acquisition. Re-entry and restart require fresh Camera-on consent. A software-upgrade instruction is not permission to test a physical camera.
 
 ## Storage and shutdown
 
@@ -20,7 +20,7 @@ Unselected JPEG frames stay in a bounded RAM ring; no video recording or preview
 
 An independent supervisor checks persisted privacy generations, phase, selected device, wall-clock expiry and a monotonic lease. Status polling and incoming camera frames never renew consent. It can kill a stalled native reader, and parent-exit controls clean up children. The default idle timeout is five minutes; actual host inspection attempts renew activity. No camera process is restored from a saved session after restart.
 
-`buffered_camera_status()` reads state without capture or consent renewal. A cached metric is labelled cached. Legacy `camera_status()` reports software/configuration, not physical device use by other apps.
+`camera/status()` reads state without capture or consent renewal. A cached metric is labelled cached. Legacy `camera/adapter_status()` reports software/configuration, not physical device use by other apps.
 
 ## App approvals
 

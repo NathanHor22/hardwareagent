@@ -14,20 +14,20 @@ No custom detector or OCR training is needed for the host-vision baseline. Buffe
 
 | Tool | Contract |
 |---|---|
-| `start_camera_session(command="camera on",camera_index=...)` | After actual consent, create an isolated identification session and start its local RAM buffer. Retain its ID. |
-| `inspect_camera_session(session_id,duration_seconds=2,max_frames=3,lookback_seconds=3)` | Collect a two-to-seven-second authorized look, select frames, save selected evidence and return JPEG pixels for host inspection. |
-| `buffered_camera_status()` | Report buffer activity/expiry without opening a device, capturing or renewing consent. Cached metrics are labelled. |
-| `stop_camera_session(command="camera off")` | Revoke/stop the current or pending buffered session without requiring its ID. |
-| `begin_bench_session(project_id=None,idle_timeout_seconds=300)` | Legacy disarmed planning-session creation; no camera opens. |
-| `get_bench_session(session_id)` | Read effective phase and expiry without activity renewal. |
-| `camera_control(session_id,command)` | Apply normalized actual Camera on/off without capture or phase change. |
-| `set_bench_mode(session_id,mode,camera_index=None,project_id=None)` | Select real intent. Planning/pause/stop revoke consent and stop matching acquisition. |
-| `inspect_bench_session(session_id)` | Relevant authorized follow-up; selects a frame from a matching buffer or uses a bounded legacy snapshot. |
-| `camera_status()` | Read software/configuration; not an image or a system-wide assertion that no app uses the camera. |
-| `list_cameras(session_id,max_index=2)` | Authorized bounded device probe. It opens devices and discards frames; maximum probe index is three. |
-| `capture_bench(session_id,camera_index,width=1280,height=720)` | Authorized explicit one-shot capture; use actual returned dimensions. |
-| `crop_bench(capture_id,left,top,right,bottom)` | Offline crop using normalized edges in a registered capture; requires left < right and top < bottom. |
-| `get_bench_capture(capture_id)` | Offline saved evidence with original time/provenance, not a new camera view. |
+| `camera/on(command="camera on",camera_index=...)` | After actual consent, create an isolated identification session and start its local RAM buffer. Retain its ID. |
+| `camera/look(session_id,duration_seconds=2,max_frames=3,lookback_seconds=3)` | Collect a two-to-seven-second authorized look, select frames, save selected evidence and return JPEG pixels for host inspection. |
+| `camera/status()` | Report buffer activity/expiry without opening a device, capturing or renewing consent. Cached metrics are labelled. |
+| `camera/off(command="camera off")` | Revoke/stop the current or pending buffered session without requiring its ID. |
+| `camera/begin_session(project_id=None,idle_timeout_seconds=300)` | Legacy disarmed planning-session creation; no camera opens. |
+| `camera/session_status(session_id)` | Read effective phase and expiry without activity renewal. |
+| `camera/session_command(session_id,command)` | Apply normalized actual Camera on/off without capture or phase change. |
+| `camera/set_mode(session_id,mode,camera_index=None,project_id=None)` | Select real intent. Planning/pause/stop revoke consent and stop matching acquisition. |
+| `camera/inspect_session(session_id)` | Relevant authorized follow-up; selects a frame from a matching buffer or uses a bounded legacy snapshot. |
+| `camera/adapter_status()` | Read software/configuration; not an image or a system-wide assertion that no app uses the camera. |
+| `camera/list_devices(session_id,max_index=2)` | Authorized bounded device probe. It opens devices and discards frames; maximum probe index is three. |
+| `camera/capture(session_id,camera_index,width=1280,height=720)` | Authorized explicit one-shot capture; use actual returned dimensions. |
+| `camera/crop(capture_id,left,top,right,bottom)` | Offline crop using normalized edges in a registered capture; requires left < right and top < bottom. |
+| `camera/saved_capture(capture_id)` | Offline saved evidence with original time/provenance, not a new camera view. |
 
 `HARDWARE_AGENT_CAMERA_ENABLED=1` makes the adapter available but never authorizes a session. Camera dependencies and private state configuration are in [runtime.md](runtime.md). All exposed device-opening paths require current consent. The older API is not a way around Camera off.
 
@@ -43,7 +43,7 @@ The supervisor checks revocation versions, phase, selected camera, wall-clock ex
 
 Planning, pause, stop, selected-device changes, expiry and restart revoke access. Returning to identify/connect or saying ready cannot re-arm it. The default idle timeout is five minutes, configurable from one to ten minutes; actual authorized inspection attempts refresh activity. Re-entering requires a new deliberate Camera on.
 
-A new explicit Camera on in a legacy planning/paused session may authorize a deliberate raw setup probe/capture, but automatic phase inspection still requires identify/connect. `camera_control` itself takes no picture. A new buffered start explicitly creates its own active session.
+A new explicit Camera on in a legacy planning/paused session may authorize a deliberate raw setup probe/capture, but automatic phase inspection still requires identify/connect. `camera/session_command` itself takes no picture. A new buffered start explicitly creates its own active session.
 
 Only the local capture buffer runs between host turns. The model must receive a turn or remain in an active workflow to inspect returned images. A silent physical movement does not trigger AI analysis or guarantee an interruption. Read [buffered-camera.md](buffered-camera.md) for the detailed contract.
 
@@ -59,9 +59,9 @@ Quality scores estimate blur, brightness or clipping. They cannot certify readab
 
 Describe visible geometry and exact readable text, retaining question marks for uncertain characters. A repeated blurred pattern might be keys, holes, sockets or pads. Check the original before cropping; cropping cannot recover absent detail. Change distance, lighting or view when that will resolve a specific uncertainty.
 
-Use `search_finished_devices` and `get_device_guide` for completed boards. Match SKU, revision, controller module, connectors and installed firmware separately. Manufacturer photographs support candidate comparison, not authenticity or an exact identity for the user's specimen. A family confirmation can support general capabilities while revision-dependent setup remains unresolved.
+Use the CLI completed-device search and the CLI completed-device guide for completed boards. Match SKU, revision, controller module, connectors and installed firmware separately. Manufacturer photographs support candidate comparison, not authenticity or an exact identity for the user's specimen. A family confirmation can support general capabilities while revision-dependent setup remains unresolved.
 
-`record_observation` stores descriptions, markings, candidate IDs and evidence references as unconfirmed. `confirm_inventory` requires actual confirmation of the named identity and quantity; tool confidence cannot substitute. Identity remains electrically untested. Stable tray/item labels can persist; image coordinates belong to one particular frame.
+`my_parts/observe` stores descriptions, markings, candidate IDs and evidence references as unconfirmed. `my_parts/confirm` requires actual confirmation of the named identity and quantity; tool confidence cannot substitute. Identity remains electrically untested. Stable tray/item labels can persist; image coordinates belong to one particular frame.
 
 A legible IC marking can leave its carrier regulator, header order, VIN and logic levels unknown. A frame may show a lead apparently entering a labelled terminal; it cannot prove a hidden connection, continuity, an underside joint, component health or the absence of a short. Use the confirmed net table and measurements, and retain probe points, units, power state and conditions separately.
 

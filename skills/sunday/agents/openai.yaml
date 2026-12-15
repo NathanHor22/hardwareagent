@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sunday"
+  short_description: "Hardware help with automatic inline 3D steps"
+  default_prompt: "Use $sunday to show the 3D steps and help me with my hardware project."

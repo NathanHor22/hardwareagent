@@ -1,15 +1,15 @@
 {
-  "release": "0.24.0",
+  "release": "0.25.0",
   "research_date": "2026-12-09",
   "stats": {
-    "version": "0.24.0",
+    "version": "0.25.0",
     "display_name": "Sunday",
-    "components": 149,
+    "components": 150,
     "connection_patterns": 24,
     "build_recipes": 12,
-    "unique_component_and_connection_sources": 179,
+    "unique_component_and_connection_sources": 182,
     "unique_engineering_source_links": 48,
-    "unique_all_data_source_links": 218,
+    "unique_all_data_source_links": 221,
     "source_directory_entries": 71,
     "by_category": {
       "audio_amplifier": 1,
@@ -20,7 +20,7 @@
       "cellular_modem": 3,
       "current_power_monitor": 1,
       "data_conversion": 1,
-      "development_board": 2,
+      "development_board": 3,
       "digital_microphone": 1,
       "educational_device": 1,
       "environmental_sensor": 1,
@@ -74,12 +74,12 @@
     },
     "by_entity_type": {
       "exact_part": 67,
-      "development_board": 14,
+      "development_board": 15,
       "family": 49,
       "module": 19
     },
     "by_evidence_level": {
-      "manufacturer_documented": 147,
+      "manufacturer_documented": 148,
       "supplier_documented": 2
     },
     "manufacturers": [
@@ -146,7 +146,8 @@
       "onsemi"
     ],
     "review_dates": [
-      "2026-10-21"
+      "2026-10-21",
+      "2026-12-15"
     ],
     "engineering": {
       "circuit_blocks": 14,
@@ -155,11 +156,11 @@
       "physical_gpio_profile_entries": 77
     },
     "part_sheets": {
-      "sheets": 39,
-      "fingerprint": "828f5b595fffc953",
+      "sheets": 40,
+      "fingerprint": "420af4cfdc236767",
       "rules": 6,
-      "values": 668,
-      "unknown_values": 32
+      "values": 678,
+      "unknown_values": 35
     },
     "validation_errors": [],
     "finished_device_guides": 10,
@@ -190,11 +191,11 @@
   },
   "component_source_reference_retrieval_states": {
     "document_text_read": 52,
-    "page_read": 112,
+    "page_read": 114,
     "search_index_only": 11,
     "blocked": 2,
     "supplier_listing_read": 2,
-    "document_excerpt_read": 5
+    "document_excerpt_read": 6
   },
   "scope": "Usable skill and local MCP toolkit with a sourced seed, not a trained recognition model or exhaustive market database.",
   "not_connected": [
@@ -204,10 +205,10 @@
     "EasyEDA control"
   ],
   "voice": "Host supplies voice and vision. Legacy snapshots and spoken inspection were tested on the development Windows setup; the new buffer, sound and physical release still need a consented live test.",
-  "mcp_tools": 80,
+  "mcp_tools": 10,
   "software_verification": {
-    "unit_tests": 334,
-    "unit_test_seconds": 171.785,
+    "unit_tests": 611,
+    "unit_test_seconds": 462.328,
     "unit_test_result": "passed",
     "catalogue_validation": "passed",
     "mcp_modes": [
@@ -215,21 +216,24 @@
       "legacy"
     ],
     "mcp_smoke": "passed",
-    "mcp_camera_smoke": "not_run",
-    "mcp_buffer_smoke": "not_run",
+    "mcp_camera_smoke": "passed",
+    "mcp_buffer_smoke": "passed",
     "buffered_selected_images_per_mode": 3,
     "physical_buffer_camera_test": "not_run_synthetic_fixture_only",
     "capture_cue_test": "not_run",
     "legacy_physical_snapshots_and_voice": "observed_success_on_development_windows_setup",
-    "unit_tests_skipped": 3,
-    "python": "3.11.9",
+    "unit_tests_skipped": 2,
+    "python": "3.12.12",
     "plugin_validation": "passed_with_warnings",
     "plugin_install_from_github": "not_run",
     "mcp_python": "3.12.12",
     "buffer_integration_with_mcp": {
-      "tests": 16,
-      "seconds": 3.099,
+      "tests": 19,
+      "seconds": 3.793,
       "result": "passed"
-    }
+    },
+    "guide_lint": "passed",
+    "build_sim": "passed",
+    "mcp_app_roundtrip": "passed"
   }
 }

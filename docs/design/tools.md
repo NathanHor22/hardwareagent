@@ -1,0 +1,92 @@
+# Sunday MCP tools
+
+Version 0.25.0 groups the build workflow into ten tools. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+
+| Previous MCP tool | New tool and action |
+| --- | --- |
+| `hardware_library_stats` | CLI only |
+| `search_components` | `find_part` / `search` |
+| `get_component` | `find_part` / `details` |
+| `search_finished_devices` | CLI only |
+| `get_device_guide` | CLI only |
+| `get_catalog_audit` | CLI only |
+| `compare_components` | `find_part` / `compare` |
+| `find_connection_patterns` | `plan_wiring` / `patterns` |
+| `find_build_recipes` | CLI only |
+| `find_sources` | `find_part` / `sources` |
+| `research_component` | `find_part` / `research` |
+| `check_logic_connection` | `plan_wiring` / `logic` |
+| `check_i2c_pullups` | `plan_wiring` / `i2c` |
+| `record_observation` | `my_parts` / `observe` |
+| `confirm_inventory` | `my_parts` / `confirm` |
+| `list_inventory` | `my_parts` / `inventory` |
+| `save_project` | `my_parts` / `save_note` |
+| `get_project` | `my_parts` / `note` |
+| `list_board_profiles` | `find_part` / `boards` |
+| `get_board_profile` | `find_part` / `board` |
+| `plan_gpio` | `plan_wiring` / `gpio` |
+| `find_circuit_blocks` | `plan_wiring` / `blocks` |
+| `get_circuit_block` | `plan_wiring` / `block` |
+| `instantiate_circuit_block` | `plan_wiring` / `instantiate` |
+| `calculate_design` | `calculate` / `design` |
+| `get_engineering_guide` | `teach` / `guide` |
+| `plan_physics_checks` | `calculate` / `plan` |
+| `list_physics_checks` | `calculate` / `list` |
+| `physics_check` | `calculate` / `run` |
+| `infer_project_features` | `calculate` / `features` |
+| `physics_coverage` | `calculate` / `coverage` |
+| `waive_physics_check` | `calculate` / `waive` |
+| `replay_physics` | `calculate` / `replay` |
+| `solve_fit` | `calculate` / `fit` |
+| `check_screw_engagement` | `calculate` / `screw` |
+| `get_calibration_coupon` | `show_steps` / `calibration_coupon` |
+| `save_printer_profile` | `my_parts` / `printer_profile` |
+| `record_measurement` | `my_parts` / `measure` |
+| `list_measurements` | `my_parts` / `measurements` |
+| `check_display_path` | `calculate` / `display` |
+| `require_part_sheet` | `find_part` / `require_sheet` |
+| `submit_part_sheet` | `add_part` / `sheet` |
+| `list_part_models` | `find_part` / `models` |
+| `fetch_part_model` | `find_part` / `model` |
+| `submit_part_model` | `add_part` / `model` |
+| `describe_part` | `find_part` / `describe_model` |
+| `explain_why` | `teach` / `explain` |
+| `list_explanations` | `teach` / `lessons` |
+| `fetch_datasheet` | `add_part` / `datasheet` |
+| `render_datasheet_page` | `add_part` / `page` |
+| `verify_part_citations` | `add_part` / `verify_citations` |
+| `list_part_sheets` | `find_part` / `sheets` |
+| `get_part_sheet` | `find_part` / `sheet` |
+| `query_part_value` | `find_part` / `value` |
+| `check_operating_point` | `find_part` / `operating_point` |
+| `design_bjt_switch` | `calculate` / `bjt` |
+| `plan_power_sequence` | `plan_wiring` / `power_sequence` |
+| `render_assembly_guide` | `show_steps` / `concept`, `show_steps` / `final`, `show_steps` / `measurement_stop` |
+| `review_build` | `check_build` / `review` |
+| `lint_guide` | `check_build` / `lint` |
+| `simulate_build` | `check_build` / `simulate` |
+| `analyze_multirotor` | `calculate` / `multirotor` |
+| `beam_bending` | CLI only |
+| `gyroscopic_bearing_check` | CLI only |
+| `get_assembly_guide_example` | `show_steps` / `sample` |
+| `camera_status` | `camera` / `adapter_status` |
+| `setup_camera_support` | `camera` / `setup` |
+| `list_cameras` | `camera` / `list_devices` |
+| `capture_bench` | `camera` / `capture` |
+| `crop_bench` | `camera` / `crop` |
+| `get_bench_capture` | `camera` / `saved_capture` |
+| `begin_bench_session` | `camera` / `begin_session` |
+| `get_bench_session` | `camera` / `session_status` |
+| `set_bench_mode` | `camera` / `set_mode` |
+| `inspect_bench_session` | `camera` / `inspect_session` |
+| `camera_control` | `camera` / `session_command` |
+| `start_camera_session` | `camera` / `on` |
+| `buffered_camera_status` | `camera` / `status` |
+| `stop_camera_session` | `camera` / `off` |
+| `inspect_camera_session` | `camera` / `look` |
+
+## Inline viewer
+
+`show_steps` opens the MCP App on hosts that declare support. The chunk tool is bound to the same resource with app-only visibility. The wire lists eleven tools. Ten are visible to the model.
+
+The app shell and standalone guides share `scripts/three-r160.min.js`. The bundle entry imports Three.js from `three@0.160.0` and OrbitControls, RoomEnvironment, RoundedBoxGeometry and STLExporter from its addons, then assigns them as `{THREE, OrbitControls, RoomEnvironment, RoundedBoxGeometry, STLExporter}` to `globalThis.__SUNDAY3D`. With `three@0.160.0` and `esbuild@0.28.2` installed beside the entry, run `npx esbuild lib.js --bundle --minify --format=iife --outfile=three-r160.min.js`. The licence is in `scripts/three.LICENSE`. The shell inlines this bundle and receives the guide without a second library copy.

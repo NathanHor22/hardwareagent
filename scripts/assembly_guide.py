@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html
 import json
+from html import escape
 import math
 from pathlib import Path
 import re
@@ -353,7 +354,7 @@ EMBED_CSS = (
     '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
     '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px);--nav-space:64px}'
     '#app #sidebar{width:auto;right:var(--inset);bottom:auto;max-height:none;pointer-events:none}'
-    '#app #sidebar>:not(#instructions),#app #instructions>:not(#head),'
+    '#app #sidebar>:not(#instructions):not(.safety-alert),#app #instructions>:not(#head),'
     '#app #head>:not(#titlerow):not(#draft):not(.guide-alert),#app #stepno,#app #kittools,#app #nav>.tool{display:none}'
     '#app:not(.kit) #stage canvas{clip-path:inset(var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset) round 12px)}'
     '#app #view{inset:var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset)}'
@@ -377,6 +378,125 @@ def _unchecked_section(rows):
                        f'<ul>{inputs}</ul><p><b>ESTIMATED</b> {estimate}</p></details></li>')
     return ('<details class="unchecked-physics" open><summary>Unchecked by Sunday</summary>'
             '<p>Sunday has not verified these items.</p><ul>' + "".join(entries) + '</ul></details>')
+
+
+def viewer_bundle():
+    """The shared library prefix used in standalone guides and the MCP App."""
+    bundle = Path(__file__).with_name("three-r160.min.js").read_text(encoding="utf-8")
+    license_notice = Path(__file__).with_name("three.LICENSE").read_text(encoding="utf-8")
+    return f"/*!\n{license_notice}*/\n{bundle}\n"
+
+
+def _board(width, depth, color="#1d4e2b", text="", **params):
+    return {"family": "schematic_board", "params": {
+        "size": [width, 1.6, depth], "color": color, "text": text, "text_z": depth * .32,
+        "holes": [[x * (width / 2 - 2.5), z * (depth / 2 - 2.5)] for x in (-1, 1) for z in (-1, 1)], "hole_diameter": 2.2,
+        "chips": [{"size": [width * .28, 1.4, depth * .28], "at": [0, -depth * .08]}], **params}}
+
+
+# Stand-ins for a first draft, matched on the part's name. First match wins. They are not the exact product.
+SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
+    (r"xiao", {"model": "xiao-esp32s3"}),
+    (r"pico", {"model": "raspberrypi-pico"}),
+    (r"propellers?|props?", {"family": "schematic_propeller"}),
+    (r"motor drivers?|h[- ]bridge|esc|driver boards?|l298n?|drv\w+|tb6612\w*", _board(30, 30, "#8f1d2c", "DRIVER")),
+    (r"charg(?:er|ing)(?: \w+)?|tp4056", _board(18, 28, "#1d3f8f", "CHARGER", usb="front")),
+    (r"relays?(?: \w+)?", _board(26, 50, "#1d3f8f", "RELAY", chips=[{"size": [15, 15, 19], "at": [0, -6], "mat": {"color": "#2f6fd0", "rough": .5}}])),
+    (r"power ?banks?", {"family": "power_bank"}),
+    (r"lipo|li-?ion|18650s?|batter(?:y|ies)(?: \w+)?", {"family": "schematic_battery", "params": {"text": "BATTERY"}}),
+    (r"brushless \w*|bldc \w*", {"family": "motor_bldc"}),
+    (r"servos?(?: \w+)?", {"shape": "box", "size": [23, 23, 12], "color": "#2456b8"}),
+    (r"(?:\w+ )?motors?", {"shape": "motor", "size": [10, 22, 10], "color": "#c7ccd1"}),
+    (r"wheels?|tyres?|tires?", {"shape": "cylinder", "size": [22, 12, 22], "color": "#f1b531"}),
+    (r"oled|lcd|tft|displays?|screens?", _board(27, 27, "#1c2b4a", screen=[22, 12])),
+    (r"glasses|spectacles", {"family": "glasses"}),
+    (r"cameras?", {"family": "schematic_camera"}),
+    (r"antennas?", {"family": "schematic_antenna"}),
+    (r"breadboards?", {"family": "schematic_breadboard"}),
+    (r"lens(?:es)?", {"family": "biconvex_lens"}),
+    (r"usb(?:[- ]c)? (?:\w+ )?(?:cable|lead)s?", {"family": "usb_cable"}),
+    (r"wires?|jumpers?|leads?", {"family": "jumper_wire"}),
+    (r"headers?|pin strips?", {"family": "pin_header"}),
+    (r"screws?|bolts?", {"family": "screw"}),
+    (r"nuts?", {"family": "nut"}),
+    (r"washers?", {"family": "washer"}),
+    (r"standoffs?|spacers?", {"family": "standoff"}),
+    (r"capacitors?", {"family": "schematic_capacitor"}),
+    (r"cable ties?|zip ties?", {"family": "schematic_tie"}),
+    (r"straps?", {"family": "schematic_strap"}),
+    (r"lamps?|bulbs?|leds?", {"shape": "sphere", "size": [9, 9, 9], "color": "#ffd76a"}),
+    (r"phones?", {"shape": "phone", "size": [70, 8, 145]}),
+    (r"arduino|esp32\S*|esp8266|nano|micro ?controllers?|teensy|flight controllers?|raspberry pi", _board(52, 26, "#12606b", "BOARD", usb="left")),
+    (r"sensors?|imu|gyros?|accelerometers?|microphones?|mic|modules?|boards?|pcb|receivers?|transmitters?|regulators?|converters?",
+     _board(22, 18, "#4b2d83", "MODULE")),
+    (r"chassis|frames?|plates?|platforms?", {"family": "schematic_plate", "params": {"size": [110, 3, 80], "color": "#4b5563"}}),
+    (r"box|cases?|enclosures?|housings?", {"shape": "box", "size": [70, 30, 45], "color": "#f2f4f7"}),
+    (r"buttons?|switch(?:es)?", {"family": "button", "params": {"width": 12, "depth": 12, "height": 5}}),
+)]
+
+
+def _sketch(label):
+    found = next((shape for pattern, shape in SKETCHES if pattern.search(label)), {"shape": "box", "size": [26, 12, 20]})
+    return json.loads(json.dumps(found))
+
+
+def concept_spec(spec):
+    """Accept title-and-label input and make the first pass visibly provisional."""
+    spec = dict(spec) if isinstance(spec, dict) else {}
+    title = spec.get("title")
+    rows = spec.get("parts")
+    title_missing = not isinstance(title, str) or not title.strip()
+    spec["title"] = "Hardware concept" if title_missing else title.strip()
+    parts = []
+    if isinstance(rows, list):
+        claimed = {p["id"] for p in rows if isinstance(p, dict) and isinstance(p.get("id"), str)}
+        used = set()
+        for i, item in enumerate(rows, 1):
+            part = dict(item) if isinstance(item, dict) else {"label": item}
+            label = next((part.get(key) for key in ("label", "name", "part", "model", "family", "id")
+                          if isinstance(part.get(key), str) and part[key].strip()), None)
+            if not label:
+                continue
+            ident = part.get("id")
+            if not isinstance(ident, str) or not ident.strip() or ident in used:
+                ident = f"concept-part-{i}"
+                while ident in claimed:
+                    ident += "-part"
+            used.add(ident)
+            part.update(id=ident, label=label.strip())
+            has_model = any(isinstance(part.get(key), str) and part[key].strip() for key in ("model", "family"))
+            if not has_model and part.get("shape") in (None, "", "model") and not part.get("size"):
+                part = {key: value for key, value in part.items() if key not in ("shape", "model", "family")} | _sketch(label)
+                has_model = "model" in part or "family" in part
+            if not isinstance(part.get("shape"), str) or part["shape"] not in SHAPES:
+                part["shape"] = "model" if has_model else "box"
+            if part["shape"] == "model" and not has_model:
+                part["shape"] = "box"
+            if part.get("position") is None:
+                part.pop("position", None)
+            if part["shape"] != "model":
+                part.setdefault("size", [26, 12, 20])
+            parts.append(part)
+    missing = []
+    if title_missing:
+        missing.append("a build title")
+    parts_missing = not parts
+    if parts_missing:
+        missing.append("part names")
+        parts = [{"id": "concept-placeholder", "label": "Parts to identify", "shape": "box", "size": [26, 12, 20]}]
+    spec["parts"] = parts
+    generated = parts_missing or not isinstance(spec.get("steps"), list) or not spec["steps"]
+    if generated:
+        spec["kit"] = False
+        spec.pop("start", None)
+        spec["steps"] = [{
+            "title": "Identify the parts" if parts_missing else f"Add the {part['label']}",
+            "add": [part["id"]], "whole": True, "callouts": [{"at": part["id"], "text": part["label"]}],
+            "do": ["Tell Sunday which parts to show." if parts_missing else f"Find the part marked {part['label']}."],
+            "checks": [{"icon": "eye", "expect": "Find the part highlighted in this step."}],
+        } for part in parts]
+    note = "Please provide " + " and ".join(missing) + "." if missing else ""
+    return spec, generated, note
 
 
 def render_html(spec, layout="page", height=560):
@@ -449,22 +569,22 @@ def render_html(spec, layout="page", height=560):
     # Escape script terminators in user-supplied copy and board labels.
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     viewer = Path(__file__).with_name("guide_viewer.js").read_text(encoding="utf-8")
-    bundle = Path(__file__).with_name("three-r160.min.js").read_text(encoding="utf-8")
-    license_notice = Path(__file__).with_name("three.LICENSE").read_text(encoding="utf-8")
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
     checks = spec["checks"]
     uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
+    notice = spec.get("safety_notice")
+    safety_alert = f'<p class="safety-alert" role="alert">{escape(notice)}</p>' if notice else ""
     alert = ""
     if layout == "embed":
         if spec.get("measurement_stop"):
             alert = '<p class="guide-alert">Measurement stop. Wait for review before building or powering parts.</p>'
         elif uncovered:
             alert = '<p class="guide-alert">Some physics checks are open. See the notes below.</p>'
-    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": f"/*!\n{license_notice}*/\n{bundle}\n{viewer}",
+    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer_bundle() + viewer,
                      "__ALTERNATIVE__": alternative_link,
                      "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec),
-                     "__ALERT__": alert}
-    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP|ALERT)__", lambda m: substitutions[m[0]], TEMPLATE)
+                     "__ALERT__": alert, "__SAFETY_ALERT__": safety_alert}
+    page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP|ALERT|SAFETY_ALERT)__", lambda m: substitutions[m[0]], TEMPLATE)
     return page, summary
 
 
@@ -488,12 +608,11 @@ def write_guide(spec, out_dir, layout="page", height=560):
     path.write_text(page, encoding="utf-8")
     if layout == "embed":
         show_user = ("Show this interactive guide inline in the chat with the host's HTML renderer. "
-                     "If the host cannot embed it, show the same steps as native inline diagrams or inline images. "
-                     "Put build instructions, parts, safety and review notes underneath in the chat. "
-                     "Use layout='page' for a full guide link only on request.")
+                     "If the host cannot show 3D inline, say so in one sentence. "
+                     "Put short build instructions, parts, safety and review notes underneath in the chat.")
     else:
         show_user = "Share this guide's file link. Use layout='embed' to display the guide inline in chat."
-    return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "show_user": show_user}
+    return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "layout": layout, "show_user": show_user}
 
 
 TEMPLATE = r"""<!doctype html>
@@ -530,6 +649,7 @@ TEMPLATE = r"""<!doctype html>
 .inset span{position:absolute;left:0;top:0;max-width:100%;box-sizing:border-box;padding:2px 8px;border-radius:9px 0 8px 0;background:var(--panel);font-size:11px;font-weight:700}
 .callout.red{border-color:#f06062}.callout.green{border-color:#34a865}.callout.black{border-color:var(--muted)}.callout.blue{border-color:#5698fc}.callout.yellow{border-color:#c99925}
 #sidebar{position:absolute;top:var(--inset);left:var(--inset);bottom:var(--nav-space);width:var(--sidebar-width);display:flex;flex-direction:column;gap:8px;z-index:2}
+.safety-alert{margin:0;padding:5px 8px;border:1px solid var(--bad);border-radius:7px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:700;overflow:auto;max-height:6em;pointer-events:auto}
 #instructions{min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:8px}
 .alternative-guide{color:var(--accent);justify-self:start}
 #head{display:grid;justify-items:start;gap:6px}
@@ -661,6 +781,7 @@ __BASECSS__
 <div id="insets"></div>
 <canvas id="gizmo" width="174" height="120" role="img" aria-label="Up and front directions" hidden></canvas>
 <aside id="sidebar">
+__SAFETY_ALERT__<p id="step-warning" class="safety-alert" role="alert" hidden></p>
 __UNCHECKED__
 <div id="instructions">
 __MEASUREMENT_STOP__

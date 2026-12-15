@@ -1,0 +1,32 @@
+"""A concept made from part names alone must draw recognisable parts, all kept in view."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import assembly_guide
+
+
+class ConceptSketches(unittest.TestCase):
+    def parts(self, *labels):
+        return assembly_guide.concept_spec({"title": "t", "parts": list(labels)})[0]["parts"]
+
+    def test_names_pick_a_shape(self):
+        driver, motor, battery, xiao = self.parts("Motor driver", "Left gear motor", "LiPo battery", "XIAO ESP32S3")
+        self.assertEqual(driver["family"], "schematic_board")
+        self.assertEqual(motor["shape"], "motor")
+        self.assertEqual(battery["family"], "schematic_battery")
+        self.assertEqual(xiao["model"], "xiao-esp32s3")
+
+    def test_unknown_names_and_given_shapes_are_left_alone(self):
+        self.assertEqual(self.parts("Mystery thing")[0]["shape"], "box")
+        given = self.parts({"label": "Motor", "shape": "box", "size": [1, 2, 3]})[0]
+        self.assertEqual((given["shape"], given["size"]), ("box", [1, 2, 3]))
+
+    def test_draft_steps_keep_the_whole_build_in_view(self):
+        spec, generated, _ = assembly_guide.concept_spec({"title": "t", "parts": ["Screen", "Motor"]})
+        self.assertTrue(generated and all(step["whole"] and step["callouts"] for step in spec["steps"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

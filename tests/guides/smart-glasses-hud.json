@@ -1,4 +1,40 @@
 {
+ "safety": {
+  "hazards": {
+   "high_voltage": {
+    "answer": "no",
+    "because": "The pictured build uses only a low-voltage USB or battery feed.",
+    "confirmed": true
+   },
+   "heat": {
+    "answer": "no",
+    "because": "The fixture has no powered heating load."
+   },
+   "lithium": {
+    "answer": "yes",
+    "because": "The USB power bank contains a lithium pack, but its protection and charging method are unspecified."
+   },
+   "moving": {
+    "answer": "no",
+    "because": "The guide does not assemble any motor-driven moving parts.",
+    "confirmed": true
+   },
+   "transmitter": {
+    "answer": "no",
+    "because": "No step installs a radio antenna or uses a transmitter.",
+    "confirmed": true
+   },
+   "near_eye": {
+    "answer": "yes",
+    "because": "The reflector sits in front of the eye."
+   },
+   "own_wiring": {
+    "answer": "yes",
+    "because": "The builder makes four jumper connections before the USB test.",
+    "power_step": 3
+   }
+  }
+ },
  "title": "Smart glasses: one-eye display",
  "project": "smart-glasses",
  "tools": [

@@ -67,7 +67,7 @@ Run over the whole netlist, like a stricter version of KiCad's electrical rules 
 - rail over budget
 - missing decoupling
 - inductive load with no flyback path
-- shared-pin conflicts (Sunday's `plan_gpio` already does this)
+- shared-pin conflicts (Sunday's `plan_wiring/gpio` already does this)
 
 ### 1.5 Confidence labels (shown on every number)
 
@@ -113,7 +113,7 @@ Each step carries **expected readings** ("3V3 rail: 3.25–3.35 V at < 15 mA").
 
 ---
 
-> **Revised 2026-12-09.** All numbers come from per-device [capability sheets](capability-sheet.md). Layer 3 follows the **wordless LEGO-style visual language** in [skills/learn-visual/references/visual-language.md](../../skills/learn-visual/references/visual-language.md): no sentences, just step pictures, parts boxes, part cards with ✗/✓ hazard pictures, check pages and power-on pages, with support that fades as the learner improves. The description below is superseded where it differs.
+> **Revised 2026-12-09.** All numbers come from per-device [capability sheets](capability-sheet.md). Layer 3 follows the **wordless LEGO-style visual language** in [Match this](../../references/match-this.md): no sentences, just step pictures, parts boxes, part cards with ✗/✓ hazard pictures, check pages and power-on pages, with support that fades as the learner improves. The description below is superseded where it differs.
 
 ## Layer 3: Visual steps (works in Claude Code / Codex today)
 

@@ -235,7 +235,7 @@ class SubmitRenderReview(unittest.TestCase):
     def test_template_fetch(self):
         template = self.agent.fetch_part_model("template")
         self.assertEqual(part_models.SCHEMA, template["template"]["schema"])
-        self.assertIn("submit_part_model", template["instruction"])
+        self.assertIn("add_part/model", template["instruction"])
 
     def test_placeholder_first_then_the_submitted_model(self):
         concept = self.concept()                                      # diagram first: renders before any part model
@@ -523,7 +523,7 @@ class ReviewedBoards(unittest.TestCase):
             self.assertEqual(("ground", "power"), (ports[f"{conn}_GND"]["role"], ports[f"{conn}_VCC"]["role"]))
         self.assertEqual(2, sum(r == .2 for _, _, r in recipe["pieces"][0]["circles"]))   # panel registration holes
         for name in ("smart-glasses-xiao", "smart-glasses-xiao-screwless"):
-            spec = json.loads((ROOT / "examples/guides" / f"{name}.json").read_text(encoding="utf-8"))
+            spec = json.loads((ROOT / "tests/guides" / f"{name}.json").read_text(encoding="utf-8"))
             self.assertEqual("adafruit-326-header", next(p["model"] for p in spec["parts"] if p["id"] == "oled"))
 
     def test_variants_are_validated(self):

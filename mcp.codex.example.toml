@@ -11,6 +11,6 @@ tool_timeout_sec = 40
 [mcp_servers.hardware-agent.env]
 # Keep runtime state outside the public repository.
 HARDWARE_AGENT_STATE = 'C:/REPLACE/WITH/private-sunday-state'
-# Set to 1 to enable the adapter, then call setup_camera_support to install its dependency.
+# Set to 1 to enable the adapter, then use camera with action="setup" to install its dependency.
 # An explicit Camera on command is still required for each session.
 HARDWARE_AGENT_CAMERA_ENABLED = '0'

@@ -1149,7 +1149,8 @@ function sceneParts(st, shown, poses, joints) {
   if (!primary.size && !context.length) for (const id of fallback) primary.add(id);
   // A fallback part that has not been placed yet gets the same temporary bench layout.
   const benchIds = [...primary].filter(id => !staged.includes(id) && (loose.includes(id) || !shown.has(id)));
-  const visible = new Set([...primary, ...context].filter(id => !benchIds.includes(id)));
+  // A draft order has no mates to follow, so keep everything placed so far in the picture.
+  const visible = new Set([...primary, ...context, ...(st.whole ? shown : [])].filter(id => !benchIds.includes(id)));
   const marker = id => parts[id].spec.category === "marker", full = id => extent(posedBox(id, poses));
   // A big part that arrives with the small one fitted to it is the setting, not the part in hand.
   const setting = id => (st.mates || []).some(m => refId(m.to) === id && m.part !== id && full(id) > 2 * full(m.part) &&
@@ -1167,7 +1168,7 @@ function sceneParts(st, shown, poses, joints) {
     if (emphasis.has(id)) continue;
     // Show where a small part goes on a large one, without shrinking the view to fit all of it.
     const box = posedBox(id, poses);
-    if (!core.isEmpty() && extent(box) > 2 * Math.max(10, extent(core))) {
+    if (!st.whole && !core.isEmpty() && extent(box) > 2 * Math.max(10, extent(core))) {
       if (!box.intersect(near).isEmpty()) frame(box);
     } else frame(box, posedCorners(id, poses));
   }
@@ -1355,11 +1356,38 @@ function layoutKit(w, h) {
 
 // ---- voice: read each step aloud; listen for "next", "back", "repeat", "show text"
 let voiceOn = false;
+function stepWarnings(st) {
+  const warnings = [];
+  if (st.stop) warnings.push("Stop: " + st.stop);
+  if (st.warning) warnings.push("Warning: " + st.warning);
+  for (const item of st.do || []) {
+    const line = (typeof item === "string" ? item : item.text).replace(/\*\*/g, "").trim();
+    if (/^stop\b|^if\b.*\b(?:unplug|disconnect power|stop)\b/i.test(line)) warnings.push(line);
+  }
+  for (const check of st.checks || []) {
+    if (check.stop) warnings.push("Stop: " + check.stop);
+    if (check.warning) warnings.push("Warning: " + check.warning);
+    if (typeof check.bad === "string") warnings.push("Warning: " + check.bad);
+    if (check.bad === true && !check.warning && (check.text || check.expect)) {
+      warnings.push("Warning: " + (check.text || check.expect));
+    }
+  }
+  return warnings;
+}
+function showStepWarnings(st) {
+  const alert = document.getElementById("step-warning");
+  const warnings = stepWarnings(st);
+  const expected = (EMBED || SPEC.draft ? st.checks || [] : [])
+    .filter(check => typeof check.bad === "string" && check.expect)
+    .map(check => "Done right: " + check.expect);
+  alert.textContent = [...warnings, ...expected].join(" ");
+  alert.hidden = !warnings.length;
+}
 function spoken(st) {
-  if (st.say) return st.say;
+  const warnings = stepWarnings(st);
+  if (st.say) return [...warnings, st.say].join(" ");
   const lines = (st.do || []).map(d => (typeof d === "string" ? d : d.text).replace(/\*\*/g, "").replace(/→/g, " to "));
-  const warn = (SPEC.draft ? [] : st.checks || []).filter(c => c.bad).map(c => "Careful: " + c.expect);
-  return [`Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. ${st.title || ""}.`, ...lines, ...warn].join(" ");
+  return [`Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. ${st.title || ""}.`, ...warnings, ...lines].join(" ");
 }
 function speak() {
   if (!voiceOn || !("speechSynthesis" in window)) return;
@@ -1372,6 +1400,7 @@ function go(i) {
   if (step !== next) raysVisible = accessVisible = false;
   step = next;
   const st = SPEC.steps[step];
+  showStepWarnings(st);
   hidePop(glossTip); hidePop(kitCard);
   pinnedFit = hoveredFit = null;
   bendVisible = false;
@@ -1547,7 +1576,7 @@ function go(i) {
   for (const [k, c] of counts) if (!c.n) counts.delete(k);   // moved parts (qty 0) are not new parts to fetch
   box.innerHTML = [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${safeColor(p.color)}"></span><span class="qty">${n}×</span><span>${escape(k)}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${escape(b)}</span>`).join("")}</div>` : "")).join("");
   box.hidden = !!st.hideParts || !counts.size;
-  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).map(c => `<div class="check ${c.ask ? 'ask' : c.bad ? 'warn' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : c.bad ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
+  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).filter(c => c.bad !== true && c.expect).map(c => `<div class="check${c.ask ? ' ask' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
   showMore(st);
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
@@ -1776,7 +1805,7 @@ const verdict = status => status ? `<b class="gate-${escape(status)}">${escape(s
 const datum = (name, value, unit) => value == null ? "" : `<dt>${escape(name)}</dt><dd>${escape(mm(value, unit))}</dd>`;
 const missing = names => names?.length ? `<p>Needed: ${names.map(escape).join(", ")}</p>` : "";
 const structuralPattern = /\b(?:bend(?:ing)?|strength margin|pull margin|shear margin|deflection)\b/i;
-const structuralChecks = st => (st.checks || []).filter(c => c.icon === "calc" && structuralPattern.test(c.expect)).map(c => c.expect);
+const structuralChecks = st => (st.checks || []).filter(c => c.icon === "calc" && structuralPattern.test(c.expect || "")).map(c => c.expect);
 
 function renderSource(source) {
   if (source == null) return "Source unavailable";

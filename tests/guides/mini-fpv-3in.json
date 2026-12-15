@@ -1,4 +1,42 @@
 {
+ "safety": {
+  "hazards": {
+   "high_voltage": {
+    "answer": "no",
+    "because": "The pictured build uses only a low-voltage USB or battery feed.",
+    "confirmed": true
+   },
+   "heat": {
+    "answer": "no",
+    "because": "The fixture has no powered heating load."
+   },
+   "lithium": {
+    "answer": "yes",
+    "because": "It uses a LiPo pack. Pack protection and a matched charger are not identified."
+   },
+   "moving": {
+    "answer": "yes",
+    "because": "The motors spin propellers. The short-check step tells the builder to keep props off.",
+    "blades_off_step": 13
+   },
+   "transmitter": {
+    "answer": "yes",
+    "because": "The video transmitter uses the antenna installed before power.",
+    "antenna_part": "ant",
+    "antenna_step": 12
+   },
+   "near_eye": {
+    "answer": "no",
+    "because": "The fixture is used on the bench, away from the face."
+   },
+   "own_wiring": {
+    "answer": "yes",
+    "because": "The builder solders the motor, battery and video leads. The guide has no separate polarity check.",
+    "short_step": 13,
+    "power_step": 14
+   }
+  }
+ },
  "title": "Mini FPV 3-inch toothpick",
  "tools": [
   {
@@ -2513,7 +2551,7 @@
     "If the tone stays on, find the short before connecting power."
    ],
    "action": [
-    "test"
+    "short_check", "leave_blades_off"
    ],
    "teach": [
     "multimeter"

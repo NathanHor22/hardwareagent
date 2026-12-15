@@ -51,7 +51,7 @@ class ExplainTests(unittest.TestCase):
             self.assertIn('span', r['why']['because'])
 
     def test_guide_steps_get_why_panel(self):
-        spec = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
+        spec = json.loads((ROOT / 'tests/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
         filled, missing = self.ex.fill_steps(spec)
         self.assertEqual([], missing)
         step = next(step for step in filled['steps'] if step.get('why_topic') == 'cantilever')

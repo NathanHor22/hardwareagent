@@ -16,8 +16,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from guide_common import (  # noqa: E402
-    ASSERT_UNPOWERED, ERROR, INFO, PROMISES, SHORT_CHECK, SHORT_WORDS, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
+from guide_common import (
+    ACTIONS, SHORT_CHECK, SHORT_WORDS, sentences,  # noqa: E402
+    ASSERT_UNPOWERED, ERROR, INFO, PROMISES, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
     load_json, measurement_keys, ref_part, render_text, step_actions, step_text, tool_declared,
     do_lines, more_text, plain, sentences,
 )
@@ -46,9 +47,6 @@ class State:
         self.measured = {}       # key -> step
         self.powered = False
         self.power_steps, self.flash_steps = [], []
-        self.soldered_at = None   # first soldering step: from then on power needs a short check first
-        self.changed_at = None    # last step that soldered or changed wiring
-        self.short_check_at = None
         self.cut = set()          # cut-from-stock items a step has cut so far
         self.uses_left = {b.get("id"): (b.get("qty") if isinstance(b.get("qty"), int) else 1) for b in g.bom}
         self.tools_in_hand = [t.get("id") if isinstance(t, dict) else t for t in g.tools or []]
@@ -76,17 +74,84 @@ class State:
         }
 
 
-def _ready_made(g, step, wire):
-    """A soldered lead between two pieces of one bought thing, such as a battery and its plug, arrives wired."""
-    if not isinstance(wire, dict) or wire.get("soldered") != "both":
-        return False
-    ends = [g.part.get(ref_part(wire.get(end)), {}) for end in ("from", "to")]
-    added = _expand(g, step.get("add"))
-    return bool(ends[0].get("group")) and ends[0]["group"] == ends[1].get("group") and all(p["id"] in added for p in ends)
-
-
 def _expand(g, names):
     return g.expand(names)[0]
+
+
+POLARITY = [r"\b(?:check|verify|confirm|inspect|match|trace)\b[^.\n]*\b(?:polarity|positive and negative|plus and minus)\b"]
+POWER_ON = [r"^(?:then )?(?:plug in|connect) (?:the |a |all )?(?:battery|power|usb)\b(?![^.\n]*\b(?:unplugged|disconnected)\b)",
+            r"^plug (?:the |a )?(?:battery|power)\b",
+            r"^(?:then )?(?:power on|power up|apply power|switch on|turn on (?:the )?power)\b",
+            r"^plug [^.\n]+ (?:into|and) (?:the |your )?(?:computer|power bank|wall outlet)\b"]
+POWER_OFF = [r"\b(?:unpowered|power off|power disconnected)\b", *ASSERT_UNPOWERED]
+WIRE = [*ACTIONS["wire"], r"^(?:then )?(?:connect|attach|move|plug|rewire)\b[^.\n]*\b(?:wires?|leads?|jumpers?)\b"]
+
+def wiring_changed(step, parts, acts):
+    """Factory-soldered ends in one bought assembly are already wired."""
+    if "wire" in acts:
+        return True
+    added = set(as_list(step.get("add")))
+    for wire in as_list(step.get("connect")):
+        if not isinstance(wire, dict):
+            continue
+        ends = [parts.get(ref_part(wire.get(key)), {}) for key in ("from", "to")]
+        group = ends[0].get("group")
+        if not (wire.get("soldered") == "both" and group and group == ends[1].get("group")
+                and all(p.get("id") in added or group in added for p in ends)):
+            return True
+    return False
+
+
+def _legacy_power_findings(g):
+    """Flag text ordering in older drafts. Text never answers the safety questionnaire."""
+    parts = g.part
+    powered = dirty = soldered = short = polarity = False
+    power_sources = {key for key in parts if POWER_SOURCE.search(g.label(key))}
+    for number, step in enumerate(g.steps, 1):
+        if step.get("kit"):
+            continue
+        acts, _, _ = step_actions(step)
+        text = step_text(step)
+        lines = [line for item in do_lines(step) for line in sentences(item) if not line.lower().startswith("if ")]
+        power_line = next((i for i, line in enumerate(lines) if find_any(POWER_ON, line)), None)
+        power = "power" in acts or power_line is not None
+        wire_lines = {i for i, line in enumerate(lines) if (find_any(WIRE, line) and not re.search(r"\b(?:meter|multimeter) socket\b", line, re.I))
+                      or find_any(ACTIONS["solder"], line)}
+        wiring = wiring_changed(step, parts, acts) or "solder" in acts or bool(wire_lines)
+        if ((power_line is not None and step.get("action") and "power" not in acts)
+                or (powered and (wiring or (find_any(POWER_OFF, text) and "unpower" not in acts)))
+                or (power_line is not None and any(i > power_line for i in wire_lines))):
+            yield ("S106", number)
+        if wiring:
+            dirty, short, polarity = True, False, False
+            soldered = soldered or "solder" in acts or any(find_any(ACTIONS["solder"], line) for line in lines)
+        # A check in a power step only counts if its instruction comes before the
+        # instruction applying power. Structured-only power happens at step start.
+        check_lines = lines if not power else lines[:power_line or 0]
+        for i, line in enumerate(check_lines):
+            if i in wire_lines:
+                short = polarity = False
+                continue
+            short_instruction = find_any(SHORT_CHECK, line) and (
+                find_any(SHORT_WORDS, line) or find_any(SHORT_WORDS, step.get("title", "")))
+            polarity_instruction = find_any(POLARITY, line)
+            after_power = re.search(r"\bafter (?:plugging|powering|energizing|switching on|connecting (?:the )?power)\b", line, re.I)
+            if (powered or after_power) and (short_instruction or polarity_instruction):
+                yield ("S106", number)
+                break
+            if polarity_instruction:
+                polarity = short
+            elif short_instruction:
+                short, polarity = True, False
+        if power:
+            if dirty and not short:
+                yield ("S116" if soldered else "S120", number)
+            elif dirty and not polarity:
+                yield ("S121", number)
+            dirty = soldered = False
+            powered = True
+        if "unpower" in acts or set(as_list(step.get("remove"))) & power_sources:
+            powered = False
 
 
 def _matches(key, patterns):
@@ -251,7 +316,7 @@ def simulate(doc, path="<spec>"):
                 st.attached.setdefault(part, {})[target] = i
 
         # 8. Wires.
-        wiring = "wire" in acts or any(not _ready_made(g, s, c) for c in as_list(s.get("connect")))
+        wiring = wiring_changed(s, g.part, acts)
         for c in as_list(s.get("connect")):
             if not isinstance(c, dict):
                 continue
@@ -287,20 +352,7 @@ def simulate(doc, path="<spec>"):
                 out.append(finding("S106", ERROR, where, f"solders while powered since step {st.power_steps[-1]}",
                                    "Unplug all power before soldering."))
 
-        # 10. Power, code upload, power off. Order inside a step: (a check after this step's wiring), power, flash, unpower.
-        if wiring or "solder" in acts:
-            st.changed_at = i
-            if "solder" in acts and st.soldered_at is None:
-                st.soldered_at = i
-        if acts & {"test", "measure"} and find_any(SHORT_CHECK, text) and find_any(SHORT_WORDS, text):
-            st.short_check_at = i
-        if "power" in acts and st.soldered_at is not None and (st.short_check_at is None or st.short_check_at < st.changed_at):
-            since = f"soldering at step {st.soldered_at}" + (f" and the wiring change at step {st.changed_at}" if st.changed_at != st.soldered_at else "")
-            out.append(finding("S116", ERROR, where, f"applies power after {since} with no short check since",
-                               "Add a step before this one, with power off: set the multimeter to its beep setting, hold one probe on the "
-                               "board's power pin (such as 3V3) and one on GND, and expect no steady beep. Mark it \"action\": \"test\", "
-                               "teach the meter (`teach`: [\"multimeter\"]) and list the multimeter in `tools`."))
-            st.short_check_at = i      # report once per change
+        # 10. Power, code upload, power off.
         if "power" in acts:
             st.powered = True
             st.power_steps.append(i)
@@ -400,7 +452,20 @@ def simulate(doc, path="<spec>"):
     except ImportError:  # pragma: no cover
         pass
 
-    return apply_waivers(doc, out, key="sim_waivers"), st.snapshot()
+    required = {"S106", "S116", "S120", "S121"}
+    if isinstance(doc.get("safety"), dict) and "hazards" in doc["safety"]:
+        # A guide with a questionnaire reports its safety results in the required review row.
+        # The simulator still checks the ordinary wiring, ordering and assembly rules above.
+        ordered = []
+    else:
+        fixed = "With all power disconnected, use a multimeter for a short check, then check polarity before power."
+        ordered = [finding(rule, ERROR, f"step {number}", RULE_NAMES[rule], fixed)
+                   for rule, number in _legacy_power_findings(g)]
+    ordered = [row for row in ordered if not any(old["rule"] == row["rule"] and old["where"] == row["where"]
+                                                for old in out)]
+    can_waive = [row for row in out if row["rule"] not in required]
+    cannot_waive = [row for row in out if row["rule"] in required]
+    return [*apply_waivers(doc, can_waive, key="sim_waivers"), *cannot_waive, *ordered], st.snapshot()
 
 
 RULE_NAMES = {
@@ -409,6 +474,7 @@ RULE_NAMES = {
     "S107": "upload with no power", "S108": "measurement missing or out of order", "S109": "promised result with no upload or power",
     "S110": "more items used than bought", "S112": "part added twice", "S113": "removing a part that is not there",
     "S114": "access checked only at the end", "S115": "tool fetched mid-build", "S116": "power after soldering with no short check",
+    "S120": "power after wiring with no short check", "S121": "missing or out-of-order polarity check",
     "S118": "measurement stop changes the build or omits what to measure",
     "S117": "cut-from-stock item never cut",
 }

@@ -12,6 +12,7 @@ import re
 
 
 GUIDES = {
+    "match-this": "match-this.md",
     "build-guide-spec": "build-guide-spec.md",
     "part-model": "part-model.md",
     "printed-part": "printed-part.md",

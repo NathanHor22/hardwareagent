@@ -13,9 +13,7 @@ python scripts/hardware_agent.py search "Cardputer"
 python scripts/hardware_agent.py component m5stack-cardputer-k132
 ```
 
-Without MCP, run the same tools from the plugin root (two levels above `skills/hardware-agent/SKILL.md`). Use `python scripts/hardware_agent.py call <tool> --args-file <file>` with a JSON argument object. For example, pass `{"query":"millimeter wave radar"}` to `search_components`, then pass `{"component_id":"<result-id>"}` to `get_component`. For build renders pass a large spec by its own `spec_file` path inside that argument object. The CLI returns JSON. For a bench inspection the host must open the actual returned pixels.
-
-Run `python scripts/hardware_agent.py call <tool> --schema` for argument names, required fields and defaults. The `physics_check` schema includes the per-check inputs and units. To list canonical part categories and aliases before a lookup, run `python scripts/hardware_agent.py call infer_project_features`. For an offline citation check, pass a private state PDF via `submit_part_sheet` and `pdfs:{"source-id":"path/to/source.pdf"}`. Its text must name the maker and part number, and its SHA-256 must match a prior HTTPS fetch or a reviewed library hash for the exact cited URL.
+Use `python scripts/hardware_agent.py call <command> --args-file <file>` with a JSON argument object. The CLI returns JSON. Use `--schema` for required fields and defaults. For a bench inspection, the host must open the actual returned pixels.
 
 ## Local MCP setup on Windows
 
@@ -51,17 +49,17 @@ For Codex-compatible hosts, the equivalent is an `[mcp_servers.hardware-agent]` 
 
 Reconnect the host after changes so its tool list reflects the running server. Host tool approvals and managed policy are separate from Sunday consent. A saved configuration alone is not proof a policy is active, and the adapter cannot submit a spoken yes to the host's security dialog. Use the documented scoped/per-tool policy where available; do not broaden unrelated access to remove camera prompts.
 
-Claude Code and Codex install everything as the `sunday` plugin (`.claude-plugin/` and the portable `plugin.json` + `mcp.json`); the MCP server starts through `uv`. Other hosts can load `skills/hardware-agent/SKILL.md` and expose the MCP tools. A remote web conversation needs a supported connection to the local process; a filesystem path is not a remote MCP URL.
+Claude Code and Codex install everything as the `sunday` plugin (`.claude-plugin/` and the portable `plugin.json` + `mcp.json`); the MCP server starts through `uv`. Other hosts can load `skills/sunday/SKILL.md` and expose the MCP tools. A remote web conversation needs a supported connection to the local process; a filesystem path is not a remote MCP URL.
 
 ## Camera and voice
 
-When you need webcam or image operations, call `setup_camera_support()` on the connected server. It uses uv to install `requirements-camera.txt` into `extras/` under the private state directory. Have uv available on the server’s PATH. Reuse the same state directory across server restarts. In a manual setup set `HARDWARE_AGENT_CAMERA_ENABLED=1` when you want the adapter available. Installation and configuration grant no camera consent. Only the real user’s deliberate “camera on” arms a session. Imports, setup and discovery open no device.
+When you need webcam or image operations, call `camera/setup()` on the connected server. It uses uv to install `requirements-camera.txt` into `extras/` under the private state directory. Have uv available on the server’s PATH. Reuse the same state directory across server restarts. In a manual setup set `HARDWARE_AGENT_CAMERA_ENABLED=1` when you want the adapter available. Installation and configuration grant no camera consent. Only the real user’s deliberate “camera on” arms a session. Imports, setup and discovery open no device.
 
-The preferred buffered workflow is `start_camera_session(command="camera on",...)`, followed by `inspect_camera_session(session_id,...)` for relevant looks, then `stop_camera_session(command="camera off")`. Retain the generated session ID. The start call opens a bounded local RAM buffer; the inspect call selects still frames, persists requested evidence and returns actual JPEG content to the host. It is not a continuous model stream.
+The preferred buffered workflow is `camera/on(command="camera on",...)`, followed by `camera/look(session_id,...)` for relevant looks, then `camera/off(command="camera off")`. Retain the generated session ID. The start call opens a bounded local RAM buffer; the inspect call selects still frames, persists requested evidence and returns actual JPEG content to the host. It is not a continuous model stream.
 
 The supervisor monitors phase, revocation and expiry without renewing consent. Camera off, planning, pause, stop, selected-camera changes, expiry and runtime exit stop the buffer. Unselected frames are discarded from RAM. Selected snapshots/crops remain saved and can be read offline after off. An in-flight result is withheld when authorization changes; already shared pixels cannot be recalled.
 
-Legacy `begin_bench_session`, `camera_control`, phase tools and one-shot captures remain available. `camera_control` changes authorization without opening a camera; the newer `start_camera_session` deliberately opens the authorized buffer. `camera_status` reports configuration, while `buffered_camera_status` reports the buffer without opening a device or renewing consent. Authorized device probing actually opens candidates and is not a metadata-only query.
+Legacy `camera/begin_session`, `camera/session_command`, phase tools and one-shot captures remain available. `camera/session_command` changes authorization without opening a camera; the newer `camera/on` deliberately opens the authorized buffer. `camera/adapter_status` reports configuration, while `camera/status` reports the buffer without opening a device or renewing consent. Authorized device probing actually opens candidates and is not a metadata-only query.
 
 Windows must allow device access, and other applications may hold the camera. Delivered resolution can differ from the requested one. Do not mistake a sandboxed-process failure for proof that a normal desktop MCP process cannot use the webcam.
 
@@ -69,28 +67,9 @@ Use the local host's voice conversation where available. Dictation is a separate
 
 See [buffered-camera.md](buffered-camera.md), [voice-workbench.md](voice-workbench.md) and [bench-vision.md](bench-vision.md) for the full privacy and evidence contract. Camera consent must be issued to the same running controller; separate CLI invocations do not share its in-memory grant.
 
-## Tool groups
+## Tools
 
-Use `hardware_library_stats` for current coverage and `get_engineering_guide("list")` to list reference topics and checklists.
-
-| Group | Tools |
-|---|---|
-| Build orchestration and models | `render_assembly_guide`, `review_build`, `list_part_models`, `describe_part`, `fetch_part_model`, `get_assembly_guide_example` |
-| Part gates and physics | `require_part_sheet`, `fetch_datasheet`, `render_datasheet_page`, `verify_part_citations`, `submit_part_sheet`, `infer_project_features`, `plan_physics_checks`, `physics_check`, `physics_coverage` |
-| Fit, fasteners and optics | `solve_fit`, `check_screw_engagement`, `check_display_path`, `replay_physics` |
-| Calibration and specimen measurements | `get_calibration_coupon`, `save_printer_profile`, `record_measurement`, `list_measurements` |
-| Parts and research | `search_components`, `get_component`, `compare_components`, `find_sources`, `research_component`, `hardware_library_stats` |
-| Completed devices and evidence | `search_finished_devices`, `get_device_guide`, `get_catalog_audit` |
-| Circuits | `find_connection_patterns`, `find_build_recipes`, `find_circuit_blocks`, `get_circuit_block`, `instantiate_circuit_block`, `calculate_design`, `check_logic_connection`, `check_i2c_pullups` |
-| GPIO and methods | `list_board_profiles`, `get_board_profile`, `plan_gpio`, `get_engineering_guide` |
-| Inventory and projects | `record_observation`, `confirm_inventory`, `list_inventory`, `save_project`, `get_project` |
-| Bench phases | `begin_bench_session`, `get_bench_session`, `set_bench_mode`, `inspect_bench_session` |
-| Camera setup and snapshots | `setup_camera_support`, `camera_control`, `camera_status`, `list_cameras`, `capture_bench`, `crop_bench`, `get_bench_capture` |
-| Buffered camera | `start_camera_session`, `inspect_camera_session`, `buffered_camera_status`, `stop_camera_session` |
-
-`research_component` prepares queries and source candidates; the host must actually browse for fresh research. Calculation helpers test supplied inputs and assumptions, not a complete circuit. Search ranking is lexical relevance, not engineering suitability or visual identity.
-
-Use the same project ID for fit solving, the printer profile, specimen measurements and replay. `get_calibration_coupon(render=True)` writes a printable 3D guide with STL export. `save_printer_profile` takes the coupon form readings and records a MEASURED profile for that project. Raw coupon readings, dimensional records and the ledger live under the private state directory. Guides carry calculated bounds and evidence references. See the [guide spec](build-guide-spec.md) and [fit and optics maths](fit-and-optics-maths.md).
+See the [tool table](../docs/design/tools.md) for MCP actions and CLI names. Use the same project for measurements, printer calibration, calculations and review. The private state directory holds those records.
 
 ## Verification
 

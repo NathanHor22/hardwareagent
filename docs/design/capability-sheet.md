@@ -50,7 +50,7 @@ A capability sheet answers questions like:
 | **logic** | Will my sensor's signals work? | GPIO voltage, **5 V tolerant yes/no per pin**, V_IH/V_IL/V_OH/V_OL, per-pin and total source/sink current, internal pull-up values |
 | **ports** | What can I plug in, and where? | Each physical connector: type (Grove, Qwiic, header, USB, JST), position on the board, **pin-by-pin signal and voltage**, which bus, shared with internal parts, keying/orientation, mating part |
 | **buses** | Which buses are free? | I2C/SPI/UART/CAN instances, their pins, **internal devices and their I2C addresses**, max speeds |
-| **gpio** | Which pins can I use for what? | Links to Sunday's board profile (`plan_gpio`): boot/strapping pins, ADC/PWM capability, reserved pins |
+| **gpio** | Which pins can I use for what? | Links to Sunday's board profile (`plan_wiring/gpio`): boot/strapping pins, ADC/PWM capability, reserved pins |
 | **display** | What can the screen do? | See §3 |
 | **input** | How does the user interact? | Touch (type, points, controller), buttons (pins), encoders, keyboard |
 | **audio / camera / sensors** | What's built in? | Per item: part number, bus, address, key specs (camera resolution and fps, mic type, IMU ranges) |

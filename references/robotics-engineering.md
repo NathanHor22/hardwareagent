@@ -17,7 +17,7 @@ Use this reference for projects that move a mechanism, measure motion, use feedb
 1. **Make a prediction.** Mark the expected movement, reading or trace before revealing the outcome. Ask what the learner would see if one assumption failed. For a bench test, give the instrument, measurement points, units and conditions. Use a named project key and record bounded readings through the existing measurement workflow when they affect review.
 2. **Check a repeatable baseline.** Begin with an isolated observation such as a known pose, repeated stationary readings, or a known charted movement. State the perturbation that changes in the next trial. Reuse the same mechanical load and sample settings when comparing controller response.
 3. **Distinguish requested, commanded, and measured behavior.** A target can remain sensible while a drive hits a current or speed limit. A smooth estimate can still disagree with an external reference. A geometric route can miss required turn or stop distances. Record what the current evidence supports and what observation would distinguish the remaining explanations.
-4. **Reuse the checks that cover the actual condition.** Use exact part sheets for electrical ratings, measured or permitted load bounds for drive sizing, and named ports and mates for physical placement. Use `physics_coverage` for the declared needs. A missing input for a supported check stays open. For a required need outside the available checks, use the existing uncovered disposition and explain the test or relation still needed.
+4. **Reuse the checks that cover the actual condition.** Use exact part sheets for electrical ratings, measured or permitted load bounds for drive sizing, and named ports and mates for physical placement. Use `calculate/coverage` for the declared needs. A missing input for a supported check stays open. For a required need outside the available checks, use the existing uncovered disposition and explain the test or relation still needed.
 
 ### Example · A motor position trace
 
@@ -37,7 +37,7 @@ Draw one circle for each measured distance from a known marker. Two circles can 
 
 ## Lecture coverage and detailed references
 
-Use `get_engineering_guide` with the topic below. The individual reviews link to timestamps and course materials and document what evidence was available for each video. The two official playlists cover the channel snapshot on December 14, 2026. [Fall 2022 playlist](https://www.youtube.com/playlist?list=PLF8B1bJgOQK67xkgYz_Xtx0ShjcqfdXwE) · [Fall 2026 playlist](https://www.youtube.com/playlist?list=PLAaexraeO3h8)
+Use `teach/guide` with the topic below. The individual reviews link to timestamps and course materials and document what evidence was available for each video. The two official playlists cover the channel snapshot on December 14, 2026. [Fall 2022 playlist](https://www.youtube.com/playlist?list=PLF8B1bJgOQK67xkgYz_Xtx0ShjcqfdXwE) · [Fall 2026 playlist](https://www.youtube.com/playlist?list=PLAaexraeO3h8)
 
 | Edition | Lectures | Topic |
 | --- | --- | --- |

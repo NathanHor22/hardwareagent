@@ -19,11 +19,12 @@ import citations
 import mates
 import parts3d
 from hardware_agent import HardwareAgent
+from safety_fixtures import inert_safety
 
 
 def guide_spec():
     # Meets the beginner standard, so review_build's beginner_guide and build_order rows pass.
-    return {"title": "Test fixture", "parts": [{"id": "base", "label": "Base", "shape": "box", "supply": "own",
+    return {"safety": inert_safety(), "title": "Test fixture", "parts": [{"id": "base", "label": "Base", "shape": "box", "supply": "own",
                                                "what": "The block the test sets down.", "recognise": "A plain grey block."}],
             "steps": [{"title": "Set down the base", "add": ["base"], "do": ["Set it flat."]}]}
 
@@ -43,7 +44,7 @@ class BuildFlowTests(unittest.TestCase):
         self.enterContext(patch.object(mates, "check", return_value={"ok": True, "problems": []}))
         self.writer = self.enterContext(patch.object(assembly_guide, "write_guide", wraps=assembly_guide.write_guide))
 
-    def test_concept_generates_a_step_and_briefs_from_title_and_parts(self):
+    def test_concept_generates_a_draft_order_and_briefs_from_title_and_parts(self):
         spec = {"title": "Test fixture", "parts": [{"id": "base", "label": "Base"}]}
         result = self.agent.render_assembly_guide(spec, stage="concept")
         self.assertEqual(result["status"], "CONCEPT_RENDERED")
@@ -52,7 +53,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(rendered["steps"][0]["add"], ["base"])
         self.assertTrue(rendered["steps"][0]["do"])
         self.assertTrue(rendered["steps"][0]["checks"])
-        self.assertEqual(rendered["draft"], {"text": "Draft: parts and physics not checked yet"})
+        self.assertEqual(rendered["draft"], {"text": "Draft order: parts and physics not checked yet"})
         self.assertEqual(rendered["parts"][0]["shape"], "box")
         self.assertNotIn("steps", spec)
         self.assertEqual(result["next"]["parts-scout"]["parts"][0]["part"], "Base")
@@ -64,7 +65,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["steps"], rendered["steps"])
 
     def test_concept_brief_infers_actual_parts_and_matches_physics_gate(self):
-        spec = json.loads((ROOT / "examples/guides/concept-minimal.json").read_text(encoding="utf-8"))
+        spec = json.loads((ROOT / "tests/guides/concept-minimal.json").read_text(encoding="utf-8"))
         spec["parts"].append({"id": "fixture", "family": "mount_rail", "label": "Slotted support"})
         briefs = self.agent.render_assembly_guide(spec, stage="concept")["next"]
         parts = briefs["parts-scout"]["parts"]
@@ -136,9 +137,13 @@ class BuildFlowTests(unittest.TestCase):
         for check in result["missing"]:
             self.agent.waive_physics_check(check, "The unloaded fixture carries no test load.", project="load")
         final = self.agent.render_assembly_guide(spec, project="load")
-        self.assertEqual(final["status"], "RENDERED")
+        self.assertEqual(final["status"], "BLOCKED_BUILD_CHECKS")
         self.assertEqual(checks(final["review"])["physics"]["status"], "PASS")
-        self.assertTrue(final["physics"]["waived"])
+        self.assertEqual(checks(final["review"])["safety"]["status"], "FIX")
+        draft = self.agent.render_assembly_guide(spec, project="load", allow_unchecked=True)
+        self.assertEqual(draft["status"], "RENDERED_UNCHECKED")
+        self.assertTrue(draft["physics"]["waived"])
+        self.assertIn("safety", self.writer.call_args.args[0]["draft"]["text"])
 
     def test_failing_physics_still_renders_with_failure_chips(self):
         spec = guide_spec() | {"features": ["holds_load"]}
@@ -146,7 +151,7 @@ class BuildFlowTests(unittest.TestCase):
         failing, *other = required
         self.agent.physics.record("load", failing, {}, {"label": "ESTIMATED", "verdicts": [{"check": "fixture load", "pass": False}]})
         for check in other:
-            self.agent.waive_physics_check(check, "The unloaded fixture carries no test load.", project="load")
+            self.agent.physics.record("load", check, {}, {"label": "CALCULATED", "verdicts": [{"check": "fixture", "pass": True}]})
         final = self.agent.render_assembly_guide(spec, project="load")
         self.assertEqual(final["status"], "RENDERED_WITH_FAILURES")
         self.assertEqual(checks(final["review"])["physics"]["status"], "FAIL")
@@ -242,7 +247,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertFalse(review["ready"])
 
     def test_review_holds_every_guide_to_the_beginner_standard(self):
-        spec = {"title": "Show a word", "tools": [{"id": "3d-printer", "label": "3D printer"}, {"id": "filament", "label": "Filament"}],
+        spec = {"title": "Show a word", "safety": inert_safety(), "tools": [{"id": "3d-printer", "label": "3D printer"}, {"id": "filament", "label": "Filament"}],
                 "parts": [
                     {"id": "case", "label": "Printed case", "shape": "box", "supply": "printed",
                      "what": "The box that holds the board.", "recognise": "A small grey box."},
@@ -447,7 +452,7 @@ class RuntimeTests(unittest.TestCase):
             session = agent.begin_bench_session()["session_id"]
             agent.camera_control(session, "camera on")
             with patch.dict(sys.modules, {"cv2": None}):
-                with self.assertRaisesRegex(bench_camera.CameraError, "^Call setup_camera_support.*\\.$"):
+                with self.assertRaisesRegex(bench_camera.CameraError, "^Call camera/setup.*\\.$"):
                     agent.capture_bench(session, 0)
             agent.camera.capture_factory.assert_not_called()
 
@@ -470,11 +475,24 @@ class RuntimeTests(unittest.TestCase):
             self.assertFalse(agent.begin_bench_session()["camera_authorized"])
 
     def test_server_reads_instruction_file_and_has_three_sentence_fallback(self):
-        modules = {name: ModuleType(name) for name in ("mcp", "mcp.server", "mcp.types", "mcp.server.mcpserver.exceptions")}
+        modules = {name: ModuleType(name) for name in (
+            "mcp", "mcp.server", "mcp.server.apps", "mcp.types", "mcp.server.mcpserver.exceptions"
+        )}
         sdk_server = modules["mcp.server"]
         sdk_types = modules["mcp.types"]
-        sdk_server.MCPServer = Mock()
-        sdk_server.MCPServer.return_value.tool.return_value = lambda fn: fn
+        class MockServer:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def tool(self):
+                return lambda fn: fn
+
+        sdk_server.MCPServer = MockServer
+        sdk_apps = modules["mcp.server.apps"]
+        sdk_apps.Apps = Mock()
+        sdk_apps.Apps.return_value.tool.return_value = lambda fn: fn
+        sdk_apps.Context = object
+        sdk_apps.client_supports_apps = lambda ctx: False
         sdk_types.CallToolResult = sdk_types.TextContent = sdk_types.ImageContent = object
         modules["mcp.server.mcpserver.exceptions"].ToolError = RuntimeError
         spec = importlib.util.spec_from_file_location("test_mcp_server", ROOT / "scripts" / "mcp_server.py")
@@ -489,16 +507,17 @@ class RuntimeTests(unittest.TestCase):
                 self.assertIn(str(extras.resolve()), sys.path)
             path = Path(state) / "instructions.txt"
             fallback = module.load_server_instructions(path)
-            self.assertTrue(fallback.startswith('Diagram first: call render_assembly_guide with stage="concept"'))
+            self.assertTrue(fallback.startswith("Call show_steps immediately"))
+            self.assertIn("sample when there is no build", fallback)
             self.assertEqual(fallback.count("."), 3)
-            self.assertIn('layout="embed"', fallback)
-            self.assertIn("open_in_browser=False", fallback)
+            self.assertIn("interactive WebGL", fallback)
+            self.assertIn("if the app cannot show 3D", fallback)
             self.assertIn("inline in the chat", fallback)
             path.write_text("  Use the custom instructions.\n", encoding="utf-8")
             self.assertEqual(module.load_server_instructions(path), "Use the custom instructions.")
             with patch.object(module.agent, "crop_bench", side_effect=bench_camera.CameraError(bench_camera.CAMERA_SETUP_MESSAGE)):
-                with self.assertRaisesRegex(RuntimeError, "^Call setup_camera_support.*\\.$"):
-                    module.crop_bench("test", 0, 0, 1, 1)
+                with self.assertRaisesRegex(RuntimeError, "^Call camera/setup.*\\.$"):
+                    module.camera("crop", {"capture_id": "test", "left": 0, "top": 0, "right": 1, "bottom": 1})
 
 
 if __name__ == "__main__":

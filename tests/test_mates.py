@@ -406,7 +406,7 @@ class MateTests(unittest.TestCase):
                 self.assertFalse(mates.check(spec, self.models)["ok"])
 
     def test_original_guides_are_unchanged_with_empty_resolution_reports(self):
-        directory = Path(__file__).resolve().parents[1] / "examples" / "guides"
+        directory = Path(__file__).resolve().parents[1] / "tests" / "guides"
         for name in ("smart-glasses-xiao.json", "mini-fpv-3in.json"):
             with self.subTest(guide=name):
                 spec = json.loads((directory / name).read_text(encoding="utf-8"))

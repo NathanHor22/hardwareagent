@@ -233,7 +233,7 @@ Motor current: I = τ_motor / K_t ; supply current = Σ joints (holding + peak) 
 
 ### 4.10 Keep the math in the repo
 
-Put these formulas in `robot/sizing/` as Python functions with unit tests, fed by the masses exported from CAD. That works the same way Sunday's `calculate_design` exposes its assumptions, and it lets Sunday itself answer "will this servo hold the board at full reach?". MuJoCo then confirms the hand calculations under real motion.
+Put these formulas in `robot/sizing/` as Python functions with unit tests, fed by the masses exported from CAD. That works the same way Sunday's `calculate/design` exposes its assumptions, and it lets Sunday itself answer "will this servo hold the board at full reach?". MuJoCo then confirms the hand calculations under real motion.
 
 ---
 

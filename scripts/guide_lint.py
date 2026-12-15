@@ -290,7 +290,7 @@ def check_counts(g):
 
 
 def endpoints(step):
-    """(field, 'part:port') for every mate and connect endpoint in a step: the references review_build resolves."""
+    """(field, 'part:port') for every mate and connect endpoint in a step: the references check_build/review resolves."""
     out = []
     for m in as_list(step.get("mates")):
         if isinstance(m, dict):
@@ -325,7 +325,7 @@ def legacy_ports(doc):
 
 
 def check_ports(g, ports):
-    """P112: a `mates` or `connect` endpoint names a port the part does not have (review_build's 'has no port')."""
+    """P112: a `mates` or `connect` endpoint names a port the part does not have (check_build/review's 'has no port')."""
     out, seen = [], set()
     try:
         from mates import unknown_port_message
@@ -344,7 +344,7 @@ def check_ports(g, ports):
             fix = message[0].upper() + message[1:]
             if name in pads:
                 fix += (" Its `pads` entry is only a drawn label, not a port. For a pin, use a registered model with named "
-                        "pins (list_part_models, describe_part); to seat a part on a printed shape, use a face port or a "
+                        "pins (find_part/models, find_part/describe_model); to seat a part on a printed shape, use a face port or a "
                         "printable family with named seats.")
             out.append(finding("P112", ERROR, f"step {i}", f"{field}: {ref}", fix))
     return out
@@ -671,7 +671,7 @@ def check_references(g):
     for i, s in enumerate(g.steps, 1):
         t = s.get("why_topic")
         if t and topics is not None and t not in topics:
-            out.append(finding("X401", ERROR, f"step {i}", f"why_topic: {t}", "Use a topic from `list_explanations`."))
+            out.append(finding("X401", ERROR, f"step {i}", f"why_topic: {t}", "Use a topic from `teach/lessons`."))
         for key in ("teach",):
             for sk in as_list(s.get(key)):
                 if sk not in SKILLS and sk not in SKILL_TOOLS:
@@ -709,7 +709,7 @@ def check_visual_subjects(g, recipes=None):
 
 def lint(doc, path="<spec>", beginner=False, ports=None, recipes=None):
     """Findings for one guide. `beginner=True` makes the beginner rules block whatever `beginner_ready` says:
-    review_build uses it because every guide the agent hands a user must meet the standard. `ports` maps part id
+    check_build/review uses it because every guide the agent hands a user must meet the standard. `ports` maps part id
     -> port names (from the loaded recipes); without it only legacy-shape parts have their endpoints checked."""
     kind = guide_kind(doc)
     if kind == "other":

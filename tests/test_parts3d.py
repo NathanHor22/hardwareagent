@@ -249,7 +249,7 @@ class PartRecipeTests(unittest.TestCase):
         self.assertFalse(geometry.contains(mesh, (0, 0, 40)))
 
     def test_glasses_focus_calibration_and_stock_adjustment(self):
-        path = parts3d.ROOT / "examples/guides/smart-glasses-xiao.json"
+        path = parts3d.ROOT / "tests/guides/smart-glasses-xiao.json"
         spec = json.loads(path.read_bytes())
         display = spec["display_path"]
 
@@ -305,7 +305,7 @@ class PartRecipeTests(unittest.TestCase):
             self.assertEqual(missing, ["maker-unknown-board"])
             self.assertTrue(placeholder["pending_part_model"])
             self.assertIn("Pending its part model", placeholder["provenance"]["approximate"][0])
-            self.assertIn("submit_part_model", placeholder["provenance"]["approximate"][0])
+            self.assertIn("add_part/model", placeholder["provenance"]["approximate"][0])
             self.assertEqual([-10.5, -1, -9], placeholder["bbox"]["min"])
             self.assertFalse(placeholder["printable"])
             self.assertFalse((Path(cache) / "maker-unknown-board.json").exists())
@@ -384,7 +384,7 @@ class ManufacturerBoardTests(unittest.TestCase):
                             for op in recipe["textures"]["pcb_bottom"]["ops"]))
 
     def test_glasses_load_and_mate_directly_offline(self):
-        spec = json.loads((parts3d.ROOT / "examples/guides/smart-glasses-xiao.json").read_text(encoding="utf-8"))
+        spec = json.loads((parts3d.ROOT / "tests/guides/smart-glasses-xiao.json").read_text(encoding="utf-8"))
         models, missing = parts3d.load_for_spec(spec, self.cache)
         self.assertEqual([], missing)
         self.assertEqual({mates.model_key(part) for part in spec["parts"]}, models.keys())
@@ -396,7 +396,7 @@ class ManufacturerBoardTests(unittest.TestCase):
         self.enterContext(patch.object(sys, "path", [str(parts3d.ROOT / "scripts"), *sys.path]))
         from hardware_agent import HardwareAgent
 
-        guides = parts3d.ROOT / "examples/guides"
+        guides = parts3d.ROOT / "tests/guides"
         for name, screw_count in (("smart-glasses-xiao", 12), ("smart-glasses-xiao-screwless", 0)):
             with self.subTest(guide=name), tempfile.TemporaryDirectory() as state:
                 with patch.dict(os.environ, {"HARDWARE_AGENT_STATE": state}):
@@ -432,10 +432,15 @@ class ManufacturerBoardTests(unittest.TestCase):
                 self.assertFalse([row for row in replay["rows"] if row["error"]], replay)
 
                 ready = agent.review_build(spec=spec)
-                self.assertTrue(ready["ready"], ready["checks"])
                 self.assertFalse(ready["guide_checks"]["measurements_needed"])
                 self.assertTrue(any("calibration coupon" in warning for warning in ready["guide_checks"]["warnings"]))
                 final = agent.render_assembly_guide(spec=spec, layout="embed")
-                self.assertEqual("RENDERED", final["status"], final)
+                self.assertFalse(ready["ready"], ready["checks"])
+                safety_row = next(row for row in ready["checks"] if row["id"] == "safety")
+                self.assertEqual("STOP", safety_row["status"])
+                self.assertIn("near eye", safety_row["detail"])
+                self.assertEqual("BLOCKED_SAFETY", final["status"], final)
+                self.assertEqual("BLOCKED_SAFETY", agent.render_assembly_guide(
+                    spec=spec, layout="embed", allow_unchecked=True)["status"])
                 link = spec["alternative_guide"]["slug"] + "-embed.html"
-                self.assertIn(f'href="{link}"', Path(final["path"]).read_text(encoding="utf-8"))
+                self.assertIn(f'href="{link}"', Path(concept["path"]).read_text(encoding="utf-8"))

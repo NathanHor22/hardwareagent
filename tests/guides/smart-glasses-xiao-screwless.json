@@ -1,4 +1,43 @@
 {
+  "safety": {
+    "hazards": {
+      "high_voltage": {
+        "answer": "no",
+        "because": "The pictured build uses only a low-voltage USB or battery feed.",
+        "confirmed": true
+      },
+      "heat": {
+        "answer": "no",
+        "because": "The fixture has no powered heating load."
+      },
+      "lithium": {
+        "answer": "no",
+        "because": "The fixture has no lithium cells."
+      },
+      "moving": {
+        "answer": "no",
+        "because": "The guide does not assemble any motor-driven moving parts.",
+        "confirmed": true
+      },
+      "transmitter": {
+        "answer": "no",
+        "because": "No step installs a radio antenna or uses a transmitter.",
+        "confirmed": true
+      },
+      "near_eye": {
+        "answer": "yes",
+        "because": "The display is worn near the eye. A cord is specified, but the guide does not confirm blunt edges.",
+        "retention_part": "tether",
+        "blunt_edges": false
+      },
+      "own_wiring": {
+        "answer": "yes",
+        "because": "The builder solders the display leads. No separate polarity check precedes USB power.",
+        "short_step": 26,
+        "power_step": 27
+      }
+    }
+  },
   "title": "Smart glasses with screwless joinery",
   "project": "smart-glasses-xiao-screwless",
   "tools": [
@@ -1790,7 +1829,7 @@
         }
       ],
       "action": [
-        "test"
+        "short_check"
       ],
       "teach": [
         "multimeter"

@@ -2,7 +2,7 @@
 
 The user's model declares a printed part as a generator name plus parameters,
 including the bought parts it holds. Sunday draws a watertight solid with named
-ports, solves every mating opening with `fits.solve_fit` and the active printer
+ports, solves every mating opening with the tolerance solver and the active printer
 profile, and returns a normal printable part recipe. The existing guardrails
 (fits, print_clearance, min_wall, single body, print orientation, retention,
 screw engagement and the exact assembly checks) then review it unchanged.
@@ -169,7 +169,7 @@ GENERATORS = {
             "hex": {"type": "bool", "default": False, "doc": "Hexagonal outside"},
             "pin_in": {"type": "feature_size", "default": None, "min": .5,
                        "doc": "Solid pin only: drawn diameter of the printed bore it goes into (that part's fit row "
-                              "drawn_mm). The pin is then sized by solve_fit so that bore is right; replaces outer"},
+                              "drawn_mm). The pin is then sized by calculate/fit so that bore is right; replaces outer"},
             "lie": {"type": "bool", "default": False,
                     "doc": "Print lying down (long pins and spars): a hex lies on a flat; a round pin gets one flat "
                            "(a D section) so it does not touch the bed along a line"},
@@ -489,7 +489,7 @@ def template():
     return {
         "schema": SCHEMA,
         "how": ("Declare a printed part as a spec part with shape 'model', family = generator name and params. "
-                "Name held parts by spec id and model id. Every opening is sized by solve_fit with the project "
+                "Name held parts by spec id and model id. Every opening is sized by calculate/fit with the project "
                 "printer profile; set play_limits per interface. A shape no generator covers stays a placeholder "
                 "and review keeps models_lod/fits TODO for it."),
         "document": {"schema": SCHEMA, "id": "case", "label": "Printed case", "generator": "enclosure",

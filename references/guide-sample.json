@@ -1,0 +1,284 @@
+{
+  "title": "Set up a wired screen on the bench",
+  "beginner_ready": true,
+  "kit": false,
+  "safety": {
+    "hazards": {
+      "high_voltage": {
+        "answer": "no",
+        "because": "The fixture does not have high-voltage or wall wiring."
+      },
+      "heat": {
+        "answer": "no",
+        "because": "The fixture has no powered heating load."
+      },
+      "lithium": {
+        "answer": "no",
+        "because": "The fixture has no lithium cells."
+      },
+      "moving": {
+        "answer": "no",
+        "because": "These steps stage an unpowered static fixture."
+      },
+      "transmitter": {
+        "answer": "no",
+        "because": "The fixture has no powered transmitter."
+      },
+      "near_eye": {
+        "answer": "no",
+        "because": "The fixture is used on the bench, away from the face."
+      },
+      "own_wiring": {
+        "answer": "yes",
+        "because": "The builder attaches separate leads.",
+        "short_step": 4,
+        "polarity_step": 5,
+        "power_step": 6
+      }
+    }
+  },
+  "tools": [
+    {
+      "id": "multimeter",
+      "label": "Multimeter with a beep setting"
+    },
+    {
+      "id": "computer",
+      "label": "Computer with USB"
+    }
+  ],
+  "glossary": {
+    "short": "An unwanted connection between power and ground.",
+    "multimeter": "A meter with a beep setting for checking connections.",
+    "polarity": "Which pin is power and which pin is ground.",
+    "ground": "The pin marked GND where current returns.",
+    "VIN": "Power in.",
+    "GND": "The pin where current returns."
+  },
+  "parts": [
+    {
+      "id": "base",
+      "label": "Wood bench block",
+      "supply": "own",
+      "what": "Supports the board above the bench.",
+      "recognise": "A flat block with a square top.",
+      "shape": "box",
+      "size": [
+        50,
+        10,
+        28
+      ],
+      "position": [
+        0,
+        5,
+        0
+      ]
+    },
+    {
+      "id": "pico",
+      "label": "Raspberry Pi Pico",
+      "supply": "own",
+      "what": "Supplies power to the small screen.",
+      "recognise": "The long green board with a USB socket.",
+      "shape": "model",
+      "model": "raspberrypi-pico",
+      "tell_apart": "The Pico has a USB socket. The screen has a black glass face."
+    },
+    {
+      "id": "screen",
+      "label": "Small OLED screen",
+      "supply": "own",
+      "what": "Shows a picture when the board sends data.",
+      "recognise": "The small board with a black glass face.",
+      "shape": "model",
+      "model": "adafruit-326",
+      "position": [
+        68,
+        2,
+        0
+      ],
+      "tell_apart": "The screen has a black glass face. The Pico has no glass."
+    },
+    {
+      "id": "usb",
+      "label": "Micro-USB data cable",
+      "supply": "own",
+      "what": "Connects the Pico to the computer.",
+      "recognise": "One plug is flat and the other has a narrow tip.",
+      "shape": "model",
+      "family": "usb_cable",
+      "params": {
+        "length": 180,
+        "ends": "Micro-B-A"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Set down the block",
+      "action": "assemble",
+      "do": [
+        "Set the block flat on the bench."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The top faces up."
+        }
+      ],
+      "add": [
+        "base"
+      ]
+    },
+    {
+      "title": "Set the Pico on the block",
+      "action": "assemble",
+      "do": [
+        "Lay the Pico flat on the block with its socket facing you."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The board sits flat."
+        }
+      ],
+      "add": [
+        "pico"
+      ],
+      "mates": [
+        {
+          "part": "pico",
+          "port": "bottom",
+          "to": "base:top"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "pico",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "text": "Socket faces away",
+          "right": "Socket faces you"
+        }
+      ]
+    },
+    {
+      "title": "Connect the two power leads",
+      "action": "wire",
+      "do": [
+        "Set the screen next to the board with the glass facing up.",
+        "Keep the USB cable out.",
+        "Connect the red lead from 3V3(OUT) to VIN.",
+        "Connect the black lead from GND_38 to GND."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Both leads reach without a pull."
+        }
+      ],
+      "add": [
+        "screen"
+      ],
+      "connect": [
+        {
+          "from": "pico:3V3(OUT)",
+          "to": "screen:VIN",
+          "label": "Red power lead",
+          "color": "#d1242f"
+        },
+        {
+          "from": "pico:GND_38",
+          "to": "screen:GND",
+          "label": "Black ground lead",
+          "color": "#242424"
+        }
+      ],
+      "wrong": [
+        {
+          "part": "screen",
+          "rotation": [
+            0,
+            0,
+            180
+          ],
+          "text": "Glass faces the bench",
+          "right": "Glass faces up"
+        }
+      ]
+    },
+    {
+      "title": "Check for a short",
+      "action": "short_check",
+      "do": [
+        "Keep USB disconnected.",
+        "Set the multimeter to beep.",
+        "Touch one probe to VIN.",
+        "Touch the other probe to GND."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "There is no steady beep."
+        }
+      ],
+      "stop": "Do not plug in USB if the meter keeps beeping.",
+      "highlight": [
+        "screen",
+        "pico"
+      ],
+      "teach": [
+        "multimeter"
+      ],
+      "more": "Use the meter with no power attached. Touch the probes together first to hear the test tone."
+    },
+    {
+      "title": "Check the polarity",
+      "action": "polarity_check",
+      "do": [
+        "Follow the red lead from 3V3(OUT) to VIN.",
+        "Follow the black lead from GND_38 to GND."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "Red goes to power. Black goes to ground."
+        }
+      ],
+      "highlight": [
+        "screen",
+        "pico"
+      ]
+    },
+    {
+      "title": "Connect power",
+      "action": "power",
+      "do": [
+        "Push the small USB plug into the board.",
+        "Plug the other end into your computer."
+      ],
+      "checks": [
+        {
+          "icon": "eye",
+          "expect": "The plugs sit flat in their sockets."
+        }
+      ],
+      "add": [
+        "usb"
+      ],
+      "mates": [
+        {
+          "part": "usb",
+          "port": "end_1",
+          "to": "pico:usb"
+        }
+      ],
+      "insert_travel": {
+        "usb": 16
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import physics_ledger as pl
 from hardware_agent import HardwareAgent
+from safety_fixtures import inert_safety
 
 V = lambda x, u=None: {'value': x, **({'unit': u} if u else {})}
 SHELF_INPUTS = {'span': V(800), 'section': {'type': 'rect', 'width': V(200), 'height': V(18)},
@@ -19,7 +20,7 @@ HINTS = {'supply': 'own', 'what': 'A part of the shelf.', 'recognise': 'It is th
 
 
 def shelf_spec(**extra):
-    return {'title': 'Wall shelf', 'parts': [
+    return {"safety": inert_safety(), 'title': 'Wall shelf', 'parts': [
         {'id': 'shelf-board', 'label': 'Pine shelf board', 'shape': 'box', 'size': [800, 18, 200], 'material': 'pine', **HINTS},
         {'id': 'bracket-l', 'label': 'Steel bracket', 'shape': 'box', 'size': [4, 150, 150], 'position': [-300, -80, 0], **HINTS},
         {'id': 'screw-1', 'label': 'Wood screw', 'shape': 'screw', **HINTS}],
@@ -36,7 +37,7 @@ class InferenceTests(unittest.TestCase):
         self.assertEqual(r['missed_by_model'], r['features'])  # nothing declared, so all were missed
 
     def test_drone_spec_infers_multirotor_and_power(self):
-        spec = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
+        spec = json.loads((ROOT / 'tests/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
         r = pl.infer_features(spec, declared=['flies_multirotor'])
         for f in ('flies_multirotor', 'motor_driven', 'spinning_rotor_turned', 'battery_powered', 'carries_current'):
             self.assertIn(f, r['features'])
@@ -88,11 +89,13 @@ class LedgerGateTests(unittest.TestCase):
         self.assertNotIn('simply_supported_beam', cov['missing'])
         for check in cov['missing']:
             self.agent.waive_physics_check(check, f'test waiver for {check} with a reason', project='shelf')
-        ok = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf')
-        self.assertEqual('RENDERED', ok['status'])
-        self.assertTrue(ok['physics']['waived'])
-        html = Path(ok['path']).read_text(encoding='utf-8')
-        self.assertNotIn('waived: ', html)  # recorded in the result, not cluttering the model
+        final = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf')
+        self.assertEqual('BLOCKED_BUILD_CHECKS', final['status'])
+        draft = self.agent.render_assembly_guide(spec, self.tmp.name, project='shelf', allow_unchecked=True)
+        self.assertEqual('RENDERED_UNCHECKED', draft['status'])
+        self.assertTrue(draft['physics']['waived'])
+        html = Path(draft['path']).read_text(encoding='utf-8')
+        self.assertIn('FIX: Required check', html)
 
     def test_allow_unchecked_puts_red_chips_on_every_step(self):
         out = self.agent.render_assembly_guide(shelf_spec(), self.tmp.name, project='draft', allow_unchecked=True)

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import assembly_guide
 
-EXAMPLE = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
+EXAMPLE = json.loads((ROOT / 'tests/guides/mini-fpv-3in.json').read_text(encoding='utf-8'))
 
 
 class AssemblyGuideTests(unittest.TestCase):
@@ -180,7 +180,8 @@ class AssemblyGuideTests(unittest.TestCase):
             self.assertEqual(Path(out), guide.parent)
             self.assertEqual(guide.as_uri(), result["uri"])
             self.assertIn("inline in the chat", result["show_user"])
-            self.assertIn("native inline diagrams or inline images", result["show_user"])
+            self.assertIn("If the host cannot show 3D inline, say so in one sentence.", result["show_user"])
+            self.assertNotIn("inline images", result["show_user"])
             self.assertIn("underneath in the chat", result["show_user"])
             self.assertEqual(len(EXAMPLE["parts"]), result["parts"])
             self.assertIn('"schema": "sunday.guide-checks/v1"', guide.read_text(encoding="utf-8"))
@@ -216,7 +217,7 @@ if __name__ == '__main__':
 class VoiceFirstGuideTests(unittest.TestCase):
     def test_parts_page_voice_and_plain_language(self):
         for name in ('mini-fpv-3in', 'smart-glasses-hud', 'smart-glasses-xiao'):
-            spec = json.loads((ROOT / 'examples' / 'guides' / f'{name}.json').read_text(encoding='utf-8'))
+            spec = json.loads((ROOT / 'tests' / 'guides' / f'{name}.json').read_text(encoding='utf-8'))
             summary = assembly_guide.validate_spec(spec)
             self.assertEqual([], summary['plain_language'], name)
             page, _ = assembly_guide.render_html(spec, 'embed', 600)

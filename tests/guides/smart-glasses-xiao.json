@@ -1,4 +1,43 @@
 {
+ "safety": {
+  "hazards": {
+   "high_voltage": {
+    "answer": "no",
+    "because": "The pictured build uses only a low-voltage USB or battery feed.",
+    "confirmed": true
+   },
+   "heat": {
+    "answer": "no",
+    "because": "The fixture has no powered heating load."
+   },
+   "lithium": {
+    "answer": "no",
+    "because": "The fixture has no lithium cells."
+   },
+   "moving": {
+    "answer": "no",
+    "because": "The guide does not assemble any motor-driven moving parts.",
+    "confirmed": true
+   },
+   "transmitter": {
+    "answer": "no",
+    "because": "No step installs a radio antenna or uses a transmitter.",
+    "confirmed": true
+   },
+   "near_eye": {
+    "answer": "yes",
+    "because": "The assembly goes near the right eye. There is a safety tether, but the guide does not confirm blunt edges.",
+    "retention_part": "tether",
+    "blunt_edges": false
+   },
+   "own_wiring": {
+    "answer": "yes",
+    "because": "The builder solders the pin strips and connects the display. No separate polarity check precedes USB power.",
+    "short_step": 8,
+    "power_step": 11
+   }
+  }
+ },
  "title": "Build the Sunday smart glasses mount",
  "project": "smart-glasses-xiao",
  "tools": [
@@ -1297,7 +1336,7 @@
     }
    ],
    "action": [
-    "test"
+    "short_check"
    ],
    "teach": [
     "multimeter"

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import mates
 from hardware_agent import HardwareAgent
+from safety_fixtures import inert_safety
 from tests.test_optics import bench_fixture, glasses_fixture
 
 
@@ -25,7 +26,7 @@ def record(key, value=3):
 
 
 def spec():
-    return {"title": "Test block", "floor": 0, "kit": False,
+    return {"safety": inert_safety(), "title": "Test block", "floor": 0, "kit": False,
             "parts": [{"id": "base", "label": "Test block", "shape": "box", "size": [4, 2, 4], "position": [0, 1, 0],
                        "supply": "own", "what": "The block under test.", "recognise": "A small grey block."}],
             "steps": [{"title": "Set the block down", "add": ["base"], "do": ["Set it flat."], "uses": ["plate-stock"],

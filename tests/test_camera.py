@@ -161,7 +161,7 @@ class CameraContractTests(CameraTestBase):
             return real_import(name, *args, **kwargs)
         factory = Mock(side_effect=AssertionError("Unexpected device access"))
         with patch("builtins.__import__", side_effect=without_opencv):
-            with self.assertRaisesRegex(CameraError, "setup_camera_support"):
+            with self.assertRaisesRegex(CameraError, "camera/setup"):
                 BenchCamera(self.state, capture_factory=factory).capture_bench(0)
         factory.assert_not_called()
 

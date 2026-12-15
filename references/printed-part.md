@@ -1,8 +1,8 @@
 # Printed parts from generators (`sunday.printed-part/v1`)
 
-A printed part is declared, not drawn. Pick a generator, give its parameters and the parts it holds, and Sunday builds a printable recipe (`printable: true`, `orientation.print_up`, named ports, fit rows) with `scripts/printed.py` and the pure-Python CSG kernel in `scripts/csg.py` (after csg.js by Evan Wallace, MIT). Every opening, bore, slot, pocket and gap is sized by `solve_fit` from its mating source and the project printer profile; nothing is a hard-coded clearance. The recipe then goes through the same review as any printed model: `fits` (re-solved), `print_clearance`, `min_wall` with one watertight body and bed contact, `retention`, `screw_engagement`, `assembly` and `models_lod`.
+A printed part is declared, not drawn. Pick a generator, give its parameters and the parts it holds, and Sunday builds a printable recipe (`printable: true`, `orientation.print_up`, named ports, fit rows) with `scripts/printed.py` and the pure-Python CSG kernel in `scripts/csg.py` (after csg.js by Evan Wallace, MIT). Every opening, bore, slot, pocket and gap is sized by `calculate/fit` from its mating source and the project printer profile; nothing is a hard-coded clearance. The recipe then goes through the same review as any printed model: `fits` (re-solved), `print_clearance`, `min_wall` with one watertight body and bed contact, `retention`, `screw_engagement`, `assembly` and `models_lod`.
 
-`describe_part`, `list_part_models` (`generators`) and `fetch_part_model("template")` (`printed_part`) list the generators, their parameters, interfaces and ports.
+`find_part/describe_model`, `find_part/models` (`generators`) and `find_part/model("template")` (`printed_part`) list the generators, their parameters, interfaces and ports.
 
 ## Declaring one
 
@@ -61,11 +61,11 @@ Each recipe also carries the generator name and parameters, `dims` (calculated s
 
 ## Rules
 
-- **Clearances come from `solve_fit`.** Each row records the mating source, kind, floor and play limit; `review_build` solves it again and checks the specified floor and play at the drawn size.
+- **Clearances come from `calculate/fit`.** Each row records the mating source, kind, floor and play limit; `check_build/review` solves it again and checks the specified floor and play at the drawn size.
 - **Bad parameters fail.** An unknown or out-of-range parameter raises `GeneratorError` naming the field; a geometry that cannot exist (posts wider than the cavity or narrower than the head pocket, screws too short for the lid and nut, a lid lip with no room, a snap prong that cannot pass the bore) raises too. A legal but poor choice is drawn as asked and the review fails it: a 0.3 mm wall fails `min_wall`, a snap mouth that no longer captures fails `fits`, a lid drawn for another box fails `assembly`. Nothing is clamped silently.
 - **Defaults come from the maths, limits from the function.** Generated walls around holes, pockets and posts default to 3 perimeters of the profile's nozzle. A default size (clip mouth, clamp split, head seat, barb overlap) is solved from the sheets and the printer profile; a play limit is never raised to make a row pass. Under the default ESTIMATED profile a locating lip carries `0.1 + 2(0.5 + 0.005·W) + 2(0.5 + 0.005·w)` mm of play for a cavity span W and lip span w (3.88 mm at 90 mm), so a long axis is left to the screws rather than loosening the 3.5 mm lip limit.
 - **Printed parts are held by what bears on them.** A screw head on a clearance hole in a print cannot be certified by `retention` under the default profile; put the nut (or a head, barb or shoulder of the printed part itself) against the print.
-- **Measurements stay open.** A measurement source draws from its placeholder and lists the key in `measure_before_printing`; `parts_gated` stays TODO until `record_measurement` stores the reading.
+- **Measurements stay open.** A measurement source draws from its placeholder and lists the key in `measure_before_printing`; `parts_gated` stays TODO until `my_parts/measure` stores the reading.
 - **Print orientation is part of the recipe.** STL export (`printed.stl_triangles`, `printed.write_stl`) turns `print_up` to +Z and rests the part on Z = 0.
 - **One body per print.** A print-in-place hinge (two interlocked bodies in one print) would fail `printable_body`, so the hinge prints as two leaves and a headed snap pin.
 - **Custom shapes stay placeholders.** A printed part no generator covers keeps its sized placeholder, and `fits`, `print_clearance`, `min_wall` and `retention` report it as TODO until a printable model exists.

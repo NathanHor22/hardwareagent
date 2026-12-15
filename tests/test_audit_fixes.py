@@ -21,7 +21,7 @@ import parts3d
 import sheets
 
 
-GUIDES = ROOT / "examples" / "guides"
+GUIDES = ROOT / "tests" / "guides"
 SCREW = "smart-glasses-xiao"
 SCREWLESS = "smart-glasses-xiao-screwless"
 
