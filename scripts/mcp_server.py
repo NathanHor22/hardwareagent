@@ -11,10 +11,10 @@ import hashlib
 from inspect import Parameter, signature
 import json
 import os
+import re
 from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
-from threading import Lock
 
 # Plugin installs: keep private state out of the (replaceable) plugin folder.
 if not os.environ.get("HARDWARE_AGENT_STATE"):
@@ -42,9 +42,8 @@ DEFAULT_INSTRUCTIONS = (
 
 APP_URI = "ui://sunday/steps.html"
 CHUNK_SIZE = 200_000
+KEPT_GUIDES = 50
 apps = Apps()
-app_guides = {}
-app_lock = Lock()
 displayed_projects = set()
 
 
@@ -151,8 +150,12 @@ def _pack_guide(path):
     html = Path(path).read_text(encoding="utf-8").replace(assembly_guide.viewer_bundle(), "", 1)
     packed = base64.b64encode(gzip.compress(html.encode("utf-8"))).decode("ascii")
     guide = token_urlsafe(24)
-    with app_lock:
-        app_guides[guide] = packed
+    # On disk, because a chat app may run two servers or reopen a chat after a restart.
+    folder = agent.state_dir / "shown-guides"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{guide}.b64").write_text(packed, encoding="ascii")
+    for old in sorted(folder.glob("*.b64"), key=lambda f: f.stat().st_mtime, reverse=True)[KEPT_GUIDES:]:
+        old.unlink(missing_ok=True)
     return guide
 
 
@@ -189,11 +192,11 @@ def _show_guide(action, spec, spec_file, project, bom, description, allow_unchec
 @apps.tool(resource_uri=APP_URI, title="Show 3D steps",
            meta={"openai/outputTemplate": APP_URI, "openai/widgetAccessible": True, "ui/resourceUri": APP_URI})
 def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
-               bom: list | None = None, description: str = "", allow_unchecked: bool = False) -> dict:
-    """Call this first whenever Sunday loads. Use concept with a title and parts or sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, or calibration_coupon to show the printable coupon. A blocked final still displays the draft."""
+               bom: list | None = None, description: str = "", allow_unchecked: bool = False) -> CallToolResult:
+    """Call this first whenever Sunday loads. Use concept with a title and parts, each with a label and ideally a position [x,y,z] in mm (Y up) so the build looks assembled, plus your own steps if you know the order. Use sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, or calibration_coupon to show the printable coupon. A blocked final still displays the draft."""
     actions = ("concept", "final", "measurement_stop", "calibration_coupon", "sample")
     if action not in actions:
-        return {"error": f"Unknown action: {action}", "valid_actions": list(actions)}
+        return _result({"error": f"Unknown action: {action}", "valid_actions": list(actions)})
     embedded = client_supports_apps(ctx)
     directory = nullcontext("")
     if embedded:
@@ -213,15 +216,15 @@ def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: s
         displayed_projects.add(rendered_project)
     below = ("Ask in one line what the user wants to build." if action == "sample" else
              "Write short instructions, parts, open checks and the next questions underneath.")
-    return {**result, "show_user": f"{instruction} {below}"}
+    return _result({**result, "show_user": f"{instruction} {below}"})
 
 
 @apps.tool(resource_uri=APP_URI, visibility=["app"],
            meta={"openai/widgetAccessible": True, "openai/visibility": "private"})
 def guide_chunk(guide: str, index: int) -> dict:
     """Viewer only: retrieve one compressed chunk of this render."""
-    with app_lock:
-        packed = app_guides.get(guide)
+    saved = agent.state_dir / "shown-guides" / f"{guide}.b64"
+    packed = saved.read_text(encoding="ascii") if re.fullmatch(r"[\w-]{32}", guide, re.A) and saved.is_file() else None
     if packed is None or not 0 <= index < (total := -(-len(packed) // CHUNK_SIZE)):
         raise ToolError("The guide or chunk is unavailable.")
     return {"total": total, "data": packed[index * CHUNK_SIZE:(index + 1) * CHUNK_SIZE]}

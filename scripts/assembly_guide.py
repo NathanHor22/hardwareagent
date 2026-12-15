@@ -387,6 +387,59 @@ def viewer_bundle():
     return f"/*!\n{license_notice}*/\n{bundle}\n"
 
 
+def _board(width, depth, color="#1d4e2b", text="", **params):
+    return {"family": "schematic_board", "params": {
+        "size": [width, 1.6, depth], "color": color, "text": text, "text_z": depth * .32,
+        "holes": [[x * (width / 2 - 2.5), z * (depth / 2 - 2.5)] for x in (-1, 1) for z in (-1, 1)], "hole_diameter": 2.2,
+        "chips": [{"size": [width * .28, 1.4, depth * .28], "at": [0, -depth * .08]}], **params}}
+
+
+# Stand-ins for a first draft, matched on the part's name. First match wins. They are not the exact product.
+SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
+    (r"xiao", {"model": "xiao-esp32s3"}),
+    (r"pico", {"model": "raspberrypi-pico"}),
+    (r"propellers?|props?", {"family": "schematic_propeller"}),
+    (r"motor drivers?|h[- ]bridge|esc|driver boards?|l298n?|drv\w+|tb6612\w*", _board(30, 30, "#8f1d2c", "DRIVER")),
+    (r"charg(?:er|ing)(?: \w+)?|tp4056", _board(18, 28, "#1d3f8f", "CHARGER", usb="front")),
+    (r"relays?(?: \w+)?", _board(26, 50, "#1d3f8f", "RELAY", chips=[{"size": [15, 15, 19], "at": [0, -6], "mat": {"color": "#2f6fd0", "rough": .5}}])),
+    (r"power ?banks?", {"family": "power_bank"}),
+    (r"lipo|li-?ion|18650s?|batter(?:y|ies)(?: \w+)?", {"family": "schematic_battery", "params": {"text": "BATTERY"}}),
+    (r"brushless \w*|bldc \w*", {"family": "motor_bldc"}),
+    (r"servos?(?: \w+)?", {"shape": "box", "size": [23, 23, 12], "color": "#2456b8"}),
+    (r"(?:\w+ )?motors?", {"shape": "motor", "size": [10, 22, 10], "color": "#c7ccd1"}),
+    (r"wheels?|tyres?|tires?", {"shape": "cylinder", "size": [22, 12, 22], "color": "#f1b531"}),
+    (r"oled|lcd|tft|displays?|screens?", _board(27, 27, "#1c2b4a", screen=[22, 12])),
+    (r"glasses|spectacles", {"family": "glasses"}),
+    (r"cameras?", {"family": "schematic_camera"}),
+    (r"antennas?", {"family": "schematic_antenna"}),
+    (r"breadboards?", {"family": "schematic_breadboard"}),
+    (r"lens(?:es)?", {"family": "biconvex_lens"}),
+    (r"usb(?:[- ]c)? (?:\w+ )?(?:cable|lead)s?", {"family": "usb_cable"}),
+    (r"wires?|jumpers?|leads?", {"family": "jumper_wire"}),
+    (r"headers?|pin strips?", {"family": "pin_header"}),
+    (r"screws?|bolts?", {"family": "screw"}),
+    (r"nuts?", {"family": "nut"}),
+    (r"washers?", {"family": "washer"}),
+    (r"standoffs?|spacers?", {"family": "standoff"}),
+    (r"capacitors?", {"family": "schematic_capacitor"}),
+    (r"cable ties?|zip ties?", {"family": "schematic_tie"}),
+    (r"straps?", {"family": "schematic_strap"}),
+    (r"lamps?|bulbs?|leds?", {"shape": "sphere", "size": [9, 9, 9], "color": "#ffd76a"}),
+    (r"phones?", {"shape": "phone", "size": [70, 8, 145]}),
+    (r"arduino|esp32\S*|esp8266|nano|micro ?controllers?|teensy|flight controllers?|raspberry pi", _board(52, 26, "#12606b", "BOARD", usb="left")),
+    (r"sensors?|imu|gyros?|accelerometers?|microphones?|mic|modules?|boards?|pcb|receivers?|transmitters?|regulators?|converters?",
+     _board(22, 18, "#4b2d83", "MODULE")),
+    (r"chassis|frames?|plates?|platforms?", {"family": "schematic_plate", "params": {"size": [110, 3, 80], "color": "#4b5563"}}),
+    (r"box|cases?|enclosures?|housings?", {"shape": "box", "size": [70, 30, 45], "color": "#f2f4f7"}),
+    (r"buttons?|switch(?:es)?", {"family": "button", "params": {"width": 12, "depth": 12, "height": 5}}),
+)]
+
+
+def _sketch(label):
+    found = next((shape for pattern, shape in SKETCHES if pattern.search(label)), {"shape": "box", "size": [26, 12, 20]})
+    return json.loads(json.dumps(found))
+
+
 def concept_spec(spec):
     """Accept title-and-label input and make the first pass visibly provisional."""
     spec = dict(spec) if isinstance(spec, dict) else {}
@@ -412,6 +465,9 @@ def concept_spec(spec):
             used.add(ident)
             part.update(id=ident, label=label.strip())
             has_model = any(isinstance(part.get(key), str) and part[key].strip() for key in ("model", "family"))
+            if not has_model and part.get("shape") in (None, "", "model") and not part.get("size"):
+                part = {key: value for key, value in part.items() if key not in ("shape", "model", "family")} | _sketch(label)
+                has_model = "model" in part or "family" in part
             if not isinstance(part.get("shape"), str) or part["shape"] not in SHAPES:
                 part["shape"] = "model" if has_model else "box"
             if part["shape"] == "model" and not has_model:
@@ -435,7 +491,7 @@ def concept_spec(spec):
         spec.pop("start", None)
         spec["steps"] = [{
             "title": "Identify the parts" if parts_missing else f"Add the {part['label']}",
-            "add": [part["id"]],
+            "add": [part["id"]], "whole": True, "callouts": [{"at": part["id"], "text": part["label"]}],
             "do": ["Tell Sunday which parts to show." if parts_missing else f"Find the part marked {part['label']}."],
             "checks": [{"icon": "eye", "expect": "Find the part highlighted in this step."}],
         } for part in parts]

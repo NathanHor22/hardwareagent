@@ -1149,7 +1149,8 @@ function sceneParts(st, shown, poses, joints) {
   if (!primary.size && !context.length) for (const id of fallback) primary.add(id);
   // A fallback part that has not been placed yet gets the same temporary bench layout.
   const benchIds = [...primary].filter(id => !staged.includes(id) && (loose.includes(id) || !shown.has(id)));
-  const visible = new Set([...primary, ...context].filter(id => !benchIds.includes(id)));
+  // A draft order has no mates to follow, so keep everything placed so far in the picture.
+  const visible = new Set([...primary, ...context, ...(st.whole ? shown : [])].filter(id => !benchIds.includes(id)));
   const marker = id => parts[id].spec.category === "marker", full = id => extent(posedBox(id, poses));
   // A big part that arrives with the small one fitted to it is the setting, not the part in hand.
   const setting = id => (st.mates || []).some(m => refId(m.to) === id && m.part !== id && full(id) > 2 * full(m.part) &&
@@ -1167,7 +1168,7 @@ function sceneParts(st, shown, poses, joints) {
     if (emphasis.has(id)) continue;
     // Show where a small part goes on a large one, without shrinking the view to fit all of it.
     const box = posedBox(id, poses);
-    if (!core.isEmpty() && extent(box) > 2 * Math.max(10, extent(core))) {
+    if (!st.whole && !core.isEmpty() && extent(box) > 2 * Math.max(10, extent(core))) {
       if (!box.intersect(near).isEmpty()) frame(box);
     } else frame(box, posedCorners(id, poses));
   }

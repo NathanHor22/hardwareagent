@@ -108,7 +108,8 @@
       "shape": "model",
       "family": "usb_cable",
       "params": {
-        "length": 180
+        "length": 180,
+        "ends": "Micro-B-A"
       }
     }
   ],
@@ -186,12 +187,14 @@
         {
           "from": "pico:3V3(OUT)",
           "to": "screen:VIN",
-          "label": "Red power lead"
+          "label": "Red power lead",
+          "color": "#d1242f"
         },
         {
           "from": "pico:GND_38",
           "to": "screen:GND",
-          "label": "Black ground lead"
+          "label": "Black ground lead",
+          "color": "#242424"
         }
       ],
       "wrong": [
@@ -272,7 +275,10 @@
           "port": "end_1",
           "to": "pico:usb"
         }
-      ]
+      ],
+      "insert_travel": {
+        "usb": 16
+      }
     }
   ]
 }

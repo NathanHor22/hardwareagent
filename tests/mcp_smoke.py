@@ -103,7 +103,7 @@ async def app_roundtrip(client):
     assert [len(s["add"]) for s in shaped["steps"]] == [1, 1]
     assert [p["label"] for p in shaped["parts"]] == ["Screen", "Support"]
     assert shaped["parts"][1]["position"][0] - shaped["parts"][0]["position"][0] > 26
-    assert "Draft order" in shaped["draft"]["text"] and "INCOMPLETE:" in html
+    assert "Draft order" in shaped["draft"]["text"] and "safety questions still to answer" in html
     assert "const {THREE" in html and "WebGLRenderer" in html
     assert "globalThis.__SUNDAY3D=" not in html, "The App already bundles Three.js"
 
@@ -132,7 +132,7 @@ async def app_roundtrip(client):
                                                                   "spec":blocked_spec,"allow_unchecked":True}))
         assert blocked["status"] == "BLOCKED_SAFETY" and blocked["safety"]["status"] == expected and blocked["draft"], blocked
         page, _ = await read_chunks(client, blocked["guide"])
-        assert expected + ":" in page and "Draft" in guide_spec(page)["draft"]["text"]
+        assert ("STOP:" if expected == "STOP" else "still to answer") in page and "Draft" in guide_spec(page)["draft"]["text"]
         assert "path" not in blocked and "uri" not in blocked
 
 

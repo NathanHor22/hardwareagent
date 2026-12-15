@@ -249,7 +249,8 @@ class GuideSafety(unittest.TestCase):
                 self.assertEqual(expected,result["safety"]["status"])
                 self.assertEqual(7,len(result["safety"]["questions"]))
                 page=Path(result["path"]).read_text(encoding="utf-8")
-                self.assertIn(f'<p class="safety-alert" role="alert">{expected}:',page)
+                notice="STOP:" if expected=="STOP" else "7 safety questions still to answer"
+                self.assertIn(f'<p class="safety-alert" role="alert">{notice}',page)
                 review=self.agent.review_build(spec,project=project)
                 self.assertFalse(review["ready"])
                 self.assertEqual(expected,next(c["status"] for c in review["checks"] if c["id"]=="safety"))

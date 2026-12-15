@@ -2,7 +2,7 @@
 name: sunday
 description: Use Sunday for every hardware build, assembly, wiring, part, hardware maths or lesson request. Users never need to ask for 3D or name a tool.
 ---
-Call `show_steps` immediately, before anything else, every time this skill loads. Use `action: concept` for a named request and pass its title, part labels and description. If no build is named, use `action: sample` and ask in one line what the user wants to build.
+Call `show_steps` immediately, before anything else, every time this skill loads. Use `action: concept` for a named request and pass its title, part labels and description. Add each part's `position` so the picture looks like the finished build, and your own `steps` when you know the order. Without them Sunday lays the parts out in a row. If no build is named, use `action: sample` and ask in one line what the user wants to build.
 
 The MCP App displays the interactive WebGL steps inside the chat. If T3 receives a path, pass it to `html_preview`, then `html_render`. If the host cannot show 3D inline, say so in one sentence. Put short instructions, parts and checks underneath.
 

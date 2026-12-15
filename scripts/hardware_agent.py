@@ -3081,7 +3081,11 @@ class HardwareAgent:
             resolved["checks"] = assembly_guide.checks_payload(problems=report["problems"])
             draft = "Draft order: parts and physics not checked yet" if generated else "Draft: parts and physics not checked yet"
             resolved.update(models=self._guide_models(resolved, models), draft={"text": draft})
-            resolved["safety_notice"] = self._safety_text(safety_report)
+            # Keep the picture readable: spell out a STOP, and only count what is still to answer.
+            stops = [row for row in safety_report["findings"] if row["level"] == "STOP"]
+            still = len({row["rule"] for row in safety_report["findings"] if row["level"] == "INCOMPLETE"})
+            waiting = f"{still} safety question{'s' * (still != 1)} still to answer before you build." if still else ""
+            resolved["safety_notice"] = (self._safety_text({"findings": stops}) + " " + waiting).strip()
             result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
             write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
             return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],

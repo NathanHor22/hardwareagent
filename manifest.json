@@ -544,8 +544,8 @@
     },
     {
       "path": "references/guide-sample.json",
-      "sha256": "188ca087c279e2b12ca7cb7d1efad19805be76ba7b5e8aae854759c58e1607d7",
-      "bytes": 6549
+      "sha256": "b56f42eb9e6769146490c178c0b91a936a5a8bb776544f093759a5de68892175",
+      "bytes": 6690
     },
     {
       "path": "references/match-this.md",
@@ -659,8 +659,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "2fe6d01f3004ef7d4f404cc3c780990d59e0ed0b6f547fdb64dc48fb698632bd",
-      "bytes": 51362
+      "sha256": "4e460915ba65b5f635534bb331041e001e2ce70d181e08d4fde0f0bc37a84c92",
+      "bytes": 55248
     },
     {
       "path": "scripts/bench_camera.py",
@@ -729,13 +729,13 @@
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "ad43b8bc5ad7362bce4552aa4adf164e83856b481451a6dd346f9ecf801a6418",
-      "bytes": 191048
+      "sha256": "1f3a56e2cf57045991c3e70449c3f05a245d9fca0797f085a2f8624b9a4c471e",
+      "bytes": 191181
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "ad2868ac783db9316e43438ff15087fb29b66af01c2dbeb8ce06963903d8161d",
-      "bytes": 216845
+      "sha256": "05a04cd84094b23b0a254790b137d5817925ccd0da18ffe9efee25641398352a",
+      "bytes": 217293
     },
     {
       "path": "scripts/mates.py",
@@ -744,8 +744,8 @@
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "b42844ce40eaca1dbe204a0efa75e4c3c6d5e5e4b1681c5dfa5a1060deac5ce6",
-      "bytes": 29367
+      "sha256": "42b387c142256ee2fa16fccacade8dd04e705f6e45e3de7dbaf29740be1332ec",
+      "bytes": 29957
     },
     {
       "path": "scripts/mechanics.py",
@@ -829,8 +829,8 @@
     },
     {
       "path": "skills/sunday/SKILL.md",
-      "sha256": "771968d07df1caf52a86a43d9b3b5d97df8d4c0be034b5da22a3a6ef815b820b",
-      "bytes": 2038
+      "sha256": "3a7417c9e14e079bc7bd99cc509c16851131a258881fd6b3283d5ce005bc289a",
+      "bytes": 2206
     },
     {
       "path": "skills/sunday/agents/openai.yaml",
@@ -909,8 +909,8 @@
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "2eb17af255f09184626ff2e4a0f49482688fc56c9e00f9e9c01a2db89b030fa2",
-      "bytes": 24130
+      "sha256": "8fadb0e80c76fb7b21def2f7c876895f8c5a1ec75699ac4f8911d2ac22b5b041",
+      "bytes": 24191
     },
     {
       "path": "tests/safety_fixtures.py",
@@ -971,6 +971,11 @@
       "path": "tests/test_citations.py",
       "sha256": "1cd0e97a57cbec6b8274a4cf74e7618d749013ef1d334d573082c70c09ed7d1b",
       "bytes": 9686
+    },
+    {
+      "path": "tests/test_concept_sketches.py",
+      "sha256": "5ccd1f65e03d1f3d233a85234fc218f10d46b53566293312f8220cf817b2544c",
+      "bytes": 1419
     },
     {
       "path": "tests/test_core.py",
