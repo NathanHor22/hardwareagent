@@ -1074,8 +1074,8 @@
     },
     {
       "path": "tests/test_safety.py",
-      "sha256": "e7fb73475c0d13344bed5b89602672bd40c5a19a74f8315eca17bea2d33c010d",
-      "bytes": 19260
+      "sha256": "6fab0386a850f80c05374c095c306d4a442cc78d5e57c4bd9738bb3c8b60deca",
+      "bytes": 19350
     },
     {
       "path": "tests/test_session_camera.py",
