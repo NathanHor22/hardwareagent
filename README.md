@@ -17,7 +17,7 @@ Contributions are welcome: new parts, sheets, fixes and better guides. Open an i
 Ask “How do I build smart glasses?” and Sunday shows a WebGL concept first. You can see where the screen, optics and board go while the design is still a draft. The orchestrator handles the conversation and checks the work.
 
 ```text
-Idea → 3D concept → three roles in parallel → review_build → final 3D guide
+Idea → 3D concept → three roles in parallel → safety check → review_build → final 3D guide
                          parts-scout       gates every BOM item and gets tolerances or measurements
                          physics-checker   calculates fits, screw engagement, optics, loads and power
                          model-builder     draws the solved sizes and checks the exact assembly geometry
