@@ -94,6 +94,37 @@ class AssemblyGuideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assembly_guide.render_html(EXAMPLE, layout='poster')
 
+    def pages(self, spec, layout="embed"):
+        with tempfile.TemporaryDirectory() as out:
+            path = assembly_guide.write_guide(spec, out, layout=layout)["path"]
+            return Path(path).read_text(encoding="utf-8"), assembly_guide.shown_pages(path)["pages"]
+
+    def test_chat_layout_shows_the_instructions_parts_and_checks(self):
+        page, _ = assembly_guide.render_html(EXAMPLE, layout="embed")
+        hidden = " ".join(re.findall(r"([^{}]*)\{display:none\}", page[page.index("#app{position:relative"):page.index("</style>")]))
+        self.assertIn("#nav>.tool", hidden)
+        for shown in ("#do", "#partsbox", "#checks", "#stepno", "#kittools", "#head", "not("):
+            self.assertNotIn(shown, hidden)
+
+    def test_guide_starts_with_the_parts_and_ends_with_the_finished_build(self):
+        spec = {"title": "Box", "parts": [
+            {"id": "box", "shape": "box", "label": "Box"}, {"id": "jig", "shape": "box", "label": "Jig"},
+            {"id": "s1", "shape": "screw", "label": "Screw", "group": "screws"},
+            {"id": "s2", "shape": "screw", "label": "Screw", "group": "screws"},
+            {"id": "meter", "shape": "box", "label": "Meter", "end_state": "bench"}],
+            "steps": [{"title": "Hold it", "add": ["box", "jig", "meter"]},
+                      {"title": "Screw it", "add": ["screws"], "remove": ["jig"], "do": ["Turn it."],
+                       "checks": [{"icon": "eye", "expect": "Tight."}]}]}
+        for layout in ("embed", "page"):
+            _, pages = self.pages(spec, layout)
+            self.assertEqual(["Parts", "Step 1 of 2", "Step 2 of 2", "Finished"], [p["page"] for p in pages])
+            self.assertEqual(["1 x Box", "2 x Screw"], pages[-1]["parts"])
+            self.assertEqual((["2 x Screw"], ["Turn it."], ["Tight."]),
+                             tuple(pages[2][key] for key in ("parts", "instructions", "done_right")))
+        self.assertEqual(2, len(spec["steps"]), "The caller's guide keeps its own step numbers")
+        _, pages = self.pages(spec | {"layout_only": True})
+        self.assertIn("not the finished build", pages[-1]["title"])
+
     def test_embed_keeps_measurement_stop_visible_above_the_diagram(self):
         spec = {
             'title': 'Check the bracket',
@@ -107,6 +138,7 @@ class AssemblyGuideTests(unittest.TestCase):
         self.assertIn('<p class="guide-alert">Measurement stop.', embed)
         self.assertIn('Record bracket:width.', page)
         self.assertNotIn('<p class="guide-alert">', page)
+        self.assertNotIn('"finish": true', embed)
 
     def test_script_breakout_is_escaped(self):
         spec = {'title': 'x', 'parts': [{'id': 'a', 'shape': 'box', 'label': '</script><b>'}], 'steps': [{'add': ['a']}]}

@@ -39,8 +39,9 @@ MODEL_TOOLS = {"show_steps", "check_safety", "find_part", "add_part", "my_parts"
 
 def assert_tools(listing):
     by_name = {tool.name: tool for tool in listing.tools}
-    assert set(by_name) == MODEL_TOOLS | {"guide_chunk"}, set(by_name)
-    assert by_name["guide_chunk"].meta["ui"]["visibility"] == ["app"], by_name
+    assert set(by_name) == MODEL_TOOLS | {"guide_chunk", "guide_step"}, set(by_name)
+    for name in ("guide_chunk", "guide_step"):
+        assert by_name[name].meta["ui"]["visibility"] == ["app"], by_name
     for name in MODEL_TOOLS:
         assert (by_name[name].meta or {}).get("openai/visibility") != "private"
         assert (by_name[name].meta or {}).get("ui", {}).get("visibility") != ["app"]
@@ -99,8 +100,10 @@ async def app_roundtrip(client):
     assert total > 1, total
     shaped = guide_spec(html)
     assert shaped["note"] == noise
-    assert [s["title"] for s in shaped["steps"]] == ["Add the Screen", "Add the Support"], shaped["steps"]
-    assert [len(s["add"]) for s in shaped["steps"]] == [1, 1]
+    assert [s["title"] for s in shaped["steps"]] == [
+        "What you need", "Add the Screen", "Add the Support", "Layout only, not the finished build"], shaped["steps"]
+    assert "Call show_steps again" in concept["needs"], concept
+    assert [len(s["add"]) for s in shaped["steps"] if "add" in s] == [1, 1]
     assert [p["label"] for p in shaped["parts"]] == ["Screen", "Support"]
     assert shaped["parts"][1]["position"][0] - shaped["parts"][0]["position"][0] > 26
     assert "Draft order" in shaped["draft"]["text"] and "safety questions still to answer" in html
@@ -109,6 +112,27 @@ async def app_roundtrip(client):
 
     guessed = await client.call_tool("guide_chunk", {"guide": "client-chosen.html", "index": 0})
     assert guessed.is_error is True, guessed
+    guessed = await client.call_tool("guide_step", {"guide": "../../secrets", "page": 0})
+    assert guessed.is_error is True, guessed
+
+    # The AI and the picture follow each other, so a voice chat can guide the user step by step.
+    async def follow(**args):
+        return payload(await client.call_tool("teach", {"action": "step", "args": {"project": "app-labels", **args}}))
+
+    async def viewer(**args):
+        return payload(await client.call_tool("guide_step", {"guide": concept["guide"], **args}))
+    assert (await follow())["picture_follows"] is False
+    assert (await viewer()) == {"page": 0, "moves": 0}
+    await viewer(page=1)
+    now = await follow()
+    assert now["page"].startswith("Step 1 of ") and now["picture_follows"] and now["draft"], now
+    assert (await follow(go="next"))["page"].startswith("Step 2 of ")
+    assert (await follow(go="next"))["page"].startswith(("Step 3 of ", "Finished", "Layout"))
+    assert (await follow(go="back"))["page"].startswith("Step 2 of ")
+    assert (await viewer(page=1)) == {"page": 2, "moves": 3}
+    assert (await viewer(page=1, seen=3))["page"] == 1, "The arrows win once the move was made"
+    assert "valid_go" in await follow(go="sideways")
+    assert (await follow(go="finish"))["parts"]
     other = payload(await client.call_tool("calculate", {"action":"coverage", "args":{"project":"unshown"}}))
     assert other["error"] == "Show the 3D steps first", other
     shown = payload(await client.call_tool("calculate", {"action":"coverage", "args":{"project":"app-labels"}}))
@@ -174,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.25.0"
+                assert stats["version"] == "0.26.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -315,7 +339,7 @@ async def run():
                                           "printed fit, screw engagement, coupon, project measurements and optics",
                                           "part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
     print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
-    print("MCP smoke passed: 10 model tools, 11 on the wire. App resource and chunks verified.")
+    print("MCP smoke passed: 10 model tools, 12 on the wire. App resource and chunks verified.")
 
 
 if __name__ == "__main__":

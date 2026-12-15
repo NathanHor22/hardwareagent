@@ -349,16 +349,18 @@ def slug(text):
 PAGE_CSS = (
     '*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}'
     '#app{position:fixed;inset:0}')
-# Embed: the diagram and its playback controls. The host puts instructions below it in chat.
+# Embed: the picture with this step's instructions, parts and checks beside it, or under it on a narrow screen.
 EMBED_CSS = (
     '*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.4 var(--font-sans,"Segoe UI",system-ui,sans-serif)}'
     '#app{position:relative;height:__HEIGHT__px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius,12px);--nav-space:64px}'
-    '#app #sidebar{width:auto;right:var(--inset);bottom:auto;max-height:none;pointer-events:none}'
-    '#app #sidebar>:not(#instructions):not(.safety-alert),#app #instructions>:not(#head),'
-    '#app #head>:not(#titlerow):not(#draft):not(.guide-alert),#app #stepno,#app #kittools,#app #nav>.tool{display:none}'
-    '#app:not(.kit) #stage canvas{clip-path:inset(var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset) round 12px)}'
-    '#app #view{inset:var(--view-top,var(--inset)) var(--inset) var(--nav-space) var(--inset)}'
-    '#stepname{font-size:20px}.callout{font-size:11px}'
+    '#app{--sidebar-width:min(38%,290px)}'
+    '#app #sidebar>.unchecked-physics,#app #instructions>.unchecked,#app #nav>.tool{display:none}'
+    '#stepno{font-size:40px}#stepname{font-size:20px}.callout{font-size:11px}'
+    '@media (max-width:620px){#app{height:__NARROW__px}'
+    '#app:not(.kit):not(.inspect) #sidebar{width:auto;top:auto;right:var(--inset);bottom:var(--nav-space);max-height:52%}'
+    '#app:not(.kit):not(.inspect) #view{inset:var(--inset) var(--inset) var(--view-bottom,50%) var(--inset)}'
+    '#app:not(.kit):not(.inspect) #stage canvas{clip-path:inset(var(--inset) var(--inset) var(--view-bottom,50%) var(--inset) round 12px)}'
+    '#app #checks{margin-top:0;max-height:120px}#stepno{font-size:30px}}'
     '.guide-alert{margin:0;color:var(--ask);background:var(--panel);font-size:12px;font-weight:700;padding:3px 7px;border-radius:5px}')
 
 
@@ -487,16 +489,78 @@ def concept_spec(spec):
     spec["parts"] = parts
     generated = parts_missing or not isinstance(spec.get("steps"), list) or not spec["steps"]
     if generated:
-        spec["kit"] = False
         spec.pop("start", None)
         spec["steps"] = [{
             "title": "Identify the parts" if parts_missing else f"Add the {part['label']}",
             "add": [part["id"]], "whole": True, "callouts": [{"at": part["id"], "text": part["label"]}],
             "do": ["Tell Sunday which parts to show." if parts_missing else f"Find the part marked {part['label']}."],
-            "checks": [{"icon": "eye", "expect": "Find the part highlighted in this step."}],
+            "checks": [{"icon": "eye", "expect": f"You have found the {part['label']}."}],
         } for part in parts]
     note = "Please provide " + " and ".join(missing) + "." if missing else ""
     return spec, generated, note
+
+
+def finish_step(spec):
+    """The last page: everything left in the build, in its final place, with the parts listed."""
+    groups = {}
+    for part in spec["parts"]:
+        if part.get("group"):
+            groups.setdefault(part["group"], []).append(part["id"])
+    shown = {}
+    for step in spec["steps"]:
+        shown.update(dict.fromkeys(pid for ref in step.get("add", []) for pid in groups.get(ref, [ref])))
+        for ref in step.get("remove", []):
+            for pid in groups.get(ref, [ref]):
+                shown.pop(pid, None)
+    kept = [part for part in spec["parts"] if part["id"] in shown and part.get("end_state") not in ("bench", "consumed", "removed")]
+    if not kept:
+        return None
+    layout_only = bool(spec.get("layout_only"))
+    return {"finish": True, "whole": True, "highlight": [part["id"] for part in kept],
+            "title": "Layout only, not the finished build" if layout_only else "Finished build",
+            "do": ["This shows the parts side by side. Sunday still needs to know where each one goes."] if layout_only else
+                  ["Compare your build with the picture. Drag to turn it around."]}
+
+
+def shown_pages(path):
+    """The pages of a written guide as plain text, in the order the viewer shows them."""
+    page = Path(path).read_text(encoding="utf-8")
+    spec = json.JSONDecoder().raw_decode(page, page.index("const SPEC = ") + len("const SPEC = "))[0]
+    labels = {part["id"]: part.get("label") or part["id"] for part in spec["parts"]}
+    groups = {}
+    for part in spec["parts"]:
+        if part.get("group"):
+            groups.setdefault(part["group"], []).append(part["id"])
+
+    def counted(ids):
+        counts = {}
+        by_id = {part["id"]: part for part in spec["parts"]}
+        for pid in dict.fromkeys(pid for ref in ids for pid in groups.get(ref, [ref])):
+            counts[labels.get(pid, pid)] = counts.get(labels.get(pid, pid), 0) + by_id.get(pid, {}).get("qty", 1)
+        return [f"{count} x {label}" for label, count in counts.items() if count]
+
+    pages, number = [], 0
+    total = sum(not (step.get("kit") or step.get("finish")) for step in spec["steps"])
+    for step in spec["steps"]:
+        if step.get("kit"):
+            name, parts = "Parts", counted(labels)
+        elif step.get("finish"):
+            name, parts = "Layout" if spec.get("layout_only") else "Finished", counted(step["highlight"])
+        else:
+            number += 1
+            name, parts = f"Step {number} of {total}", counted(step.get("add", []))
+        checks = [check for check in step.get("checks", []) if isinstance(check, dict)]
+        warnings = [f"{key.title()}: {row[key]}" for row in [step, *checks] for key in ("stop", "warning") if row.get(key)]
+        # A check's "bad" is either the failure sign itself or a flag on a check that describes one.
+        warnings += [f"Warning: {c['bad'] if isinstance(c['bad'], str) else c.get('text') or c.get('expect', '')}"
+                     for c in checks if c.get("bad")]
+        pages.append({"page": name, "title": step.get("title", ""), "parts": parts, "warnings": warnings,
+                      "instructions": [do if isinstance(do, str) else do.get("text", "") for do in step.get("do", [])],
+                      "connections": [f"{wire.get('label') or 'Wire'}: {wire.get('from')} to {wire.get('to')}"
+                                      for wire in step.get("connect", [])],
+                      "done_right": [c["expect"] for c in checks if c.get("expect") and c.get("bad") is not True]})
+    return {"title": spec["title"], "draft": (spec.get("draft") or {}).get("text", ""),
+            "safety": spec.get("safety_notice") or "", "pages": pages}
 
 
 def render_html(spec, layout="page", height=560):
@@ -509,6 +573,8 @@ def render_html(spec, layout="page", height=560):
         # LEGO-style first page: every part laid out with its count, before step 1
         spec = dict(spec, steps=[{"kit": True, "title": "What you need"}] + list(spec["steps"]),
                     start=(spec["start"] + 1) if isinstance(spec.get("start"), int) else spec.get("start"))
+    if spec.get("finish", True) and not spec.get("measurement_stop") and (finish := finish_step(spec)):
+        spec = dict(spec, steps=[*spec["steps"], finish])
     title = html.escape(spec["title"])
     alternative = spec.get("alternative_guide", {})
     alternative_link = ""
@@ -518,7 +584,7 @@ def render_html(spec, layout="page", height=560):
         suffix = "-embed" if layout == "embed" else ""
         alternative_link = (f'<a class="alternative-guide" href="{alternative["slug"]}{suffix}.html">'
                             f'{html.escape(alternative["label"])}</a>')
-    css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height)))
+    css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height))).replace("__NARROW__", str(int(height) + 260))
     if __package__:
         from . import fits, guide_common
         from .wiring import Leads
@@ -609,7 +675,7 @@ def write_guide(spec, out_dir, layout="page", height=560):
     if layout == "embed":
         show_user = ("Show this interactive guide inline in the chat with the host's HTML renderer. "
                      "If the host cannot show 3D inline, say so in one sentence. "
-                     "Put short build instructions, parts, safety and review notes underneath in the chat.")
+                     "The guide shows the instructions and parts. Put safety and review notes underneath in the chat.")
     else:
         show_user = "Share this guide's file link. Use layout='embed' to display the guide inline in chat."
     return {"path": str(path), "uri": path.resolve().as_uri(), **summary, "layout": layout, "show_user": show_user}
@@ -666,10 +732,10 @@ TEMPLATE = r"""<!doctype html>
 .prow{display:flex;align-items:center;gap:6px;margin:3px 0;overflow-wrap:anywhere}.sw{width:12px;height:12px;border-radius:3px;border:1px solid var(--line);flex:none}
 .qty{font-weight:800;min-width:22px;flex:none}.badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0 20px}
 .badge{font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-#checks{display:grid;align-content:end;gap:5px;max-height:44%;overflow:auto;scrollbar-width:thin;margin-top:auto}
-#checks:empty{display:none}
+#checks{flex:none;display:grid;align-content:end;gap:5px;max-height:44%;overflow:auto;scrollbar-width:thin;margin-top:auto}
+#checks:empty{display:none}#checks:not(:empty)::before{content:"Done right looks like";font-size:12px;font-weight:750;color:var(--muted)}
 .check{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--ok);border-radius:10px;padding:5px 7px;font-size:13px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
-.check svg{width:20px;height:20px;flex:none}.check span:last-child{margin-left:auto}.warn{border-color:var(--bad)}.ask{border-color:var(--ask)}
+.check svg{width:20px;height:20px;flex:none}.check span:nth-child(3){margin-left:auto}.warn{border-color:var(--bad)}.ask{border-color:var(--ask)}
 #nav{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 8px;width:max-content;max-width:calc(100% - 16px);z-index:3}
 #nav>button{border:0;background:var(--button);color:#fff;font-size:23px;line-height:1;font-weight:800;width:42px;height:42px;border-radius:50%;cursor:pointer;flex:none}
 #nav>button:disabled{opacity:.4;cursor:default}

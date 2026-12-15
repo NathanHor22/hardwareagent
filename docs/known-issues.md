@@ -39,3 +39,5 @@ The guides in `tests/guides` are references with known gaps, not proven builds. 
 
 - All 40 part sheets have the review status `extracted`. None is marked independently reviewed.
 - The guide inside a real Codex or Claude chat window has not been tested. The captures come from Chrome at 390 and 728 px. (2026-12-13)
+- `teach` / `step` and the picture follow each other in the stdio smoke test and a stand-in chat app. Nobody has tried it in a real Codex or Claude voice chat, and a voice mode that cannot call tools will not follow the steps. T3 shows the guide without that link, so there the user moves the picture. (2026-12-16)
+- The finished-build page names up to eight visible parts. Parts inside or behind another one are only in its parts list.

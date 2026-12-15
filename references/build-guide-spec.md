@@ -10,7 +10,7 @@ A final spec is one JSON object with `title`, `parts` and a nonempty `steps` arr
 |---|---|
 | `note`, `features` | Record revision or pad-layout uncertainty and confirmed project features. Give the exact board revision and diagram when pad placement matters. |
 | `camera`, `target`, `floor` | Initial view position, look-at point and floor height. The right-handed scene uses mm, Y up and front at −Z. Euler rotations are degrees in XYZ order. |
-| `kit`, `start`, `text`, `lang` | The viewer adds the parts page automatically. Keep it for builds. `start` selects the starting step in an embed. `text` sets the initial visibility of the how-to lines. `lang` selects the voice-command language. |
+| `kit`, `start`, `text`, `lang` | The viewer adds the parts page first and the finished build last. Keep both for builds. Neither counts as a step. `start` selects the starting step in an embed. `text` sets the initial visibility of the how-to lines. `lang` selects the voice-command language. |
 | `forceScale` | Display scale for force arrows. Supply the actual force separately in newtons for each arrow. |
 | `models`, `draft` | Renderer-supplied model recipes and concept badge. Use the render stage to set the draft state. |
 | `clearance_min`, `insert_travel` | Unrelated-part gap and default rigid insertion travel in mm. Zero turns off the gap warning. |
@@ -83,7 +83,7 @@ Use `check_build/review` on the full spec, counted BOM and current project. The 
 
 Fix jargon in headings and check chips. Use the exact pad text on the model and explain any unfamiliar term inside a `do` line. Only put numbers from sheets or tools on a callout. Report estimates with the tool’s label and state their assumptions in `more`. Resolve missing physics with a check, an engineering waiver for inapplicability or a declaration for physics Sunday cannot model. Add custom needs to `physics_needs` as `custom:snake_case` IDs. Call `calculate/run(..., uncovered=True)` to record each such declaration. The final guide displays **Unchecked by Sunday** and the physics row stays `UNCHECKED`. Reserve `allow_unchecked=True` for an explicitly requested draft with unresolved gates. Failed checks carry FAIL chips.
 
-Call `show_steps` with `action: final` after review, or `action: measurement_stop` to collect readings. Show the interactive viewer inside the chat. In T3, pass the path to `html_preview`, then to `html_render`. If the host cannot show 3D inline, say so in one sentence. Put actions, parts, measurements and review limits underneath in short chat text.
+Call `show_steps` with `action: final` after review, or `action: measurement_stop` to collect readings. Show the interactive viewer inside the chat. In T3, pass the path to `html_preview`, then to `html_render`. If the host cannot show 3D inline, say so in one sentence. The guide shows actions, parts and checks. Put only review limits and questions underneath in short chat text.
 
 ## BOM evidence
 

@@ -1,7 +1,6 @@
 {
   "title": "Set up a wired screen on the bench",
   "beginner_ready": true,
-  "kit": false,
   "safety": {
     "hazards": {
       "high_voltage": {
@@ -93,8 +92,13 @@
       "shape": "model",
       "model": "adafruit-326",
       "position": [
-        68,
+        8,
         2,
+        52
+      ],
+      "rotation": [
+        0,
+        180,
         0
       ],
       "tell_apart": "The screen has a black glass face. The Pico has no glass."
