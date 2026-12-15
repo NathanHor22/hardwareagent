@@ -34,8 +34,8 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "af275347d117452f3731650754387ce5ac2a71e056d3eea99b73c13a244ca689",
-      "bytes": 5169
+      "sha256": "1b5ad3c1cc61e8c8193247ccafde915d3ff2c6b96fdff847807db1031e6bbeeb",
+      "bytes": 5655
     },
     {
       "path": "CLAUDE.md",
@@ -49,13 +49,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "5bbbad44643cdeab103179106f0286fe72f6aa545ac3b492798d180b60b7deb0",
-      "bytes": 16726
+      "sha256": "c86eb148e2c320afe9b15b66a8d71f23ff9ce37af37dc84f59dbb5d8a4e65acf",
+      "bytes": 17101
     },
     {
       "path": "START-HERE.md",
-      "sha256": "202db47d64930fb84658629e102bde5a0a42f738037434acfdf75f60b15a9559",
-      "bytes": 8169
+      "sha256": "77d73f8e7d7fc3c446186322aef109acc103237f585ea8c18f457642a609bf6c",
+      "bytes": 8192
     },
     {
       "path": "agents/model-builder.md",
@@ -69,8 +69,13 @@
     },
     {
       "path": "agents/physics-checker.md",
-      "sha256": "7d918b3a05079bc4d38a969fd252eebb24cca49ecb08c60fedb787d6f844e0e3",
-      "bytes": 5664
+      "sha256": "24983a18b1af65b7575a24cf7d9d1ae2974e8fddb05314c98168923a1d7ca62d",
+      "bytes": 6025
+    },
+    {
+      "path": "agents/safety-checker.md",
+      "sha256": "8c6b4ff3172cde092af2b56f1084d71e80d5e999af1a3f30c8f6d86fe321a6dd",
+      "bytes": 3711
     },
     {
       "path": "data/board-profiles.json",
@@ -109,8 +114,8 @@
     },
     {
       "path": "data/explanations.json",
-      "sha256": "f8f2fdbca19a5dcc94a6626dc67ec00396e81decce273cd96d8c73210bcac653",
-      "bytes": 25435
+      "sha256": "3956cd21ec9fdc9690caf73246c3e657f1f668729bad428a109492c9502b3a15",
+      "bytes": 30809
     },
     {
       "path": "data/finished-devices.json",
@@ -149,8 +154,8 @@
     },
     {
       "path": "data/processors.json",
-      "sha256": "996b5d73e79c6a2315813c39378a776cbbec5fb77c119d34620124844a4a427c",
-      "bytes": 116050
+      "sha256": "e38e256ee078712ee54dd96c3207bf157299ff81810e3be8318472ef7ca91e6d",
+      "bytes": 119761
     },
     {
       "path": "data/sensors-modules.json",
@@ -201,6 +206,11 @@
       "path": "data/sheets/components/dev-board/seeed-xiao-esp32s3.json",
       "sha256": "f002a63af4d13f7ec7360f0ab3f690399a6df82cd9d8230e808a11815678c790",
       "bytes": 20642
+    },
+    {
+      "path": "data/sheets/components/dev-board/seeed-xiao-nrf52840.json",
+      "sha256": "5fdd29056254ec68d8e0def994179af4372fe0bead2d3175a9b60594343d065f",
+      "bytes": 4345
     },
     {
       "path": "data/sheets/components/diode/onsemi-1n4007.json",
@@ -384,8 +394,8 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "fdbc2e0a7ddeb39104e945978bee8759cf88cc191ee579a55b3633b4f0595b2f",
-      "bytes": 40357
+      "sha256": "8c904e96ce0bc802a9e4853ff2d424d7472724a856c1ef8ee88fdd76a37b8858",
+      "bytes": 40553
     },
     {
       "path": "docs/design/capability-sheet.md",
@@ -508,6 +518,11 @@
       "bytes": 875
     },
     {
+      "path": "examples/lessons/princeton-robotics-pilot.html",
+      "sha256": "0a251d0d644754d4619938035cd687de5b2d8fb02d600976eab17b4eee7fdd67",
+      "bytes": 16810
+    },
+    {
       "path": "mcp.camera-approvals.example.toml",
       "sha256": "ea77a86f5709d461804c2586ed1292ad4eb8459f1edf865b8387d1f916f975d0",
       "bytes": 1632
@@ -554,8 +569,8 @@
     },
     {
       "path": "references/build-guide-spec.md",
-      "sha256": "cb9ac381376ead6fff7bb2f7137c85a54816433128afd874a6dff357110bd0dd",
-      "bytes": 29493
+      "sha256": "571494ccca57631119a5d504e1edc83242134bc5f88767f9ac0d1708f25c7c61",
+      "bytes": 29840
     },
     {
       "path": "references/catalogue-index.md",
@@ -618,6 +633,31 @@
       "bytes": 7795
     },
     {
+      "path": "references/princeton-robotics-2022.md",
+      "sha256": "a80d35f8b97969ea1845717b334b815f86678050f87766a64feeea45242bacb3",
+      "bytes": 13449
+    },
+    {
+      "path": "references/princeton-robotics-control-estimation.md",
+      "sha256": "ab08125a9c152a16b320138e08d86d3e833455213509d63410892110e0545316",
+      "bytes": 17640
+    },
+    {
+      "path": "references/princeton-robotics-learning.md",
+      "sha256": "4811956cf1bd6d33389399c2d4c8af13d19006ffecdb5aff29c5ad2315156238",
+      "bytes": 13289
+    },
+    {
+      "path": "references/princeton-robotics-pilot.md",
+      "sha256": "4c4ae8b932455522ac6ad842b77bb89a80406de4702b465c6f54cbe17037370c",
+      "bytes": 17277
+    },
+    {
+      "path": "references/princeton-robotics-planning.md",
+      "sha256": "d9e42725ac576c2f510ca19da12810da220d79fc0eed9295b1208538a3e0b42c",
+      "bytes": 14618
+    },
+    {
       "path": "references/printed-part.md",
       "sha256": "bb8b1eadbd1c46b4df57f1b590722c8078609176985045bb9d29be86d0fc2552",
       "bytes": 12662
@@ -636,6 +676,11 @@
       "path": "references/research-method.md",
       "sha256": "ebac6a16dd7b832a7f3c62fbc143d841c6b4e1bce97f9c032fe9879710db8665",
       "bytes": 7596
+    },
+    {
+      "path": "references/robotics-engineering.md",
+      "sha256": "0434103b6baa09ce113f159847e9501c03d51ad2a44e7b21649a02ef95f8a5da",
+      "bytes": 7661
     },
     {
       "path": "references/runtime.md",
@@ -674,8 +719,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "22259bf49984d37fcd2ba3d1c548b823cf2418a7cd438ad6c39a28f6db3424f7",
-      "bytes": 41068
+      "sha256": "6a783b26b42f3256305c46237c6daa7fdb05a47ccc28bd8e5f651917bbbd41ff",
+      "bytes": 42487
     },
     {
       "path": "scripts/bench_camera.py",
@@ -714,8 +759,8 @@
     },
     {
       "path": "scripts/engineering.py",
-      "sha256": "ae8946d3a29fe27babc10fb9e753eec685e007e9bb6c40d8ef8333a7deb5cee2",
-      "bytes": 27425
+      "sha256": "3451a48e010593680bc56b9ba8a039a7cea1333d8be796d42b3a5808d33ba7b1",
+      "bytes": 27831
     },
     {
       "path": "scripts/explain.py",
@@ -744,8 +789,8 @@
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "afc2beb0939429399a68600d6a9229d47805e6d851d0c4cb38c60b70d106876d",
-      "bytes": 145561
+      "sha256": "c9b4c9cd8c5a017d0aaadbf698bc604bc91031f68d4f811472d9c1fd4f961e5d",
+      "bytes": 145644
     },
     {
       "path": "scripts/hardware_agent.py",
@@ -759,8 +804,8 @@
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "6e5e870706dbbbfbb7c19dedb7a6990a828e428e2dd7ca1b6c427bc1bfae63ff",
-      "bytes": 39046
+      "sha256": "b32626fd71c0203e43890a43be75b4de1143c581ea1916d6018c226d7d7ec74b",
+      "bytes": 39528
     },
     {
       "path": "scripts/mechanics.py",
@@ -804,8 +849,8 @@
     },
     {
       "path": "scripts/server_instructions.txt",
-      "sha256": "3e1f4fd9a199710d49e3f1f91a67995807297f9b7d1262e24819106f04618d23",
-      "bytes": 2937
+      "sha256": "c3ccfeb5c7c60c43ad77145e86874d809d3bd2b5b5b1ad397e7b47503b94d846",
+      "bytes": 3562
     },
     {
       "path": "scripts/sheets.py",
@@ -819,8 +864,8 @@
     },
     {
       "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "b357dd99cf2ab37734e7543530aac2e9fd0985c4461321b5d0855e2b94f7a38f",
-      "bytes": 13168
+      "sha256": "790b0dc42b4da075b339736d92bbe6ea1b3195ba57ad1b265b04283ae9ef7c89",
+      "bytes": 14206
     },
     {
       "path": "skills/hardware-agent/agents/openai.yaml",
@@ -884,8 +929,8 @@
     },
     {
       "path": "tests/test_assembly_guide.py",
-      "sha256": "27c0d9dfe2038ec13362e1df6e57b49879bbe1f65c64bb5fcae5c4df2405fdaa",
-      "bytes": 12884
+      "sha256": "bf6a1f4079e022ed90fbf6831074a53460f3e7edb1b90dbce8a7cc2082bdfaee",
+      "bytes": 14186
     },
     {
       "path": "tests/test_audit_fixes.py",
@@ -909,8 +954,8 @@
     },
     {
       "path": "tests/test_build_flow.py",
-      "sha256": "c0024b7d9e4f11d23c42db5e16574ba4940ea12e919a3f6ffc18fad2ce70b16c",
-      "bytes": 32631
+      "sha256": "5154c7724505693953d48ff56bfc03ca26ac82f36ef4c849b39de13159851ed8",
+      "bytes": 32804
     },
     {
       "path": "tests/test_build_sim.py",
@@ -949,8 +994,8 @@
     },
     {
       "path": "tests/test_explain.py",
-      "sha256": "ab55504c2ab9680a51ac1c999a448e45bf58c42275e0e0bc0eb4f02685c18534",
-      "bytes": 2736
+      "sha256": "3f35550c08bba75e8be3969f7a4dcda11fb9f0df5cf3bb0cd3156cb5da91777b",
+      "bytes": 3586
     },
     {
       "path": "tests/test_fit_build_integration.py",
@@ -1034,8 +1079,8 @@
     },
     {
       "path": "tests/test_sheet_library.py",
-      "sha256": "0e143d6f3c9171c3e2c6e6c2e6692ec9ecc49c3c8a3a44b8d037f3074b1d4de8",
-      "bytes": 3776
+      "sha256": "ea9990d2f1e3d7076cdead3ed57414684657bf543427496fbffae0572e00e6a8",
+      "bytes": 4608
     },
     {
       "path": "tests/test_sheets.py",

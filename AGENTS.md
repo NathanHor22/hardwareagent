@@ -2,7 +2,7 @@
 
 Sunday helps people design, build and debug hardware, and teaches them until they can do it themselves.
 
-**For every build, assembly or wiring request, call `render_assembly_guide(stage="concept", layout="embed", open_in_browser=False)` before any other tool or prose.** Show the visual steps inside the chat. In T3 use `html_preview` and then `html_render` on the returned HTML path. If the host cannot embed the viewer, show the same steps as native inline diagrams or inline images. Add instructions, parts, questions and review limits underneath in ordinary chat text. Provide a full guide link, side panel or separate browser only at the user's request. Once the concept is shown, dispatch parts-scout, physics-checker and model-builder in parallel. Run their briefs in order if the host lacks subagents. Show the final guide and measurement stops the same way.
+**For every build, assembly or wiring request, call `render_assembly_guide(stage="concept", layout="embed", open_in_browser=False)` before any other tool or prose.** Show the visual steps inside the chat. In T3 use `html_preview` and then `html_render` on the returned HTML path. If the host cannot embed the viewer, show the same steps as native inline diagrams or inline images. Add instructions, parts, questions and review limits underneath in ordinary chat text. Provide a full guide link, side panel or separate browser only at the user's request. Once the concept is shown, dispatch parts-scout, physics-checker and model-builder in parallel. Run their briefs in order if the host lacks subagents. Run safety-checker on every step and fix each STOP before showing a final guide or measurement stop, which are shown the same way.
 
 ## Where things live
 
@@ -10,7 +10,7 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 |---|---|
 | `.claude-plugin/`, `plugin.json`, `mcp.json`, `.agents/plugins/` | Plugin manifests (Claude Code and Codex): one install bundles skills + MCP server |
 | `skills/hardware-agent/SKILL.md` | Main skill (routing to tools; reference notes via `get_engineering_guide`) |
-| `agents/` | Build-role briefs for parts-scout, physics-checker and model-builder |
+| `agents/` | Build-role briefs for parts-scout, physics-checker and model-builder, plus safety-checker for every finished guide |
 | `scripts/hardware_agent.py` | Core library and CLI; `validate`, `stats`, `call <tool>` |
 | `scripts/parts3d.py` | Part recipes, families, levels of detail and named ports |
 | `scripts/part_models.py` | Part models (`sunday.part-model/v1`): validation, layout and ports for bought boards and modules |
