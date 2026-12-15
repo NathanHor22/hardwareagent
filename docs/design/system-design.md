@@ -71,7 +71,7 @@ Sunday's existing MCP server stays as it is for desktop chat hosts (Codex, Claud
 | D3 | Voice pipeline | **On device:** echo cancellation, voice detection (VAD), wake word. **On hub:** STT and TTS behind an adapter (local first: faster-whisper and Piper; cloud optional) | Everything in the cloud; everything on the device (not feasible) | Phase 0 confirms what the S31 audio front end supports |
 | D4 | Device UI | **The hub sends declarative "cards" (JSON); the device renders them with LVGL.** No generated code runs on the device | Streaming screenshots (bandwidth, battery); a web view (none available) | Now |
 | D5 | Tool boundary | **One registry.** Each tool has a schema, a risk tier and an owner (core / device / robot) | Separate per-subsystem agents | Now |
-| D6 | State | Session state machine on the hub. Project state reuses Sunday's `save_project`. A build plan is an ordered list of steps, each with a verification method | State on the device | Now |
+| D6 | State | Session state machine on the hub. Project state reuses Sunday's `my_parts/save_note`. A build plan is an ordered list of steps, each with a verification method | State on the device | Now |
 | D7 | Stop path | **"Stop" keyword detected locally on the device** → STOP frame → hub → controller, with no LLM involved. A physical E-stop for the arms | Stop interpreted by the LLM (too slow, unreliable) | Now (matters for robot phases) |
 | D8 | Robot middleware | **Rust motion core (PC) plus a Rust safety-supervisor MCU**, behind the same tool interface; bridge to ROS 2 + MoveIt only if 2+ arms need it. See [tech-stack.md](tech-stack.md) | Python skill server (GC jitter in the control path); ROS 2 from day one (heavy) | Robot phase R0 |
 | D10 | Fast command lane | **STOP and fast motion commands ("tighter", "closer") bypass the LLM**: on-device or streaming-ASR command recognition → intent router → motion core. Target 250–450 ms | Everything through the LLM (1.5–2.5 s) | Phase 0 (measure), R2 (build) |
@@ -110,7 +110,7 @@ Rules for the device:
 | `agent` | Claude agent loop with the tool registry. A system prompt adapted from Sunday's `SKILL.md`, with a voice-first, one-step-at-a-time style. Model choice is made in Phase 2 against measured latency and cost |
 | `tools` | Registry: schema, risk tier, owner, handler. Enforces the policy (6.4) **before** a handler runs |
 | `buildplan` | Turns a Sunday design (BOM + net table) into ordered steps, each with `instruction`, `pins`, `verify: {method, expected}`, and `safety_notes` |
-| `core` | The existing Sunday modules, imported in-process (catalogue, `plan_gpio`, circuit blocks, calculations, projects, inventory) |
+| `core` | The existing Sunday modules, imported in-process (catalogue, `plan_wiring/gpio`, circuit blocks, calculations, projects, inventory) |
 | `vision` | Image intake from the Mosaico camera or a USB webcam; later, calibration and scene state for the robot |
 | `store` | Reuses `HARDWARE_AGENT_STATE`: projects, session logs, evidence images, measurement records |
 
@@ -176,7 +176,7 @@ Device tool calls (scan, ADC) should take under 200 ms each.
 
 | Tier | Meaning | Examples | Gate |
 |---|---|---|---|
-| 0 | Read / show | `search_components`, `i2c_scan`, `read_voltage`, `detect_modules`, `show_card`, `get_scene` | None |
+| 0 | Read / show | `find_part/search`, `i2c_scan`, `read_voltage`, `detect_modules`, `show_card`, `get_scene` | None |
 | 1 | Sensing that needs consent | `capture_photo`, `inspect_camera` | Camera-on consent active |
 | 2 | Changes physical state | `set_header_power`, `park`, `present_to_camera`, `hold_board`, `grip`, `release` | Spoken confirmation for the first use in a session; robot policy checks |
 | 3 | Can injure or damage | Any heated tool, motion inside the hand zone | **Not available.** Needs a separate safety review before it exists |
@@ -239,8 +239,8 @@ Each phase has an exit criterion that has to be shown on real hardware or in tes
 ### Phase 1: Sunday knows the Mosaico (software only, ~1 week)
 - Move hardwareagent into `core/`.
 - Add `esp32-s31` to the processor catalogue, board profiles `esp-mosaico-v1-0` and `v1-2`, a slot/module data file, and a finished-device guide.
-- `plan_gpio` learns pin rules for audio-shared pins, slot-reserved pins and rail control. Revision gate: no pin numbers until the revision is known.
-- **Exit:** unit tests pass; `plan_gpio` refuses audio-shared pins while audio is enabled; `validate` passes.
+- `plan_wiring/gpio` learns pin rules for audio-shared pins, slot-reserved pins and rail control. Revision gate: no pin numbers until the revision is known.
+- **Exit:** unit tests pass; `plan_wiring/gpio` refuses audio-shared pins while audio is enabled; `validate` passes.
 
 ### Phase 2: Hub MVP plus device tools, typed input (~2 weeks)
 - Firmware: `net`, `ui` (step / pin map / measurement cards), `probe` (I2C scan, ADC), `modules`, `camera` on request.

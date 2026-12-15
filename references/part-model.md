@@ -2,16 +2,16 @@
 
 A part model describes one bought board or module (a dev board, a sensor breakout, a display module) as data. Your model researches the maker's mechanical drawing and writes the document. Sunday validates it, generates the 3D model with named ports, and runs the same guardrails as for every other part.
 
-- Template: `fetch_part_model("template")` returns a filled example, the rules, connector and component types and the dimension fields.
-- Submit: `submit_part_model(model)` returns per-field errors (`[{path, error}]`), or `SAVED` with the generated bbox, ports and LOD. A saved model lives in the private state directory (`<state>/part-models/<id>.json`), is `submitted_unreviewed`, and renders wherever a part says `"model": "<id>"`.
+- Template: `find_part/model("template")` returns a filled example, the rules, connector and component types and the dimension fields.
+- Submit: `add_part/model(model)` returns per-field errors (`[{path, error}]`), or `SAVED` with the generated bbox, ports and LOD. A saved model lives in the private state directory (`<state>/part-models/<id>.json`), is `submitted_unreviewed`, and renders wherever a part says `"model": "<id>"`.
 - Reviewed models ship in `data/part-models/*.json`; `python scripts/hardware_agent.py validate` checks every one against its sheet.
-- Diagram first: a part whose `model` has no part model yet renders as a sized placeholder from the part's `size` (or `bbox`), labelled "(pending part model)". The `models_lod` row of `review_build` stays TODO until the part model is submitted; after that the same id renders in full.
+- Diagram first: a part whose `model` has no part model yet renders as a sized placeholder from the part's `size` (or `bbox`), labelled "(pending part model)". The `models_lod` row of `check_build/review` stays TODO until the part model is submitted; after that the same id renders in full.
 
 ## Where the numbers come from
 
-1. The maker's mechanical drawing or board file: a PDF figure, a KiCad or Eagle file at a pinned commit, a STEP file. Use `fetch_datasheet` and `render_datasheet_page` to read it.
+1. The maker's mechanical drawing or board file: a PDF figure, a KiCad or Eagle file at a pinned commit, a STEP file. Use `add_part/datasheet` and `add_part/page` to read it.
 2. The part sheet (`sunday.component-sheet/v1`) for values already extracted there: cite them with `field_sources.<field> = {"sheet": "<id>", "path": "<dotted path>"}`. Validation fails if the number disagrees with the sheet, the path is missing or the sheet value is not in mm. Whether cited or not, the board outline and thickness, header drill, pitch and castellation, and mounting-hole bore and land must agree with the linked sheet where it states them (rule `part_model_conflicts` in `scripts/sheets.py`). Set `sheet_check: false` on a pin row that is not the main header (a DEBUG row, an ICSP block).
-3. Nothing else. A dimension no document gives is either measured by the user (`record_measurement`) or marked `approximate` with the reason, such as "scaled from the product photo".
+3. Nothing else. A dimension no document gives is either measured by the user (`my_parts/measure`) or marked `approximate` with the reason, such as "scaled from the product photo".
 
 Never invent a dimension. A sourced dimension carries the label CALCULATED, as part sheets label stated values. An approximate one is ESTIMATED. A field's own `field_sources` citation comes first; otherwise an `approximate` reason (object-wide or for that field) makes it ESTIMATED even when the object also has a general `source`. LOD is 3 unless a locating dimension (outline, thickness, mounting-hole position or bore, pin position, pitch or offset, installed header, connector position or size) is approximate, in which case it is 2. A port whose position depends on an estimated dimension carries `"confidence": "ESTIMATED"`.
 

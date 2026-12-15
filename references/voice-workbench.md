@@ -10,10 +10,10 @@ The host must receive actual JPEG pixels through MCP or a supported image-view t
 
 ## Preferred hands-free camera flow
 
-1. Only after the user's actual deliberate **Camera on**, use `start_camera_session(command="camera on",camera_index=...)` and retain the session ID. This one setup call creates a session, selects identification mode, arms access and opens the local RAM buffer.
-2. When the user says “Sunday, check this,” finishes a relevant assembly step or completes an adjustment, use `inspect_camera_session(session_id,...)`. Short looks default to two seconds; deliberate multi-angle scans can collect up to seven seconds.
+1. Only after the user's actual deliberate **Camera on**, use `camera/on(command="camera on",camera_index=...)` and retain the session ID. This one setup call creates a session, selects identification mode, arms access and opens the local RAM buffer.
+2. When the user says “Sunday, check this,” finishes a relevant assembly step or completes an adjustment, use `camera/look(session_id,...)`. Short looks default to two seconds; deliberate multi-angle scans can collect up to seven seconds.
 3. Inspect the selected frames together. They are chosen for temporal coverage and sharpness, not proven distinct angles or readable text. The Windows system sound requests a capture cue; it is not confirmation the model has identified a board or checked a connection. Audibility needs testing.
-4. For the user's actual **Camera off**, use `stop_camera_session(command="camera off")`. It needs no session ID and can cancel pending startup. It does not end the host's microphone or voice conversation.
+4. For the user's actual **Camera off**, use `camera/off(command="camera off")`. It needs no session ID and can cancel pending startup. It does not end the host's microphone or voice conversation.
 
 The seven-second default pre-roll can include a board presentation before a tool arrives. Tool approval or model latency may exceed this window, so do not promise a two-second response without measuring it. Host approval dialogs remain separate; the adapter cannot submit a spoken yes to them. Use documented scoped/per-tool policies only where available.
 
@@ -39,9 +39,9 @@ The default idle timeout is five minutes. Actual inspection attempts renew activ
 
 ## Legacy snapshot path
 
-`begin_bench_session` starts in planning without camera access. Keep its ID in this conversation. `camera_control(session_id,"camera on")` applies actual consent without opening a device. Use `set_bench_mode` for real intent with an explicitly selected camera index when needed. Entering identify/connect acquires an initial snapshot only with current consent. Use `inspect_bench_session` for relevant follow-ups without asking for scan permission again while the grant remains active. With a matching buffer it can select a frame. Otherwise a bounded snapshot opens and releases the camera. For the known session, `camera_control(session_id,"camera off")` disarms access. Device probing and raw snapshots also require that authorized session ID.
+`camera/begin_session` starts in planning without camera access. Keep its ID in this conversation. `camera/session_command(session_id,"camera on")` applies actual consent without opening a device. Use `camera/set_mode` for real intent with an explicitly selected camera index when needed. Entering identify/connect acquires an initial snapshot only with current consent. Use `camera/inspect_session` for relevant follow-ups without asking for scan permission again while the grant remains active. With a matching buffer it can select a frame. Otherwise a bounded snapshot opens and releases the camera. For the known session, `camera/session_command(session_id,"camera off")` disarms access. Device probing and raw snapshots also require that authorized session ID.
 
-`camera_status` is software/configuration status. `buffered_camera_status` reports worker activity without capture or consent renewal. `list_cameras` opens and discards frames from candidate devices under authorization. `crop_bench` and `get_bench_capture` read saved evidence offline. See [bench-vision.md](bench-vision.md) and [engineering-tools.md](engineering-tools.md).
+`camera/adapter_status` is software/configuration status. `camera/status` reports worker activity without capture or consent renewal. `camera/list_devices` opens and discards frames from candidate devices under authorization. `camera/crop` and `camera/saved_capture` read saved evidence offline. See [bench-vision.md](bench-vision.md) and [engineering-tools.md](engineering-tools.md).
 
 ## Speak one useful action at a time
 
@@ -49,7 +49,7 @@ Name the missing evidence and one adjustment that can resolve it. Describe direc
 
 After a requested move, wait for readiness, obtain fresh authorized pixels and inspect them before reporting what changed. Cropping cannot recover absent detail. Move closer only within the camera's focus range; move back if sharpness worsens. For glare, tilt slightly; for pitch or scale, request a ruler in the same plane; for a hidden port, request the relevant edge or underside.
 
-Once a family is confirmed, explain useful family capabilities immediately. Use `search_finished_devices` and `get_device_guide` for exact SKU/revision, existing firmware and setup. Request a revision label before revision-dependent wiring or programming. Do not turn one familiar enclosure into an exact firmware identity.
+Once a family is confirmed, explain useful family capabilities immediately. Use the CLI completed-device search and the CLI completed-device guide for exact SKU/revision, existing firmware and setup. Request a revision label before revision-dependent wiring or programming. Do not turn one familiar enclosure into an exact firmware identity.
 
 Keep long BOMs, pin tables and source links written in the task. Speak the next connection or check. Read [bench-coach.md](bench-coach.md) for direct, evidence-based correction rather than agreement with a mistaken connection.
 
@@ -57,7 +57,7 @@ Keep long BOMs, pin tables and source links written in the task. Speak the next 
 
 Establish the named board, component side, connector landmark and orientation before pin-specific instructions. Use both verified signal and physical header labels when ambiguity matters. Re-establish orientation after a flip and account for mirrored previews. Never count an unseen header or infer polarity from wire colour.
 
-Store candidates with `record_observation` and the actual capture references. Use `confirm_inventory` only after real confirmation of the named identity and quantity. Confidence scores and a generic I2C response cannot confirm an exact part. Confirmed identity remains electrically untested.
+Store candidates with `my_parts/observe` and the actual capture references. Use `my_parts/confirm` only after real confirmation of the named identity and quantity. Confidence scores and a generic I2C response cannot confirm an exact part. Confirmed identity remains electrically untested.
 
 Compare visible endpoints with the agreed net table before proceeding. For a supported mismatch, state it promptly and request the correct next action. If a pin or endpoint is hidden, state that limit and request the needed view or continuity measurement. A photograph cannot prove hidden continuity, an underside joint, component health or the absence of a short.
 

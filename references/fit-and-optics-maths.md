@@ -4,9 +4,9 @@
 
 An opening has to fit the largest mating part even when the print comes out at its smallest. It also has to hold the smallest mating part without too much play when the print comes out at its largest. The minimum clearance is the smallest finished opening minus the largest part. The maximum clearance uses the largest opening and the smallest part. Both are full-dimension gaps. A centred part has half that amount on each side.
 
-`solve_fit` keeps each contributing minimum and maximum and carries its confidence label. Add material or stack thicknesses, subtract seat offsets, and give a shared error one signed contribution so it cancels where appropriate. Acceptance uses worst-case bounds. A published nominal needs actual min/max or a project measurement before it can gate a fit. The calibration coupon supplies a model for how a drawn opening prints. The measured profile describes the coupon. Its residual bounds for future prints are estimates.
+`calculate/fit` keeps each contributing minimum and maximum and carries its confidence label. Add material or stack thicknesses, subtract seat offsets, and give a shared error one signed contribution so it cancels where appropriate. Acceptance uses worst-case bounds. A published nominal needs actual min/max or a project measurement before it can gate a fit. The calibration coupon supplies a model for how a drawn opening prints. The measured profile describes the coupon. Its residual bounds for future prints are estimates.
 
-Save the following as `fit-args.json` and run `python scripts/hardware_agent.py call solve_fit --args-file fit-args.json` with the default printer profile.
+Save the following as `fit-args.json` and run `python scripts/hardware_agent.py call calculate/fit --args-file fit-args.json` with the default printer profile.
 
 ```json
 {
@@ -95,6 +95,6 @@ From the repository root, run the tests, print the worked case and inspect a ray
 
 ```sh
 python -m unittest tests.test_optics
-python -c "from tests.test_optics import glasses_fixture; from scripts.optics import check_display_path; r=check_display_path(glasses_fixture()); print(r['verdict'], r['label']); print(*r['formulas'], sep='\n')"
-python -c "from tests.test_optics import glasses_fixture; from scripts.optics import check_display_path; print(check_display_path(glasses_fixture())['rays'][0])"
+python -c "from tests.test_optics import glasses_fixture; from scripts.optics import calculate/display; r=calculate/display(glasses_fixture()); print(r['verdict'], r['label']); print(*r['formulas'], sep='\n')"
+python -c "from tests.test_optics import glasses_fixture; from scripts.optics import calculate/display; print(calculate/display(glasses_fixture())['rays'][0])"
 ```

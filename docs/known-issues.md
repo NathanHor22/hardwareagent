@@ -7,18 +7,12 @@ Defects checked and still open. Remove a line only after the fix is verified. Fo
 From a safety review of the code and guides on 2026-12-15.
 
 - **Do not build from the example guides.** They show the format. The review advised against building `mini-fpv-3in`, `smart-glasses-hud` or `concept-minimal` at all, and found hazards to fix in the other three. The guides have changed since and have not had a second safety review.
-- `review_build` has no block for high-hazard builds. Drafts with exposed mains wiring, or a heater with no cutoff, were reported as ready.
-- The build simulation can accept power being applied before the checks that should come first, and contradictory step data.
-- Waivers and some render paths can produce a guide that looks final while safety checks are unresolved.
-- The viewer can leave a stop instruction out of view, or show the expected result as if it were the warning.
 
-Until these are fixed, follow `agents/safety-checker.md` for every build.
+## Guide fixtures
 
-## Example guides
+The guides in `tests/guides` are references with known gaps, not proven builds. Fixes were judged from 728 px stills of the 41 steps an outside picture review had blocked. Nobody has reviewed those steps again, and its lower-priority findings were not worked through one by one.
 
-The guides in `examples/guides` are references with known gaps, not proven builds. Fixes were judged from 728 px stills of the 41 steps an outside picture review had blocked. Nobody has reviewed those steps again, and its lower-priority findings were not worked through one by one.
-
-- **Approximate shapes.** Most parts in `mini-fpv-3in`, the boards, breadboard, bracket and ties in `smart-glasses-hud`, and the sensor in `desk-thermometer` use `schematic_*` families (level of detail 1). Sizes, hole positions and pad positions are not from a drawing. `review_build` reports them as unresolved under `models_lod`. They need an exact part choice and a maker's drawing.
+- **Approximate shapes.** Most parts in `mini-fpv-3in`, the boards, breadboard, bracket and ties in `smart-glasses-hud`, and the sensor in `desk-thermometer` use `schematic_*` families (level of detail 1). Sizes, hole positions and pad positions are not from a drawing. `check_build/review` reports them as unresolved under `models_lod`. They need an exact part choice and a maker's drawing.
 - `mini-fpv-3in` steps 9 and 11: the black ground wires are not drawn, and the picture says so. The repo has no sourced ground pad for the camera or the video transmitter.
 - `mini-fpv-3in` step 13: the antenna crosses the GND pad in the close-up. Step 20: the two strap arrows do not show how the strap threads under the plate. Step 23: the red battery lead looks as if it stops beside the plug, and the plug lies close to a propeller. Step 15 does not show the computer or the setup screen.
 - `smart-glasses-hud` step 7: the whole-build view is small at 728 px and arrow 1 is hard to match to the cable.

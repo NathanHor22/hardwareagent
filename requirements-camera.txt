@@ -1,2 +1,2 @@
-# Optional local camera and image processing, installed by setup_camera_support.
+# Optional local camera and image processing, installed by the camera setup action.
 opencv-python-headless>=4.10,<5

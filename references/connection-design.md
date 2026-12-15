@@ -35,7 +35,7 @@ Check connector numbering from the drawing's stated viewing direction.
 
 ## 4. Check static logic compatibility
 
-Call `check_logic_connection(driver, receiver, common_ground_confirmed=None)`.
+Call `plan_wiring/logic(driver, receiver, common_ground_confirmed=None)`.
 It accepts the following fields:
 
 | Driver object | Receiver object |
@@ -60,7 +60,7 @@ Its strongest result is `passes_supplied_static_checks`, not a completed design.
 
 ## 5. Calculate I2C pull-ups
 
-Call `check_i2c_pullups(pullup_voltage_v, vol_max_v, sink_current_ma,`
+Call `plan_wiring/i2c(pullup_voltage_v, vol_max_v, sink_current_ma,`
 `bus_capacitance_pf, rise_time_ns, resistor_ohms=None)`.
 The implementation uses these first-order relations:
 

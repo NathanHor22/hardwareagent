@@ -10,9 +10,9 @@ All quantities are worst-case intervals with units and confidence labels (from `
 
 | Tool | Teaches | Formulas |
 |---|---|---|
-| `analyze_multirotor` | Static equilibrium, weight, thrust split, thrust-to-weight | W = m·g · ΣF = 0 · ΣM_cg = 0 · T/W |
-| `beam_bending` | Arm or bracket strength and stiffness | M = F·L · I = bh³/12 or π(D⁴−d⁴)/64 · σ = Mc/I · δ = FL³/3EI · SF |
-| `gyroscopic_bearing_check` | Angular momentum, gyroscopic moment, bearing loads, L10 life | L = Iω · M = LΩ · F_r = M/s · P = X·Fr + Y·Fa · L10 = (C/P)³·10⁶ · s0 |
+| the CLI multirotor statics check | Static equilibrium, weight, thrust split, thrust-to-weight | W = m·g · ΣF = 0 · ΣM_cg = 0 · T/W |
+| the CLI beam bending check | Arm or bracket strength and stiffness | M = F·L · I = bh³/12 or π(D⁴−d⁴)/64 · σ = Mc/I · δ = FL³/3EI · SF |
+| the CLI gyroscopic bearing check | Angular momentum, gyroscopic moment, bearing loads, L10 life | L = Iω · M = LΩ · F_r = M/s · P = X·Fr + Y·Fa · L10 = (C/P)³·10⁶ · s0 |
 
 - Material properties (E, strength), prop inertia, motor thrust and bearing ratings are **inputs**, never built-in constants. They come from datasheets, or are labelled ESTIMATED.
 - Guides draw the results as force arrows with magnitudes, moment callouts and check chips. Formulas sit in "Read more".
@@ -26,7 +26,7 @@ All quantities are worst-case intervals with units and confidence labels (from `
 - **Printable parts:** frames, motor mounts, camera mounts and battery trays are generated from the parts they must fit. Each export includes:
   - hole clearance (for example M2 → 2.2–2.4 mm)
   - minimum wall and layer-direction notes
-  - material and infill assumptions, which feed `beam_bending`
+  - material and infill assumptions, which feed the CLI beam bending check
 - **The viewer loads real meshes** (glTF) in place of primitives, so the guide is the actual design.
 
 ## 3. Verification loop
