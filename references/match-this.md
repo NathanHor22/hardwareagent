@@ -1,7 +1,6 @@
 # Match this
 
-Every build Sunday shows should look and work like the guides in `tests/guides/`.
-Copy their format and level of detail. Never copy their parts, numbers or wiring into another build.
+Use the [installed guide sample](guide-sample.json), returned by `show_steps` with `action: sample`, for the format. The development checkout also has fuller guide fixtures in `tests/guides/`. Use the new project's own parts, numbers and wiring.
 
 ## What the user sees
 
@@ -23,7 +22,7 @@ Copy their format and level of detail. Never copy their parts, numbers or wiring
 
 - Parts look like the real thing: shape, colour, connectors and pin labels, not plain boxes.
 - Numbers come from a datasheet, a calculation or the user's own measurement. Anything unknown is shown as unknown.
-- The safety check runs before the steps are called ready. A dangerous build stops with a clear reason.
+- The concept returns seven safety questions. Answer them with guide references. A STOP or incomplete answer blocks the final guide.
 
 ## The reference guides are not approved builds
 

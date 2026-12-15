@@ -65,10 +65,10 @@ Version 0.25.0 groups the build workflow into ten tools. Pass the listed action 
 | `review_build` | `check_build` / `review` |
 | `lint_guide` | `check_build` / `lint` |
 | `simulate_build` | `check_build` / `simulate` |
-| `analyze_multirotor` | CLI only |
+| `analyze_multirotor` | `calculate` / `multirotor` |
 | `beam_bending` | CLI only |
 | `gyroscopic_bearing_check` | CLI only |
-| `get_assembly_guide_example` | CLI only |
+| `get_assembly_guide_example` | `show_steps` / `sample` |
 | `camera_status` | `camera` / `adapter_status` |
 | `setup_camera_support` | `camera` / `setup` |
 | `list_cameras` | `camera` / `list_devices` |

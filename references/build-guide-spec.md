@@ -107,6 +107,22 @@ Declare a plate slot in `fits` with the printed `part`, exact `feature` name, `k
 
 Derive `play_limit` from the greatest gap the interface can tolerate while still meeting its alignment, motion or retention requirement. Record that requirement and the calculation in `play_limit_basis`. A CAD fit with no play limit has an unknown loose-side result. Missing bounds or a required finished opening reading leave the review verdict provisional.
 
+### Required safety answers
+
+The concept returns the seven question IDs and texts. Put answers in `safety.hazards`. Each answer has `answer` set to `yes`, `no` or `unknown` and a short `because` that says what supports it. A contradiction needs a corrected answer or `confirmed: true` and an explanation. Answer all seven before final rendering. For example, an unopened certified wall adapter feeding a 5 V circuit is a high-voltage `no` if the builder only connects its low-voltage output. The adapter can carry `certified_unopened: true` and the sourced `output_voltage_v`. Builder-wired high voltage always stops.
+
+| Question ID | Structured references for yes |
+| --- | --- |
+| `high_voltage` | Always STOP. Refer to a qualified person or an unopened certified supply. |
+| `heat` | `cutoff_part` and a different `controller_part`. Give the cutoff a category such as `thermal_fuse`. |
+| `lithium` | `pack_part` and `charger_part`. Mark the pack `protected: true`. Use a charger rated for the chemistry and cell count, and identify the matched pack with `matches_pack` or matching structured chemistry and cell count on both. |
+| `moving` | `blades_off_step` before power, with an explicit `remove` or `action: leave_blades_off`. Fitted blades on a powered step block the guide. |
+| `transmitter` | `antenna_part` and `antenna_step` before first power. Use the actual antenna occurrence in that step. |
+| `near_eye` | `retention_part` and `blunt_edges: true` for the edges facing the wearer. |
+| `own_wiring` | `short_step`, `polarity_step` and `power_step`, separately and in that order. Set the first two step actions to `short_check` and `polarity_check`. |
+
+Step numbers start at one in the spec. Adding or connecting a battery, USB cable or supply counts as applying power. Findings describe the questionnaire and guide references. They do not verify physical hardware. A project STOP persists until that hazard is reassessed with a new reason.
+
 ### Stop for measurements
 
 After the concept, call the measurement_stop action with `measurement_stop:{"keys":["face:diameter"],"pending_parts":["case"]}` to show the steps for obtaining a blocking reading. Keep all parts and counted BOM lines. Stage available loose parts with `add` and mark them `end_state: "bench"`. Use `kit`, `inspect` and `measure` actions. Each measurement step lists its keys in `measures`, and the final measurement step covers every stop key. Define each key in `measurement_needs` with the location, tool and what to read. Write the fabrication and assembly steps after the readings arrive.

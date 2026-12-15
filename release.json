@@ -207,8 +207,8 @@
   "voice": "Host supplies voice and vision. Legacy snapshots and spoken inspection were tested on the development Windows setup; the new buffer, sound and physical release still need a consented live test.",
   "mcp_tools": 10,
   "software_verification": {
-    "unit_tests": 602,
-    "unit_test_seconds": 201.404,
+    "unit_tests": 611,
+    "unit_test_seconds": 392.01,
     "unit_test_result": "passed",
     "catalogue_validation": "passed",
     "mcp_modes": [
@@ -228,8 +228,8 @@
     "plugin_install_from_github": "not_run",
     "mcp_python": "3.12.12",
     "buffer_integration_with_mcp": {
-      "tests": 17,
-      "seconds": 3.898,
+      "tests": 19,
+      "seconds": 3.793,
       "result": "passed"
     },
     "guide_lint": "passed",

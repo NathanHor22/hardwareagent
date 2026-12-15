@@ -14,7 +14,7 @@ See [Start here](START-HERE.md) for Codex setup and a first prompt.
 
 Ask for the project you want to build and mention the parts you already have. Sunday draws a first concept in the chat. Underneath it, you will see what you need to do, which parts are still uncertain and what needs checking.
 
-Before showing a final guide, Sunday reviews the parts, wiring, measurements and build order. A safety STOP tells you why to pause and what to do. If the design needs a measurement, Sunday can show the part to measure and save your reading.
+Before showing a final guide, Sunday reviews the parts, wiring, measurements and build order. The concept asks seven safety questions. An incomplete answer or a STOP tells you what to resolve before final steps. If the design needs a measurement, Sunday can show the part to measure and save your reading.
 
 ## What Sunday can help with
 
