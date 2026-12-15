@@ -325,6 +325,60 @@ class References(unittest.TestCase):
         self.assertEqual(2, rules(doc).count(("X401", "ERROR")))
 
 
+    def test_x402_every_step_needs_something_to_see(self):
+        def found(doc, recipes=None):
+            return [(f["where"], f["text"]) for f in guide_lint.lint(doc, recipes=recipes) if f["rule"] == "X402"]
+
+        doc = good()
+        self.assertEqual([], found(doc))
+        words = {"title": "Check the joints", "do": ["Look at every joint."]}
+        doc["steps"].append(words)
+        self.assertEqual([("step 3", "Check the joints")], found(doc))
+        words["bench"] = ["board"]
+        self.assertEqual([], found(doc))
+        words["bench"] = ["mystery"]
+        self.assertIn(("step 3", "Unknown bench part 'mystery'"), found(doc))
+
+    def test_x402_empty_mesh_is_not_visible(self):
+        doc = good()
+        doc["parts"][1] = {**doc["parts"][1], "shape": "model", "model": "case"}
+        triangle = {"positions": [0, 0, 0, 9, 0, 0, 0, 9, 0], "indices": [0, 1, 2]}
+        solid = {"t": "box", "size": [4, 4, 4], "at": [0, 0, 0], "mat": "pla_white"}
+        for pieces, empty in (([], True), ([{"t": "mesh", "physical_mesh": {"positions": [], "indices": []}}], True),
+                              ([{**solid, "size": [0, 0, 0]}], True), ([{**solid, "mat": {"alpha": 0}}], True),
+                              ([solid], False), ([{"t": "mesh", "physical_mesh": triangle}], False)):
+            with self.subTest(pieces=pieces):
+                hits = [f for f in guide_lint.lint(doc, recipes={"case": {"pieces": pieces}}) if f["rule"] == "X402"]
+                self.assertEqual(empty, any("has nothing to draw" in f["text"] for f in hits), hits)
+                self.assertTrue(all(f["level"] == "ERROR" for f in hits))
+
+    def test_callouts_may_name_bench_parts(self):
+        doc = good()
+        doc["bench_parts"] = [{"id": "strip", "label": "Pin strip", "shape": "box"}]
+        doc["steps"][0].update(bench=["strip"], callouts=[{"at": "strip:top", "text": "Short pins"}])
+        self.assertFalse(has(doc, "P110", "ERROR"))
+        doc["steps"][0]["callouts"][0]["at"] = "mystery:top"
+        self.assertTrue(has(doc, "P110", "ERROR"))
+
+    def test_copies_and_schematic_shapes_are_not_look_alikes(self):
+        doc = good()
+        nut = {"label": "Nut", "qty": 1, "shape": "model", "family": "nut", "params": {"thread": 2}}
+        doc["parts"] += [{**nut, "id": "n1"}, {**nut, "id": "n2"}, *({"id": i, "label": i, "qty": 1, "shape": "model",
+                         "family": "schematic_board", "params": {"text": i}} for i in ("screen", "radio"))]
+        flagged = lambda: {f["where"] for f in guide_lint.lint(doc) if f["rule"] == "P107"}
+        self.assertEqual(set(), flagged())
+        doc["parts"].append({**nut, "id": "n3", "params": {"thread": 3}})
+        self.assertEqual({"part n1", "part n2", "part n3"}, flagged())
+
+    def test_r311_wrong_way_label_names_the_mistake(self):
+        for text, right, bad in (("Thick end first", "Thin end first", False), ("Correct: thin end first", "Thin end first", True),
+                                 ("Thin end first", "Thin end first", True), ("Thick end first", None, True),
+                                 (None, "Thin end first", True), ("Right clip reversed", "Hook faces the board", False)):
+            doc = good()
+            doc["steps"][1]["wrong"] = [{"part": "case", "rotation": [0, 180, 0], "text": text, "right": right}]
+            self.assertEqual(bad, has(doc, "R311", "ERROR"), text)
+
+
 class Modes(unittest.TestCase):
     def test_waiver_downgrades_with_reason(self):
         doc = good()

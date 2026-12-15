@@ -8,7 +8,7 @@ Counts are mesh triangles per instance, including repeated contacts and decal pl
 
 | Rank | Models and family defaults | LOD before → after | Triangles before → after | What a builder sees |
 |---|---|---|---|---|
-| 1 | Screw guide override of `retention-cord` | 2 | 0 | Invisible. The two ends retrace the same segment and cancel the sweep tangent. A trial mesh exposed a step 34 conflict with the rail, arm and screen holder. The eyelet and routing need a separate retention review. No change to the route or collision checks. |
+| 1 | Screw guide override of `retention-cord` | 2 | 0 | Invisible. The two ends retrace the same segment and cancel the sweep tangent. A trial mesh exposed a step 34 conflict with the rail, arm and screen holder. The eyelet and routing need a separate retention review. No change to the route or collision checks. Fixed on 2026-12-15: the rail's cord hole moved to the end the link leaves free, and the cord now has a routed loop that passes the checks. |
 | 2 | HUD breadboard, glasses, lens-l/r, temple-l/r, bracket, ties, combiner and combiner-m | 0 | 12 each | Boxes omit the hole grid, joints, temple curves and optical faces. No hardware ports. |
 | 3 | FPV xt30, strap, top, otg | 0 | 12 each | Missing polarized contacts, buckle, machined edges, cutouts and plug. |
 | 4 | FPV arm-a and `frame` | 2 | 2708 → 3452 | Broken caps bridged open air. Full motor pads now surround all 16 bores. The four stack holes, seats, thickness and pitches stay put. Weave and cut edges are illustrative. Seats 1–4 coincide with guide motors M2, M4, M3, M1 respectively. |

@@ -24,452 +24,785 @@
   {
    "id": "breadboard",
    "label": "Breadboard",
+   "shape": "model",
+   "family": "schematic_breadboard",
+   "params": {
+    "size": [
+     82,
+     9,
+     54
+    ]
+   },
    "qty": 1,
-   "shape": "box",
-   "size": [
-    82,
-    9,
-    54
-   ],
-   "position": [
-    0,
-    -7.5,
-    0
-   ],
    "color": "#e9e4d8",
    "end_state": "removed",
    "what": "A breadboard: a plastic board full of holes that grips wires and pins without solder, for trying a circuit.",
-   "recognise": "A pale plastic block covered in small holes, with a gap down the middle (drawn here 82 mm × 54 mm)."
+   "recognise": "A pale plastic block covered in small holes, with a gap down the middle (drawn here 82 mm × 54 mm).",
+   "position": [
+    0,
+    -12,
+    8
+   ]
   },
   {
    "id": "esp32",
    "label": "ESP32-S3 board",
+   "shape": "model",
+   "family": "schematic_board",
+   "params": {
+    "size": [
+     63,
+     1.6,
+     28
+    ],
+    "usb": "left",
+    "text": "ESP32-S3",
+    "text_z": 5,
+    "chips": [
+     {
+      "at": [
+       14,
+       0
+      ],
+      "size": [
+       18,
+       2.6,
+       14
+      ],
+      "mat": "steel"
+     },
+     {
+      "at": [
+       -12,
+       -1
+      ],
+      "size": [
+       6,
+       1,
+       6
+      ]
+     }
+    ],
+    "header": {
+     "rows": [
+      {
+       "at": [
+        [
+         -26.67,
+         -11.43
+        ],
+        [
+         -24.13,
+         -11.43
+        ],
+        [
+         -21.59,
+         -11.43
+        ],
+        [
+         -19.05,
+         -11.43
+        ],
+        [
+         -16.51,
+         -11.43
+        ],
+        [
+         -13.97,
+         -11.43
+        ],
+        [
+         -11.43,
+         -11.43
+        ],
+        [
+         -8.89,
+         -11.43
+        ],
+        [
+         -6.35,
+         -11.43
+        ],
+        [
+         -3.81,
+         -11.43
+        ],
+        [
+         -1.27,
+         -11.43
+        ],
+        [
+         1.27,
+         -11.43
+        ],
+        [
+         3.81,
+         -11.43
+        ],
+        [
+         6.35,
+         -11.43
+        ],
+        [
+         8.89,
+         -11.43
+        ],
+        [
+         11.43,
+         -11.43
+        ],
+        [
+         13.97,
+         -11.43
+        ],
+        [
+         16.51,
+         -11.43
+        ],
+        [
+         19.05,
+         -11.43
+        ],
+        [
+         21.59,
+         -11.43
+        ],
+        [
+         24.13,
+         -11.43
+        ],
+        [
+         26.67,
+         -11.43
+        ]
+       ],
+       "names": [
+        "3V3",
+        "",
+        "",
+        "GND",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "8",
+        "",
+        "9",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      },
+      {
+       "at": [
+        [
+         -26.67,
+         11.43
+        ],
+        [
+         -24.13,
+         11.43
+        ],
+        [
+         -21.59,
+         11.43
+        ],
+        [
+         -19.05,
+         11.43
+        ],
+        [
+         -16.51,
+         11.43
+        ],
+        [
+         -13.97,
+         11.43
+        ],
+        [
+         -11.43,
+         11.43
+        ],
+        [
+         -8.89,
+         11.43
+        ],
+        [
+         -6.35,
+         11.43
+        ],
+        [
+         -3.81,
+         11.43
+        ],
+        [
+         -1.27,
+         11.43
+        ],
+        [
+         1.27,
+         11.43
+        ],
+        [
+         3.81,
+         11.43
+        ],
+        [
+         6.35,
+         11.43
+        ],
+        [
+         8.89,
+         11.43
+        ],
+        [
+         11.43,
+         11.43
+        ],
+        [
+         13.97,
+         11.43
+        ],
+        [
+         16.51,
+         11.43
+        ],
+        [
+         19.05,
+         11.43
+        ],
+        [
+         21.59,
+         11.43
+        ],
+        [
+         24.13,
+         11.43
+        ],
+        [
+         26.67,
+         11.43
+        ]
+       ]
+      }
+     ],
+     "text_at": 2.4,
+     "text_size": 2
+    }
+   },
    "qty": 1,
-   "shape": "board",
-   "size": [
-    63,
-    1.6,
-    26
-   ],
+   "color": "#1d4e2b",
+   "what": "The controller: a small computer board that drives the screen.",
+   "recognise": "A long green circuit board (drawn here 63 mm × 26 mm) with a row of pins down each long side and a USB socket at one end.",
    "position": [
     0,
-    -1.5,
+    -0.5,
     8
-   ],
-   "color": "#1d4e2b",
-   "text": "ESP32-S3",
-   "pads": [
-    {
-     "name": "3V3",
-     "at": [
-      -26,
-      -10
-     ]
-    },
-    {
-     "name": "GND",
-     "at": [
-      -19,
-      -10
-     ]
-    },
-    {
-     "name": "8",
-     "at": [
-      6,
-      -10
-     ]
-    },
-    {
-     "name": "9",
-     "at": [
-      12,
-      -10
-     ]
-    }
-   ],
-   "what": "The controller: a small computer board that drives the screen.",
-   "recognise": "A long green circuit board (drawn here 63 mm × 26 mm) with a row of pins down each long side and a USB socket at one end."
+   ]
   },
   {
    "id": "oled",
    "label": "0.96\" OLED screen",
+   "shape": "model",
+   "family": "schematic_board",
+   "params": {
+    "size": [
+     27,
+     1.6,
+     27
+    ],
+    "color": "#1b2634",
+    "holes": [
+     [
+      -11.5,
+      -11.5
+     ],
+     [
+      11.5,
+      -11.5
+     ],
+     [
+      -11.5,
+      11.5
+     ],
+     [
+      11.5,
+      11.5
+     ]
+    ],
+    "hole_diameter": 2,
+    "screen": [
+     25,
+     15,
+     -1.5
+    ],
+    "header": {
+     "side": "edge",
+     "rows": [
+      {
+       "at": [
+        [
+         -3.81,
+         11.6
+        ],
+        [
+         -1.27,
+         11.6
+        ],
+        [
+         1.27,
+         11.6
+        ],
+        [
+         3.81,
+         11.6
+        ]
+       ],
+       "names": [
+        "VCC",
+        "GND",
+        "SCL",
+        "SDA"
+       ]
+      }
+     ],
+     "text_at": -2.6,
+     "text_size": 1.3
+    }
+   },
    "qty": 1,
-   "shape": "board",
-   "size": [
-    27,
-    1.6,
-    27
-   ],
+   "color": "#14181f",
+   "what": "The screen: a 0.96-inch display that shows the text.",
+   "recognise": "A small square board (drawn here 27 mm × 27 mm) with a dark glass screen and four labelled pins along one edge.",
    "position": [
     0,
-    2,
+    -12,
     -48
+   ]
+  },
+  {
+   "id": "hello",
+   "label": "HELLO on the lit screen",
+   "shape": "model",
+   "family": "schematic_screen_image",
+   "params": {
+    "size": [
+     20,
+     0.1,
+     9
+    ],
+    "text": "HELLO"
+   },
+   "qty": 0,
+   "color": "#0b63c9",
+   "position": [
+    0,
+    -8.9,
+    -49.5
+   ]
+  },
+  {
+   "id": "jumpers",
+   "label": "Jumper wires",
+   "shape": "model",
+   "family": "jumper_wire",
+   "params": {
+    "length": 100,
+    "color": "#8c959f"
+   },
+   "qty": 4,
+   "end_state": "wired",
+   "position": [
+    -100,
+    -10.75,
+    -60
    ],
-   "color": "#14181f",
-   "text": "HELLO",
-   "pads": [
-    {
-     "name": "VCC",
-     "at": [
-      -6,
-      11
-     ]
-    },
-    {
-     "name": "GND",
-     "at": [
-      -2,
-      11
-     ]
-    },
-    {
-     "name": "SCL",
-     "at": [
-      2,
-      11
-     ]
-    },
-    {
-     "name": "SDA",
-     "at": [
-      6,
-      11
-     ]
-    }
-   ],
-   "what": "The screen: a 0.96-inch display that shows the text.",
-   "recognise": "A small square board (drawn here 27 mm × 27 mm) with a dark glass screen and four labelled pins along one edge."
+   "what": "Four short wires that plug onto pins and into breadboard holes, one colour for each connection.",
+   "recognise": "One end is a plastic socket, the other a bare metal pin."
   },
   {
    "id": "lens",
    "label": "Magnifying lens",
+   "shape": "model",
    "qty": 1,
-   "shape": "disc",
-   "size": [
-    13,
-    2,
-    13
-   ],
-   "position": [
-    0,
-    30,
-    -48
-   ],
    "color": "#9cc9ff",
    "what": "A small magnifying lens that makes the tiny screen look bigger and farther away so your eye can focus on it.",
-   "recognise": "A small clear round lens (drawn here 13 mm across) that bulges in the middle."
+   "recognise": "A small clear round lens (drawn here 13 mm across) that bulges in the middle.",
+   "model": "lens-biconvex-25-f36",
+   "position": [
+    0,
+    16,
+    -48
+   ]
   },
   {
    "id": "combiner",
    "label": "See-through reflector",
+   "shape": "model",
+   "family": "plate_beamsplitter",
+   "params": {
+    "width": 24,
+    "height": 24,
+    "thickness": 1
+   },
    "qty": 1,
-   "shape": "box",
-   "size": [
-    30,
-    1,
-    30
-   ],
+   "color": "#b9d4ec",
+   "what": "The see-through reflector: a thin clear plate that reflects the screen into your eye while you still see through it.",
+   "recognise": "A thin clear square plate (drawn here 30 mm × 30 mm).",
    "position": [
     0,
-    58,
+    44,
     -48
    ],
    "rotation": [
-    0,
-    0,
-    45
-   ],
-   "color": "#b9d4ec",
-   "what": "The see-through reflector: a thin clear plate that reflects the screen into your eye while you still see through it.",
-   "recognise": "A thin clear square plate (drawn here 30 mm × 30 mm)."
+    -90,
+    -45,
+    0
+   ]
   },
   {
    "id": "eye",
    "label": "Your eye",
+   "shape": "model",
+   "family": "sight_marker",
+   "params": {
+    "diameter": 12
+   },
    "qty": 0,
-   "shape": "sphere",
-   "size": [
-    7,
-    7,
-    7
-   ],
+   "color": "#f3f4f6",
+   "category": "marker",
    "position": [
     46,
-    58,
+    44,
     -48
-   ],
-   "color": "#f3f4f6"
+   ]
   },
   {
    "id": "usb",
    "label": "USB data cable",
+   "shape": "model",
+   "family": "usb_cable",
+   "params": {
+    "ends": "C-C",
+    "length": 120
+   },
    "qty": 1,
-   "shape": "cylinder",
-   "size": [
-    3,
-    40,
-    3
-   ],
-   "position": [
-    -46,
-    0,
-    8
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "color": "#30363d",
+   "color": "#657c96",
    "what": "A USB data cable that connects the board to your computer and, later, to the power bank.",
-   "recognise": "A cable with a plug that fits the board's USB socket at one end. It must carry data, not only charge."
+   "recognise": "A cable with a plug that fits the board's USB socket at one end. It must carry data, not only charge.",
+   "position": [
+    -60,
+    2.5,
+    8
+   ]
   },
   {
    "id": "glasses",
    "label": "Glasses or safety glasses",
+   "shape": "model",
    "qty": 1,
-   "shape": "box",
-   "size": [
-    130,
-    6,
-    4
-   ],
-   "position": [
-    0,
-    20,
-    0
-   ],
    "color": "#2b2b2b",
    "what": "The glasses the display is mounted on. Your own glasses or a pair of safety glasses both work.",
-   "recognise": "Any pair of glasses with a straight right arm."
-  },
-  {
-   "id": "lens-l",
-   "label": "Glasses or safety glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    52,
-    34,
-    2
-   ],
+   "recognise": "Any pair of glasses with a straight right arm.",
+   "model": "glasses-generic",
    "position": [
-    -30,
-    14,
+    0,
+    9,
     0
-   ],
-   "color": "#c9d7e3"
-  },
-  {
-   "id": "lens-r",
-   "label": "Glasses or safety glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    52,
-    34,
-    2
-   ],
-   "position": [
-    30,
-    14,
-    0
-   ],
-   "color": "#c9d7e3"
-  },
-  {
-   "id": "temple-l",
-   "label": "Glasses or safety glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    4,
-    4,
-    130
-   ],
-   "position": [
-    -64,
-    20,
-    65
-   ],
-   "color": "#2b2b2b"
-  },
-  {
-   "id": "temple-r",
-   "label": "Glasses or safety glasses",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    4,
-    4,
-    130
-   ],
-   "position": [
-    64,
-    20,
-    65
-   ],
-   "color": "#2b2b2b"
+   ]
   },
   {
    "id": "bracket",
    "label": "Bracket (3D-printed or bent strip)",
+   "shape": "model",
+   "family": "schematic_bracket",
+   "params": {
+    "beam": [
+     [
+      53.5,
+      38,
+      -33,
+      35,
+      3,
+      10
+     ]
+    ],
+    "legs": [
+     [
+      69.5,
+      27.5,
+      -33,
+      3,
+      24,
+      10
+     ],
+     [
+      69.5,
+      19,
+      4,
+      3,
+      7,
+      84
+     ]
+    ],
+    "clips": [
+     [
+      66.2,
+      36.25,
+      -33,
+      3,
+      0.9,
+      12
+     ],
+     [
+      52,
+      35.7,
+      -33,
+      4,
+      2,
+      8
+     ],
+     [
+      40,
+      35.3,
+      -33,
+      4,
+      2.6,
+      8
+     ]
+    ],
+    "ports": {
+     "arm": {
+      "at": [
+       65.5,
+       19,
+       42
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "tie_1": {
+      "at": [
+       67.1,
+       19,
+       16
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "tie_2": {
+      "at": [
+       67.1,
+       19,
+       28
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "tie_3": {
+      "at": [
+       67.1,
+       19,
+       40
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "tie_4": {
+      "at": [
+       66.8,
+       19,
+       82
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "screen_clip": {
+      "at": [
+       65.7,
+       23,
+       -33
+      ],
+      "dir": [
+       -1,
+       0,
+       0
+      ]
+     },
+     "lens_clip": {
+      "at": [
+       52,
+       34.6,
+       -33
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "reflector_clip": {
+      "at": [
+       40,
+       34,
+       -33
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "tip": {
+      "at": [
+       68,
+       39.5,
+       -33
+      ],
+      "dir": [
+       0,
+       1,
+       0
+      ]
+     }
+    }
+   },
    "qty": 1,
-   "shape": "box",
-   "size": [
-    34,
-    3,
-    10
-   ],
-   "position": [
-    50,
-    26,
-    -8
-   ],
    "color": "#e5534b",
    "what": "A small bracket that holds the screen and lens at the right distance on the glasses arm.",
-   "recognise": "A short flat strip (drawn here 34 mm × 10 mm and 3 mm thick), either 3D-printed or bent from a metal strip."
-  },
-  {
-   "id": "oled-m",
-   "label": "0.96\" OLED screen",
-   "qty": 0,
-   "shape": "board",
-   "size": [
-    27,
-    1.6,
-    27
-   ],
+   "recognise": "A short flat strip (drawn here 34 mm × 10 mm and 3 mm thick), either 3D-printed or bent from a metal strip.",
    "position": [
-    66,
-    26,
-    -8
-   ],
-   "rotation": [
     0,
     0,
-    90
-   ],
-   "color": "#14181f"
-  },
-  {
-   "id": "lens-m",
-   "label": "Magnifying lens",
-   "qty": 0,
-   "shape": "disc",
-   "size": [
-    13,
-    2,
-    13
-   ],
-   "position": [
-    50,
-    26,
-    -8
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "color": "#9cc9ff"
-  },
-  {
-   "id": "combiner-m",
-   "label": "See-through reflector",
-   "qty": 0,
-   "shape": "box",
-   "size": [
-    24,
-    24,
-    1
-   ],
-   "position": [
-    30,
-    26,
-    -8
-   ],
-   "rotation": [
-    0,
-    45,
     0
-   ],
-   "color": "#b9d4ec"
+   ]
   },
   {
-   "id": "eye-m",
-   "label": "Your eye",
-   "qty": 0,
-   "shape": "sphere",
-   "size": [
-    7,
-    7,
-    7
-   ],
+   "id": "tie-1",
+   "label": "Cable tie",
+   "shape": "model",
+   "family": "schematic_tie",
+   "params": {
+    "width": 8.4,
+    "height": 8.4
+   },
+   "qty": 1,
+   "color": "#e6edf3",
+   "what": "Cable ties: plastic straps that hold the bracket on the glasses arm.",
+   "recognise": "Thin plastic straps with a toothed side and a small locking head at one end.",
+   "group": "ties",
    "position": [
-    30,
-    20,
+    67.1,
+    19,
     16
-   ],
-   "color": "#f3f4f6"
+   ]
+  },
+  {
+   "id": "tie-2",
+   "label": "Cable tie",
+   "shape": "model",
+   "family": "schematic_tie",
+   "params": {
+    "width": 8.4,
+    "height": 8.4
+   },
+   "qty": 1,
+   "color": "#e6edf3",
+   "what": "Cable ties: plastic straps that hold the bracket on the glasses arm.",
+   "recognise": "Thin plastic straps with a toothed side and a small locking head at one end.",
+   "group": "ties",
+   "position": [
+    67.1,
+    19,
+    28
+   ]
+  },
+  {
+   "id": "tie-3",
+   "label": "Cable tie",
+   "shape": "model",
+   "family": "schematic_tie",
+   "params": {
+    "width": 8.4,
+    "height": 8.4
+   },
+   "qty": 1,
+   "color": "#e6edf3",
+   "what": "Cable ties: plastic straps that hold the bracket on the glasses arm.",
+   "recognise": "Thin plastic straps with a toothed side and a small locking head at one end.",
+   "group": "ties",
+   "position": [
+    67.1,
+    19,
+    40
+   ]
+  },
+  {
+   "id": "tie-4",
+   "label": "Cable tie",
+   "shape": "model",
+   "family": "schematic_tie",
+   "params": {
+    "width": 7.2,
+    "height": 8.4
+   },
+   "qty": 1,
+   "color": "#e6edf3",
+   "what": "Cable ties: plastic straps that hold the bracket on the glasses arm.",
+   "recognise": "Thin plastic straps with a toothed side and a small locking head at one end.",
+   "group": "ties",
+   "position": [
+    66.8,
+    19,
+    82
+   ]
   },
   {
    "id": "powerbank",
    "label": "USB power bank",
+   "shape": "model",
+   "family": "power_bank",
+   "params": {
+    "length": 105,
+    "width": 40
+   },
    "qty": 1,
-   "shape": "battery",
-   "size": [
-    40,
-    14,
-    90
-   ],
-   "position": [
-    -40,
-    -5,
-    150
-   ],
    "color": "#3b4a6b",
-   "text": "USB",
    "what": "A USB power bank: a pocket battery that powers the board when it is away from the computer.",
-   "recognise": "A flat battery pack with a USB socket, like the one you use to charge a phone."
-  },
-  {
-   "id": "esp32-p",
-   "label": "ESP32-S3 board",
-   "qty": 0,
-   "shape": "board",
-   "size": [
-    63,
-    1.6,
-    26
-   ],
+   "recognise": "A flat battery pack with a USB socket, like the one you use to charge a phone.",
    "position": [
-    40,
-    -5,
-    150
+    -120,
+    -12,
+    180
    ],
-   "color": "#1d4e2b",
-   "text": "ESP32-S3"
-  },
-  {
-   "id": "ties",
-   "label": "Cable ties",
-   "qty": 4,
-   "shape": "box",
-   "size": [
-    3,
-    1,
-    40
-   ],
-   "position": [
-    64,
-    22,
-    30
-   ],
-   "color": "#e6edf3",
-   "what": "Cable ties: plastic straps that hold the bracket on the glasses arm.",
-   "recognise": "Thin plastic straps with a toothed side and a small locking head at one end."
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
   }
  ],
  "steps": [
@@ -478,16 +811,6 @@
    "add": [
     "breadboard",
     "esp32"
-   ],
-   "camera": [
-    110,
-    120,
-    130
-   ],
-   "target": [
-    0,
-    0,
-    -10
    ],
    "do": [
     "Unplug the USB cable first.",
@@ -506,28 +829,32 @@
    ],
    "callouts": [
     {
-     "at": "esp32",
+     "at": "breadboard:trench",
+     "text": "Middle gap"
+    },
+    {
+     "at": "esp32:3V3",
      "text": "One row of pins each side of the gap"
+    }
+   ],
+   "stage": [
+    {
+     "part": "esp32",
+     "port": "bottom",
+     "to": "breadboard:deck",
+     "gap": 6
     }
    ]
   },
   {
    "title": "Connect the screen with 4 wires",
    "add": [
-    "oled"
+    "oled",
+    "jumpers"
    ],
    "highlight": [
-    "esp32"
-   ],
-   "camera": [
-    90,
-    130,
-    110
-   ],
-   "target": [
-    0,
-    0,
-    -24
+    "esp32",
+    "breadboard"
    ],
    "do": [
     {
@@ -546,130 +873,50 @@
      "text": "Screen **SCL** (clock) → board pin **9**",
      "color": "#bf8700"
     },
+    "Push the metal pin of each wire into the free hole in line with that board pin.",
+    "Push its socket onto the screen pin.",
     "Read the labels on your screen: the pin order differs between makers."
-   ],
-   "wires": [
-    {
-     "points": [
-      [
-       -26,
-       1,
-       -2
-      ],
-      [
-       -20,
-       18,
-       -20
-      ],
-      [
-       -6,
-       4,
-       -37
-      ]
-     ],
-     "color": "#d1242f"
-    },
-    {
-     "points": [
-      [
-       -19,
-       1,
-       -2
-      ],
-      [
-       -12,
-       15,
-       -20
-      ],
-      [
-       -2,
-       4,
-       -37
-      ]
-     ],
-     "color": "#1f2328"
-    },
-    {
-     "points": [
-      [
-       6,
-       1,
-       -2
-      ],
-      [
-       8,
-       15,
-       -20
-      ],
-      [
-       6,
-       4,
-       -37
-      ]
-     ],
-     "color": "#1f6feb"
-    },
-    {
-     "points": [
-      [
-       12,
-       1,
-       -2
-      ],
-      [
-       10,
-       18,
-       -20
-      ],
-      [
-       2,
-       4,
-       -37
-      ]
-     ],
-     "color": "#bf8700"
-    }
    ],
    "callouts": [
     {
-     "at": [
-      -26,
-      4,
-      -2
-     ],
-     "text": "3V3",
+     "at": "breadboard:front_5",
+     "text": "3V3 - red",
      "color": "red"
     },
     {
-     "at": [
-      -19,
-      4,
-      -2
-     ],
-     "text": "GND",
+     "at": "breadboard:front_8",
+     "text": "GND - black",
      "color": "black"
     },
     {
-     "at": [
-      6,
-      4,
-      -2
-     ],
-     "text": "8",
+     "at": "breadboard:front_18",
+     "text": "8 - blue",
      "color": "blue"
     },
     {
-     "at": [
-      12,
-      4,
-      -2
-     ],
-     "text": "9",
+     "at": "breadboard:front_20",
+     "text": "9 - yellow",
      "color": "yellow"
     },
     {
-     "at": "oled",
-     "text": "Read the pin labels"
+     "at": "oled:VCC",
+     "text": "VCC - red",
+     "color": "red"
+    },
+    {
+     "at": "oled:GND",
+     "text": "GND - black",
+     "color": "black"
+    },
+    {
+     "at": "oled:SCL",
+     "text": "SCL - yellow",
+     "color": "yellow"
+    },
+    {
+     "at": "oled:SDA",
+     "text": "SDA - blue",
+     "color": "blue"
     }
    ],
    "checks": [
@@ -686,25 +933,76 @@
    "why_topic": "pull_up_resistor",
    "action": [
     "wire"
+   ],
+   "connect": [
+    {
+     "from": "oled:VCC",
+     "to": "breadboard:front_5",
+     "color": "#d1242f",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       -16.002,
+       6,
+       -20.5
+      ]
+     ]
+    },
+    {
+     "from": "oled:GND",
+     "to": "breadboard:front_8",
+     "color": "#1f2328",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       -11.43,
+       6,
+       -20.5
+      ]
+     ]
+    },
+    {
+     "from": "oled:SCL",
+     "to": "breadboard:front_20",
+     "color": "#e0a800",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       6.858,
+       6,
+       -20.5
+      ]
+     ]
+    },
+    {
+     "from": "oled:SDA",
+     "to": "breadboard:front_18",
+     "color": "#1f6feb",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       3.8100000000000005,
+       6,
+       -20.5
+      ]
+     ]
+    }
    ]
   },
   {
    "title": "Load the test program",
    "add": [
-    "usb"
+    "usb",
+    "hello"
    ],
    "highlight": [
-    "oled"
-   ],
-   "camera": [
-    60,
-    140,
-    90
-   ],
-   "target": [
-    0,
-    0,
-    -30
+    "oled",
+    "esp32",
+    "breadboard"
    ],
    "do": [
     "Plug the USB cable into the board and your computer.",
@@ -725,7 +1023,25 @@
    "teach": [
     "firmware"
    ],
-   "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for ESP32 boards in its Boards Manager (search for esp32). Plug the board in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is a data cable, not a charge-only one."
+   "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for ESP32 boards in its Boards Manager (search for esp32). Plug the board in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is a data cable, not a charge-only one.",
+   "mates": [
+    {
+     "part": "usb",
+     "port": "end_1_shoulder",
+     "to": "esp32:usb_c"
+    },
+    {
+     "part": "hello",
+     "port": "seat",
+     "to": "oled:screen"
+    }
+   ],
+   "callouts": [
+    {
+     "at": "hello:text",
+     "text": "The screen lights up and shows HELLO"
+    }
+   ]
   },
   {
    "title": "Find the focus with the lens",
@@ -733,17 +1049,8 @@
     "lens"
    ],
    "highlight": [
-    "lens"
-   ],
-   "camera": [
-    120,
-    70,
-    40
-   ],
-   "target": [
-    0,
-    30,
-    -48
+    "lens",
+    "oled"
    ],
    "do": [
     "Hold the lens above the screen.",
@@ -755,16 +1062,24 @@
      "points": [
       [
        0,
-       4,
+       -8.6,
        -48
       ],
       [
        0,
-       29,
+       15,
        -48
       ]
      ],
      "color": "#f5d90a"
+    }
+   ],
+   "mates": [
+    {
+     "part": "lens",
+     "port": "optic_back",
+     "to": "oled:screen",
+     "offset": 25
     }
    ]
   },
@@ -775,17 +1090,9 @@
     "eye"
    ],
    "highlight": [
-    "combiner"
-   ],
-   "camera": [
-    140,
-    80,
-    30
-   ],
-   "target": [
-    10,
-    40,
-    -48
+    "combiner",
+    "lens",
+    "oled"
    ],
    "do": [
     "Hold the reflector above the lens, tilted at 45°.",
@@ -797,22 +1104,22 @@
      "points": [
       [
        0,
-       4,
+       -8.6,
        -48
       ],
       [
        0,
-       31,
+       16,
        -48
       ],
       [
        0,
-       58,
+       44,
        -48
       ],
       [
        40,
-       58,
+       44,
        -48
       ]
      ],
@@ -821,9 +1128,8 @@
    ],
    "callouts": [
     {
-     "at": "combiner",
-     "text": "45°",
-     "lift": 18
+     "at": "combiner:coated_face",
+     "text": "45° tilt"
     }
    ],
    "checks": [
@@ -831,6 +1137,16 @@
      "icon": "eye",
      "expect": "Low brightness, seated while testing"
     }
+   ],
+   "camera": [
+    40,
+    50,
+    70
+   ],
+   "target": [
+    18,
+    16,
+    -48
    ]
   },
   {
@@ -838,45 +1154,21 @@
    "remove": [
     "breadboard",
     "esp32",
-    "oled",
-    "lens",
-    "combiner",
+    "jumpers",
+    "usb",
     "eye",
-    "usb"
+    "hello"
    ],
    "add": [
     "glasses",
-    "lens-l",
-    "lens-r",
-    "temple-l",
-    "temple-r",
     "bracket",
-    "oled-m",
-    "lens-m",
-    "combiner-m",
-    "eye-m",
     "ties"
    ],
    "highlight": [
     "bracket",
-    "oled-m",
-    "lens-m",
-    "combiner-m"
-   ],
-   "camera": [
-    210,
-    120,
-    -170
-   ],
-   "target": [
-    20,
-    18,
-    20
-   ],
-   "explode": [
-    60,
-    30,
-    0
+    "oled",
+    "lens",
+    "combiner"
    ],
    "do": [
     "Tie the bracket to the right arm of the glasses with cable ties.",
@@ -887,24 +1179,19 @@
     {
      "points": [
       [
-       64,
-       26,
-       -8
+       62,
+       22,
+       -33
       ],
       [
-       50,
-       26,
-       -8
+       40,
+       22,
+       -33
       ],
       [
-       30,
-       26,
-       -8
-      ],
-      [
-       30,
-       21,
-       12
+       36,
+       9,
+       16
       ]
      ],
      "color": "#f5d90a"
@@ -915,70 +1202,157 @@
      "icon": "eye",
      "expect": "The bracket does not slide on the arm, and the reflector sits at the top corner of the right lens"
     }
+   ],
+   "disconnect": [
+    "oled:VCC",
+    "oled:GND",
+    "oled:SDA",
+    "oled:SCL"
+   ],
+   "poses": {
+    "oled": {
+     "position": [
+      67.4,
+      22,
+      -33
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.70710678,
+      0.70710678
+     ]
+    },
+    "lens": {
+     "position": [
+      52,
+      22,
+      -33
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      0.70710678,
+      0.70710678
+     ]
+    },
+    "eye": {
+     "position": [
+      35,
+      7,
+      24
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "mates": [
+    {
+     "part": "bracket",
+     "port": "arm",
+     "to": "glasses:right_temple_mid"
+    },
+    {
+     "part": "combiner",
+     "port": "top",
+     "to": "bracket:reflector_clip",
+     "twist": -45
+    },
+    {
+     "part": "tie-1",
+     "port": "centre",
+     "to": "bracket:tie_1"
+    },
+    {
+     "part": "tie-2",
+     "port": "centre",
+     "to": "bracket:tie_2"
+    },
+    {
+     "part": "tie-3",
+     "port": "centre",
+     "to": "bracket:tie_3"
+    },
+    {
+     "part": "tie-4",
+     "port": "centre",
+     "to": "bracket:tie_4"
+    }
+   ],
+   "insert_dir": {
+    "bracket": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "callouts": [
+    {
+     "at": "tie-2:centre",
+     "text": "Ties go round the arm and the bracket"
+    }
+   ],
+   "insets": [
+    {
+     "at": [
+      53,
+      23,
+      -33
+     ],
+     "from": [
+      -0.45,
+      0.5,
+      -1
+     ],
+     "span": 66,
+     "text": "Reflector, lens and screen in line",
+     "callouts": [
+      {
+       "at": "oled:top",
+       "text": "Screen at the outer end"
+      },
+      {
+       "at": "lens:centre",
+       "text": "Lens in the middle"
+      },
+      {
+       "at": "combiner:coated_face",
+       "text": "Reflector at 45°"
+      }
+     ]
+    },
+    {
+     "at": [
+      67,
+      19,
+      30
+     ],
+     "from": [
+      1,
+      0.75,
+      0.5
+     ],
+     "span": 44,
+     "text": "Ties hold the bracket to the arm"
+    }
    ]
   },
   {
    "title": "Power it from the power bank",
    "add": [
     "powerbank",
-    "esp32-p"
-   ],
-   "camera": [
-    180,
-    140,
-    260
-   ],
-   "target": [
-    20,
-    10,
-    80
+    "esp32",
+    "usb",
+    "jumpers"
    ],
    "do": [
     "Keep the board and power bank in your pocket.",
     "Run the 4 screen wires along the glasses arm to the board.",
     "Plug the board into the power bank."
-   ],
-   "wires": [
-    {
-     "points": [
-      [
-       64,
-       24,
-       10
-      ],
-      [
-       64,
-       20,
-       90
-      ],
-      [
-       50,
-       0,
-       140
-      ],
-      [
-       40,
-       -3,
-       140
-      ]
-     ],
-     "color": "#8c959f"
-    },
-    {
-     "points": [
-      [
-       -20,
-       -3,
-       150
-      ],
-      [
-       10,
-       -3,
-       150
-      ]
-     ],
-     "color": "#30363d"
-    }
    ],
    "checks": [
     {
@@ -994,6 +1368,304 @@
    "action": [
     "wire",
     "power"
+   ],
+   "highlight": [
+    "oled",
+    "glasses"
+   ],
+   "poses": {
+    "esp32": {
+     "position": [
+      35,
+      -2,
+      172
+     ],
+     "quaternion": [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   },
+   "mates": [
+    {
+     "part": "usb",
+     "port": "end_1_shoulder",
+     "to": "esp32:usb_c",
+     "twist": 0
+    },
+    {
+     "part": "powerbank",
+     "port": "usb_c",
+     "to": "usb:end_2_shoulder",
+     "offset": 0.1
+    }
+   ],
+   "connect": [
+    {
+     "from": "oled:VCC",
+     "to": "esp32:3V3",
+     "color": "#d1242f",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       67,
+       26.0,
+       -4
+      ],
+      [
+       72.6,
+       24.5,
+       5.5
+      ],
+      [
+       73.2,
+       14.4,
+       12.5
+      ],
+      [
+       73.2,
+       14.4,
+       46
+      ],
+      [
+       68.8,
+       16.6,
+       82
+      ],
+      [
+       68.6,
+       28,
+       108
+      ],
+      [
+       61.7,
+       25,
+       138
+      ]
+     ]
+    },
+    {
+     "from": "oled:GND",
+     "to": "esp32:GND",
+     "color": "#1f2328",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       67,
+       27.5,
+       -4
+      ],
+      [
+       72.6,
+       26.1,
+       5.5
+      ],
+      [
+       73.2,
+       16.0,
+       12.5
+      ],
+      [
+       73.2,
+       16.0,
+       46
+      ],
+      [
+       68.8,
+       18.200000000000003,
+       82
+      ],
+      [
+       66.6,
+       28,
+       108
+      ],
+      [
+       55,
+       25,
+       138
+      ]
+     ]
+    },
+    {
+     "from": "oled:SCL",
+     "to": "esp32:9",
+     "color": "#e0a800",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       67,
+       29.0,
+       -4
+      ],
+      [
+       72.6,
+       27.7,
+       5.5
+      ],
+      [
+       73.2,
+       17.6,
+       12.5
+      ],
+      [
+       73.2,
+       17.6,
+       46
+      ],
+      [
+       68.8,
+       19.8,
+       82
+      ],
+      [
+       62.5,
+       28,
+       108
+      ],
+      [
+       34,
+       25,
+       138
+      ]
+     ]
+    },
+    {
+     "from": "oled:SDA",
+     "to": "esp32:8",
+     "color": "#1f6feb",
+     "cable": "jumpers",
+     "radius": 0.65,
+     "via": [
+      [
+       67,
+       30.5,
+       -4
+      ],
+      [
+       72.6,
+       29.3,
+       5.5
+      ],
+      [
+       73.2,
+       19.200000000000003,
+       12.5
+      ],
+      [
+       73.2,
+       19.200000000000003,
+       46
+      ],
+      [
+       68.8,
+       21.400000000000002,
+       82
+      ],
+      [
+       64.5,
+       28,
+       108
+      ],
+      [
+       38,
+       25,
+       138
+      ]
+     ]
+    }
+   ],
+   "insets": [
+    {
+     "at": "oled:GND",
+     "from": [
+      -1,
+      0.35,
+      0.35
+     ],
+     "span": 26,
+     "only": [
+      "oled"
+     ],
+     "text": "Screen pins",
+     "callouts": [
+      {
+       "at": "oled:VCC",
+       "text": "VCC - red",
+       "color": "red"
+      },
+      {
+       "at": "oled:GND",
+       "text": "GND - black",
+       "color": "black"
+      },
+      {
+       "at": "oled:SCL",
+       "text": "SCL - yellow",
+       "color": "yellow"
+      },
+      {
+       "at": "oled:SDA",
+       "text": "SDA - blue",
+       "color": "blue"
+      }
+     ]
+    },
+    {
+     "at": [
+      43,
+      4,
+      160
+     ],
+     "from": [
+      0,
+      0.8,
+      -0.6
+     ],
+     "span": 64,
+     "only": [
+      "esp32",
+      "usb"
+     ],
+     "text": "Board pins, board turned over",
+     "callouts": [
+      {
+       "at": "esp32:3V3",
+       "text": "3V3 - red",
+       "color": "red"
+      },
+      {
+       "at": "esp32:GND",
+       "text": "GND - black",
+       "color": "black"
+      },
+      {
+       "at": "esp32:8",
+       "text": "8 - blue",
+       "color": "blue"
+      },
+      {
+       "at": "esp32:9",
+       "text": "9 - yellow",
+       "color": "yellow"
+      }
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "at": "powerbank:usb_c",
+     "text": "Power bank"
+    },
+    {
+     "at": "esp32:usb_c",
+     "text": "USB plug in the board"
+    }
    ]
   },
   {
@@ -1001,24 +1673,14 @@
    "physics": true,
    "highlight": [
     "bracket",
-    "oled-m"
-   ],
-   "camera": [
-    150,
-    70,
-    -110
-   ],
-   "target": [
-    50,
-    24,
-    -8
+    "oled"
    ],
    "forces": [
     {
      "at": [
       66,
-      26,
-      -8
+      22,
+      -33
      ],
      "dir": [
       0,
@@ -1050,6 +1712,12 @@
    "more": "The bracket is a cantilever: held at the glasses arm, loaded by the screen and lens at the end.\nLoad: 8–15 g of parts, times 3 for bumps = 0.08–0.45 N (ESTIMATED).\nArm 30 mm, section 10 × 3 mm, printed PLA Pro across layers: E = 2.63 GPa, strength 36.5 MPa (Polymaker TDS V5.6, Z direction).\nσ = M·c/I gives a safety factor of 40.6–228 and a tip deflection of 0.012–0.068 mm: the bracket is nowhere near its limit. Label ESTIMATED until the parts are weighed.",
    "action": [
     "test"
+   ],
+   "callouts": [
+    {
+     "at": "bracket:arm",
+     "text": "Held here by the ties"
+    }
    ]
   },
   {
@@ -1057,16 +1725,6 @@
    "physics": true,
    "highlight": [
     "powerbank"
-   ],
-   "camera": [
-    120,
-    120,
-    260
-   ],
-   "target": [
-    0,
-    0,
-    150
    ],
    "checks": [
     {
@@ -1091,13 +1749,6 @@
    "rule": "P103",
    "target": "*",
    "reason": "Legacy demo guide: parts are named by type, not by an exact maker and part number. Choose exact parts before building; left for the guide author."
-  }
- ],
- "sim_waivers": [
-  {
-   "rule": "S104",
-   "target": "part usb",
-   "reason": "Step 7 plugs the board into the power bank, so the cable stays in use, but the diagram removes it at step 6 and never redraws it. Redrawing it changes the scene; left for the guide author."
   }
  ],
  "glossary": {

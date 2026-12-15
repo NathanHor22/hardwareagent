@@ -1,8 +1,4 @@
-import * as THREE from "three";
-import {OrbitControls} from "three/addons/controls/OrbitControls.js";
-import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
-import {STLExporter} from "three/addons/exporters/STLExporter.js";
+const {THREE, OrbitControls, RoomEnvironment, RoundedBoxGeometry, STLExporter} = globalThis.__SUNDAY3D;
 const SPEC = __SPEC__;
 const EMBED = __EMBED__;
 const D2R = Math.PI/180;
@@ -10,8 +6,8 @@ const app = document.getElementById("app"), stage = document.getElementById("sta
 const themeQuery = matchMedia("(prefers-color-scheme: dark)");
 const root = document.documentElement;
 const lighting = {
-  light:{exposure:1.08, environment:1.15, ambient:1.18, floor:0xb8c9da, grid:0x738ca4, gridOpacity:.27, fade:.82},
-  dark:{exposure:1.27, environment:1.45, ambient:1.55, floor:0x4b596a, grid:0x94a9c0, gridOpacity:.24, fade:.90}
+  light:{exposure:1.08, environment:1.15, ambient:1.18, floor:0xb8c9da, grid:0x738ca4, gridOpacity:.27, fade:.82, ghost:.2},
+  dark:{exposure:1.27, environment:1.45, ambient:1.55, floor:0x4b596a, grid:0x94a9c0, gridOpacity:.24, fade:.90, ghost:0}
 };
 function guideTheme() {
   return root.dataset.theme || document.body.dataset.theme || (themeQuery.matches ? "dark" : "light");
@@ -85,6 +81,49 @@ const contactMap = new THREE.CanvasTexture(contactCanvas);
 const contacts = new THREE.Group();
 scene.add(contacts);
 
+// The part in hand gets a bright outline. Its mesh layer is drawn flat into a mask, then the mask's edge is
+// drawn over the picture, so the outline also shows where the part runs behind others.
+const outlineMask = new THREE.WebGLRenderTarget(1, 1, {samples:4});
+const outlineFlat = new THREE.MeshBasicMaterial({color:0xffffff, toneMapped:false, side:THREE.DoubleSide});
+const outlineQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms:{mask:{value:outlineMask.texture}, texel:{value:new THREE.Vector2()}, color:{value:new THREE.Color()}},
+  vertexShader:"varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+  fragmentShader:`uniform sampler2D mask; uniform vec2 texel; uniform vec3 color; varying vec2 at;
+    void main() {
+      float edge = 0.;
+      for (int i = 0; i < 16; i++) {
+        float a = float(i) * .7854, r = i < 8 ? 2.4 : 1.2;
+        edge = max(edge, texture2D(mask, at + vec2(cos(a), sin(a)) * r * texel).r);
+      }
+      gl_FragColor = vec4(color, edge * (1. - texture2D(mask, at).r));
+    }`,
+  transparent:true, depthTest:false, depthWrite:false}));
+outlineQuad.frustumCulled = false;
+const outlineScene = new THREE.Scene();
+outlineScene.add(outlineQuad);
+function drawOutline() {
+  if (!Object.values(parts).some(part => part.accent && part.obj.visible)) return;
+  const ratio = renderer.getPixelRatio(), auto = renderer.shadowMap.autoUpdate;
+  const width = Math.round(frameWidth * ratio), height = Math.round(frameHeight * ratio);
+  if (outlineMask.width !== width || outlineMask.height !== height) outlineMask.setSize(width, height);
+  const {texel, color} = outlineQuad.material.uniforms;
+  texel.value.set(ratio / width, ratio / height);
+  color.value.setStyle(ACCENT[root.dataset.guideTheme] || ACCENT.light, THREE.LinearSRGBColorSpace);
+  camera.layers.set(1);
+  scene.overrideMaterial = outlineFlat;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.setRenderTarget(outlineMask);
+  renderer.clear();
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.shadowMap.autoUpdate = auto;
+  scene.overrideMaterial = null;
+  camera.layers.set(0);
+  renderer.autoClear = false;
+  renderer.render(outlineScene, camera);
+  renderer.autoClear = true;
+}
+
 function mat(color, extra={}) {
   return new THREE.MeshPhysicalMaterial({color:color || "#8c959f", roughness:.55, metalness:.15,
     envMapIntensity:theme.environment, ...extra});
@@ -98,12 +137,14 @@ function applyTheme() {
   bench.material.color.setHex(theme.floor);
   grid.material.color.setHex(theme.grid);
   grid.material.opacity = theme.gridOpacity;
-  for (const {obj, opacity} of Object.values(parts)) {
+  for (const part of Object.values(parts)) {
+    const {obj, opacity} = part;
     obj.traverse(o => {
       for (const m of eachMaterial(o)) if (m.isMeshPhysicalMaterial) m.envMapIntensity = theme.environment;
     });
     if (opacity !== undefined && !SPEC.steps[step]?.kit && !anim.some(a => a.obj === obj && a.reveal)) {
-      setOpacity(obj, faded(opacity));
+      setOpacity(obj, restOpacity(part));
+      setFinish(part);
     }
   }
 }
@@ -138,7 +179,11 @@ function boxm(s, color) { return new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1]
 function textSprite(text, color="#1f2328", px=48) {
   const c = document.createElement("canvas"), g = c.getContext("2d"); g.font = `bold ${px}px Segoe UI, sans-serif`;
   c.width = Math.ceil(g.measureText(text).width)+16; c.height = px+16; g.font = `bold ${px}px Segoe UI, sans-serif`;
-  g.fillStyle = color; g.textBaseline = "middle"; g.fillText(text, 8, c.height/2);
+  g.textBaseline = "middle";
+  // A contrasting rim keeps pad names readable on gold, green and white alike.
+  g.lineJoin = "round"; g.lineWidth = 8;
+  g.strokeStyle = new THREE.Color(color).getHSL({}).l > .5 ? "#14202c" : "#f4f7fa"; g.strokeText(text, 8, c.height/2);
+  g.fillStyle = color; g.fillText(text, 8, c.height/2);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthTest:false}));
   s.scale.set(c.width/c.height*4, 4, 1); return s;
 }
@@ -534,6 +579,59 @@ function eachMaterial(obj) {
 }
 const modelFor = p => (SPEC.models || {})[p.model || p.id];
 
+function cableMesh(recipe, end) {
+  // Dress loose USB cable into a coil and show only the working end in a joint close-up.
+  // Keep plug sizes and the seated end's anchor in the original model coordinates.
+  const [jacket, ...plugs] = recipe.pieces;
+  if (jacket?.t !== "tube" || !plugs.length || end === "both") return recipeMesh(recipe);
+  const [first, last] = [jacket.path[0], jacket.path.at(-1)];
+  const length = jacket.path.slice(1).reduce((sum, p, i) =>
+    sum + Math.hypot(...p.map((v, j) => v - jacket.path[i][j])), 0);
+  let path, selected;
+  if (end) {
+    const start = end === "end_2" ? last : first;
+    const sign = end === "end_2" ? 1 : -1;
+    path = [start, [start[0], start[1], start[2] + 8], [start[0] + sign * 4, start[1], start[2] + 24]];
+    selected = plugs.filter(p => Math.abs(p.at[0] - start[0]) < Math.abs(first[0] - last[0]) / 2);
+    const tube = {...jacket, path, mat:{color:"#657c96", rough:.58}};
+    delete tube.physical_mesh;
+    const made = recipeMesh({...recipe, pieces:[tube, ...selected]});
+    made.userData.cut = path.at(-1);
+    return made;
+  } else {
+    const turns = Math.max(1, Math.round(length / 140)), r = length / (turns * Math.PI * 2);
+    path = Array.from({length: turns * 24 + 1}, (_, i) => {
+      const a = i * Math.PI / 12;
+      return [r * Math.cos(a), jacket.r * (a / Math.PI), r * Math.sin(a)];
+    });
+    const tip = path.at(-1);
+    path.push([tip[0] + 5, tip[1], 5], [tip[0] + 12, tip[1], 0]);
+    selected = plugs.map(p => {
+      const host = Math.abs(p.at[0] - last[0]) < Math.abs(p.at[0] - first[0]);
+      return {...p, at:[host ? tip[0] + 12 : r, host ? tip[1] : 0, p.at[2]]};
+    });
+  }
+  const tube = {...jacket, path, mat:{color:"#657c96", rough:.58}};
+  delete tube.physical_mesh;
+  return recipeMesh({...recipe, pieces:[tube, ...selected]});
+}
+function wireColors(id) {
+  return [...new Set(SPEC.steps.flatMap(st => st.connect || []).filter(w => w.cable === id).map(w => w.color).filter(Boolean))];
+}
+function jumperBundle(recipe, colors) {
+  // One lead per colour the wiring steps use, coiled together so four long leads stay close to the boards.
+  const g = new THREE.Group(), span = recipe.ports.end_1.at[0], radius = (span * Math.PI - 24) / Math.PI / 2;
+  colors.forEach((color, i) => {
+    const x = 2 + i * 2.8, r = radius - i * 1.6;
+    const path = [[-x, 0, 0], ...Array.from({length:25}, (_, k) => {
+      const a = Math.PI * (.08 + 1.84 * k / 24);
+      return [r * Math.sin(a), 1.4 * k / 24, 12 + radius - r * Math.cos(a)];
+    }), [x, 0, 0]];
+    g.add(recipeMesh({...recipe, pieces:recipe.pieces.map(piece => piece.t === "tube" ? {...piece, physical_mesh:undefined, path, mat:{color, rough:.58}} :
+      {...piece, at:[Math.sign(piece.at[0]) * x, piece.at[1], piece.at[2]]})}));
+  });
+  return g;
+}
 function build(p) {
   const g = new THREE.Group(), s = p.size || [10,10,10], col = p.color;
   switch (p.shape) {
@@ -549,16 +647,26 @@ function build(p) {
       for (const a of [0, 180]) { const b = boxm([d/2-3, 1.2, w], col||"#333"); b.position.x = (d/4+1.5)*Math.cos(a*D2R); b.rotation.y = -a*D2R; b.rotation.x = .25; g.add(b); } break; }
     case "board": { const b = boxm([s[0], s[1]||1.6, s[2]], col||"#1d4e2b"); g.add(b);
       for (const pad of p.pads||[]) { const pm = boxm([pad.size?.[0]||3, .4, pad.size?.[1]||2], "#d4a72c"); pm.position.set(pad.at[0], (s[1]||1.6)/2+.2, pad.at[1]); g.add(pm);
-        const t = textSprite(pad.name, "#ffffff", 40); t.scale.multiplyScalar(.45); t.position.set(pad.at[0], (s[1]||1.6)/2+2.2, pad.at[1]); g.add(t); }
+        const t = textSprite(pad.name, "#ffffff", 40); t.material.depthTest = true; t.scale.multiplyScalar(.45); t.position.set(pad.at[0], (s[1]||1.6)/2+2.2, pad.at[1]); g.add(t); }
       if (p.arrow) { const ar = new THREE.Mesh(new THREE.ConeGeometry(2.5, 6, 3), mat("#ffffff")); ar.rotation.x = -Math.PI/2; ar.position.set(0,(s[1]||1.6)/2+.5,-s[2]*.3); g.add(ar); }
       break; }
     case "camera": { const body = boxm(s, col||"#2b2b2b"); const lens = cyl(s[0]*.32, s[2]*.5, "#111"); lens.rotation.x = Math.PI/2; lens.position.z = -s[2]*.7;
       const glass = cyl(s[0]*.22, .5, "#3b82f6"); glass.rotation.x = Math.PI/2; glass.position.z = -s[2]*.96; g.add(body, lens, glass); break; }
-    case "battery": { g.add(boxm(s, col||"#3b4a6b")); const t = textSprite(p.text||"", "#ffffff", 40); t.position.y = s[1]/2+.5; t.scale.multiplyScalar(.6); g.add(t); break; }
+    case "battery": { g.add(boxm(s, col||"#3b4a6b")); const t = textSprite(p.text||"", "#ffffff", 40); t.material.depthTest = true; t.position.y = s[1]/2+3; t.scale.multiplyScalar(.6); g.add(t); break; }
     case "phone": { g.add(boxm(s, "#1f2328")); const scr = boxm([s[0]*.9, .3, s[2]*.92], "#0b3d91"); scr.position.y = s[1]/2+.2; g.add(scr); break; }
     case "model": {
       const recipe = modelFor(p);
-      if (recipe?.pieces?.length) g.add(recipeMesh(recipe));
+      if (recipe?.family === "usb_cable") {
+        g.userData.cableMeshes = new Map();
+        for (const end of ["", "end_1", "end_2", "both"]) {
+          const mesh = cableMesh(recipe, end);
+          const bounds = new THREE.Box3().setFromObject(mesh);
+          g.userData.cableMeshes.set(end, {mesh, bounds});
+          if (!end) g.add(mesh);
+        }
+      } else if (recipe?.family === "jumper_wire" && wireColors(p.id).length > 1) {
+        g.add(jumperBundle(recipe, wireColors(p.id)));
+      } else if (recipe) g.add(recipeMesh(recipe));
       else g.add(boxm(s, p.color || "#8791a2"));
       break;
     }
@@ -591,25 +699,12 @@ function portDirection(ref) {
 }
 const resolvePt = p => typeof p === "string" ? anchorWorld(p, true).toArray() : p;
 const parts = Object.create(null), groups = Object.create(null);
-for (const p of SPEC.parts) { parts[p.id] = {spec:p, obj:build(p)}; if (p.group) (groups[p.group] ||= []).push(p.id); }
-const expand = refs => (refs||[]).flatMap(r => groups[r] || [r]);
-const isCouponPreview = st => !st.add?.length && /\bcalibration (?:coupon|piece)\b/i.test(st.title || "");
-let couponPreview;
-if (SPEC.steps.some(isCouponPreview)) {
-  const recipe = Object.entries(SPEC.models || {}).find(([, model]) => model.family === "calibration_coupon" && model.measurement_form?.measurements?.length);
-  if (recipe) {
-    const [model, coupon] = recipe;
-    couponPreview = SPEC.parts.find(p => modelFor(p) === coupon)?.id;
-    if (!couponPreview) {
-      couponPreview = model;
-      while (parts[couponPreview]) couponPreview += "-preview";
-      const spec = {id:couponPreview, model, label:coupon.label, shape:"model", qty:0};
-      parts[couponPreview] = {spec, obj:build(spec)};
-    }
-  }
+for (const p of [...SPEC.parts, ...(SPEC.bench_parts || [])]) {
+  parts[p.id] = {spec:p, obj:build(p)};
+  if (p.group) (groups[p.group] ||= []).push(p.id);
 }
-const addedParts = st => couponPreview && isCouponPreview(st) ? [couponPreview] : expand(st.add);
-const couponFor = st => addedParts(st).map(id => ({id, form:modelFor(parts[id].spec)?.measurement_form}))
+const expand = refs => (refs||[]).flatMap(r => groups[r] || [r]);
+const couponFor = st => [...expand(st.add), ...st._visual.bench].map(id => ({id, form:modelFor(parts[id].spec)?.measurement_form}))
   .find(p => p.form?.measurements?.length);
 const faded = opacity => Math.max(theme.fade, opacity);
 function setOpacity(obj, opacity) {
@@ -629,10 +724,39 @@ function setOpacity(obj, opacity) {
     }
   });
 }
-function setGlow(obj, on) {
+// White prints fade into a light background sooner than into a dark one.
+const restOpacity = part => part.seeThrough ? part.seeThrough + theme.ghost : faded(part.opacity);
+const ACCENT = {dark:"#4cc3ff", light:"#0072ad"};
+const isPrinted = part => !!modelFor(part.spec)?.printable;
+function setFinish(part) {
+  // Boards and bought parts keep their real colours: an outline marks the part in hand. Plain printed parts
+  // also take a tint, because several identical prints meet in one joint. Built parts step back.
+  const {obj, accent, muted} = part, printed = isPrinted(part);
+  const blue = new THREE.Color(ACCENT[root.dataset.guideTheme] || ACCENT.light);
   obj.traverse(o => {
-    for (const material of eachMaterial(o)) material.emissive?.set(on ? 0x11080b : 0x000000);
+    if (o.isMesh) o.layers[accent ? "enable" : "disable"](1);
+    for (const material of eachMaterial(o)) {
+      if (!material.emissive || o.userData.decal) continue;
+      material.userData.guideColor ??= material.color.getHex();
+      material.color.setHex(material.userData.guideColor);
+      if (accent && printed) material.color.lerp(blue, .6);
+      if (muted) {
+        const gray = material.color.getHSL({}).l;
+        material.color.lerp(new THREE.Color().setHSL(.6, .1, gray * .62), printed ? muted : muted * .4);
+      }
+      if (part.seeThrough && printed && theme.ghost) material.color.lerp(new THREE.Color(theme.grid), .7);
+    }
   });
+}
+
+function cableEnd(obj, end = "") {
+  const variants = obj.userData.cableMeshes;
+  if (!variants || obj.userData.cableEnd === end) return;
+  const variant = variants.get(end) || variants.get("");
+  obj.clear().add(variant.mesh);
+  obj.userData.cableEnd = end;
+  obj.userData.bounds = variant.bounds;
+  delete obj.userData.corners;
 }
 const escape = s => String(s ?? "").replace(/[&<>"']/g, ch =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
@@ -651,64 +775,83 @@ function clearExtras() {
   movingExtras = [];
 }
 function addExtra(obj) { scene.add(obj); extras.push(obj); return obj; }
-function activeConnections(steps, shown) {
-  // Navigation may skip steps or go backwards. A cable removed from the
-  // parts tray is still connected. Hide it while either endpoint is away.
-  const connections = new Map();
-  for (const st of steps) for (const wire of st.connect || []) {
-    if (![wire.from, wire.to].every(ref => shown.has(ref.split(":")[0]))) continue;
-    connections.set(JSON.stringify([wire.from, wire.to].sort()), wire);
+function plugPieces(cable) {
+  // The socket shell at end 1 of the lead's own model, moved so its mouth is the origin.
+  const end = cable?.family === "jumper_wire" && cable.ports?.end_1?.at;
+  if (!end) return null;
+  return cable.pieces.filter(p => p.t !== "tube" && p.at[0] > 0)
+    .map(p => ({...p, at:p.at.map((v, i) => v - end[i])}));
+}
+function breakMark(at, radius) {
+  // The drafting sign for "cut short here": the wire goes on outside the picture.
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = c.height = 64;
+  g.lineCap = "round";
+  for (const [color, width] of [["#14202c", 15], ["#ffffff", 8]]) {
+    g.strokeStyle = color; g.lineWidth = width;
+    for (const x of [18, 36]) { g.beginPath(); g.moveTo(x, 50); g.lineTo(x + 10, 14); g.stroke(); }
   }
-  return [...connections.values()];
+  const mark = addExtra(new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTexture(c), toneMapped:false})));
+  mark.scale.setScalar(Math.max(4, radius * 7));
+  mark.position.copy(at);
+  mark.renderOrder = 12;
+  mark.userData.settled = true;
+  return mark;
 }
-function wireLane(w, ref, connected, radius) {
-  // A shared waypoint describes the centre of a bundle. Draw equal
-  // leads side by side, without changing their pin or route references.
-  if (!w.cable || ref === w.from || ref === w.to) return 0;
-  const peers = connected.filter(other => other.cable === w.cable &&
-    other.via?.some(p => (typeof p === "string" ? p : p?.port) === ref));
-  const i = peers.indexOf(w);
-  return i < 0 ? 0 : (peers.length - 1 - 2 * i) * radius;
+function addTube(points, radius, color) {
+  const mesh = addExtra(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 72, radius, 10),
+    mat(color || "#d1242f", {roughness:.61})));
+  mesh.userData.wirePoints = points.filter((_, i) => i % 3 === 0 || i === points.length - 1);
+  mesh.userData.settled = true;
+  return mesh;
 }
-function wireCurve(w, connected = [], radius = 0) {
-  if (w.points) return new THREE.CatmullRomCurve3(w.points.map(p => new THREE.Vector3(...resolvePt(p))));
-  const a = anchorWorld(w.from), b = anchorWorld(w.to);
-  if (Array.isArray(w.via)) {
-    const points = [a];
-    for (const waypoint of w.via) {
-      const ref = typeof waypoint === "string" ? waypoint : waypoint?.port;
-      const obj = ref && parts[ref.split(":")[0]]?.obj;
-      if (!obj?.visible) continue;
-      const dir = portDirection(ref);
-      const point = anchorWorld(ref).addScaledVector(dir, waypoint.offset_mm || 0);
-      const lane = wireLane(w, ref, connected, radius);
-      if (lane) {
-        const up = new THREE.Vector3(0, 1, 0).transformDirection(obj.matrixWorld);
-        point.addScaledVector(dir.cross(up).normalize(), lane);
-      }
-      points.push(point);
+function addWire(w) {
+  // An authored path, such as a light ray.
+  const mesh = addTube(new THREE.CatmullRomCurve3(w.points.map(p => new THREE.Vector3(...resolvePt(p)))).getSpacedPoints(48),
+    w.radius ?? .7, w.color);
+  mesh.userData.framed = true;
+  return w.label ? {at:mesh.userData.wirePoints.at(mesh.userData.wirePoints.length >> 1).toArray(), text:w.label} : null;
+}
+function addLead(lead, visible) {
+  // The path comes checked from scripts/wiring.py. Only its length is cut here, with a break mark, when one end is out of view.
+  const seen = {from:visible.has(refId(lead.from)), to:lead.to === null || visible.has(refId(lead.to))};
+  if (!seen.from && !seen.to || lead.to === null && !seen.from) return null;
+  // A load picture isolates the part under load, so a wire to somewhere else only distracts.
+  if (seen.from !== seen.to && SPEC.steps[step].physics) return null;
+  let path = lead.path.map(p => new THREE.Vector3(...p)), cut = null;
+  if (seen.from !== seen.to) {
+    if (!seen.from) path.reverse();
+    const near = parts[refId(seen.from ? lead.from : lead.to)].obj, total = new THREE.CatmullRomCurve3(path).getLength();
+    const exits = lead.via.filter(([id]) => visible.has(id)).map(([, share]) => (seen.from ? share : 1 - share) * total + 14);
+    const keep = Math.max(clamp(extent(near.userData.bounds) * .5, 14, 34), ...exits);
+    if (keep < total * .85) {
+      path = path.slice(0, Math.max(3, Math.ceil(keep / total * path.length)));
+      // Just past the end, so the wire itself does not hide the mark.
+      const end = path.at(-1), beyond = end.clone().sub(path.at(-2)).normalize().multiplyScalar(lead.radius * 2);
+      cut = {at:end.clone().add(beyond), to:seen.from ? lead.to : lead.from, near:seen.from ? lead.from : lead.to};
+      breakMark(cut.at, lead.radius);
     }
-    if (points.length > 1) return new THREE.CatmullRomCurve3([...points, b]);
   }
-  const reach = THREE.MathUtils.clamp(a.distanceTo(b) * .43, 2, 25);
-  return new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(portDirection(w.from), reach),
-    b.clone().addScaledVector(portDirection(w.to), reach), b);
-}
-function addWire(w, connected) {
-  const cable = parts[w.cable] && modelFor(parts[w.cable].spec);
-  const radius = w.radius ?? cable?.pieces?.find(p => p.t === "tube")?.r ?? (w.points ? .7 : .48);
-  const mesh = addExtra(new THREE.Mesh(new THREE.BufferGeometry(), mat(w.color || "#d1242f", {roughness:.61})));
-  const label = w.label ? {at:[0,0,0], text:w.label} : null;
-  const update = () => {
-    const curve = wireCurve(w, connected, radius);
-    mesh.geometry.dispose();
-    mesh.geometry = new THREE.TubeGeometry(curve, 48, radius, 9);
-    mesh.userData.wirePoints = curve.getSpacedPoints(16);
-    if (label) label.at = curve.getPoint(.5).toArray();
-  };
-  update();
-  if (!w.points || w.points.some(p => typeof p === "string")) movingExtras.push(update);
-  return label;
+  const mesh = addTube(path, lead.radius, lead.color), shell = plugPieces(parts[lead.cable] && modelFor(parts[lead.cable].spec));
+  mesh.userData.framed = lead.now;
+  for (const plug of lead.plugs) {
+    if (!shell || !seen[plug.end]) continue;
+    const socket = addExtra(recipeMesh({...modelFor(parts[lead.cable].spec), pieces:shell}));
+    // The shell's mouth faces -Z in its model. Turn it to face the pin, or the free end of a loose lead.
+    socket.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...plug.dir));
+    socket.position.set(...plug.at);
+    socket.userData.settled = true;
+    mesh.userData.wirePoints.push(new THREE.Vector3(...plug.at));
+  }
+  for (const end of ["from", "to"]) {
+    if (!seen[end] || !lead[end] || lead.soldered !== end && lead.soldered !== "both") continue;
+    const bead = addExtra(new THREE.Mesh(new THREE.SphereGeometry(Math.max(.75, lead.radius * 1.5), 20, 12), pieceMaterial("tin")));
+    bead.scale.y = .6;
+    bead.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), portDirection(lead[end]));
+    bead.position.copy(anchorWorld(lead[end]));
+    bead.userData.settled = true;
+  }
+  return cut;
 }
 const ARROW_HEAD_RATIO = .25;
 const DEFAULT_ARROW_LENGTH = 18;
@@ -727,13 +870,137 @@ function directionArrow(dir, length, color) {
   arrow.add(shaft, head);
   return arrow;
 }
+function turnArrow(center, axis, radius, sweep, color) {
+  // The arc covers exactly the angle the part turns, anticlockwise about the axis.
+  const arrow = new THREE.Group(), tube = radius * .035;
+  const material = new THREE.MeshBasicMaterial({color, transparent:true, depthTest:false, depthWrite:false, toneMapped:false});
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(tube * 3.2, tube * 9, 16), material);
+  tip.position.set(radius * Math.cos(sweep), radius * Math.sin(sweep), 0);
+  tip.rotation.z = sweep;
+  arrow.add(new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 48, sweep), material), tip);
+  arrow.children.forEach(o => { o.renderOrder = 10; });
+  arrow.position.copy(center);
+  arrow.userData.turn = {axis, sweep};
+  faceTurn(arrow, new THREE.Vector3(0, 1, 0));
+  return arrow;
+}
+function faceTurn(arrow, toward) {
+  // Put the middle of the arc on the side nearest the reader.
+  const {axis, sweep} = arrow.userData.turn;
+  arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis);
+  const local = toward.clone().applyQuaternion(arrow.quaternion.clone().invert());
+  arrow.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(local.y, local.x) - sweep / 2));
+}
+const MOVE_COLOR = "#f59e0b";
+function moveArrow(dir, start, length) {
+  const arrow = addExtra(directionArrow(dir, length, MOVE_COLOR)), tip = start.clone().addScaledVector(dir, length);
+  arrow.position.copy(start);
+  Object.assign(arrow.userData, {wirePoints:[start, start.clone().lerp(tip, .5), tip], move:dir});
+  return arrow;
+}
+function addMoves(st, {visible, emphasis}, joints, before, stagedMoves) {
+  // Amber arrows show the path the solver checked: each new part travels along its mate.
+  const mates = new Map(), staged = new Set((st.stage || []).map(s => s.part));
+  for (const mate of st.mates || []) if (!mates.has(mate.part)) mates.set(mate.part, mate);
+  // Lowering one part onto several others moves that part. The ones it lands on stay put.
+  const carried = new Set([...mates.values()].filter(m => st.insert_dir?.[refId(m.to)] &&
+    (!st.insert_dir[m.part] || st.insert_together?.includes(m.part))).map(m => m.part));
+  const explode = new THREE.Vector3(...(st.explode || [0, 40, 0]));
+  const loose = joints.length || st.stage?.length || [...visible].every(id => emphasis.has(id)) ? [] : expand(st.add);
+  const ids = [...new Set([...mates.keys(), ...Object.keys(st.insert_dir || {}), ...loose])]
+    .filter(id => visible.has(id) && emphasis.has(id) && !carried.has(id));
+  const moves = [];
+  for (const id of ids.length > 9 ? [] : ids) {
+    if (staged.has(id) || ["retention_cord", "sight_marker", "marker", "schematic_screen_image"].includes(modelFor(parts[id].spec)?.family)) continue;   // threaded by hand, or only a mark
+    const {obj} = parts[id], mate = mates.get(id), old = before[id];
+    const box = new THREE.Box3().setFromPoints(partCorners(obj).map(p => p.clone().applyMatrix4(obj.matrixWorld)));
+    const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    const given = st.insert_dir?.[id] || parts[id].spec.insert_dir;
+    if (old && !given && obj.position.distanceTo(old.position) < 1) {
+      const turn = obj.quaternion.clone().multiply(old.quaternion.clone().invert());
+      if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
+      const axis = new THREE.Vector3(turn.x, turn.y, turn.z);
+      if (axis.length() < .04) continue;
+      const arrow = addExtra(turnArrow(center, axis.normalize(), Math.max(size.x, size.y, size.z) * .62, 2 * Math.acos(turn.w), MOVE_COLOR));
+      arrow.userData.wirePoints = corners(new THREE.Box3().setFromObject(arrow));
+      continue;
+    }
+    const dir = given ? new THREE.Vector3(...given) : mate ? portDirection(mate.to).negate() : explode.clone().negate();
+    if (!dir.lengthSq()) continue;
+    dir.normalize();
+    const along = Math.abs(dir.x) * size.x + Math.abs(dir.y) * size.y + Math.abs(dir.z) * size.z;
+    const travel = st.insert_travel?.[id] || parts[id].spec.insert_travel || SPEC.insert_travel || (mate ? 10 : 40);
+    const off = Math.max(Math.min(travel, along * 1.15), along * .6, size.length() * .2, 5);
+    // Draw the part once more where it starts, so a still picture shows the move.
+    const ghost = addExtra(obj.clone(true));
+    ghost.visible = true;
+    ghost.traverse(o => {
+      o.layers.set(0);
+      if (o.userData.decal || o.isSprite || o.isLine) o.visible = false;
+      else if (o.isMesh) {
+        o.castShadow = false;
+        o.material = mat(ACCENT[root.dataset.guideTheme], {opacity:.24, transparent:true, depthWrite:false});
+      }
+    });
+    ghost.position.addScaledVector(dir, -off);
+    ghost.userData.ghost = {end:corners(box), start:corners(box).map(p => p.addScaledVector(dir, -off))};
+    if (mate && !given) {
+      // Start over the joint itself, not over the middle of a part that reaches far past it.
+      const joint = anchorWorld(`${id}:${mate.port}`).sub(center);
+      center.add(joint.addScaledVector(dir, -joint.dot(dir)));
+    }
+    const start = center.addScaledVector(dir, -along / 2 - off);
+    moveArrow(dir, start, off);
+    moves.push({dir, start});
+  }
+  moves.push(...stagedMoves);
+  // Moves in different directions happen one after the other. Number them in the order the step lists them.
+  const runs = [];
+  for (const move of moves) {
+    if (runs.at(-1)?.[0].dir.dot(move.dir) > .9) runs.at(-1).push(move);
+    else runs.push([move]);
+  }
+  if (runs.length > 1) runs.forEach((run, i) => run.forEach(({start}) =>
+    st._forceLabels.push({at:start.toArray(), text:String(i + 1), color:"move"})));
+}
+function addSpans(st) {
+  // A dimension line beside the part: what the calipers measure in this step.
+  for (const {part, axis = "x", text, side = 1} of st.spans || []) {
+    const obj = parts[part]?.obj;
+    if (!obj?.visible) continue;
+    const {min, max} = obj.userData.bounds, size = max.clone().sub(min), center = min.clone().add(max).multiplyScalar(.5);
+    const along = new THREE.Vector3(), off = new THREE.Vector3();
+    along[axis] = 1;
+    // Stand clear of the part across its next longest side.
+    const other = ["x", "y", "z"].filter(a => a !== axis).reduce((a, b) => size[a] >= size[b] ? a : b);
+    off[other] = side;
+    const gap = Math.max(2, size.length() * .06), foot = center.clone().addScaledVector(off, size[other] / 2 + gap);
+    const world = v => obj.localToWorld(v.clone());
+    const [a, b] = [-.5, .5].map(t => world(foot.clone().addScaledVector(along, size[axis] * t)));
+    const direction = b.clone().sub(a), length = direction.length(), middle = a.clone().lerp(b, .5);
+    const material = new THREE.MeshBasicMaterial({color:ACCENT[root.dataset.guideTheme], depthTest:false, transparent:true, toneMapped:false});
+    const bar = (p, q, r) => {
+      const line = addExtra(new THREE.Mesh(new THREE.CylinderGeometry(r, r, p.distanceTo(q), 8), material.clone()));
+      line.position.copy(p).lerp(q, .5);
+      line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.clone().sub(p).normalize());
+      line.renderOrder = 11;
+      line.userData.wirePoints = [p, q];
+    };
+    const thick = clamp(length * .012, .16, .5), tick = off.clone().multiplyScalar(gap * .8);
+    if (length > .01) bar(a, b, thick);
+    for (const t of [-.5, .5]) {
+      const end = foot.clone().addScaledVector(along, size[axis] * t);
+      bar(world(end.clone().add(tick)), world(end.clone().sub(tick)), thick);
+    }
+    st._forceLabels.push({at:middle.toArray(), text, color:"blue"});
+  }
+}
 function spinArrow(at, dir) {
   // Arc lies flat; increasing angle is counter-clockwise seen from above. Mirror x for clockwise.
   const outer = new THREE.Group(), arc = new THREE.Group(), col = dir === "cw" ? "#1f6feb" : "#db2777", R = 14, A = Math.PI*1.4;
   arc.add(new THREE.Mesh(new THREE.TorusGeometry(R, .9, 8, 48, A), mat(col)));
   const tip = new THREE.Mesh(new THREE.ConeGeometry(2.4, 5, 16), mat(col)); tip.position.set(R*Math.cos(A), R*Math.sin(A), 0); tip.rotation.z = A; arc.add(tip);
   arc.rotation.x = -Math.PI/2; if (dir === "cw") arc.scale.x = -1; outer.add(arc);
-  const t = textSprite(dir === "cw" ? "CW" : "CCW", col, 40); t.position.y = 7; t.scale.multiplyScalar(.6); outer.add(t);
   outer.position.set(...at); outer.userData.spin = dir === "cw" ? -1 : 1; scene.add(outer); return outer;
 }
 const ICONS = {
@@ -791,8 +1058,162 @@ function updateNavigation() {
 function stepState(i) {
   const shown = new Set();
   for (let k = 0; k <= i; k++) { for (const id of expand(SPEC.steps[k].add)) shown.add(id); for (const id of expand(SPEC.steps[k].remove)) shown.delete(id); }
-  if (couponPreview && isCouponPreview(SPEC.steps[i])) shown.add(couponPreview);
   return shown;
+}
+
+const refId = ref => typeof ref === "string" && ref.split(":")[0];
+function partPose(id, poses) {
+  const {obj} = parts[id], pose = poses[id];
+  return {
+    position:pose?.position ? new THREE.Vector3(...pose.position) : obj.userData.home,
+    quaternion:pose?.quaternion ? new THREE.Quaternion(...pose.quaternion).normalize() : obj.userData.homeQ
+  };
+}
+
+function posedCorners(id, poses) {
+  const {position, quaternion} = partPose(id, poses);
+  return partCorners(parts[id].obj).map(point => point.clone().applyQuaternion(quaternion).add(position));
+}
+
+const posedBox = (id, poses) => new THREE.Box3().setFromPoints(posedCorners(id, poses));
+const extent = box => box.getSize(new THREE.Vector3()).length();
+
+function benchLayout(ids, visible, framed, poses) {
+  if (!ids.length) return;
+  const items = ids.map(id => {
+    const {obj, spec} = parts[id], size = obj.userData.bounds.getSize(new THREE.Vector3());
+    const normal = new THREE.Vector3();
+    const axis = modelFor(spec)?.family === "glasses" ? "y" :
+      ["x", "y", "z"].reduce((a, b) => size[a] <= size[b] ? a : b);
+    normal[axis] = 1;
+    const q = new THREE.Quaternion().setFromUnitVectors(normal, new THREE.Vector3(0, 1, 0));
+    const box = new THREE.Box3().setFromPoints(partCorners(obj).map(p => p.clone().applyQuaternion(q)));
+    return {id, q, box, size:box.getSize(new THREE.Vector3())};
+  }).sort((a, b) => b.size.x * b.size.z - a.size.x * a.size.z);
+  const gap = Math.max(2, ...items.map(item => Math.min(Math.max(item.size.x, item.size.z) * .15, 10)));
+  const line = Math.max(...items.map(item => item.size.x + gap),
+    Math.sqrt(items.reduce((sum, {size}) => sum + (size.x + gap) * (size.z + gap), 0)) * 1.28);
+  let x = 0, z = 0, depth = 0, width = 0;
+  for (const item of items) {
+    if (x > 0 && x + item.size.x > line) { x = 0; z += depth + gap; depth = 0; }
+    item.at = new THREE.Vector3(x, .05, z);
+    x += item.size.x + gap;
+    width = Math.max(width, x - gap);
+    depth = Math.max(depth, item.size.z);
+  }
+  let origin = new THREE.Vector3(0, floorY, 0);
+  if (!framed.isEmpty()) {
+    // Lay loose parts beside the work, on the first side with a clear patch.
+    const size = new THREE.Vector3(width, Math.max(...items.map(item => item.size.y)), z + depth);
+    const {min, max} = framed, others = [...visible].map(id => posedBox(id, poses))
+      .filter(box => extent(box) < 2 * extent(framed));
+    const around = box => [[box.min.x, box.max.z + gap], [box.max.x + gap, box.min.z],
+      [box.min.x, box.min.z - gap - size.z], [box.min.x - gap - size.x, box.min.z]];
+    const all = others.reduce((sum, box) => sum.union(box), framed.clone());
+    const spot = [...around({min, max}), ...around(all)].map(([x, z]) => new THREE.Vector3(x, min.y, z))
+      .find(at => !others.some(box => box.intersectsBox(new THREE.Box3(at, at.clone().add(size)))));
+    origin = spot;
+  }
+  for (const {id, q, box, at} of items) {
+    poses[id] = {position:origin.clone().add(at).sub(box.min).toArray(), quaternion:q.toArray()};
+    framed.union(posedBox(id, poses));
+  }
+}
+
+function stageParts(st, poses) {
+  // Hold loose parts in line with the joint they belong to, for this picture only. Returns the moves still to make.
+  const at = (id, name) => {
+    const {position, quaternion} = partPose(id, poses), port = portInfo(parts[id], name) || {at:[0, 0, 0], dir:[0, 1, 0]};
+    return {point:new THREE.Vector3(...port.at).applyQuaternion(quaternion).add(position),
+      dir:new THREE.Vector3(...port.dir).applyQuaternion(quaternion).normalize()};
+  };
+  return (st.stage || []).map(({part, port, to, gap = 12, twist = 0, seated}) => {
+    const [target, name] = to.split(":"), seat = at(target, name), own = portInfo(parts[part], port) || {at:[0, 0, 0], dir:[0, -1, 0]};
+    const q = new THREE.Quaternion().setFromAxisAngle(seat.dir, twist * D2R).multiply(
+      new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...own.dir).normalize(), seat.dir.clone().negate()));
+    const point = seat.point.clone().addScaledVector(seat.dir, gap);
+    poses[part] = {position:point.clone().sub(new THREE.Vector3(...own.at).applyQuaternion(q)).toArray(), quaternion:q.toArray()};
+    return seated || gap < 3 ? null : {start:point, dir:seat.dir.clone().negate(), length:gap};
+  }).filter(Boolean);
+}
+
+function sceneParts(st, shown, poses, joints) {
+  // A board before its strip is soldered on stands in for the finished one.
+  const replaced = new Set((st.stage || []).map(s => s.instead_of).filter(Boolean));
+  shown = new Set([...shown].filter(id => !replaced.has(id)));
+  const {subjects, fallback} = st._visual, context = st._visual.context.filter(id => !replaced.has(id));
+  const staged = (st.stage || []).map(s => s.part);
+  // Leads already soldered on are drawn on their board, so the coil they came from stays away.
+  const loose = st._visual.bench.filter(id => !staged.includes(id) && !replaced.has(id) && !(st.leads && st._leads.some(w => w.cable === id)));
+  const primary = new Set([...subjects.filter(id => shown.has(id)), ...staged, ...loose]);
+  if (!primary.size && !context.length) for (const id of fallback) primary.add(id);
+  // A fallback part that has not been placed yet gets the same temporary bench layout.
+  const benchIds = [...primary].filter(id => !staged.includes(id) && (loose.includes(id) || !shown.has(id)));
+  const visible = new Set([...primary, ...context].filter(id => !benchIds.includes(id)));
+  const marker = id => parts[id].spec.category === "marker", full = id => extent(posedBox(id, poses));
+  // A big part that arrives with the small one fitted to it is the setting, not the part in hand.
+  const setting = id => (st.mates || []).some(m => refId(m.to) === id && m.part !== id && full(id) > 2 * full(m.part) &&
+    !st.mates.some(own => own.part === id));
+  const resting = new Set((st.stage || []).filter(s => s.seated).map(s => s.part));   // props and stand-ins, not the part in hand
+  const emphasis = new Set([...expand(st.add), ...(st.mates || []).map(m => m.part), ...staged.filter(id => !resting.has(id))]
+    .filter(id => visible.has(id) && !marker(id) && !setting(id)));
+  if (!emphasis.size) for (const id of primary) if (visible.has(id) && !resting.has(id) && (!marker(id) || primary.size === 1)) emphasis.add(id);
+  const core = new THREE.Box3().setFromPoints([...(st.wires || []).flatMap(w => (w.points || []).filter(Array.isArray)
+    .map(p => new THREE.Vector3(...p))), ...[...emphasis].flatMap(id => posedCorners(id, poses))]);
+  const framed = core.clone(), near = core.clone().expandByScalar(Math.max(10, extent(core)));
+  const points = core.isEmpty() ? [] : [...emphasis].flatMap(id => posedCorners(id, poses));
+  const frame = (box, own) => { framed.union(box); points.push(...own || corners(box)); };
+  for (const id of visible) {
+    if (emphasis.has(id)) continue;
+    // Show where a small part goes on a large one, without shrinking the view to fit all of it.
+    const box = posedBox(id, poses);
+    if (!core.isEmpty() && extent(box) > 2 * Math.max(10, extent(core))) {
+      if (!box.intersect(near).isEmpty()) frame(box);
+    } else frame(box, posedCorners(id, poses));
+  }
+  // Follow installed mates to find the assembly this step works on. Older guides have no mates, so use contact.
+  const touching = (a, b) => posedBox(a, poses).expandByScalar(5).intersectsBox(posedBox(b, poses));
+  const connected = new Set(visible), rest = new Set([...shown].filter(id => !visible.has(id) && !benchIds.includes(id)));
+  for (let size = -1; size !== connected.size;) {
+    size = connected.size;
+    for (const id of rest) {
+      if (!(joints.length ? joints.some(m => m.part === id && connected.has(refId(m.to)) || refId(m.to) === id && connected.has(m.part))
+        : [...connected].some(other => touching(id, other)))) continue;
+      connected.add(id);
+      rest.delete(id);
+    }
+  }
+  // A part on its own says nothing about where it goes, so then let more of its neighbours in.
+  const size = extent(framed), work = framed.clone().expandByScalar(joints.length ? 0 : 8);
+  const alone = !((st.wires?.length || st.connect?.length) && emphasis.size > 1) && [...visible].every(id => emphasis.has(id));
+  const added = new Map();
+  if (!work.isEmpty()) for (const id of connected) {
+    if (visible.has(id) || st.physics && st.highlight?.length) continue;
+    if (modelFor(parts[id].spec)?.family === "usb_cable") {
+      // Show a plug that is still in, so the picture tells the truth about power. Its length never sets the frame.
+      if (joints.some(m => m.part === id && primary.has(refId(m.to)))) visible.add(id);
+      continue;
+    }
+    const box = posedBox(id, poses), whole = extent(work.clone().union(box)) <= size * (alone ? 2 : 1.2);
+    if (whole || box.intersectsBox(work)) { added.set(id, whole && box); visible.add(id); }
+  }
+  for (const [id, box] of added) {
+    // Contact reached this part through one that is not in the picture. On its own it would float.
+    if (!joints.length && ![...visible].some(other => other !== id && touching(id, other))) visible.delete(id);
+    else if (box) frame(box, posedCorners(id, poses));
+  }
+  // Neighbouring screws and nuts hang in the air when the part they hold is left out, so leave them out too.
+  const hardware = ["screw", "nut", "washer"];
+  for (const id of added.keys()) if (hardware.includes(modelFor(parts[id].spec)?.family) &&
+    joints.some(m => m.part === id && !visible.has(refId(m.to)) || refId(m.to) === id && !visible.has(m.part))) visible.delete(id);
+  benchLayout(benchIds, visible, framed, poses);
+  for (const id of benchIds) { visible.add(id); emphasis.add(id); points.push(...posedCorners(id, poses)); }
+  // A cord hanging in space says nothing. Leave it out when what it is tied to is out of the picture.
+  const tied = [...shown].filter(id => modelFor(parts[id].spec)?.family === "glasses");
+  if (tied.length && !tied.some(id => visible.has(id))) for (const id of [...visible]) {
+    if (!primary.has(id) && modelFor(parts[id].spec)?.family === "retention_cord") visible.delete(id);
+  }
+  return {visible, primary, emphasis, benchIds, points};
 }
 // Kit coordinates are screen pixels, with a dedicated row under each mesh for its caption.
 let kit, kitPage = 0;
@@ -830,6 +1251,8 @@ function kitOrientation(spec, size) {
 function buildKit() {
   const byLabel = new Map();
   for (const part of Object.values(parts)) {
+    cableEnd(part.obj);
+    if (part.obj.userData.bounds.isEmpty()) continue;
     const key = part.spec.label || modelFor(part.spec)?.label || part.spec.id;
     if (!byLabel.has(key)) byLabel.set(key, []);
     byLabel.get(key).push(part);
@@ -964,47 +1387,95 @@ function go(i) {
   document.getElementById("kitparts").hidden = !st.kit;
   kitPages.hidden = true;
   if (st.kit) { goKit(st); return; }
-  const shown = stepState(step), fresh = new Set(addedParts(st)), hi = new Set([...fresh, ...expand(st.highlight)]);
-  const connected = activeConnections(SPEC.steps.slice(0, step + 1), shown);
-  for (const {cable} of connected) {
-    // Count a new lead in the instructions, but don't draw a second,
-    // loose cable at its staging position or frame the camera around it.
-    if (cable) { shown.delete(cable); hi.delete(cable); }
+  const history = SPEC.steps.slice(0, step + 1), shown = stepState(step), fresh = new Set(expand(st.add));
+  const joints = history.flatMap(s => s.mates || []);
+  const poses = Object.assign(Object.create(null), ...history.map(s => s.poses || {}));
+  // A cable with both plugs in is drawn whole. With one plug in, only that end is drawn.
+  const cableMates = new Map(), plugged = new Map();
+  for (const st of history) {
+    for (const id of expand(st.remove)) { cableMates.delete(id); plugged.delete(id); }
+    for (const m of st.mates || []) for (const [id, port] of [[m.part, m.port], [refId(m.to), String(m.to).split(":")[1]]]) {
+      const end = /^(end_[12])(_shoulder)?$/.exec(port)?.[1];
+      if (!end) continue;
+      plugged.set(id, new Set([...plugged.get(id) || [], end]));
+      cableMates.set(id, plugged.get(id).size > 1 ? "both" : end);
+    }
   }
-  const poses = Object.assign(Object.create(null), ...SPEC.steps.slice(0, step + 1).map(s => s.poses || {}));
+  // A connected lead is drawn between its boards, so take the loose one off the bench.
+  if (history.some(s => s.connect || s.leads)) for (const id of [...shown]) {
+    if (parts[id].spec.end_state === "wired" || st._leads.some(w => w.cable === id)) shown.delete(id);
+  }
+  for (const [id, {obj}] of Object.entries(parts)) cableEnd(obj,
+    st._visual.bench.includes(id) || !shown.has(id) ? "" : cableMates.get(id));
+  const earlier = Object.assign(Object.create(null), ...history.slice(0, -1).map(s => s.poses || {}));
+  const before = Object.create(null);
+  if (step > 0) for (const id of stepState(step - 1)) before[id] = partPose(id, earlier);
+  const stagedMoves = stageParts(st, poses);
+  const picture = sceneParts(st, shown, poses, joints), {visible, primary, emphasis, benchIds} = picture;
+  // The outline marks what the hands move. When nothing moves it marks the one part the step is about.
+  const moved = new Set([...expand(st.add), ...(st.mates || []).map(m => m.part), ...(st.stage || []).filter(s => !s.seated).map(s => s.part), ...benchIds]);
+  const listed = st.highlight || [], about = new Set(listed.length < 5 ? expand(listed.slice(0, 1)) : []);   // five or more is the whole build
+  const handled = id => emphasis.has(id) && (moved.size ? moved.has(id) : about.has(id));
+  const compare = !st.connect && !st.physics && (!!st.wrong?.length || [...visible].some(id => !handled(id)));
   const now = performance.now();
   anim = [];
   for (const [id, part] of Object.entries(parts)) {
     const {obj} = part;
     const wasVisible = obj.visible && !fromKit;
-    const to = poses[id]?.position ? new THREE.Vector3(...poses[id].position) : obj.userData.home;
-    const qTo = poses[id]?.quaternion ? new THREE.Quaternion(...poses[id].quaternion).normalize() : obj.userData.homeQ;
+    const {position:to, quaternion:qTo} = partPose(id, poses);
     const from = wasVisible ? obj.position.clone() : to.clone();
     const qFrom = wasVisible ? obj.quaternion.clone() : qTo.clone();
-    const opacity = part.opacity = hi.size && !hi.has(id) ? (st.fade ?? .35) : 1;
-    const reveal = fresh.has(id) && !wasVisible;
-    obj.visible = shown.has(id);
+    const opacity = part.opacity = primary.has(id) ? 1 : st.fade ?? .94;
+    const reveal = fresh.has(id) && !wasVisible && !benchIds.includes(id);
+    obj.visible = visible.has(id) && !obj.userData.bounds.isEmpty();
     obj.scale.setScalar(1);
-    setGlow(obj, hi.has(id));
+    part.accent = compare && handled(id);
+    part.muted = emphasis.has(id) ? 0 : primary.has(id) || st._visual.context.includes(id) ? .55 : .85;
+    part.seeThrough = 0;
+    setFinish(part);
     if (reveal && go.started) from.add(new THREE.Vector3(...(st.explode || [0, 40, 0])));
     const flip = (st.flip || []).find(f => f.part === id);
     if (flip) qFrom.setFromEuler(new THREE.Euler(...flip.from.map(v => v * D2R)));
     const move = obj.visible && (reveal || flip || from.distanceToSquared(to) > 1e-10 || qFrom.angleTo(qTo) > 1e-6);
-    obj.position.copy(move ? from : to);
-    obj.quaternion.copy(move ? qFrom : qTo);
+    obj.position.copy(to);
+    obj.quaternion.copy(qTo);
     setOpacity(obj, reveal && go.started ? 0 : faded(opacity));
-    if (move) anim.push({obj, from, to, qFrom, qTo, opacity, reveal:reveal && go.started, t0:now, dur:flip ? 1400 : 850});
+    if (move) anim.push({obj, part, from, to, qFrom, qTo, reveal:reveal && go.started, t0:now, dur:flip ? 1400 : 850});
   }
   clearExtras();
   st._forceLabels = [];
-  for (const {obj} of Object.values(parts)) obj.updateMatrixWorld(true);
-  for (const w of [...(st.wires || []), ...connected]) {
-    const label = addWire(w, connected);
-    if (label && (st.wires?.includes(w) || st.connect?.includes(w))) st._forceLabels.push(label);
+  // Everything below is measured on the finished pose. The animation starts after the view is chosen.
+  scene.updateMatrixWorld(true);
+  for (const w of st.wires || []) { const label = addWire(w); if (label) st._forceLabels.push(label); }
+  const cuts = new Map();
+  for (const lead of st._leads) {
+    const cut = addLead(lead, visible);
+    if (cut && primary.has(refId(cut.near)) && !cuts.has(refId(cut.to))) cuts.set(refId(cut.to), cut.at);
+    if (lead.now && lead.label && !st.leads && ![...st.callouts || [], ...(st.insets || []).flatMap(i => i.callouts || [])].some(c => wireEnd(lead, c))) {
+      st._forceLabels.push({at:lead.path[lead.path.length >> 1], text:lead.label});
+    }
   }
+  for (const id of visible) {
+    const {obj, spec} = parts[id], mesh = obj.userData.cableEnd && obj.userData.cableMeshes?.get(obj.userData.cableEnd)?.mesh;
+    if (!mesh?.userData?.cut) continue;
+    const at = obj.localToWorld(new THREE.Vector3(...mesh.userData.cut));
+    breakMark(at, 1.5);
+    cuts.set(id, at);
+  }
+  // Say where each cut wire goes. One label serves the whole bundle.
+  const few = cuts.size <= 2 && (st.callouts || []).length + cuts.size <= 5;
+  for (const [id, at] of cuts) {
+    const usb = modelFor(parts[id].spec)?.family === "usb_cable";
+    if (!few && !usb) continue;
+    st._forceLabels.push({at:at.toArray(), text:`Goes on to ${usb ? st.power_from || "the computer" : shortName(id)}`, color:"quiet"});
+  }
+  for (const {start, dir, length} of stagedMoves) moveArrow(dir, start, length);
+  addSpans(st);
+  addMoves(st, picture, joints, before, stagedMoves);
   for (const a of st.arrows || []) {
     const dir = new THREE.Vector3(...(a.dir || [0, 1, 0])).normalize(), len = a.len || DEFAULT_ARROW_LENGTH;
     const ah = addExtra(directionArrow(dir, len, a.color || "#4795ff"));
+    ah.userData.arrow = true;
     const label = {at:[0,0,0], text:a.text, color:"blue"};
     const update = () => {
       ah.position.set(...resolvePt(a.at));
@@ -1019,18 +1490,19 @@ function go(i) {
   for (const wgo of st.wrong||[]) {
     const src = parts[wgo.part]?.obj; if (!src) continue;
     const ghost = src.clone(true); ghost.visible = true;
-    ghost.userData.ghost = true;
     ghost.traverse(o => {
       if (!o.isMesh) return;
       o.castShadow = false;
+      o.layers.set(0);
       o.material = mat("#cf222e", {opacity:.53, transparent:true, depthWrite:false});
       if (o.userData.decal) o.visible = false;
     });
-    ghost.position.copy(anim.find(a => a.obj === src)?.to || src.position).add(new THREE.Vector3(...(wgo.offset || [0, 0, 40])));
+    ghost.position.add(new THREE.Vector3(...(wgo.offset || [0, 0, 40])));
     ghost.rotation.set(...wgo.rotation.map(v => v*D2R));
+    const label = {at:ghost.position.toArray(), text: "✗ " + (wgo.text || "not this way"), color: "red"};
+    ghost.userData.ghost = {base:ghost.position.clone(), label};
     addExtra(ghost);
-    (st._forceLabels ||= []).push({at: ghost.position.clone().add(new THREE.Vector3(0, 12, 0)).toArray(), text: "✗ " + (wgo.text || "not this way"), color: "red"});
-    (st._forceLabels ||= []).push({at: (anim.find(a => a.obj === src)?.to || src.position).clone().add(new THREE.Vector3(0, 12, 0)).toArray(), text: "✓ " + (wgo.right || "this way"), color: "green"});
+    st._forceLabels.push(label, {at:wgo.right_at || new THREE.Box3().setFromObject(src).getCenter(new THREE.Vector3()).toArray(), text: "✓ " + (wgo.right || "this way"), color: "green"});
   }
   for (const a of st.spins||[]) extras.push(spinArrow(a.at, a.dir));
   for (const f of st.forces||[]) {
@@ -1079,18 +1551,24 @@ function go(i) {
   showMore(st);
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
-  focus = stepFocus(st, shown, hi, poses, connected);
+  insets = stepInsets(st, visible);
+  focus = stepFocus(st, picture);
   refreshInspection(st, false);
   resize(true, go.started);
+  for (const a of anim) { a.obj.position.copy(a.from); a.obj.quaternion.copy(a.qFrom); }
+  scene.updateMatrixWorld(true);
+  for (const update of movingExtras) update();
+  for (const o of extras) if (o.userData.settled) o.visible = !anim.length;   // wires appear once their boards arrive
   go.started = true;
   if (!EMBED) location.hash = "step-" + (step + 1);
   placeShadows(); speak();
 }
 function goKit(st) {
   anim = []; clearExtras();
+  insets = [];
   camT0 = 0;
   kit ||= buildKit();
-  for (const {obj} of Object.values(parts)) { obj.visible = false; setGlow(obj, false); setOpacity(obj, 1); }
+  for (const part of Object.values(parts)) { part.obj.visible = false; part.accent = part.muted = 0; setFinish(part); setOpacity(part.obj, 1); }
   document.getElementById("kitlist").innerHTML = kit.map(g =>
     `<div class="prow"><span class="qty">${g.qty}×</span><span>${escape(g.label)}` +
     (g.approximate ? ' <span class="badge">approximate</span>' : "") + "</span></div>" +
@@ -1992,7 +2470,7 @@ function drawInspection(st, data = stepEvidence(st)) {
     }
     for (const point of stops.values()) marker(auditLayer, point, colors.clipped, .65);
   }
-  if (data.coupon) data.coupon.form.measurements.forEach((m, i) => {
+  if (data.coupon && inspectionView === "coupon") data.coupon.form.measurements.forEach((m, i) => {
     if (portInfo(parts[data.coupon.id], m.id)) auditCallouts.push({at:`${data.coupon.id}:${m.id}`, text:String(i + 1), color:"coupon-number"});
   });
   prepareCallouts(st);
@@ -2032,118 +2510,275 @@ camera.position.set(...(SPEC.camera || [150, 140, 190])); controls.target.set(..
 const view = document.getElementById("view"), sidebar = document.getElementById("sidebar");
 const gizmo = document.getElementById("gizmo"), compass = gizmo.getContext("2d");
 const clamp = THREE.MathUtils.clamp, ease = t => 1 - Math.pow(1 - t, 3);
-let frameWidth, frameHeight, area, focus, callouts = [], labelsDirty = true;
+let frameWidth, frameHeight, area, focus, callouts = [], insets = [], labelsDirty = true;
 function corners({min, max}) {
   return [min.x, max.x].flatMap(x => [min.y, max.y].flatMap(y => [min.z, max.z].map(z => new THREE.Vector3(x, y, z))));
 }
 function partCorners(obj) {
   return obj.userData.corners ||= corners(obj.userData.bounds);
 }
-function stepFocus(st, shown, highlighted, poses, connected) {
-  const ids = new Set(highlighted), normals = [];
-  const refPart = ref => typeof ref === "string" && ref.split(":")[0];
-  for (const mate of st.mates || []) {
-    ids.add(mate.part);
-    if (typeof mate.to !== "string") continue;
-    const [id, name] = mate.to.split(":"), part = parts[id];
-    ids.add(id);
-    const dir = part && portInfo(part, name)?.dir;
-    if (dir) {
-      const q = poses[id]?.quaternion ? new THREE.Quaternion(...poses[id].quaternion).normalize() : part.obj.userData.homeQ;
-      normals.push(new THREE.Vector3(...dir).applyQuaternion(q));
+function stepFocus(st, {visible, primary, emphasis, points}) {
+  const normals = [];
+  const face = ref => {
+    const [id, name] = String(ref).split(":");
+    return parts[id]?.obj.visible && portInfo(parts[id], name)?.dir && normals.push(portDirection(ref));
+  };
+  for (const label of st.callouts || []) face(label.at);
+  if (!normals.length) for (const mate of st.mates || []) face(mate.to);
+  for (const {userData, geometry} of extras) {
+    if (userData.wirePoints && (userData.framed || !(geometry instanceof THREE.TubeGeometry))) points.push(...userData.wirePoints);
+  }
+  for (const label of st.callouts || []) {
+    if (Array.isArray(label.at)) {
+      const point = new THREE.Vector3(...label.at);
+      // Stray legacy absolute labels shouldn't zoom out from the working parts.
+      const box = new THREE.Box3().setFromPoints(points);
+      if (box.distanceToPoint(point) < extent(box) * .25) points.push(point);
     }
   }
-  for (const c of [...(st.callouts || []), ...(st.arrows || [])]) if (refPart(c.at)) ids.add(refPart(c.at));
-  // Keep both ends of the installed wiring in the final automatic view.
-  const wires = !st.camera && st === SPEC.steps.at(-1) ? connected : (st.connect || []);
-  for (const w of wires) { ids.add(refPart(w.from)); ids.add(refPart(w.to)); }
-  for (const wrong of st.wrong || []) ids.add(wrong.part);
-  function finalPoint(id, point) {
-    const {obj} = parts[id], pose = poses[id];
-    const pos = pose ? new THREE.Vector3(...pose.position) : obj.userData.home;
-    const q = pose ? new THREE.Quaternion(...pose.quaternion).normalize() : obj.userData.homeQ;
-    return point.clone().applyQuaternion(q).add(pos);
-  }
-  const primary = [...shown].filter(id => ids.has(id));
-  const points = (primary.length ? primary : [...shown]).flatMap(id => {
-    // A full-length cable can dwarf both boards. Frame its mated end
-    // while wiring, leaving the free length available to pan and zoom.
-    const recipe = modelFor(parts[id].spec);
-    if (!st.camera && wires.length && recipe?.family === "usb_cable") {
-      const ends = (st.mates || []).filter(m => m.part === id && recipe.ports[m.port]);
-      if (ends.length) return ends.map(m => finalPoint(id, new THREE.Vector3(...recipe.ports[m.port].at)));
-    }
-    return partCorners(parts[id].obj).map(point => finalPoint(id, point));
-  });
-  for (const arrow of [...(st.arrows || []), ...(st.forces || [])]) {
-    let start;
-    if (typeof arrow.at === "string") {
-      const [id, name] = arrow.at.split(":"), part = parts[id];
-      if (!part) continue;
-      const local = modelFor(part.spec)?.anchors?.[name] || portInfo(part, name)?.at || part.spec.anchors?.[name] || [0,0,0];
-      start = finalPoint(id, new THREE.Vector3(...local));
-    } else start = new THREE.Vector3(...arrow.at);
-    const dir = new THREE.Vector3(...(arrow.dir || [0, 1, 0])).normalize();
-    const length = arrow.newtons === undefined ? arrow.len || DEFAULT_ARROW_LENGTH : forceLength(arrow);
-    points.push(start, start.clone().addScaledVector(dir, length));
-  }
-  return {points, normals};
+  const moves = extras.map(o => o.userData.move).filter(Boolean);
+  const view = {points, normals, moves, primary, emphasis, shapes:[...visible].filter(id => parts[id].obj.visible)};
+  return {...view, ...bestDirection(st, view)};
 }
-function chooseView(st) {
-  const {normals} = focus, points = [...focus.points, ...inspectionPoints];
-  const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
-  const target = new THREE.Vector3(...(st.target || SPEC.target || (st.camera ? [0,0,0] : center.toArray())));
-  const direction = st.camera
-    ? new THREE.Vector3(...st.camera).sub(target).normalize()
-    : new THREE.Vector3(.72, .65, -1).normalize();
-  if (!st.camera && normals.length) {
-    let best = -Infinity;
-    for (const x of [.72, -.72]) for (const z of [-1, 1]) {
-      const option = new THREE.Vector3(x, .70, z).normalize();
-      const score = normals.reduce((sum, n) => sum + option.dot(n), 0);
-      if (score > best) { best = score; direction.copy(option); }
-    }
-  } else if (!st.camera && SPEC.camera) {
-    direction.set(...SPEC.camera).sub(new THREE.Vector3(...(SPEC.target || [0,0,0]))).normalize();
+
+// ---- close-ups beside the main picture
+const mainView = new THREE.Quaternion(), insetTitles = document.getElementById("insets");
+function stepInsets(st, visible) {
+  if (st.insets) return st.insets.map(inset => ({...inset}));
+  // A wiring step shows the two rows of joints large, each with its own labels.
+  const now = st._leads.filter(w => w.now && w.to && visible.has(refId(w.from)) && visible.has(refId(w.to)));
+  const pairs = new Map();
+  for (const lead of now) {
+    const key = [refId(lead.from), refId(lead.to)].sort().join();
+    pairs.set(key, [...pairs.get(key) || [], lead]);
   }
+  const pair = [...pairs.values()].sort((a, b) => b.length - a.length)[0];
+  if (!pair || pair.length < 2) return [];
+  const rows = new Map();
+  for (const lead of pair) for (const end of ["from", "to"]) {
+    const id = refId(lead[end]), plug = lead.plugs.find(p => p.end === end);
+    if (!rows.has(id)) rows.set(id, []);
+    rows.get(id).push({ref:lead[end], out:plug ? new THREE.Vector3(...plug.dir) : portDirection(lead[end]),
+      along:plug ? [new THREE.Vector3(...plug.at), new THREE.Vector3(...plug.at).addScaledVector(new THREE.Vector3(...plug.dir), 8)] :
+        [anchorWorld(lead[end])]});
+  }
+  return [...rows].map(([id, joints]) => ({part:id, joints, text:shortName(id)}));
+}
+function insetCamera(inset) {
+  const box = inset.area, aspect = (box.right - box.left) / (box.bottom - box.top), cam = inset.camera ||= new THREE.PerspectiveCamera();
+  const center = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  let toward, span;
+  if (inset.joints) {
+    const at = inset.joints.map(j => anchorWorld(j.ref)), all = [...at, ...inset.joints.flatMap(j => j.along)];
+    new THREE.Box3().setFromPoints(all).getCenter(center);
+    let row = new THREE.Vector3(1, 0, 0), far = 0;
+    for (const p of at) for (const q of at) if (p.distanceTo(q) > far) { far = p.distanceTo(q); row = q.clone().sub(p).normalize(); }
+    const out = inset.joints[0].out, side = row.clone().cross(out).normalize(), blocks = focus.shapes.map(id => parts[id].obj);
+    const ray = new THREE.Raycaster(), main = new THREE.Vector3(0, 0, 1).applyQuaternion(mainView);
+    let best = Infinity;
+    // Look along the joints from the side with the fewest things in the way.
+    for (const tilt of [.6, -.6, 1, -1, .2, -.2]) {
+      const dir = out.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(side, Math.sin(tilt)).normalize();
+      let hits = 0;
+      for (const p of at) {
+        ray.set(p.clone().addScaledVector(dir, 1.2), dir);
+        ray.far = 60;
+        if (ray.intersectObjects(blocks, true).length) hits++;
+      }
+      const score = hits + Math.abs(tilt) * .2 - dir.dot(main) * .6;
+      if (score < best) { best = score; toward = dir; }
+    }
+    up.copy(row).cross(toward).normalize();
+    if (up.dot(new THREE.Vector3(0, 1, 0).applyQuaternion(mainView)) < 0) up.negate();   // the same way up as the main picture
+    span = Math.max(far * 1.7, 15 * Math.max(1, aspect));
+  } else {
+    center.copy(Array.isArray(inset.at) ? new THREE.Vector3(...inset.at) : anchorWorld(inset.at));
+    toward = new THREE.Vector3(...(inset.from || [.6, .6, -.6])).normalize();
+    if (Math.abs(toward.y) > .95) up.set(0, 0, -1);
+    span = (inset.span || 30) * Math.max(1, aspect);
+  }
+  const distance = span / aspect / (2 * Math.tan(13 * D2R));
+  Object.assign(cam, {fov:26, aspect, near:Math.max(.1, distance - (inset.depth || span)), far:6000});
+  cam.up.copy(up);
+  cam.position.copy(center).addScaledVector(toward, distance);
+  cam.lookAt(center);
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld(true);
+}
+function layoutInsets(left, top, right, bottom) {
+  insetTitles.replaceChildren();
+  if (!insets.length) return {left, top, right, bottom};
+  const wide = right - left > 520, gap = 6, n = insets.length;
+  const main = wide ? {left, top, right:left + (right - left) * .6, bottom} : {left, top, right, bottom:top + (bottom - top) * .58};
+  insets.forEach((inset, i) => {
+    inset.area = wide ? {left:main.right + gap, right, top:top + (bottom - top + gap) / n * i, bottom:top + (bottom - top + gap) / n * (i + 1) - gap} :
+      {top:main.bottom + gap, bottom, left:left + (right - left + gap) / n * i, right:left + (right - left + gap) / n * (i + 1) - gap};
+    const frame = document.createElement("div"), title = document.createElement("span"), a = inset.area;
+    frame.className = "inset";
+    frame.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.right - a.left}px;height:${a.bottom - a.top}px`;
+    title.textContent = (inset.text || "").replace(/^./, c => c.toUpperCase());
+    if (inset.text) frame.append(title);
+    insetTitles.append(frame);
+  });
+  return main;
+}
+function drawInsets() {
+  for (const inset of insets) {
+    const {left, right, top, bottom} = inset.area, restore = [];
+    const hide = o => { if (o.visible) { restore.push(o); o.visible = false; } };
+    [grid, floor, bench, contacts].forEach(hide);
+    for (const o of extras) if (o.userData.ghost || !inset.arrows && (o.userData.move || o.userData.turn || o.userData.arrow)) hide(o);
+    if (inset.wires === false) for (const o of extras) if (o.userData.settled) hide(o);
+    for (const [id, {obj}] of Object.entries(parts)) if (inset.hide?.includes(id) || inset.only && !inset.only.includes(id)) hide(obj);
+    renderer.setViewport(left, frameHeight - bottom, right - left, bottom - top);
+    renderer.setScissor(left, frameHeight - bottom, right - left, bottom - top);
+    renderer.render(scene, inset.camera);
+    restore.forEach(o => { o.visible = true; });
+  }
+  renderer.setViewport(0, 0, frameWidth, frameHeight);
+}
+
+function viewAxes(direction) {
   const side = camera.up.clone().cross(direction).normalize();
   if (!side.lengthSq()) side.x = 1;
-  const up = direction.clone().cross(side).normalize();
-  const baseFocal = frameHeight / (2 * Math.tan(20 * D2R));
-  const width = area.right - area.left, height = area.bottom - area.top;
-  const position = st.camera ? new THREE.Vector3(...st.camera) : target.clone();
-  if (!st.camera) {
-    let distance = 12;
-    for (const point of points) {
-      const delta = point.clone().sub(target);
-      const required = Math.max(Math.abs(delta.dot(side)) * baseFocal / (width * .31),
-        Math.abs(delta.dot(up)) * baseFocal / (height * .31));
-      distance = Math.max(distance, delta.dot(direction) + required);
+  return {side, up:direction.clone().cross(side).normalize()};
+}
+
+const SURVEY_PIXELS = 96, surveyCamera = new THREE.OrthographicCamera();
+const surveyTarget = new THREE.WebGLRenderTarget(SURVEY_PIXELS, SURVEY_PIXELS);
+function surveyViews(directions, shapes, emphasis) {
+  // Draw each candidate view small with one flat colour per part. Counting pixels shows which parts are
+  // really visible and what covers them, which boxes cannot for rings, hooks and hollow housings.
+  const restore = [], set = (obj, key, value) => { restore.push([obj, key, obj[key]]); obj[key] = value; };
+  for (const o of scene.children) if (!o.isLight && !shapes.some(id => parts[id].obj === o)) set(o, "visible", false);
+  shapes.forEach((id, i) => {
+    const material = new THREE.MeshBasicMaterial({color:new THREE.Color().setRGB((i + 1) / 255, 0, 0), toneMapped:false, side:THREE.DoubleSide});
+    parts[id].obj.traverse(o => {
+      const clear = !emphasis.has(id) && eachMaterial(o).some(m => m.transparent && (m.userData.baseOpacity ?? m.opacity) < .6);
+      if (o.isSprite || o.isLine || clear) set(o, "visible", false);
+      else if (o.isMesh) set(o, "material", material);
+    });
+  });
+  set(renderer.shadowMap, "autoUpdate", false);
+  const box = new THREE.Box3();
+  for (const id of emphasis) if (parts[id].obj.visible) box.expandByObject(parts[id].obj);
+  const {center, radius} = box.getBoundingSphere(new THREE.Sphere());
+  Object.assign(surveyCamera, {left:-radius, right:radius, top:radius, bottom:-radius, near:.1, far:4000});
+  surveyCamera.updateProjectionMatrix();
+  const draw = () => {
+    const pixels = new Uint8Array(SURVEY_PIXELS ** 2 * 4);
+    renderer.setRenderTarget(surveyTarget);
+    renderer.clear();
+    renderer.render(scene, surveyCamera);
+    renderer.readRenderTargetPixels(surveyTarget, 0, 0, SURVEY_PIXELS, SURVEY_PIXELS, pixels);
+    return pixels;
+  };
+  const views = directions.map(direction => {
+    surveyCamera.position.copy(center).addScaledVector(direction, 2000);
+    surveyCamera.lookAt(center);
+    const all = draw(), others = shapes.filter(id => !emphasis.has(id)).map(id => parts[id].obj);
+    for (const obj of others) obj.visible = false;
+    const alone = others.length ? draw() : all;
+    for (const obj of others) obj.visible = true;
+    const full = {}, open = {}, cover = {};
+    for (let i = 0; i < alone.length; i += 4) {
+      const id = shapes[alone[i] - 1], front = shapes[all[i] - 1];
+      if (!id) continue;
+      full[id] = (full[id] || 0) + 1;
+      if (front === id) open[id] = (open[id] || 0) + 1;
+      else cover[front] = (cover[front] || 0) + 1;
     }
-    position.addScaledVector(direction, points.length ? distance : 180);
+    return {direction, full, open, cover};
+  });
+  for (const [obj, key, value] of restore.reverse()) obj[key] = value;
+  renderer.setRenderTarget(null);
+  return views;
+}
+
+function bestDirection(st, {normals, moves, shapes, emphasis}) {
+  const authored = st.camera || SPEC.camera, aim = st.target || SPEC.target || [0, 0, 0];
+  // `view` fixes the side to look from. `camera` is only a preference, weighed against what can be seen.
+  const preferred = (st.view ? new THREE.Vector3(...st.view) : authored
+    ? new THREE.Vector3(...authored).sub(new THREE.Vector3(...aim))
+    : new THREE.Vector3(.72, .77, -1)).normalize();
+  const subjects = shapes.filter(id => emphasis.has(id));
+  if (!subjects.length) return {direction:preferred, occluders:[]};
+  const directions = [preferred];
+  // Pick a side for the work in hand. A bench full of loose parts reads best from above.
+  if (!st.view && subjects.length <= 8) for (const pitch of [.72, 1.6]) for (let i = 0; i < 8; i++) {
+    const azimuth = (i + .5) * Math.PI / 4;
+    directions.push(new THREE.Vector3(Math.cos(azimuth), pitch, Math.sin(azimuth)).normalize());
   }
-  const slopes = new THREE.Box2();
-  for (const point of points) {
-    const delta = point.clone().sub(position), depth = -delta.dot(direction);
-    if (depth > camera.near) slopes.expandByPoint(new THREE.Vector2(delta.dot(side) / depth, -delta.dot(up) / depth));
+  const views = surveyViews(directions, shapes, new Set(subjects));
+  const most = Object.fromEntries(subjects.map(id => [id, Math.max(1, ...views.map(v => v.full[id] || 0))]));
+  const mean = values => values.reduce((sum, v) => sum + v, 0) / Math.max(1, values.length);
+  for (const view of views) {
+    view.score = 1.1 * mean(subjects.map(id => (view.open[id] || 0) / Math.max(1, view.full[id] || 0))) +
+      .75 * mean(subjects.map(id => (view.full[id] || 0) / most[id])) +
+      view.direction.dot(preferred) * (authored ? .4 : .2) + .35 * mean(normals.map(n => view.direction.dot(n))) +
+      .15 * mean(moves.map(dir => 1 - Math.abs(view.direction.dot(dir))));
   }
-  const middleX = (area.left + area.right) / 2, middleY = (area.top + area.bottom) / 2;
-  let focal = baseFocal, x = middleX, y = middleY;
-  if (!slopes.isEmpty()) {
-    if (st.camera) {
-      const span = slopes.getSize(new THREE.Vector2());
-      const zoomLimit = SPEC.models && Object.keys(SPEC.models).length ? 2.25 : 1.30;
-      focal = Math.min(baseFocal * zoomLimit, width * .75 / Math.max(span.x, .001), height * .75 / Math.max(span.y, .001));
-      // Keep the authored aim when it fits and shift the projection only enough to clear the edges.
-      x = clamp(middleX, area.left + width * .10 - slopes.min.x * focal, area.right - width * .10 - slopes.max.x * focal);
-      y = clamp(middleY, area.top + height * .10 - slopes.min.y * focal, area.bottom - height * .10 - slopes.max.y * focal);
-    } else {
-      const centerSlope = slopes.getCenter(new THREE.Vector2());
-      x -= centerSlope.x * focal;
-      y -= centerSlope.y * focal;
-    }
+  const {direction, full, cover} = views.reduce((a, b) => b.score > a.score ? b : a);
+  const total = Object.values(full).reduce((sum, v) => sum + v, 0);
+  return {direction, occluders:Object.keys(cover).filter(id => cover[id] > total * .1)};
+}
+
+function chooseView(st) {
+  const points = [...focus.points, ...inspectionPoints], {direction} = focus, {side, up} = viewAxes(direction);
+  const threaded = new Set(activeMates().filter(m => modelFor(parts[m.part].spec)?.family === "retention_cord" &&
+    parts[m.part].obj.visible).map(m => refId(m.to)));
+  for (const o of extras) if (o.userData.turn) faceTurn(o, direction);
+  for (const id of focus.shapes) {
+    const part = parts[id];
+    part.seeThrough = !focus.occluders.includes(id) || threaded.has(id) ? 0 : modelFor(part.spec)?.family === "glasses" ? .75 :
+      st._visual.context.includes(id) || focus.primary.has(id) ? .38 : .2;
+    setFinish(part);
+    if (!anim.some(a => a.obj === part.obj && a.reveal)) setOpacity(part.obj, restOpacity(part));
   }
-  return {position, target, fov:2 * Math.atan(frameHeight / (2 * focal)) / D2R, x, y};
+  // Show a part at its start only where it stands clear of the seated part. The arrow stays either way.
+  const flat = own => {
+    const x = own.map(p => p.dot(side)), y = own.map(p => p.dot(up));
+    return {left:Math.min(...x), right:Math.max(...x), top:Math.min(...y), bottom:Math.max(...y)};
+  };
+  for (const ghost of extras.filter(o => o.userData.ghost?.start)) {
+    const {start, end} = ghost.userData.ghost, seat = flat(end);
+    ghost.visible = overlap(flat(start), seat) < .45 * (seat.right - seat.left) * (seat.bottom - seat.top);
+    if (ghost.visible) points.push(...start);
+  }
+  // Stand each wrong-way ghost beside the work so it never covers the right one.
+  const across = points.map(p => p.dot(side)), edge = [Math.min(...across), Math.max(...across)];
+  extras.filter(o => o.userData.ghost?.base).forEach((ghost, i) => {
+    const {base, label} = ghost.userData.ghost;
+    ghost.position.copy(base);
+    ghost.updateMatrixWorld(true);
+    const around = new THREE.Box3().setFromObject(ghost), own = corners(around), spread = own.map(p => p.dot(side));
+    const gap = (edge[1] - edge[0]) * .08, right = i % 2 === 0;
+    const shift = right ? edge[1] + gap - Math.min(...spread) : edge[0] - gap - Math.max(...spread);
+    ghost.position.addScaledVector(side, shift);
+    edge[right ? 1 : 0] = right ? Math.max(...spread) + shift : Math.min(...spread) + shift;
+    label.at = around.getCenter(new THREE.Vector3()).addScaledVector(side, shift).toArray();
+    points.push(...own.map(p => p.addScaledVector(side, shift)));
+  });
+  const target = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
+  const focal = frameHeight / (2 * Math.tan(20 * D2R));
+  const labelled = callouts.length > 0;
+  const width = (area.right - area.left) * (labelled ? .70 : .82), height = (area.bottom - area.top) * (labelled ? .70 : .82);
+  const local = points.map(point => {
+    const delta = point.clone().sub(target);
+    return {x:delta.dot(side), y:-delta.dot(up), z:delta.dot(direction)};
+  });
+  const front = Math.max(0, ...local.map(p => p.z)) + camera.near * 2;
+  const slopes = distance => new THREE.Box2().setFromPoints(local.map(({x, y, z}) => new THREE.Vector2(x, y).divideScalar(distance - z)));
+  // Bisect to the closest distance at which the projected work still fits inside the margin.
+  let near = front, far = front + 4000;
+  for (let i = 0; i < 40; i++) {
+    const distance = (near + far) / 2, size = slopes(distance).getSize(new THREE.Vector2()).multiplyScalar(focal);
+    if (size.x > width || size.y > height) near = distance; else far = distance;
+  }
+  const distance = Math.max(far, 6), center = slopes(distance).getCenter(new THREE.Vector2());
+  return {position:target.clone().addScaledVector(direction, distance), target, fov:40,
+    x:(area.left + area.right) / 2 - center.x * focal,
+    y:(area.top + area.bottom) / 2 - center.y * focal};
 }
 function cameraPose(pose) {
   camera.position.copy(pose.position);
@@ -2169,13 +2804,18 @@ function resize(force=false, animate=false) {
   const left = view.offsetLeft, top = view.offsetTop;
   const right = left + view.clientWidth, bottom = top + view.clientHeight;
   if (!focus || right <= left || bottom <= top) return;
-  if (!force && !changed && area && left === area.left && top === area.top && right === area.right && bottom === area.bottom) return;
-  area = {left, top, right, bottom};
+  const whole = [left, top, right, bottom].join();
+  if (!force && !changed && area && area.whole === whole) return;
+  area = {...layoutInsets(left, top, right, bottom), whole};
+  gizmo.style.right = `${app.clientWidth - area.right}px`;
+  gizmo.style.bottom = `${app.clientHeight - area.bottom}px`;
   camTo = chooseView(SPEC.steps[step]);
+  mainView.setFromRotationMatrix(new THREE.Matrix4().lookAt(camTo.position, camTo.target, camera.up));
+  insets.forEach(insetCamera);
   if (animate) {
     camFrom = {position:camera.position.clone(), target:controls.target.clone(), fov:camera.fov,
-      x:camera.view ? w / 2 - camera.view.offsetX : (left + right) / 2,
-      y:camera.view ? h / 2 - camera.view.offsetY : (top + bottom) / 2};
+      x:camera.view ? w / 2 - camera.view.offsetX : (area.left + area.right) / 2,
+      y:camera.view ? h / 2 - camera.view.offsetY : (area.top + area.bottom) / 2};
     camT0 = performance.now();
   } else {
     camT0 = 0;
@@ -2186,9 +2826,24 @@ function widgetBounds(el) {
   if (!el.offsetWidth) return null;
   return {left:el.offsetLeft, top:el.offsetTop, right:el.offsetLeft + el.offsetWidth, bottom:el.offsetTop + el.offsetHeight};
 }
+const shortName = id => {
+  // "Seeed XIAO ESP32-S3 (rev 2)" is long for a picture; a guide can name its part with `short`.
+  const {spec} = parts[id], family = modelFor(spec)?.family;
+  return spec.short || {oled_panel:"the screen"}[family] || spec.label || id;
+};
+const wireEnd = (w, {at}) => typeof at === "string" && [w.from, w.to].includes(at.split("@")[0]);
 function prepareCallouts(st) {
   labels.replaceChildren();
-  callouts = [...(st.callouts || []), ...(st._forceLabels || []), ...auditCallouts].map(c => {
+  // A pad's name also carries its wire's colour name, for readers who cannot tell the colours apart.
+  const pads = (st.callouts || []).map(c => {
+    const wire = (st.connect || []).find(w => w.label && wireEnd(w, c));
+    return wire && !c.text.toLowerCase().includes(wire.label.toLowerCase()) ? {...c, text:`${c.text} · ${wire.label.toLowerCase()}`} : c;
+  });
+  const own = insets.flatMap(inset => [...(inset.callouts || []).map(c => ({...c, inset})),
+    ...(inset.joints ? pads.filter(c => inset.joints.some(j => j.ref === String(c.at).split("@")[0])).map(c => ({...c, at:String(c.at).split("@")[0], inset})) : [])]);
+  const moved = new Set(own.map(c => String(c.at)));
+  const main = pads.filter(c => !moved.has(String(c.at).split("@")[0]));
+  callouts = [...main, ...own, ...(st._forceLabels || []), ...auditCallouts].map(c => {
     const leader = document.createElement("div"), label = document.createElement("div");
     leader.className = "leader";
     label.className = "callout " + (c.color || "");
@@ -2223,51 +2878,112 @@ function calloutPoint(c) {
   if (c.at.includes(":")) return anchorWorld(c.at, true).add(new THREE.Vector3(0, c.lift ?? 0, 0));
   return parts[c.at].obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, c.lift ?? 6, 0));
 }
+function crosses(a, b) {
+  const side = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  return side(a.from, a.to, b.from) * side(a.from, a.to, b.to) < 0 && side(b.from, b.to, a.from) * side(b.from, b.to, a.to) < 0;
+}
+function nearLine({from, to}, p) {
+  const dx = to.x - from.x, dy = to.y - from.y, t = clamp(((p.x - from.x) * dx + (p.y - from.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(from.x + dx * t - p.x, from.y + dy * t - p.y);
+}
 function placeCallouts() {
   if (!callouts.length || !area) return;
-  const model = screenBounds(focus.points) || area;
-  const cx = (model.left + model.right) / 2, cy = (model.top + model.bottom) / 2;
   const obstacles = [widgetBounds(gizmo), widgetBounds(document.getElementById("kittools"))].filter(Boolean);
-  const meshes = Object.values(parts).filter(p => p.obj.visible).map(({obj}) =>
-    screenBounds(partCorners(obj).map(p => p.clone().applyMatrix4(obj.matrixWorld)))).filter(Boolean);
-  const wirePoints = extras.flatMap(obj => obj.userData.wirePoints || []).map(p => screenPoint(p))
-    .filter(p => p.z >= -1 && p.z <= 1);
-  const placed = [];
-  for (const {c, leader, label} of callouts) {
-    const {x, y, z} = screenPoint(calloutPoint(c));
+  const meshes = focus.shapes.map(id => {
+    const obj = parts[id].obj;
+    const bounds = screenBounds(partCorners(obj).map(p => p.clone().applyMatrix4(obj.matrixWorld)));
+    return bounds && {...bounds, weight:focus.primary.has(id) ? 1.3 : .48};
+  }).filter(Boolean);
+  // Only the red label belongs on a wrong-way ghost.
+  const wrongWay = extras.filter(o => o.userData.ghost?.base).map(o => screenBounds(corners(new THREE.Box3().setFromObject(o)))).filter(Boolean);
+  const views = [{area, obstacles, meshes, wrongWay, project:screenPoint, model:screenBounds(focus.points) || area, own:callouts.filter(({c}) => !c.inset)},
+    ...insets.map(inset => {
+      const {left, top, right, bottom} = inset.area;
+      const project = point => {
+        const p = point.clone().project(inset.camera);
+        return new THREE.Vector3(left + (p.x + 1) * (right - left) / 2, top + (1 - p.y) * (bottom - top) / 2, p.z);
+      };
+      const title = {left, right:left + 8 + (inset.text || "").length * 7, top, bottom:top + (inset.text ? 20 : 0)};
+      return {area:inset.area, obstacles:[title], meshes:[], wrongWay:[], project, model:inset.area, own:callouts.filter(({c}) => c.inset === inset), tight:true};
+    })];
+  for (const view of views) placeLabels(view);
+}
+function placeLabels({area, obstacles, meshes, wrongWay, project, model, own, tight}) {
+  const cx = (model.left + model.right) / 2, cy = (model.top + model.bottom) / 2;
+  const wirePoints = extras.flatMap(obj => obj.userData.wirePoints || []).map(p => project(p)).filter(p => p.z >= -1 && p.z <= 1);
+  const items = own.map(({c, label, leader}) => {
+    const {x, y, z} = project(calloutPoint(c));
     const visible = z >= -1 && z <= 1 && x >= area.left && x <= area.right && y >= area.top && y <= area.bottom;
     leader.hidden = label.hidden = !visible;
-    if (!visible) continue;
     label.style.width = "max-content";
     label.style.maxWidth = `${Math.min(EMBED ? 166 : 205, (area.right - area.left) * .57)}px`;
-    const w = label.offsetWidth, h = label.offsetHeight;
-    const angle = Math.atan2(y - cy, x - cx);
-    let best, bestScore = Infinity;
-    const tryPosition = (left, top, penalty) => {
-      const r = {left, top, right:left + w, bottom:top + h};
-      if ([...obstacles, ...placed].some(p => overlap(r, p, 5))) return;
-      if (wirePoints.some(p => p.x > r.left - 2 && p.x < r.right + 2 && p.y > r.top - 2 && p.y < r.bottom + 2)) penalty += 94;
-      penalty += meshes.reduce((total, b) => total + Math.min(65, overlap(r, b) / 11), 0);
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) penalty += 115;
-      if (penalty < bestScore) { best = r; bestScore = penalty; }
-    };
-    const x0 = area.left + 4, y0 = area.top + 4, x1 = area.right - w - 4, y1 = area.bottom - h - 4;
-    for (const radius of [13, 25, 42, 65, 95, 135]) {
-      for (const turn of [0, -.40, .40, -.82, .82, -1.35, 1.35, -2.1, 2.1, Math.PI]) {
-        const dx = Math.cos(angle + turn), dy = Math.sin(angle + turn);
-        const left = clamp(x + dx * (radius + w / 2) - w / 2, x0, x1);
-        const top = clamp(y + dy * (radius + h / 2) - h / 2, y0, y1);
+    return {c, label, leader, x, y, visible};
+  }).filter(item => item.visible);
+  for (const item of items) Object.assign(item, {w:item.label.offsetWidth, h:item.label.offsetHeight});
+  const pins = items.filter(item => item.c.color === "move"), free = items.filter(item => item.c.color !== "move");
+  // One number serves neighbouring arrows of the same move. Two different numbers never cover each other.
+  const fixed = [];
+  for (const {c, label, leader, x, y, w, h} of pins) {
+    leader.hidden = true;
+    label.hidden = fixed.some(f => f.text === c.text && Math.hypot(f.x - x, f.y - y) < 70);
+    if (label.hidden) continue;
+    let spot;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+      const left = clamp(x + dx * (w + 3) - w / 2, area.left, area.right - w), top = clamp(y + dy * (h + 3) - h / 2, area.top, area.bottom - h);
+      spot = {left, top, right:left + w, bottom:top + h, x, y, text:c.text};
+      if (!fixed.some(f => overlap(spot, f, 1))) break;
+    }
+    label.style.left = `${spot.left}px`;
+    label.style.top = `${spot.top}px`;
+    fixed.push(spot);
+  }
+  const arrange = order => {
+    const placed = [...fixed], lines = [], result = [];
+    let total = 0;
+    for (const item of order) {
+      const {c, x, y, w, h} = item, angle = Math.atan2(y - cy, x - cx);
+      let best = null, bestScore = Infinity, bestLine;
+      const tryPosition = (left, top, penalty) => {
+        const r = {left, top, right:left + w, bottom:top + h};
+        if ([...obstacles, ...placed].some(p => overlap(r, p, tight ? 2 : 5))) return;
+        const line = {from:{x, y}, to:{x:clamp(x, r.left, r.right), y:clamp(y, r.top, r.bottom)}};
+        if (wirePoints.some(p => p.x > r.left - 2 && p.x < r.right + 2 && p.y > r.top - 2 && p.y < r.bottom + 2)) penalty += 94;
+        penalty += meshes.reduce((sum, b) => sum + Math.min(340, overlap(r, b) * b.weight / 4), 0);
+        if (c.color !== "red" && wrongWay.some(b => overlap(r, b))) penalty += 340;
+        // A leader that crosses another, or runs over another joint, points at the wrong thing.
+        for (const other of lines) if (crosses(line, other)) penalty += 900;
+        for (const other of items) {
+          if (other === item || Math.hypot(other.x - x, other.y - y) < 3) continue;
+          if (nearLine(line, other) < 7) penalty += 420;
+          if (other.x > r.left - 5 && other.x < r.right + 5 && other.y > r.top - 5 && other.y < r.bottom + 5) penalty += 420;
+        }
+        for (const p of placed) if ([[p.left, p.top, p.right, p.bottom], [p.left, p.bottom, p.right, p.top]].some(([ax, ay, bx, by]) =>
+          crosses(line, {from:{x:ax, y:ay}, to:{x:bx, y:by}}))) penalty += 500;
+        if (x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3) penalty += 240;
+        if (penalty < bestScore) { best = r; bestScore = penalty; bestLine = line; }
+      };
+      const x0 = area.left + 4, y0 = area.top + 4, x1 = area.right - w - 4, y1 = area.bottom - h - 4;
+      for (const radius of [13, 25, 42, 65, 95, 135]) for (const turn of [0, -.40, .40, -.82, .82, -1.35, 1.35, -2.1, 2.1, Math.PI]) {
+        const left = clamp(x + Math.cos(angle + turn) * (radius + w / 2) - w / 2, x0, x1);
+        const top = clamp(y + Math.sin(angle + turn) * (radius + h / 2) - h / 2, y0, y1);
         tryPosition(left, top, Math.hypot(left + w / 2 - x, top + h / 2 - y) * .53 + Math.abs(turn) * 9);
       }
-    }
-    if (!best) {
-      for (let top = y0; top <= y1; top += 8) for (let left = x0; left <= x1; left += 8) {
-        tryPosition(left, top, Math.hypot(left + w / 2 - x, top + h / 2 - y));
+      if (bestScore > 400) for (let top = y0; top <= y1; top += 8) for (let left = x0; left <= x1; left += 8) {
+        tryPosition(left, top, Math.hypot(left + w / 2 - x, top + h / 2 - y) + (best ? 20 : 0));
       }
+      if (best) { placed.push(best); lines.push(bestLine); }
+      total += best ? bestScore : 5000;
+      result.push({item, best});
     }
+    return {total, result};
+  };
+  // Labels are placed one by one, so try a few orders and keep the clearest picture.
+  const orders = [free, [...free].reverse(), [...free].sort((a, b) => a.x - b.x), [...free].sort((a, b) => b.x - a.x),
+    [...free].sort((a, b) => a.y - b.y), [...free].sort((a, b) => b.y - a.y)];
+  const {result} = (free.length > 1 ? orders : [free]).map(arrange).reduce((a, b) => b.total < a.total ? b : a);
+  for (const {item:{leader, label, x, y}, best} of result) {
     leader.hidden = label.hidden = !best;
     if (!best) continue;
-    placed.push(best);
     label.style.left = `${best.left}px`;
     label.style.top = `${best.top}px`;
     const dx = clamp(x, best.left, best.right) - x, dy = clamp(y, best.top, best.bottom) - y;
@@ -2467,14 +3183,18 @@ function tick(now) {
     const t = THREE.MathUtils.clamp((now - a.t0) / a.dur, 0, 1);
     a.obj.position.lerpVectors(a.from, a.to, ease(t));
     a.obj.quaternion.slerpQuaternions(a.qFrom, a.qTo, ease(t));
-    if (a.reveal) setOpacity(a.obj, faded(a.opacity) * Math.min(1, t * 1.45));
+    if (a.reveal) setOpacity(a.obj, restOpacity(a.part) * Math.min(1, t * 1.45));
     if (t < 1) moving = true;
   }
   if (anim.length) {
     labelsDirty = true;
     scene.updateMatrixWorld(true);
     for (const update of movingExtras) update();
-    if (!moving) { anim = []; placeShadows(); }
+    if (!moving) {
+      anim = [];
+      for (const o of extras) if (o.userData.settled) o.visible = true;
+      placeShadows();
+    }
   }
   if (camT0) {
     const t = Math.min(1, (now - camT0) / 900);
@@ -2506,6 +3226,8 @@ function tick(now) {
     renderer.setScissor(area.left, frameHeight - area.bottom, area.right - area.left, area.bottom - area.top);
     renderer.setScissorTest(true);
     renderer.render(scene, camera);
+    drawOutline();
+    drawInsets();
     renderer.setScissorTest(false);
     drawGizmo();
     placeCallouts();

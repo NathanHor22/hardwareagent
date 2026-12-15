@@ -6,6 +6,10 @@
    "label": "Small screwdriver set (hex and Phillips)"
   },
   {
+   "id": "pliers",
+   "label": "Small pliers for holding nuts"
+  },
+  {
    "id": "soldering-iron",
    "label": "Soldering iron"
   },
@@ -51,498 +55,1017 @@
  "parts": [
   {
    "id": "arm-a",
-   "group": "frame",
    "label": "One-piece X frame",
-   "qty": 1,
    "shape": "model",
-   "color": "#2b2b2b",
-   "badges": [
-    "3\"",
-    "~130 mm"
-   ],
    "family": "frame",
    "params": {
     "motor_spacing": 92,
     "arm_width": 14,
     "hub_width": 40,
     "motor_diameter": 20,
-    "motor_pitch_x": 9,
-    "motor_pitch_z": 9,
+    "motor_pitch_x": 8.485,
+    "motor_pitch_z": 8.485,
     "stack_pitch": 30,
     "thickness": 3
    },
+   "group": "frame",
+   "qty": 1,
+   "badges": [
+    "3\"",
+    "~130 mm"
+   ],
    "what": "The frame: the one-piece X-shaped body that everything bolts onto.",
-   "recognise": "A flat X-shaped plate with four arms and a hole pattern at the end of each arm."
+   "recognise": "A flat X-shaped plate with four arms and a hole pattern at the end of each arm.",
+   "color": "#2b2b2b"
+  },
+  {
+   "id": "camera-mount",
+   "group": "frame",
+   "label": "One-piece X frame",
+   "shape": "model",
+   "family": "schematic_bracket",
+   "params": {
+    "beam": [
+     [
+      0,
+      1,
+      -24.2,
+      22,
+      2,
+      12.6
+     ]
+    ],
+    "legs": [
+     [
+      -9.3,
+      10,
+      -27,
+      1.4,
+      16,
+      7
+     ],
+     [
+      9.3,
+      10,
+      -27,
+      1.4,
+      16,
+      7
+     ]
+    ],
+    "color": "#343b45",
+    "ports": {
+     "foot": {
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     },
+     "pivot_right": {
+      "at": [
+       8.5,
+       12.5,
+       -27
+      ],
+      "dir": [
+       -1,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "qty": 0,
+   "position": [
+    0,
+    1.5,
+    0
+   ]
   },
   {
    "id": "motor-M1",
-   "group": "motors",
    "label": "Motor",
-   "shape": "motor",
-   "size": [
-    7,
-    12,
-    0
-   ],
-   "position": [
-    46,
-    1.5,
-    46
-   ],
-   "color": "#c7ccd1",
+   "shape": "model",
+   "family": "motor_bldc",
+   "params": {
+    "diameter": 18,
+    "height": 12,
+    "shaft": 2,
+    "mount_pitch": 12
+   },
+   "group": "motors",
    "badges": [
     "1404",
     "~3800 KV",
     "4S"
    ],
    "what": "A small brushless motor that spins one propeller.",
-   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
-  },
-  {
-   "id": "prop-M1",
-   "group": "props",
-   "label": "Prop 3\" CW",
-   "shape": "prop",
-   "size": [
-    76,
-    7,
-    0
-   ],
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top.",
+   "color": "#c7ccd1",
    "position": [
     46,
-    15.5,
+    1.5,
     46
    ],
    "rotation": [
     0,
-    30,
+    225,
     0
-   ],
-   "color": "#1f2328",
-   "badges": [
-    "3\""
-   ],
-   "what": "A 3-inch propeller that spins clockwise (CW).",
-   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CW).",
-   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
+   ]
   },
   {
    "id": "motor-M2",
-   "group": "motors",
    "label": "Motor",
-   "shape": "motor",
-   "size": [
-    7,
-    12,
-    0
-   ],
-   "position": [
-    46,
-    1.5,
-    -46
-   ],
-   "color": "#c7ccd1",
+   "shape": "model",
+   "family": "motor_bldc",
+   "params": {
+    "diameter": 18,
+    "height": 12,
+    "shaft": 2,
+    "mount_pitch": 12
+   },
+   "group": "motors",
    "badges": [
     "1404",
     "~3800 KV",
     "4S"
    ],
    "what": "A small brushless motor that spins one propeller.",
-   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
-  },
-  {
-   "id": "prop-M2",
-   "group": "props",
-   "label": "Prop 3\" CCW",
-   "shape": "prop",
-   "size": [
-    76,
-    7,
-    0
-   ],
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top.",
+   "color": "#c7ccd1",
    "position": [
     46,
-    15.5,
+    1.5,
     -46
    ],
    "rotation": [
     0,
-    -30,
+    -45,
     0
-   ],
-   "color": "#db2777",
-   "badges": [
-    "3\""
-   ],
-   "what": "A 3-inch propeller that spins counter-clockwise (CCW).",
-   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CCW).",
-   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
+   ]
   },
   {
    "id": "motor-M3",
-   "group": "motors",
    "label": "Motor",
-   "shape": "motor",
-   "size": [
-    7,
-    12,
-    0
-   ],
-   "position": [
-    -46,
-    1.5,
-    46
-   ],
-   "color": "#c7ccd1",
+   "shape": "model",
+   "family": "motor_bldc",
+   "params": {
+    "diameter": 18,
+    "height": 12,
+    "shaft": 2,
+    "mount_pitch": 12
+   },
+   "group": "motors",
    "badges": [
     "1404",
     "~3800 KV",
     "4S"
    ],
    "what": "A small brushless motor that spins one propeller.",
-   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top.",
+   "color": "#c7ccd1",
+   "position": [
+    -46,
+    1.5,
+    46
+   ],
+   "rotation": [
+    0,
+    135,
+    0
+   ]
+  },
+  {
+   "id": "motor-M4",
+   "label": "Motor",
+   "shape": "model",
+   "family": "motor_bldc",
+   "params": {
+    "diameter": 18,
+    "height": 12,
+    "shaft": 2,
+    "mount_pitch": 12
+   },
+   "group": "motors",
+   "badges": [
+    "1404",
+    "~3800 KV",
+    "4S"
+   ],
+   "what": "A small brushless motor that spins one propeller.",
+   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top.",
+   "color": "#c7ccd1",
+   "position": [
+    -46,
+    1.5,
+    -46
+   ],
+   "rotation": [
+    0,
+    45,
+    0
+   ]
+  },
+  {
+   "id": "prop-M1",
+   "label": "Prop 3\" CW",
+   "shape": "model",
+   "family": "schematic_propeller",
+   "params": {
+    "turns": "cw",
+    "color": "#e06b2d"
+   },
+   "group": "props",
+   "badges": [
+    "3\""
+   ],
+   "what": "A 3-inch propeller that spins clockwise (CW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in orange and CCW in pink.",
+   "color": "#1f2328",
+   "position": [
+    46,
+    13.7,
+    46
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "id": "prop-M2",
+   "label": "Prop 3\" CCW",
+   "shape": "model",
+   "family": "schematic_propeller",
+   "params": {
+    "turns": "ccw",
+    "color": "#db2777"
+   },
+   "group": "props",
+   "badges": [
+    "3\""
+   ],
+   "what": "A 3-inch propeller that spins counter-clockwise (CCW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CCW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in orange and CCW in pink.",
+   "color": "#db2777",
+   "position": [
+    46,
+    13.7,
+    -46
+   ],
+   "rotation": [
+    0,
+    -30,
+    0
+   ]
   },
   {
    "id": "prop-M3",
-   "group": "props",
    "label": "Prop 3\" CCW",
-   "shape": "prop",
-   "size": [
-    76,
-    7,
-    0
+   "shape": "model",
+   "family": "schematic_propeller",
+   "params": {
+    "turns": "ccw",
+    "color": "#db2777"
+   },
+   "group": "props",
+   "badges": [
+    "3\""
    ],
+   "what": "A 3-inch propeller that spins counter-clockwise (CCW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CCW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in orange and CCW in pink.",
+   "color": "#db2777",
    "position": [
     -46,
-    15.5,
+    13.7,
     46
    ],
    "rotation": [
     0,
     -30,
     0
-   ],
-   "color": "#db2777",
-   "badges": [
-    "3\""
-   ],
-   "what": "A 3-inch propeller that spins counter-clockwise (CCW).",
-   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CCW).",
-   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
-  },
-  {
-   "id": "motor-M4",
-   "group": "motors",
-   "label": "Motor",
-   "shape": "motor",
-   "size": [
-    7,
-    12,
-    0
-   ],
-   "position": [
-    -46,
-    1.5,
-    -46
-   ],
-   "color": "#c7ccd1",
-   "badges": [
-    "1404",
-    "~3800 KV",
-    "4S"
-   ],
-   "what": "A small brushless motor that spins one propeller.",
-   "recognise": "A short metal can (drawn 12 mm tall) with three wires coming out and a threaded shaft on top."
+   ]
   },
   {
    "id": "prop-M4",
-   "group": "props",
    "label": "Prop 3\" CW",
-   "shape": "prop",
-   "size": [
-    76,
-    7,
-    0
+   "shape": "model",
+   "family": "schematic_propeller",
+   "params": {
+    "turns": "cw",
+    "color": "#e06b2d"
+   },
+   "group": "props",
+   "badges": [
+    "3\""
    ],
+   "what": "A 3-inch propeller that spins clockwise (CW).",
+   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CW).",
+   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in orange and CCW in pink.",
+   "color": "#1f2328",
    "position": [
     -46,
-    15.5,
+    13.7,
     -46
    ],
    "rotation": [
     0,
     30,
     0
-   ],
-   "color": "#1f2328",
-   "badges": [
-    "3\""
-   ],
-   "what": "A 3-inch propeller that spins clockwise (CW).",
-   "recognise": "A plastic propeller 3 inches (76 mm) across, marked with its spin direction (CW).",
-   "tell_apart": "Two propellers spin clockwise (CW) and two counter-clockwise (CCW). Read the CW or CCW marking on each one; the drawing shows CW in black and CCW in pink."
+   ]
   },
   {
-   "id": "so--15--15",
-   "group": "standoffs",
-   "label": "Standoff M2",
-   "shape": "cylinder",
-   "size": [
-    1.6,
-    22,
-    0
-   ],
+   "id": "prop-nut-M1",
+   "group": "prop-nuts",
+   "label": "Propeller nut",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2.5,
+    "across_flats": 4.5,
+    "height": 1.6
+   },
    "position": [
-    -15,
-    12.5,
-    -15
+    46,
+    17.7,
+    46
    ],
-   "color": "#d4a72c",
-   "badges": [
-    "M2",
-    "20 mm"
-   ],
-   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
-   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
+   "what": "A propeller nut: it holds one propeller on its motor shaft.",
+   "recognise": "A small six-sided nut that fits the threaded motor shaft.",
+   "tell_apart": "Propeller nuts fit the motor shafts. Nuts for the board posts are smaller and fit the thin M2 posts."
   },
   {
-   "id": "so--15-15",
-   "group": "standoffs",
-   "label": "Standoff M2",
-   "shape": "cylinder",
-   "size": [
-    1.6,
-    22,
-    0
-   ],
+   "id": "prop-nut-M2",
+   "group": "prop-nuts",
+   "label": "Propeller nut",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2.5,
+    "across_flats": 4.5,
+    "height": 1.6
+   },
    "position": [
-    -15,
-    12.5,
-    15
+    46,
+    17.7,
+    -46
    ],
-   "color": "#d4a72c",
-   "badges": [
-    "M2",
-    "20 mm"
+   "what": "A propeller nut: it holds one propeller on its motor shaft.",
+   "recognise": "A small six-sided nut that fits the threaded motor shaft.",
+   "tell_apart": "Propeller nuts fit the motor shafts. Nuts for the board posts are smaller and fit the thin M2 posts."
+  },
+  {
+   "id": "prop-nut-M3",
+   "group": "prop-nuts",
+   "label": "Propeller nut",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2.5,
+    "across_flats": 4.5,
+    "height": 1.6
+   },
+   "position": [
+    -46,
+    17.7,
+    46
    ],
-   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
-   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
+   "what": "A propeller nut: it holds one propeller on its motor shaft.",
+   "recognise": "A small six-sided nut that fits the threaded motor shaft.",
+   "tell_apart": "Propeller nuts fit the motor shafts. Nuts for the board posts are smaller and fit the thin M2 posts."
+  },
+  {
+   "id": "prop-nut-M4",
+   "group": "prop-nuts",
+   "label": "Propeller nut",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2.5,
+    "across_flats": 4.5,
+    "height": 1.6
+   },
+   "position": [
+    -46,
+    17.7,
+    -46
+   ],
+   "what": "A propeller nut: it holds one propeller on its motor shaft.",
+   "recognise": "A small six-sided nut that fits the threaded motor shaft.",
+   "tell_apart": "Propeller nuts fit the motor shafts. Nuts for the board posts are smaller and fit the thin M2 posts."
   },
   {
    "id": "so-15--15",
-   "group": "standoffs",
    "label": "Standoff M2",
-   "shape": "cylinder",
-   "size": [
-    1.6,
-    22,
-    0
-   ],
-   "position": [
-    15,
-    12.5,
-    -15
-   ],
-   "color": "#d4a72c",
+   "shape": "model",
+   "family": "schematic_post",
+   "params": {
+    "height": 5,
+    "stud_radius": 0.75,
+    "stud_height": 17
+   },
+   "group": "standoffs",
    "badges": [
     "M2",
     "20 mm"
    ],
    "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
-   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall).",
+   "color": "#d4a72c",
+   "position": [
+    15,
+    1.5,
+    -15
+   ]
+  },
+  {
+   "id": "so--15--15",
+   "label": "Standoff M2",
+   "shape": "model",
+   "family": "schematic_post",
+   "params": {
+    "height": 5,
+    "stud_radius": 0.75,
+    "stud_height": 17
+   },
+   "group": "standoffs",
+   "badges": [
+    "M2",
+    "20 mm"
+   ],
+   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall).",
+   "color": "#d4a72c",
+   "position": [
+    -15,
+    1.5,
+    -15
+   ]
+  },
+  {
+   "id": "so--15-15",
+   "label": "Standoff M2",
+   "shape": "model",
+   "family": "schematic_post",
+   "params": {
+    "height": 5,
+    "stud_radius": 0.75,
+    "stud_height": 17
+   },
+   "group": "standoffs",
+   "badges": [
+    "M2",
+    "20 mm"
+   ],
+   "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall).",
+   "color": "#d4a72c",
+   "position": [
+    -15,
+    1.5,
+    15
+   ]
   },
   {
    "id": "so-15-15",
-   "group": "standoffs",
    "label": "Standoff M2",
-   "shape": "cylinder",
-   "size": [
-    1.6,
-    22,
-    0
-   ],
-   "position": [
-    15,
-    12.5,
-    15
-   ],
-   "color": "#d4a72c",
+   "shape": "model",
+   "family": "schematic_post",
+   "params": {
+    "height": 5,
+    "stud_radius": 0.75,
+    "stud_height": 17
+   },
+   "group": "standoffs",
    "badges": [
     "M2",
     "20 mm"
    ],
    "what": "A board post (standoff): a threaded M2 post that lifts the flight board off the frame.",
-   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall)."
+   "recognise": "A small threaded post for M2 screws (drawn gold, 22 mm tall).",
+   "color": "#d4a72c",
+   "position": [
+    15,
+    1.5,
+    15
+   ]
   },
   {
    "id": "fc",
    "label": "AIO flight controller",
-   "shape": "board",
-   "size": [
-    25.5,
-    1.6,
-    25.5
-   ],
-   "position": [
-    0,
-    8,
-    0
-   ],
-   "color": "#1d4e2b",
-   "arrow": true,
-   "pads": [
-    {
-     "name": "M1",
-     "at": [
-      10.5,
-      8
-     ]
-    },
-    {
-     "name": "M2",
-     "at": [
-      10.5,
-      -8
-     ]
-    },
-    {
-     "name": "M3",
-     "at": [
-      -10.5,
-      8
-     ]
-    },
-    {
-     "name": "M4",
-     "at": [
-      -10.5,
-      -8
-     ]
-    },
-    {
-     "name": "BAT+",
-     "at": [
-      3.5,
-      11.5
+   "shape": "model",
+   "family": "schematic_board",
+   "params": {
+    "size": [
+     37,
+     1.6,
+     37
+    ],
+    "holes": [
+     [
+      15,
+      -15
      ],
-     "size": [
-      4,
-      2.5
-     ]
-    },
-    {
-     "name": "GND",
-     "at": [
-      -3.5,
-      11.5
+     [
+      -15,
+      -15
      ],
-     "size": [
-      4,
-      2.5
+     [
+      -15,
+      15
+     ],
+     [
+      15,
+      15
      ]
+    ],
+    "hole_diameter": 4,
+    "grommets": true,
+    "arrow": true,
+    "usb": "left",
+    "pads": {
+     "M1_1": {
+      "at": [
+       16.6,
+       5.8
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M1_2": {
+      "at": [
+       16.6,
+       8.2
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": "M1",
+      "text_at": [
+       11.952,
+       8.2
+      ],
+      "text_size": 2.6
+     },
+     "M1_3": {
+      "at": [
+       16.6,
+       10.6
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M2_1": {
+      "at": [
+       16.6,
+       -5.8
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M2_2": {
+      "at": [
+       16.6,
+       -8.2
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": "M2",
+      "text_at": [
+       11.952,
+       -8.2
+      ],
+      "text_size": 2.6
+     },
+     "M2_3": {
+      "at": [
+       16.6,
+       -10.6
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M3_1": {
+      "at": [
+       -16.6,
+       5.8
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M3_2": {
+      "at": [
+       -16.6,
+       8.2
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": "M3",
+      "text_at": [
+       -11.952,
+       8.2
+      ],
+      "text_size": 2.6
+     },
+     "M3_3": {
+      "at": [
+       -16.6,
+       10.6
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M4_1": {
+      "at": [
+       -16.6,
+       -5.8
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "M4_2": {
+      "at": [
+       -16.6,
+       -8.2
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": "M4",
+      "text_at": [
+       -11.952,
+       -8.2
+      ],
+      "text_size": 2.6
+     },
+     "M4_3": {
+      "at": [
+       -16.6,
+       -10.6
+      ],
+      "size": [
+       2.8,
+       1.7
+      ],
+      "text": ""
+     },
+     "BAT+": {
+      "at": [
+       6.3,
+       16.2
+      ],
+      "size": [
+       3,
+       4
+      ],
+      "text_at": [
+       5,
+       12.6
+      ],
+      "text_size": 2.2
+     },
+     "BAT+_leg": {
+      "at": [
+       3.3,
+       16.2
+      ],
+      "size": [
+       3,
+       4
+      ],
+      "text": ""
+     },
+     "GND": {
+      "at": [
+       -6.3,
+       16.2
+      ],
+      "size": [
+       3,
+       4
+      ],
+      "text_at": [
+       -5,
+       12.6
+      ],
+      "text_size": 2.2
+     },
+     "GND_leg": {
+      "at": [
+       -3.3,
+       16.2
+      ],
+      "size": [
+       3,
+       4
+      ],
+      "text": ""
+     },
+     "CAM": {
+      "at": [
+       -9,
+       -16.4
+      ],
+      "text_at": [
+       -9,
+       -13.8
+      ]
+     },
+     "5V": {
+      "at": [
+       -4.5,
+       -16.4
+      ],
+      "text_at": [
+       -4.5,
+       -13.8
+      ]
+     },
+     "VTX": {
+      "at": [
+       2.5,
+       -16.4
+      ],
+      "text_at": [
+       2.5,
+       -13.8
+      ]
+     },
+     "9V": {
+      "at": [
+       7,
+       -16.4
+      ],
+      "text_at": [
+       7,
+       -13.8
+      ]
+     },
+     "TX": {
+      "at": [
+       16.8,
+       0
+      ],
+      "text_at": [
+       13.6,
+       0
+      ]
+     }
     },
-    {
-     "name": "CAM",
-     "at": [
-      -8,
-      -11.5
-     ]
-    },
-    {
-     "name": "5V",
-     "at": [
-      -3,
-      -11.5
-     ]
-    },
-    {
-     "name": "VTX",
-     "at": [
-      3,
-      -11.5
-     ]
-    },
-    {
-     "name": "9V",
-     "at": [
-      8,
-      -11.5
-     ]
-    },
-    {
-     "name": "TX",
-     "at": [
-      11.5,
-      0
-     ]
-    }
-   ],
+    "chips": [
+     {
+      "at": [
+       1,
+       -1
+      ],
+      "size": [
+       7,
+       1,
+       7
+      ],
+      "text": "MCU"
+     },
+     {
+      "at": [
+       8,
+       5.5
+      ],
+      "size": [
+       4,
+       0.9,
+       4
+      ]
+     },
+     {
+      "at": [
+       -8,
+       7.5
+      ],
+      "size": [
+       4,
+       0.9,
+       4
+      ]
+     },
+     {
+      "at": [
+       8,
+       -6
+      ],
+      "size": [
+       4,
+       0.9,
+       4
+      ]
+     }
+    ]
+   },
    "badges": [
     "ELRS RX",
     "20–25 A ESC",
     "Betaflight"
    ],
    "what": "The flight board (AIO, all-in-one): the controller that keeps the drone level and drives the four motors.",
-   "recognise": "A square green circuit board (drawn 25.5 mm across) with a hole in each corner and an arrow printed on it that must point forward."
+   "recognise": "A square green circuit board (drawn 37 mm across) with a hole in each corner and an arrow printed on it that must point forward.",
+   "position": [
+    0,
+    7.4,
+    0
+   ]
+  },
+  {
+   "id": "fc-nut-1",
+   "group": "fc-nuts",
+   "label": "Nut for the board posts",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2,
+    "across_flats": 4,
+    "height": 2.6
+   },
+   "position": [
+    15,
+    9.9,
+    -15
+   ],
+   "what": "A nut for a board post: it keeps the flight board on the post.",
+   "recognise": "A very small six-sided nut that fits the thin M2 board posts.",
+   "tell_apart": "These fit the thin M2 board posts. Propeller nuts are larger and fit the motor shafts."
+  },
+  {
+   "id": "fc-nut-2",
+   "group": "fc-nuts",
+   "label": "Nut for the board posts",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2,
+    "across_flats": 4,
+    "height": 2.6
+   },
+   "position": [
+    -15,
+    9.9,
+    -15
+   ],
+   "what": "A nut for a board post: it keeps the flight board on the post.",
+   "recognise": "A very small six-sided nut that fits the thin M2 board posts.",
+   "tell_apart": "These fit the thin M2 board posts. Propeller nuts are larger and fit the motor shafts."
+  },
+  {
+   "id": "fc-nut-3",
+   "group": "fc-nuts",
+   "label": "Nut for the board posts",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2,
+    "across_flats": 4,
+    "height": 2.6
+   },
+   "position": [
+    -15,
+    9.9,
+    15
+   ],
+   "what": "A nut for a board post: it keeps the flight board on the post.",
+   "recognise": "A very small six-sided nut that fits the thin M2 board posts.",
+   "tell_apart": "These fit the thin M2 board posts. Propeller nuts are larger and fit the motor shafts."
+  },
+  {
+   "id": "fc-nut-4",
+   "group": "fc-nuts",
+   "label": "Nut for the board posts",
+   "shape": "model",
+   "family": "nut",
+   "params": {
+    "thread": 2,
+    "across_flats": 4,
+    "height": 2.6
+   },
+   "position": [
+    15,
+    9.9,
+    15
+   ],
+   "what": "A nut for a board post: it keeps the flight board on the post.",
+   "recognise": "A very small six-sided nut that fits the thin M2 board posts.",
+   "tell_apart": "These fit the thin M2 board posts. Propeller nuts are larger and fit the motor shafts."
   },
   {
    "id": "cap",
    "label": "Capacitor",
-   "shape": "cylinder",
-   "size": [
-    4,
-    12,
-    0
-   ],
-   "position": [
-    0,
-    5,
-    30
-   ],
-   "rotation": [
-    0,
-    0,
-    90
-   ],
-   "color": "#1f2328",
+   "shape": "model",
+   "family": "schematic_capacitor",
+   "params": {
+    "leg_pitch": 6.6
+   },
    "badges": [
     "35 V",
     "220–470 µF",
     "low ESR"
    ],
    "what": "A capacitor: a small part that smooths sudden voltage spikes from the battery.",
-   "recognise": "A small black cylinder (drawn 12 mm long) with two legs and a stripe down one side that marks the GND leg."
+   "recognise": "A small black cylinder (drawn 12 mm long) with two legs and a stripe down one side that marks the GND leg.",
+   "color": "#1f2328",
+   "position": [
+    0,
+    10.72,
+    30.2
+   ]
   },
   {
    "id": "xt30",
    "label": "XT30 lead",
-   "shape": "box",
-   "size": [
-    10,
-    6,
-    9
-   ],
-   "position": [
-    0,
-    6,
-    50
-   ],
-   "color": "#e3b341",
+   "shape": "model",
+   "family": "schematic_power_plug",
+   "params": {
+    "gender": "male"
+   },
    "badges": [
     "XT30"
    ],
    "what": "The battery plug lead: the drone's half of the battery connector, with a red and a black wire.",
-   "recognise": "A small yellow plastic plug (drawn 10 mm wide) with a red and a black wire."
+   "recognise": "A small yellow plastic plug (drawn 10 mm wide) with a red and a black wire.",
+   "color": "#e3b341",
+   "position": [
+    0,
+    6,
+    54
+   ]
   },
   {
    "id": "camera",
    "label": "Micro FPV camera",
-   "shape": "camera",
-   "size": [
-    14,
-    14,
-    14
+   "shape": "model",
+   "family": "schematic_camera",
+   "params": {
+    "size": 14,
+    "pads": {
+     "VID": {
+      "at": [
+       -4,
+       -3
+      ]
+     },
+     "5V": {
+      "at": [
+       0,
+       -3
+      ]
+     },
+     "GND": {
+      "at": [
+       4,
+       -3
+      ]
+     }
+    }
+   },
+   "badges": [
+    "analog"
    ],
+   "what": "The FPV camera: the small camera whose live picture you see on the phone.",
+   "recognise": "A small cube-shaped camera (drawn 14 mm) with a lens on the front and a yellow, a red and a black wire.",
+   "color": "#2b2b2b",
    "position": [
     0,
     14,
@@ -552,139 +1075,387 @@
     25,
     0,
     0
+   ]
+  },
+  {
+   "id": "vtx-mount",
+   "label": "Video transmitter mount",
+   "shape": "model",
+   "family": "schematic_plate",
+   "params": {
+    "size": [
+     36,
+     1.2,
+     36
+    ],
+    "outline": [
+     [
+      -18,
+      -18
+     ],
+     [
+      -12,
+      -18
+     ],
+     [
+      -12,
+      -11
+     ],
+     [
+      12,
+      -11
+     ],
+     [
+      12,
+      -18
+     ],
+     [
+      18,
+      -18
+     ],
+     [
+      18,
+      18
+     ],
+     [
+      12,
+      18
+     ],
+     [
+      12,
+      11
+     ],
+     [
+      -12,
+      11
+     ],
+     [
+      -12,
+      18
+     ],
+     [
+      -18,
+      18
+     ]
+    ],
+    "holes": [
+     [
+      15,
+      -15
+     ],
+     [
+      -15,
+      -15
+     ],
+     [
+      -15,
+      15
+     ],
+     [
+      15,
+      15
+     ]
+    ],
+    "hole_diameter": 2.4,
+    "slots": [
+     [
+      0,
+      0,
+      17,
+      15
+     ]
+    ],
+    "color": "#4b5563"
+   },
+   "color": "#4b5563",
+   "position": [
+    0,
+    11.5,
+    0
    ],
-   "color": "#2b2b2b",
-   "badges": [
-    "analog"
-   ],
-   "what": "The FPV camera: the small camera whose live picture you see on the phone.",
-   "recognise": "A small cube-shaped camera (drawn 14 mm) with a lens on the front and a yellow, a red and a black wire."
+   "what": "A flat plate that holds the video transmitter above the flight board.",
+   "recognise": "A thin H-shaped plate with a hole near each corner."
   },
   {
    "id": "vtx",
    "label": "Video transmitter",
-   "shape": "board",
-   "size": [
-    20,
-    1.6,
-    20
-   ],
-   "position": [
-    0,
-    15.5,
-    0
-   ],
-   "color": "#0b3d91",
+   "shape": "model",
+   "family": "schematic_board",
+   "params": {
+    "size": [
+     23,
+     1.6,
+     22
+    ],
+    "color": "#0b3d91",
+    "pads": {
+     "VID": {
+      "at": [
+       -3.5,
+       -9.4
+      ],
+      "text_at": [
+       -3.5,
+       -6.8
+      ]
+     },
+     "PWR": {
+      "at": [
+       0.5,
+       -9.4
+      ],
+      "text_at": [
+       0.5,
+       -6.8
+      ]
+     },
+     "GND": {
+      "at": [
+       4.5,
+       -9.4
+      ],
+      "text_at": [
+       4.5,
+       -6.8
+      ]
+     },
+     "CTRL": {
+      "at": [
+       10,
+       -5
+      ],
+      "text_at": [
+       7,
+       -3.6
+      ]
+     }
+    },
+    "coax": [
+     -6,
+     7.5
+    ],
+    "chips": [
+     {
+      "at": [
+       2,
+       2
+      ],
+      "size": [
+       9,
+       1.6,
+       8
+      ],
+      "text": "VIDEO TX"
+     }
+    ]
+   },
    "badges": [
     "5.8 GHz",
     "25–200 mW"
    ],
    "what": "The video transmitter (VTX): it sends the camera picture by radio to the phone receiver.",
-   "recognise": "A small square board (drawn 20 mm across) with an antenna socket."
+   "recognise": "A small square board (drawn 23 mm across) with an antenna socket.",
+   "color": "#0b3d91",
+   "position": [
+    0,
+    12.7,
+    0
+   ]
   },
   {
    "id": "ant",
-   "group": "antenna",
    "label": "VTX antenna",
-   "shape": "cylinder",
-   "size": [
-    1,
-    30,
-    0
-   ],
-   "position": [
-    0,
-    26,
-    24
-   ],
-   "rotation": [
-    -40,
-    0,
-    0
-   ],
-   "color": "#444c56",
+   "shape": "model",
+   "family": "schematic_antenna",
+   "params": {
+    "length": 34
+   },
+   "group": "antenna",
    "badges": [
     "5.8 GHz"
    ],
    "what": "The video antenna: it sends the radio signal from the video transmitter.",
-   "recognise": "A thin antenna with a connector that matches the socket on the video transmitter."
-  },
-  {
-   "id": "ant-tip",
-   "group": "antenna",
-   "label": "VTX antenna",
-   "qty": 0,
-   "shape": "sphere",
-   "size": [
-    2.4,
-    0,
-    0
-   ],
+   "recognise": "A thin antenna with a connector that matches the socket on the video transmitter.",
+   "color": "#444c56",
+   "qty": 1,
    "position": [
-    0,
-    37.5,
-    33.6
-   ],
-   "color": "#444c56"
+    -6,
+    14.8,
+    7.5
+   ]
   },
   {
    "id": "top",
    "label": "Top plate",
-   "shape": "box",
-   "size": [
-    42,
-    2,
-    42
-   ],
+   "shape": "model",
+   "family": "schematic_plate",
+   "params": {
+    "size": [
+     42,
+     2,
+     42
+    ],
+    "holes": [
+     [
+      15,
+      -15
+     ],
+     [
+      -15,
+      -15
+     ],
+     [
+      -15,
+      15
+     ],
+     [
+      15,
+      15
+     ]
+    ],
+    "hole_diameter": 1.6,
+    "slots": [
+     [
+      -16.1,
+      4,
+      2.6,
+      13.6
+     ],
+     [
+      16.1,
+      4,
+      2.6,
+      13.6
+     ]
+    ],
+    "ports": {
+     "battery_seat": {
+      "at": [
+       0,
+       2,
+       4
+      ],
+      "dir": [
+       0,
+       1,
+       0
+      ]
+     },
+     "strap_run": {
+      "at": [
+       0,
+       0,
+       4
+      ],
+      "dir": [
+       0,
+       -1,
+       0
+      ]
+     }
+    }
+   },
+   "what": "The top plate: a flat cover that protects the electronics and carries the battery.",
+   "recognise": "A flat square plate (drawn 42 mm across) with a screw hole near each corner.",
+   "color": "#2b2b2b",
    "position": [
     0,
-    24.5,
+    23.5,
     0
-   ],
-   "color": "#2b2b2b",
-   "what": "The top plate: a flat cover that protects the electronics and carries the battery.",
-   "recognise": "A flat square plate (drawn 42 mm across) with a screw hole near each corner."
+   ]
   },
   {
    "id": "battery",
+   "group": "pack",
    "label": "LiPo battery",
-   "shape": "battery",
-   "size": [
-    28,
-    20,
-    60
-   ],
-   "position": [
-    0,
-    36,
-    4
-   ],
-   "color": "#3b4a6b",
-   "text": "4S 650",
+   "shape": "model",
+   "family": "schematic_battery",
+   "params": {
+    "size": [
+     28,
+     20,
+     60
+    ],
+    "text": "4S 650"
+   },
    "badges": [
     "4S",
     "450–650 mAh"
    ],
    "what": "The LiPo flight battery that powers the drone.",
-   "recognise": "A rectangular battery pack (drawn 60 mm long) with a power lead and plug."
+   "recognise": "A rectangular battery pack (drawn 60 mm long) with a power lead and plug.",
+   "color": "#3b4a6b",
+   "position": [
+    0,
+    25.5,
+    4
+   ]
+  },
+  {
+   "id": "battery-plug",
+   "group": "pack",
+   "label": "LiPo battery",
+   "shape": "model",
+   "family": "schematic_power_plug",
+   "params": {
+    "gender": "female"
+   },
+   "qty": 0,
+   "color": "#e3b341",
+   "position": [
+    8,
+    29,
+    50
+   ]
+  },
+  {
+   "id": "limiter",
+   "label": "Current-limiting plug (smoke stopper)",
+   "shape": "model",
+   "family": "schematic_current_limiter",
+   "qty": 0,
+   "color": "#2f3b4c",
+   "position": [
+    0,
+    6,
+    82
+   ]
   },
   {
    "id": "strap",
    "label": "Battery strap",
-   "shape": "box",
-   "size": [
-    31,
-    1.2,
-    10
-   ],
+   "shape": "model",
+   "family": "schematic_strap",
+   "params": {
+    "width": 31,
+    "height": 22.4,
+    "depth": 12
+   },
+   "what": "A strap that holds the battery on the top plate.",
+   "recognise": "A short strap (drawn pink, 10 mm wide) that goes round the battery.",
+   "color": "#db2777",
    "position": [
     0,
-    46.7,
+    23.5,
     4
-   ],
-   "color": "#db2777",
-   "what": "A strap that holds the battery on the top plate.",
-   "recognise": "A short strap (drawn pink, 10 mm wide) that goes round the battery."
+   ]
+  },
+  {
+   "id": "usb",
+   "label": "USB data cable",
+   "shape": "model",
+   "family": "usb_cable",
+   "params": {
+    "ends": "C-A",
+    "length": 900
+   },
+   "qty": 0,
+   "color": "#657c96",
+   "position": [
+    -60,
+    9.6,
+    0
+   ]
   },
   {
    "id": "phone",
@@ -711,7 +1482,8 @@
     "OTG"
    ],
    "what": "Your Android phone, used as the video screen.",
-   "recognise": "Your own phone."
+   "recognise": "Your own phone.",
+   "end_state": "bench"
   },
   {
    "id": "otg",
@@ -726,7 +1498,7 @@
    "position": [
     166,
     -8,
-    -48
+    -51
    ],
    "rotation": [
     0,
@@ -739,7 +1511,8 @@
     "USB-C"
    ],
    "what": "A 5.8 GHz video receiver that plugs into the phone (OTG means it plugs straight into the phone's USB socket).",
-   "recognise": "A small grey box (drawn 24 mm × 30 mm) with a stubby antenna and a USB plug for the phone."
+   "recognise": "A small grey box (drawn 24 mm × 30 mm) with a stubby antenna and a USB plug for the phone.",
+   "end_state": "bench"
   },
   {
    "id": "otg-ant",
@@ -755,7 +1528,7 @@
    "position": [
     170,
     6,
-    -62
+    -65
    ],
    "color": "#444c56"
   }
@@ -765,11 +1538,6 @@
    "title": "Set the X frame on the bench",
    "add": [
     "frame"
-   ],
-   "explode": [
-    0,
-    60,
-    0
    ],
    "callouts": [
     {
@@ -789,6 +1557,13 @@
    "say": "Set the one-piece X frame on the bench. Check the motor and stack holes against your parts.",
    "action": [
     "test"
+   ],
+   "mates": [
+    {
+     "part": "camera-mount",
+     "port": "foot",
+     "to": "arm-a:top"
+    }
    ]
   },
   {
@@ -829,6 +1604,32 @@
     "Put one motor at the end of each arm, wires pointing to the middle.",
     "Screw each motor on from under the arm with its short screws.",
     "Use the numbers on the model: **M1** back-right, **M2** front-right, **M3** back-left, **M4** front-left."
+   ],
+   "mates": [
+    {
+     "part": "motor-M1",
+     "port": "hole_4",
+     "to": "arm-a:motor_4_hole_2",
+     "twist": 225
+    },
+    {
+     "part": "motor-M2",
+     "port": "hole_4",
+     "to": "arm-a:motor_1_hole_3",
+     "twist": -45
+    },
+    {
+     "part": "motor-M3",
+     "port": "hole_4",
+     "to": "arm-a:motor_3_hole_1",
+     "twist": 135
+    },
+    {
+     "part": "motor-M4",
+     "port": "hole_4",
+     "to": "arm-a:motor_2_hole_4",
+     "twist": 45
+    }
    ]
   },
   {
@@ -836,48 +1637,55 @@
    "add": [
     "standoffs"
    ],
-   "explode": [
-    0,
-    50,
-    0
-   ],
-   "camera": [
-    70,
-    90,
-    110
-   ],
    "do": [
     "Find the four holes around the middle of the frame.",
     "Screw a post into each hole from the same side. The four tops should sit level."
+   ],
+   "mates": [
+    {
+     "part": "so-15--15",
+     "port": "bottom",
+     "to": "arm-a:stack_1"
+    },
+    {
+     "part": "so--15--15",
+     "port": "bottom",
+     "to": "arm-a:stack_2"
+    },
+    {
+     "part": "so--15-15",
+     "port": "bottom",
+     "to": "arm-a:stack_3"
+    },
+    {
+     "part": "so-15-15",
+     "port": "bottom",
+     "to": "arm-a:stack_4"
+    }
    ]
   },
   {
    "title": "Seat the flight board on the posts",
    "add": [
-    "fc"
-   ],
-   "explode": [
-    0,
-    50,
-    0
-   ],
-   "camera": [
-    70,
-    90,
-    110
+    "fc",
+    "fc-nuts"
    ],
    "callouts": [
     {
      "at": [
       0,
-      11,
-      -16
+      9.2,
+      -11.5
      ],
-     "text": "▲ arrow → FRONT"
+     "text": "Arrow points to the front"
     },
     {
-     "at": "fc",
-     "text": "Arrow points to the front"
+     "at": [
+      -15,
+      7.0,
+      15
+     ],
+     "text": "Rubber ring in each hole"
     }
    ],
    "more": "Mount the AIO board on its soft grommets with the arrow forward. If it must face another way, set Board orientation in Betaflight.",
@@ -892,6 +1700,48 @@
      "expect": "The board sits level on all four posts, arrow to the front",
      "bad": "A rubber ring is squashed flat"
     }
+   ],
+   "mates": [
+    {
+     "part": "fc",
+     "port": "hole_1",
+     "to": "so-15--15:seat"
+    },
+    {
+     "part": "fc",
+     "port": "hole_2",
+     "to": "so--15--15:seat"
+    },
+    {
+     "part": "fc",
+     "port": "hole_3",
+     "to": "so--15-15:seat"
+    },
+    {
+     "part": "fc",
+     "port": "hole_4",
+     "to": "so-15-15:seat"
+    },
+    {
+     "part": "fc-nut-1",
+     "port": "bore_bottom",
+     "to": "fc:hole_top_1"
+    },
+    {
+     "part": "fc-nut-2",
+     "port": "bore_bottom",
+     "to": "fc:hole_top_2"
+    },
+    {
+     "part": "fc-nut-3",
+     "port": "bore_bottom",
+     "to": "fc:hole_top_3"
+    },
+    {
+     "part": "fc-nut-4",
+     "port": "bore_bottom",
+     "to": "fc:hole_top_4"
+    }
    ]
   },
   {
@@ -899,344 +1749,21 @@
    "highlight": [
     "fc"
    ],
-   "wires": [
-    {
-     "color": "#1f2328",
-     "points": [
-      [
-       40.92,
-       3,
-       42.32
-      ],
-      [
-       23.900000000000002,
-       5,
-       25.3
-      ],
-      [
-       14.35,
-       9.9,
-       12
-      ],
-      [
-       9.94,
-       8.9,
-       8
-      ]
-     ]
-    },
-    {
-     "color": "#57606a",
-     "points": [
-      [
-       42.32,
-       3,
-       42.32
-      ],
-      [
-       25.3,
-       5,
-       25.3
-      ],
-      [
-       15.75,
-       9.9,
-       12
-      ],
-      [
-       10.5,
-       8.9,
-       8
-      ]
-     ]
-    },
-    {
-     "color": "#8c959f",
-     "points": [
-      [
-       43.72,
-       3,
-       42.32
-      ],
-      [
-       26.7,
-       5,
-       25.3
-      ],
-      [
-       17.15,
-       9.9,
-       12
-      ],
-      [
-       11.06,
-       8.9,
-       8
-      ]
-     ]
-    },
-    {
-     "color": "#1f2328",
-     "points": [
-      [
-       40.92,
-       3,
-       -42.32
-      ],
-      [
-       23.900000000000002,
-       5,
-       -25.3
-      ],
-      [
-       14.35,
-       9.9,
-       -12
-      ],
-      [
-       9.94,
-       8.9,
-       -8
-      ]
-     ]
-    },
-    {
-     "color": "#57606a",
-     "points": [
-      [
-       42.32,
-       3,
-       -42.32
-      ],
-      [
-       25.3,
-       5,
-       -25.3
-      ],
-      [
-       15.75,
-       9.9,
-       -12
-      ],
-      [
-       10.5,
-       8.9,
-       -8
-      ]
-     ]
-    },
-    {
-     "color": "#8c959f",
-     "points": [
-      [
-       43.72,
-       3,
-       -42.32
-      ],
-      [
-       26.7,
-       5,
-       -25.3
-      ],
-      [
-       17.15,
-       9.9,
-       -12
-      ],
-      [
-       11.06,
-       8.9,
-       -8
-      ]
-     ]
-    },
-    {
-     "color": "#1f2328",
-     "points": [
-      [
-       -43.72,
-       3,
-       42.32
-      ],
-      [
-       -26.7,
-       5,
-       25.3
-      ],
-      [
-       -17.15,
-       9.9,
-       12
-      ],
-      [
-       -11.06,
-       8.9,
-       8
-      ]
-     ]
-    },
-    {
-     "color": "#57606a",
-     "points": [
-      [
-       -42.32,
-       3,
-       42.32
-      ],
-      [
-       -25.3,
-       5,
-       25.3
-      ],
-      [
-       -15.75,
-       9.9,
-       12
-      ],
-      [
-       -10.5,
-       8.9,
-       8
-      ]
-     ]
-    },
-    {
-     "color": "#8c959f",
-     "points": [
-      [
-       -40.92,
-       3,
-       42.32
-      ],
-      [
-       -23.900000000000002,
-       5,
-       25.3
-      ],
-      [
-       -14.35,
-       9.9,
-       12
-      ],
-      [
-       -9.94,
-       8.9,
-       8
-      ]
-     ]
-    },
-    {
-     "color": "#1f2328",
-     "points": [
-      [
-       -43.72,
-       3,
-       -42.32
-      ],
-      [
-       -26.7,
-       5,
-       -25.3
-      ],
-      [
-       -17.15,
-       9.9,
-       -12
-      ],
-      [
-       -11.06,
-       8.9,
-       -8
-      ]
-     ]
-    },
-    {
-     "color": "#57606a",
-     "points": [
-      [
-       -42.32,
-       3,
-       -42.32
-      ],
-      [
-       -25.3,
-       5,
-       -25.3
-      ],
-      [
-       -15.75,
-       9.9,
-       -12
-      ],
-      [
-       -10.5,
-       8.9,
-       -8
-      ]
-     ]
-    },
-    {
-     "color": "#8c959f",
-     "points": [
-      [
-       -40.92,
-       3,
-       -42.32
-      ],
-      [
-       -23.900000000000002,
-       5,
-       -25.3
-      ],
-      [
-       -14.35,
-       9.9,
-       -12
-      ],
-      [
-       -9.94,
-       8.9,
-       -8
-      ]
-     ]
-    }
-   ],
-   "camera": [
-    60,
-    80,
-    90
-   ],
    "callouts": [
     {
-     "at": [
-      10.5,
-      10.9,
-      8
-     ],
+     "at": "fc:M1_2",
      "text": "M1"
     },
     {
-     "at": [
-      10.5,
-      10.9,
-      -8
-     ],
+     "at": "fc:M2_2",
      "text": "M2"
     },
     {
-     "at": [
-      -10.5,
-      10.9,
-      8
-     ],
+     "at": "fc:M3_2",
      "text": "M3"
     },
     {
-     "at": [
-      -10.5,
-      10.9,
-      -8
-     ],
+     "at": "fc:M4_2",
      "text": "M4"
     }
    ],
@@ -1266,6 +1793,199 @@
    ],
    "teach": [
     "soldering"
+   ],
+   "connect": [
+    {
+     "from": "motor-M1:phase_1",
+     "to": "fc:M1_3",
+     "color": "#1c2025",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       20.4,
+       10.2,
+       10.6
+      ]
+     ]
+    },
+    {
+     "from": "motor-M1:phase_2",
+     "to": "fc:M1_2",
+     "color": "#59636f",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       20.4,
+       10.2,
+       8.2
+      ]
+     ]
+    },
+    {
+     "from": "motor-M1:phase_3",
+     "to": "fc:M1_1",
+     "color": "#a7b1bc",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       20.4,
+       10.2,
+       5.8
+      ]
+     ]
+    },
+    {
+     "from": "motor-M2:phase_1",
+     "to": "fc:M2_1",
+     "color": "#1c2025",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       20.4,
+       10.2,
+       -5.8
+      ]
+     ]
+    },
+    {
+     "from": "motor-M2:phase_2",
+     "to": "fc:M2_2",
+     "color": "#59636f",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       20.4,
+       10.2,
+       -8.2
+      ]
+     ]
+    },
+    {
+     "from": "motor-M2:phase_3",
+     "to": "fc:M2_3",
+     "color": "#a7b1bc",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       20.4,
+       10.2,
+       -10.6
+      ]
+     ]
+    },
+    {
+     "from": "motor-M3:phase_1",
+     "to": "fc:M3_1",
+     "color": "#1c2025",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       -20.4,
+       10.2,
+       5.8
+      ]
+     ]
+    },
+    {
+     "from": "motor-M3:phase_2",
+     "to": "fc:M3_2",
+     "color": "#59636f",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       -20.4,
+       10.2,
+       8.2
+      ]
+     ]
+    },
+    {
+     "from": "motor-M3:phase_3",
+     "to": "fc:M3_3",
+     "color": "#a7b1bc",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       -20.4,
+       10.2,
+       10.6
+      ]
+     ]
+    },
+    {
+     "from": "motor-M4:phase_1",
+     "to": "fc:M4_3",
+     "color": "#1c2025",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       -20.4,
+       10.2,
+       -10.6
+      ]
+     ]
+    },
+    {
+     "from": "motor-M4:phase_2",
+     "to": "fc:M4_2",
+     "color": "#59636f",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       -20.4,
+       10.2,
+       -8.2
+      ]
+     ]
+    },
+    {
+     "from": "motor-M4:phase_3",
+     "to": "fc:M4_1",
+     "color": "#a7b1bc",
+     "radius": 0.7,
+     "soldered": "both",
+     "via": [
+      [
+       -20.4,
+       10.2,
+       -5.8
+      ]
+     ]
+    }
+   ],
+   "insets": [
+    {
+     "at": "fc:M1_2",
+     "from": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "span": 20,
+     "text": "M1: one wire on each pad",
+     "callouts": []
+    },
+    {
+     "at": "fc:M3_2",
+     "from": [
+      -0.75,
+      0.75,
+      0.35
+     ],
+     "span": 20,
+     "text": "M3: one wire on each pad"
+    }
    ]
   },
   {
@@ -1273,80 +1993,29 @@
    "add": [
     "xt30"
    ],
-   "explode": [
-    0,
-    0,
-    40
-   ],
-   "camera": [
-    70,
-    70,
-    120
-   ],
-   "target": [
-    0,
-    5,
-    20
-   ],
-   "wires": [
-    {
-     "color": "#d1242f",
-     "points": [
-      [
-       3.5,
-       8.9,
-       11.5
-      ],
-      [
-       4,
-       7,
-       28
-      ],
-      [
-       2,
-       6,
-       46
-      ]
-     ]
-    },
-    {
-     "color": "#1f2328",
-     "points": [
-      [
-       -3.5,
-       8.9,
-       11.5
-      ],
-      [
-       -4,
-       7,
-       28
-      ],
-      [
-       -2,
-       6,
-       46
-      ]
-     ]
-    }
-   ],
    "callouts": [
     {
-     "at": [
-      3.5,
-      11.9,
-      11.5
-     ],
+     "at": "fc:BAT+",
      "text": "BAT+",
      "color": "red"
     },
     {
-     "at": [
-      -3.5,
-      11.9,
-      11.5
-     ],
+     "at": "fc:GND",
      "text": "GND",
+     "color": "black"
+    },
+    {
+     "at": "xt30:mate",
+     "text": "Leave this plug open"
+    },
+    {
+     "at": "xt30:plus",
+     "text": "Red: + side",
+     "color": "red"
+    },
+    {
+     "at": "xt30:minus",
+     "text": "Black: - side",
      "color": "black"
     }
    ],
@@ -1376,6 +2045,46 @@
    "action": [
     "solder",
     "wire"
+   ],
+   "connect": [
+    {
+     "from": "xt30:plus",
+     "to": "fc:BAT+",
+     "color": "#d1242f",
+     "radius": 1,
+     "soldered": "both",
+     "via": [
+      [
+       9.2,
+       9.4,
+       32
+      ],
+      [
+       9.2,
+       12.2,
+       20.5
+      ]
+     ]
+    },
+    {
+     "from": "xt30:minus",
+     "to": "fc:GND",
+     "color": "#1f2328",
+     "radius": 1,
+     "soldered": "both",
+     "via": [
+      [
+       -9.2,
+       9.4,
+       32
+      ],
+      [
+       -9.2,
+       12.2,
+       20.5
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1387,44 +2096,10 @@
     "xt30",
     "fc"
    ],
-   "explode": [
-    0,
-    0,
-    40
-   ],
-   "camera": [
-    70,
-    70,
-    120
-   ],
-   "target": [
-    0,
-    5,
-    20
-   ],
    "callouts": [
     {
-     "at": [
-      3.5,
-      11.9,
-      11.5
-     ],
-     "text": "BAT+",
-     "color": "red"
-    },
-    {
-     "at": [
-      -3.5,
-      11.9,
-      11.5
-     ],
-     "text": "GND",
-     "color": "black"
-    },
-    {
-     "at": "cap",
-     "text": "stripe → GND",
-     "lift": 8
+     "at": "cap:stripe",
+     "text": "Stripe side → GND"
     }
    ],
    "do": [
@@ -1442,22 +2117,47 @@
    "more": "Use this step for a board that needs an external capacitor. If the board already carries the required capacitor, use the board maker’s instructions.",
    "action": [
     "solder"
+   ],
+   "mates": [
+    {
+     "part": "cap",
+     "port": "minus",
+     "to": "fc:GND_leg"
+    }
+   ],
+   "insets": [
+    {
+     "at": [
+      0,
+      9.2,
+      17
+     ],
+     "from": [
+      0.12,
+      0.9,
+      0.5
+     ],
+     "span": 26,
+     "text": "One leg on each pad",
+     "callouts": [
+      {
+       "at": "fc:BAT+_leg",
+       "text": "BAT+",
+       "color": "red"
+      },
+      {
+       "at": "fc:GND_leg",
+       "text": "GND: striped side",
+       "color": "black"
+      }
+     ]
+    }
    ]
   },
   {
    "title": "Seat the camera at the front",
    "add": [
     "camera"
-   ],
-   "camera": [
-    90,
-    80,
-    -110
-   ],
-   "target": [
-    0,
-    10,
-    -5
    ],
    "callouts": [
     {
@@ -1472,7 +2172,22 @@
    ],
    "action": [
     "test"
-   ]
+   ],
+   "mates": [
+    {
+     "part": "camera",
+     "port": "trunnion_right",
+     "to": "camera-mount:pivot_right",
+     "twist": -25
+    }
+   ],
+   "insert_dir": {
+    "camera": [
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "title": "Wire the camera to the flight board",
@@ -1480,76 +2195,11 @@
     "camera",
     "fc"
    ],
-   "camera": [
-    90,
-    80,
-    -110
-   ],
-   "target": [
-    0,
-    10,
-    -5
-   ],
-   "wires": [
-    {
-     "color": "#bf8700",
-     "points": [
-      [
-       -2,
-       12,
-       -20
-      ],
-      [
-       -6,
-       10.9,
-       -14
-      ],
-      [
-       -8,
-       8.9,
-       -11.5
-      ]
-     ]
-    },
-    {
-     "color": "#d1242f",
-     "points": [
-      [
-       0,
-       10,
-       -20
-      ],
-      [
-       -3,
-       10.9,
-       -14
-      ],
-      [
-       -3,
-       8.9,
-       -11.5
-      ]
-     ]
-    }
-   ],
    "callouts": [
     {
-     "at": [
-      -10,
-      11,
-      -14
-     ],
-     "text": "CAM",
-     "color": "yellow"
-    },
-    {
-     "at": [
-      -3,
-      24,
-      -11.5
-     ],
-     "text": "5V",
-     "color": "red"
+     "at": "camera:GND",
+     "text": "Black ground wire not shown: see your board’s manual",
+     "color": "black"
     }
    ],
    "do": [
@@ -1561,8 +2211,9 @@
      "text": "Solder its red power wire to **5V**.",
      "color": "#d1242f"
     },
+    "The picture leaves out the black ground wire. Find the camera ground pad in your flight board’s manual.",
     {
-     "text": "Solder its black wire to **GND**.",
+     "text": "Solder the black wire there.",
      "color": "#1f2328"
     }
    ],
@@ -1577,22 +2228,87 @@
      "expect": "Each wire is held by a small shiny joint on its own pad",
      "bad": "Solder joins two pads"
     }
+   ],
+   "connect": [
+    {
+     "from": "camera:VID",
+     "to": "fc:CAM",
+     "via": [
+      [
+       -6.5,
+       12.4,
+       -17.6
+      ]
+     ],
+     "color": "#e0a800",
+     "radius": 0.55,
+     "soldered": "both"
+    },
+    {
+     "from": "camera:5V",
+     "to": "fc:5V",
+     "via": [
+      [
+       -2.2,
+       12.4,
+       -17.6
+      ]
+     ],
+     "color": "#d1242f",
+     "radius": 0.55,
+     "soldered": "both"
+    }
+   ],
+   "insets": [
+    {
+     "at": "camera:5V",
+     "from": [
+      0.15,
+      0.75,
+      0.75
+     ],
+     "span": 20,
+     "text": "Back of the camera",
+     "only": [
+      "camera"
+     ]
+    },
+    {
+     "at": [
+      -5,
+      9.2,
+      -16
+     ],
+     "from": [
+      0,
+      0.95,
+      0.35
+     ],
+     "span": 22,
+     "hide": [
+      "camera"
+     ],
+     "text": "Front edge of the flight board",
+     "callouts": [
+      {
+       "at": "fc:CAM",
+       "text": "CAM - yellow",
+       "color": "yellow"
+      },
+      {
+       "at": "fc:5V",
+       "text": "5V - red",
+       "color": "red"
+      }
+     ]
+    }
    ]
   },
   {
    "title": "Fit the video transmitter",
    "add": [
+    "vtx-mount",
     "vtx"
-   ],
-   "camera": [
-    90,
-    80,
-    -110
-   ],
-   "target": [
-    0,
-    10,
-    -5
    ],
    "do": [
     "Seat the transmitter in its mount above the flight board.",
@@ -1600,7 +2316,7 @@
    ],
    "callouts": [
     {
-     "at": "vtx",
+     "at": "vtx:coax",
      "text": "Antenna socket to the rear"
     }
    ],
@@ -1608,6 +2324,33 @@
     {
      "icon": "eye",
      "expect": "The transmitter sits firm in its mount, antenna socket toward the rear gap"
+    }
+   ],
+   "mates": [
+    {
+     "part": "vtx-mount",
+     "port": "hole_1",
+     "to": "fc-nut-1:bore_top"
+    },
+    {
+     "part": "vtx-mount",
+     "port": "hole_2",
+     "to": "fc-nut-2:bore_top"
+    },
+    {
+     "part": "vtx-mount",
+     "port": "hole_3",
+     "to": "fc-nut-3:bore_top"
+    },
+    {
+     "part": "vtx-mount",
+     "port": "hole_4",
+     "to": "fc-nut-4:bore_top"
+    },
+    {
+     "part": "vtx",
+     "port": "bottom",
+     "to": "vtx-mount:top"
     }
    ]
   },
@@ -1617,105 +2360,26 @@
     "vtx",
     "fc"
    ],
-   "camera": [
-    90,
-    80,
-    -110
-   ],
-   "target": [
-    0,
-    10,
-    -5
-   ],
-   "wires": [
-    {
-     "color": "#bf8700",
-     "points": [
-      [
-       2,
-       15.5,
-       -9
-      ],
-      [
-       3,
-       11.9,
-       -12
-      ],
-      [
-       3,
-       8.9,
-       -11.5
-      ]
-     ]
-    },
-    {
-     "color": "#d1242f",
-     "points": [
-      [
-       6,
-       15.5,
-       -9
-      ],
-      [
-       8,
-       11.9,
-       -12
-      ],
-      [
-       8,
-       8.9,
-       -11.5
-      ]
-     ]
-    },
-    {
-     "color": "#e6edf3",
-     "points": [
-      [
-       9,
-       15.5,
-       0
-      ],
-      [
-       11.5,
-       11.9,
-       0
-      ],
-      [
-       11.5,
-       8.9,
-       0
-      ]
-     ]
-    }
-   ],
    "callouts": [
     {
-     "at": [
-      4,
-      11,
-      -14
-     ],
-     "text": "VTX",
+     "at": "fc:VTX",
+     "text": "VTX - yellow",
      "color": "yellow"
     },
     {
-     "at": [
-      9,
-      24,
-      -11.5
-     ],
-     "text": "9V",
+     "at": "fc:9V",
+     "text": "9V - red",
      "color": "red"
     },
     {
-     "at": [
-      11.5,
-      11.9,
-      0
-     ],
-     "text": "TX",
+     "at": "fc:TX",
+     "text": "TX - white, only if fitted",
      "color": "blue"
+    },
+    {
+     "at": "vtx:GND",
+     "text": "Black ground wire not shown: see your board’s manual",
+     "color": "black"
     }
    ],
    "do": [
@@ -1731,8 +2395,9 @@
      "text": "Then solder its red wire to that **9V** pad.",
      "color": "#d1242f"
     },
+    "The picture leaves out the black ground wire. Find the transmitter ground pad in your flight board’s manual.",
     {
-     "text": "Solder the black return wire to **GND**.",
+     "text": "Solder the black wire there.",
      "color": "#1f2328"
     },
     {
@@ -1745,25 +2410,51 @@
     "solder",
     "wire",
     "test"
+   ],
+   "connect": [
+    {
+     "from": "vtx:VID",
+     "to": "fc:VTX",
+     "color": "#e0a800",
+     "radius": 0.55,
+     "soldered": "both"
+    },
+    {
+     "from": "vtx:PWR",
+     "to": "fc:9V",
+     "color": "#d1242f",
+     "radius": 0.55,
+     "soldered": "both"
+    },
+    {
+     "from": "vtx:CTRL",
+     "to": "fc:TX",
+     "color": "#e6edf3",
+     "via": [
+      [
+       19.6,
+       15.6,
+       -3
+      ],
+      [
+       20.4,
+       11,
+       -0.6
+      ]
+     ],
+     "radius": 0.55,
+     "soldered": "both"
+    }
    ]
   },
   {
    "title": "Attach the transmitter antenna",
    "add": [
-    "antenna"
+    "ant"
    ],
    "highlight": [
-    "vtx"
-   ],
-   "camera": [
-    90,
-    80,
-    -110
-   ],
-   "target": [
-    0,
-    10,
-    -5
+    "vtx",
+    "fc"
    ],
    "do": [
     "Line up the antenna plug with the matching socket on the transmitter.",
@@ -1775,36 +2466,31 @@
      "icon": "eye",
      "expect": "Antenna connector is fully seated"
     }
+   ],
+   "callouts": [
+    {
+     "at": "vtx:coax",
+     "text": "Push straight down onto this socket"
+    }
+   ],
+   "mates": [
+    {
+     "part": "ant",
+     "port": "plug",
+     "to": "vtx:coax"
+    }
    ]
   },
   {
    "title": "Check the battery pads for a short",
    "highlight": [
-    "fc"
-   ],
-   "camera": [
-    50,
-    70,
-    80
+    "fc",
+    "xt30"
    ],
    "callouts": [
     {
-     "at": [
-      3.5,
-      11.9,
-      11.5
-     ],
-     "text": "BAT+",
-     "color": "red"
-    },
-    {
-     "at": [
-      -3.5,
-      11.9,
-      11.5
-     ],
-     "text": "GND",
-     "color": "black"
+     "at": "xt30:mate",
+     "text": "Battery unplugged"
     }
    ],
    "checks": [
@@ -1831,17 +2517,44 @@
    ],
    "teach": [
     "multimeter"
+   ],
+   "insets": [
+    {
+     "at": [
+      0,
+      9.2,
+      16.5
+     ],
+     "from": [
+      0.05,
+      0.95,
+      0.4
+     ],
+     "span": 24,
+     "text": "Touch these two joints",
+     "callouts": [
+      {
+       "at": "fc:BAT+",
+       "text": "Probe 1: BAT+",
+       "color": "red"
+      },
+      {
+       "at": "fc:GND",
+       "text": "Probe 2: GND",
+       "color": "black"
+      }
+     ]
+    }
    ]
   },
   {
    "title": "Make the first battery connection",
-   "camera": [
-    50,
-    70,
-    80
-   ],
    "highlight": [
-    "xt30"
+    "limiter",
+    "xt30",
+    "fc",
+    "ant",
+    "motors"
    ],
    "do": [
     "Keep the propellers off and the antenna on.",
@@ -1864,15 +2577,96 @@
    "action": [
     "power",
     "unpower"
+   ],
+   "add": [
+    "limiter",
+    "pack"
+   ],
+   "insets": [],
+   "mates": [
+    {
+     "part": "limiter",
+     "port": "drone",
+     "to": "xt30:mate"
+    },
+    {
+     "part": "battery-plug",
+     "port": "mate",
+     "to": "limiter:battery"
+    }
+   ],
+   "poses": {
+    "battery": {
+     "position": [
+      62,
+      -1.5,
+      100
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "connect": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "color": "#d1242f",
+     "radius": 1,
+     "soldered": "both",
+     "via": [
+      [
+       60,
+       9,
+       150
+      ],
+      [
+       14,
+       6,
+       148
+      ]
+     ]
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "color": "#1f2328",
+     "radius": 1,
+     "soldered": "both",
+     "via": [
+      [
+       55,
+       9,
+       143
+      ],
+      [
+       8,
+       6,
+       139
+      ]
+     ]
+    }
+   ],
+   "callouts": [
+    {
+     "at": "limiter:lamp",
+     "text": "Current limiter between battery and drone"
+    },
+    {
+     "at": "xt30:top",
+     "text": "Drone plug"
+    },
+    {
+     "at": "battery:label",
+     "text": "Battery"
+    }
    ]
   },
   {
    "title": "Install the flight software",
-   "camera": [
-    0,
-    190,
-    40
-   ],
    "bring": [
     {
      "label": "USB-C cable",
@@ -1902,17 +2696,36 @@
    ],
    "teach": [
     "firmware"
+   ],
+   "highlight": [
+    "fc"
+   ],
+   "add": [
+    "usb"
+   ],
+   "remove": [
+    "limiter",
+    "pack"
+   ],
+   "mates": [
+    {
+     "part": "usb",
+     "port": "end_1_shoulder",
+     "to": "fc:usb_c"
+    }
+   ],
+   "callouts": [
+    {
+     "at": "fc:usb_c",
+     "text": "USB-C socket"
+    }
    ]
   },
   {
    "title": "Set the board’s level position",
    "highlight": [
+    "arm-a",
     "fc"
-   ],
-   "camera": [
-    0,
-    190,
-    40
    ],
    "do": [
     "Set the frame on a level surface with the front arrow pointing forward.",
@@ -1924,11 +2737,6 @@
    "title": "Pair the radio",
    "highlight": [
     "fc"
-   ],
-   "camera": [
-    0,
-    190,
-    40
    ],
    "do": [
     "Follow the pairing steps for your radio and the ExpressLRS (radio link) receiver on your board.",
@@ -1945,7 +2753,8 @@
   {
    "title": "Check which way each motor turns",
    "highlight": [
-    "motors"
+    "motors",
+    "xt30"
    ],
    "spins": [
     {
@@ -1955,64 +2764,36 @@
       46
      ],
      "dir": "cw"
-    },
-    {
-     "at": [
-      46,
-      24,
-      -46
-     ],
-     "dir": "ccw"
-    },
-    {
-     "at": [
-      -46,
-      24,
-      46
-     ],
-     "dir": "ccw"
-    },
-    {
-     "at": [
-      -46,
-      24,
-      -46
-     ],
-     "dir": "cw"
     }
-   ],
-   "camera": [
-    0,
-    190,
-    40
    ],
    "callouts": [
     {
-     "at": "motor-M1",
-     "text": "M1",
-     "lift": 18
+     "at": "motor-M1:shaft",
+     "text": "M1: run one motor at a time"
     },
     {
-     "at": "motor-M2",
-     "text": "M2",
-     "lift": 18
+     "at": "motor-M2:shaft",
+     "text": "M2 stopped"
     },
     {
-     "at": "motor-M3",
-     "text": "M3",
-     "lift": 18
+     "at": "motor-M3:shaft",
+     "text": "M3 stopped"
     },
     {
-     "at": "motor-M4",
-     "text": "M4",
-     "lift": 18
+     "at": "motor-M4:shaft",
+     "text": "M4 stopped"
+    },
+    {
+     "at": "battery-plug:top",
+     "text": "Battery plugged in for this test only"
     }
    ],
    "do": [
     "Keep the propellers off.",
     "With the frame secured, connect motor power for this test.",
     "In the Motors tab run one motor at a time. Match its number and direction to the arrow on screen.",
-    "Stop the motors and disconnect power before touching the frame."
+    "Stop the motor.",
+    "Unplug the battery and the USB cable before you touch the frame."
    ],
    "checks": [
     {
@@ -2025,17 +2806,81 @@
     "power",
     "unpower",
     "test"
+   ],
+   "add": [
+    "pack"
+   ],
+   "mates": [
+    {
+     "part": "battery-plug",
+     "port": "mate",
+     "to": "xt30:mate"
+    }
+   ],
+   "poses": {
+    "battery": {
+     "position": [
+      62,
+      -1.5,
+      100
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "routes": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "via": [
+      [
+       60,
+       9,
+       150
+      ],
+      [
+       14,
+       6,
+       134
+      ],
+      [
+       2.2,
+       6,
+       94
+      ]
+     ]
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "via": [
+      [
+       55,
+       9,
+       143
+      ],
+      [
+       8,
+       6,
+       122
+      ],
+      [
+       -2.2,
+       6,
+       84
+      ]
+     ]
+    }
    ]
   },
   {
    "title": "Screw on the top plate",
    "add": [
     "top"
-   ],
-   "camera": [
-    150,
-    140,
-    190
    ],
    "do": [
     "Lay the top plate across the posts with the wires clear of the screw holes.",
@@ -2044,18 +2889,43 @@
    ],
    "action": [
     "test"
+   ],
+   "remove": [
+    "pack",
+    "usb"
+   ],
+   "mates": [
+    {
+     "part": "top",
+     "port": "hole_1",
+     "to": "so-15--15:seat",
+     "offset": 17
+    },
+    {
+     "part": "top",
+     "port": "hole_2",
+     "to": "so--15--15:seat",
+     "offset": 17
+    },
+    {
+     "part": "top",
+     "port": "hole_3",
+     "to": "so--15-15:seat",
+     "offset": 17
+    },
+    {
+     "part": "top",
+     "port": "hole_4",
+     "to": "so-15-15:seat",
+     "offset": 17
+    }
    ]
   },
   {
    "title": "Strap the battery to the frame",
    "add": [
-    "battery",
+    "pack",
     "strap"
-   ],
-   "camera": [
-    150,
-    140,
-    190
    ],
    "checks": [
     {
@@ -2065,7 +2935,7 @@
    ],
    "more": "Fit the top plate, then the battery with its strap. Always charge LiPos in a fire bag and never unattended.",
    "do": [
-    "Pass the strap under the top plate.",
+    "Feed the strap through the two slots so it runs under the top plate.",
     "Keep the battery unplugged.",
     "Centre the battery on the plate.",
     "Pull the strap over the battery.",
@@ -2073,8 +2943,64 @@
     "Gently tug the battery. It should stay in place."
    ],
    "highlight": [
-    "battery",
     "top"
+   ],
+   "mates": [
+    {
+     "part": "battery",
+     "port": "base",
+     "to": "top:battery_seat"
+    },
+    {
+     "part": "strap",
+     "port": "inside_bottom",
+     "to": "top:strap_run",
+     "offset": 0
+    }
+   ],
+   "poses": {
+    "battery-plug": {
+     "position": [
+      8,
+      29,
+      56
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "insert_dir": {
+    "battery": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "routes": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "via": []
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "via": []
+    }
+   ],
+   "callouts": [
+    {
+     "at": "battery-plug:top",
+     "text": "Battery plug stays unplugged"
+    },
+    {
+     "at": "strap:buckle",
+     "text": "Buckle: pull tight here"
+    }
    ]
   },
   {
@@ -2110,12 +3036,63 @@
    "action": [
     "power",
     "unpower"
-   ]
+   ],
+   "poses": {
+    "battery-plug": {
+     "position": [
+      0,
+      6,
+      61
+     ],
+     "quaternion": [
+      0,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "routes": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "via": [
+      [
+       4,
+       30,
+       52
+      ],
+      [
+       6.4,
+       12,
+       78
+      ]
+     ]
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "via": [
+      [
+       -4,
+       30,
+       52
+      ],
+      [
+       -6.4,
+       12,
+       78
+      ]
+     ]
+    }
+   ],
+   "callouts": []
   },
   {
    "title": "Fit the propellers",
    "add": [
-    "props"
+    "props",
+    "prop-nuts"
    ],
    "spins": [
     {
@@ -2151,16 +3128,6 @@
      "dir": "cw"
     }
    ],
-   "explode": [
-    0,
-    30,
-    0
-   ],
-   "camera": [
-    0,
-    170,
-    120
-   ],
    "checks": [
     {
      "icon": "eye",
@@ -2180,30 +3147,117 @@
    ],
    "callouts": [
     {
-     "at": "prop-M1",
+     "at": "prop-M1:mark",
      "text": "CW"
     },
     {
-     "at": "prop-M2",
+     "at": "prop-M2:mark",
      "text": "CCW"
     },
     {
-     "at": "prop-M3",
+     "at": "prop-M3:mark",
      "text": "CCW"
     },
     {
-     "at": "prop-M4",
+     "at": "prop-M4:mark",
      "text": "CW"
+    },
+    {
+     "at": "battery-plug:top",
+     "text": "Battery unplugged"
+    }
+   ],
+   "poses": {
+    "battery-plug": {
+     "position": [
+      8,
+      29,
+      56
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "routes": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "via": []
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "via": []
+    }
+   ],
+   "mates": [
+    {
+     "part": "prop-M1",
+     "port": "seat",
+     "to": "motor-M1:shaft",
+     "offset": -4.1
+    },
+    {
+     "part": "prop-nut-M1",
+     "port": "bore_bottom",
+     "to": "prop-M1:hub_top"
+    },
+    {
+     "part": "prop-M2",
+     "port": "seat",
+     "to": "motor-M2:shaft",
+     "offset": -4.1
+    },
+    {
+     "part": "prop-nut-M2",
+     "port": "bore_bottom",
+     "to": "prop-M2:hub_top"
+    },
+    {
+     "part": "prop-M3",
+     "port": "seat",
+     "to": "motor-M3:shaft",
+     "offset": -4.1
+    },
+    {
+     "part": "prop-nut-M3",
+     "port": "bore_bottom",
+     "to": "prop-M3:hub_top"
+    },
+    {
+     "part": "prop-M4",
+     "port": "seat",
+     "to": "motor-M4:shaft",
+     "offset": -4.1
+    },
+    {
+     "part": "prop-nut-M4",
+     "port": "bore_bottom",
+     "to": "prop-M4:hub_top"
+    }
+   ],
+   "highlight": [
+    "xt30"
+   ],
+   "insets": [
+    {
+     "at": "prop-M1:mark",
+     "from": [
+      0.1,
+      0.95,
+      0.5
+     ],
+     "span": 44,
+     "text": "Side marked TOP faces up, nut above"
     }
    ]
   },
   {
    "title": "Check the first hover",
-   "camera": [
-    190,
-    110,
-    230
-   ],
    "checks": [
     {
      "icon": "hover",
@@ -2226,17 +3280,73 @@
    "action": [
     "unpower",
     "test"
+   ],
+   "highlight": [
+    "arm-a",
+    "motors",
+    "props",
+    "prop-nuts",
+    "top",
+    "pack",
+    "strap",
+    "camera",
+    "ant",
+    "xt30"
+   ],
+   "poses": {
+    "battery-plug": {
+     "position": [
+      0,
+      6,
+      61
+     ],
+     "quaternion": [
+      0,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "routes": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "via": [
+      [
+       4,
+       30,
+       52
+      ],
+      [
+       6.4,
+       12,
+       78
+      ]
+     ]
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "via": [
+      [
+       -4,
+       30,
+       52
+      ],
+      [
+       -6.4,
+       12,
+       78
+      ]
+     ]
+    }
    ]
   },
   {
    "title": "Check the motors after landing",
    "highlight": [
     "motors"
-   ],
-   "camera": [
-    190,
-    110,
-    230
    ],
    "do": [
     "Leave the battery out.",
@@ -2251,16 +3361,37 @@
    ],
    "action": [
     "test"
+   ],
+   "remove": [
+    "pack",
+    "strap"
+   ],
+   "callouts": [
+    {
+     "at": "motor-M1:top",
+     "text": "M1: stopped, then feel for heat"
+    },
+    {
+     "at": "motor-M2:top",
+     "text": "M2"
+    },
+    {
+     "at": "motor-M3:top",
+     "text": "M3"
+    },
+    {
+     "at": "motor-M4:top",
+     "text": "M4"
+    },
+    {
+     "at": "xt30:mate",
+     "text": "No battery"
+    }
    ]
   },
   {
    "physics": true,
    "title": "Check: can it hover?",
-   "camera": [
-    190,
-    90,
-    190
-   ],
    "forces": [
     {
      "at": [
@@ -2357,23 +3488,55 @@
    "why_topic": "multirotor_statics",
    "action": [
     "test"
+   ],
+   "highlight": [
+    "arm-a",
+    "motors",
+    "props",
+    "top",
+    "pack",
+    "strap",
+    "camera",
+    "ant"
+   ],
+   "add": [
+    "pack",
+    "strap"
+   ],
+   "poses": {
+    "battery-plug": {
+     "position": [
+      8,
+      29,
+      56
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "routes": [
+    {
+     "from": "battery:plus",
+     "to": "battery-plug:plus",
+     "via": []
+    },
+    {
+     "from": "battery:minus",
+     "to": "battery-plug:minus",
+     "via": []
+    }
    ]
   },
   {
    "physics": true,
    "title": "Check: will the arms bend?",
-   "camera": [
-    120,
-    60,
-    150
-   ],
-   "target": [
-    30,
-    0,
-    30
-   ],
    "highlight": [
-    "arm-a"
+    "arm-a",
+    "motor-M1"
    ],
    "forces": [
     {
@@ -2396,7 +3559,7 @@
     {
      "at": [
       24,
-      6,
+      1.6,
       24
      ],
      "text": "M = 0.18–0.27 N·m"
@@ -2404,7 +3567,7 @@
     {
      "at": [
       12,
-      -6,
+      1.6,
       12
      ],
      "text": "L = 45 mm",
@@ -2431,16 +3594,6 @@
   {
    "physics": true,
    "title": "Check: bearing load when it flips",
-   "camera": [
-    110,
-    70,
-    120
-   ],
-   "target": [
-    46,
-    8,
-    46
-   ],
    "highlight": [
     "motor-M1",
     "prop-M1"

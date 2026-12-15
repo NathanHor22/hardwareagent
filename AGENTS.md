@@ -17,9 +17,12 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `scripts/printed.py`, `scripts/csg.py` | Printed-part generators (`sunday.printed-part/v1`: enclosure, bracket, clip, standoff, hinge, plate, rib) with solved fits, and the pure-Python CSG kernel they draw with |
 | `scripts/mates.py` | Solves port mates, emits step poses and checks the assembly |
 | `scripts/fits.py` | Tolerance chains, printed fits, screw engagement, printer profiles and bounded measurements |
+| `scripts/wiring.py` | Paths of every drawn wire and cord, and the check that none passes through a solid part (`wire_blocked`) |
+| `scripts/schematics.py` | Approximate LOD 1 shapes (`schematic_*` families) for parts with no sourced drawing |
 | `scripts/optics.py` | Display focus, ray tracing and sampled clipping |
 | `scripts/geometry.py` | Piece geometry for collision, clearance, insertion, access and sight checks |
 | `scripts/guide_viewer.js` | WebGL viewer inlined into the assembly guide |
+| `scripts/three-r160.min.js`, `scripts/three.LICENSE` | three.js r160 and its licence, inlined into every guide so it needs no network |
 | `scripts/sheets.py` | Part sheets, worst-case quantities, confidence labels, rule engine, designers, power sequencing |
 | `scripts/review_cache.py` | Content-addressed review gate results in the private state directory |
 | `scripts/guide_lint.py`, `scripts/build_sim.py`, `scripts/guide_common.py` | Beginner guide lint and step-by-step build simulation, run in CI (`.github/workflows/ci.yml`) and by `review_build` (`beginner_guide`, `build_order`), `lint_guide` and `simulate_build` |
@@ -31,6 +34,7 @@ Sunday helps people design, build and debug hardware, and teaches them until the
 | `skills/learn-visual/` | Visual teaching skill |
 | `examples/lessons/` | Lesson format examples |
 | `docs/design/` | Design documents and roadmap |
+| `docs/known-issues.md` | Verified defects still open, with the date found. Read before calling something checked |
 | `docs/design/build-engine.md` | Binding contract for the build loop, model recipes, mates and review |
 
 ## Rules

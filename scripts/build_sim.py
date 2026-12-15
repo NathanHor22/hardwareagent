@@ -76,6 +76,15 @@ class State:
         }
 
 
+def _ready_made(g, step, wire):
+    """A soldered lead between two pieces of one bought thing, such as a battery and its plug, arrives wired."""
+    if not isinstance(wire, dict) or wire.get("soldered") != "both":
+        return False
+    ends = [g.part.get(ref_part(wire.get(end)), {}) for end in ("from", "to")]
+    added = _expand(g, step.get("add"))
+    return bool(ends[0].get("group")) and ends[0]["group"] == ends[1].get("group") and all(p["id"] in added for p in ends)
+
+
 def _expand(g, names):
     return g.expand(names)[0]
 
@@ -242,17 +251,17 @@ def simulate(doc, path="<spec>"):
                 st.attached.setdefault(part, {})[target] = i
 
         # 8. Wires.
-        wiring = "wire" in acts or bool(s.get("connect"))
+        wiring = "wire" in acts or any(not _ready_made(g, s, c) for c in as_list(s.get("connect")))
         for c in as_list(s.get("connect")):
             if not isinstance(c, dict):
                 continue
             ends = (ref_part(c.get("from")), ref_part(c.get("to")))
-            for pid in ends:
+            for end, pid in zip(("from", "to"), ends):
                 if pid in g.part and not st.present(pid):
                     state = f"was removed at step {st.removed_at[pid]}" if st.where.get(pid) == "removed" else "is not in the build yet"
                     out.append(finding("S103", ERROR, where, f"connects {c.get('from')} to {c.get('to')}, but {pid} {state}",
                                        f"Add {pid} before wiring to it."))
-                if pid in g.part:
+                if pid in g.part and c.get("soldered") not in (end, "both"):  # a soldered joint is not a plugged one
                     st.wired_at.setdefault(pid, i)
             st.wires.append({"from": c.get("from"), "to": c.get("to"), "step": i})
         if wiring and st.powered:

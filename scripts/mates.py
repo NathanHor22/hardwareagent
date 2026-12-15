@@ -32,8 +32,14 @@ BOARD_KINDS = {"board", "dev_board", "pcb", "oled_panel", "display"}
 MAIN_KINDS = BOARD_KINDS | PRINTABLE | GENERATED | {
     "optic", "lens", "biconvex_lens", "plate_beamsplitter", "glasses",
     "motor", "motor_bldc", "battery", "battery_lipo", "power_bank", "structural_printed",
+    # An approximate shape shows a step. It never counts as the detailed model of a main part.
+    "schematic_board", "schematic_plate", "schematic_bracket", "schematic_post", "schematic_battery", "schematic_propeller",
+    "schematic_capacitor", "schematic_power_plug", "schematic_camera", "schematic_antenna", "schematic_breadboard",
 }
 AUXILIARY_KINDS = {"marker", "sight_marker", "cord", "retention_cord", "tape", "optics_edge_tape", "consumable"}
+
+# Bands are wrapped and threaded by hand, so they have no straight way in to test. Their seated shape is still checked.
+FLEXIBLE = {"schematic_strap", "schematic_tie"}
 
 
 def requires_detailed_model(part, recipe):
@@ -394,6 +400,11 @@ def _sight_blocked(part, name, hit):
             f'{hit.mm:.4g} mm along the sight path at {_location(hit.point)} mm.')
 
 
+def _wire_blocked(part, other, wire, depth):
+    return (f'the {wire} wire at "{part}" passes {depth:.1f} mm into "{other}". Give its connection "via" points, '
+            f'or a later "routes" entry, that go around the part or through a real opening.')
+
+
 def _floating(part, box, boxes, attached, floor):
     if (part not in attached and abs(box[0][1] - _radius(box, AXES[1]) - floor) > CONTACT
             and not any(_resting_on(box, other) for key, other in boxes.items() if key != part)):
@@ -418,13 +429,6 @@ def _never_connected(part, pins, wired):
 def _lod_low(part, lod, main):
     if main and _number(lod) and lod < 2:
         return f'use an LOD 2 or 3 model for main part "{part}", which currently has LOD {lod}.'
-
-
-def _step_empty(part, step, added):
-    actions = ("remove", "mates", "connect", "wires", "poses", "do", "checks", "highlight",
-               "callouts", "spins", "forces", "flip", "bring", "arrows")
-    if not added and not any(step.get(key) for key in (*actions, "kit", "physics")):
-        return "add a part or an assembly action to this empty step."
 
 
 def _step_too_big(part, step, added):
@@ -454,12 +458,12 @@ RULES = {
     "insertion_blocked": ("error", _insertion_blocked),
     "access_blocked": ("error", _access_blocked),
     "sight_blocked": ("error", _sight_blocked),
+    "wire_blocked": ("error", _wire_blocked),
     "floating": ("error", _floating),
     "unused_part": ("warn", _unused_part),
     "port_reused": ("error", _port_reused),
     "never_connected": ("warn", _never_connected),
     "lod_low": ("warn", _lod_low),
-    "step_empty": ("warn", _step_empty),
     "step_too_big": ("warn", _step_too_big),
 }
 
@@ -836,7 +840,27 @@ class _Assembly:
                     math.dist(at, _add(to, _scale(normal, axial))) <= 1e-6 and _dot(axis, normal) < -1 + 1e-6)
         return math.dist(at, _add(to, _scale(normal, mate.get("offset", 0)))) <= 1e-6 and _dot(axis, normal) < -1 + 1e-6
 
+    def waypoints(self, points, number):
+        """Checked `via` points, or None after reporting a bad one."""
+        via = []
+        for point in points if isinstance(points, list) else [None]:
+            if _vector(point) or isinstance(point, dict) and _vector(point.get("at")) and point.get("part") in self.parts:
+                via.append((point, 0))   # a place in space, or on a part: {"part": id, "at": [x, y, z]}
+                continue
+            ref = point.get("port") if isinstance(point, dict) else point
+            offset = point.get("offset_mm", 0) if isinstance(point, dict) else 0
+            end = self.endpoint(ref, number)
+            if end is None or not _number(offset):
+                self.issue("invalid_spec", number, None, 'give each wire "via" point as "part:port", {port, offset_mm}, {part, at} or [x, y, z].')
+                return None
+            via.append((end, offset))
+        return via
+
     def connect(self, step, number, audit):
+        for ref in _items(step, "disconnect", self.problems, number):
+            for end in {self.endpoint(ref, number)} - {None}:
+                self.pin_wires = {pin: other for pin, other in self.pin_wires.items() if pin != end and other != ref}
+                self.routes = [route for route in self.routes if end not in (route[1], route[3])]
         for wire in _items(step, "connect", self.problems, number):
             if not isinstance(wire, dict):
                 self.issue("invalid_spec", number, None, 'give each connection "from" and "to" port endpoints.')
@@ -851,16 +875,7 @@ class _Assembly:
                 at, normal = _world_port(self.poses[part], self.ports[part][name])
                 wire[field] = {"at": list(at), "dir": list(normal)}
                 self.wired.add(part)
-            via = []
-            for point in wire.get("via", []):
-                ref = point.get("port") if isinstance(point, dict) else point
-                offset = point.get("offset_mm", 0) if isinstance(point, dict) else 0
-                end = self.endpoint(ref, number)
-                if end is None or not _number(offset):
-                    self.issue("invalid_spec", number, None, 'give each wire "via" point as "part:port" or {port, offset_mm}.')
-                    via = None
-                    break
-                via.append((end, offset))
+            via = self.waypoints(wire.get("via", []), number)
             if via is not None:
                 wire.pop("_route", None)
                 self.routes.append((wire, source, via, target))
@@ -874,11 +889,27 @@ class _Assembly:
                             self.issue("port_reused", number, part, name, previous, other, pins)
                         self.pin_wires[connection] = other
 
+        for route in _items(step, "routes", self.problems, number):
+            if not isinstance(route, dict):
+                self.issue("invalid_spec", number, None, 'give each route "from", "to" and a "via" list.')
+                continue
+            ends = {self.endpoint(route.get(end), number) for end in ("from", "to")}
+            via = self.waypoints(route.get("via"), number)
+            if via is not None:
+                self.routes = [(wire, a, via, b) if {a, b} == ends else (wire, a, old, b) for wire, a, old, b in self.routes]
+
     def measure_routes(self, number):
         """Record the longest routed length of each connected wire over the steps it stays connected."""
         for wire, *ends in self.routes:
             points = []
-            for (part, name), offset in [(ends[0], 0), *ends[1], (ends[2], 0)]:
+            for end, offset in [(ends[0], 0), *ends[1], (ends[2], 0)]:
+                if not isinstance(end, tuple):
+                    if isinstance(end, dict) and end["part"] not in self.visible:
+                        continue
+                    points.append(_move_point(end["at"], (ORIGIN, IDENTITY), self.poses[end["part"]])
+                                  if isinstance(end, dict) else tuple(end))
+                    continue
+                part, name = end
                 if part not in self.visible and part not in ends[0] + ends[2]:
                     continue  # Waypoints on parts not yet placed do not constrain the route.
                 at, normal = _world_port(self.poses[part], self.ports[part][name])
@@ -1011,7 +1042,7 @@ class _Assembly:
                 self.issue("invalid_spec", number, None, 'give the parts in "insert_together" the same direction and travel.')
                 together = []
         for part in dict.fromkeys((*added, *directions)):
-            if part not in meshes:
+            if part not in meshes or self.recipes[part].get("family") in FLEXIBLE:
                 continue
             target = primary.get(part, {}).get("to")
             direction = directions.get(part, self.parts[part].get("insert_dir"))
@@ -1212,6 +1243,14 @@ class _Assembly:
             self.read_zones(len(steps))
         boxes = {}
         checked_step = False
+        blocked = set()
+        leads = None
+        if exact and any(isinstance(step, dict) and (step.get("connect") or step.get("wires")) for step in steps):
+            if __package__:
+                from .wiring import Leads
+            else:
+                from wiring import Leads
+            leads = Leads({**self.spec, "bench_parts": []}, lambda part: self.recipes.get(part["id"]))
         last_extra_pairs = set()
         for number, step in enumerate(steps, 1):
             if not isinstance(step, dict):
@@ -1235,7 +1274,6 @@ class _Assembly:
             self.visible.difference_update(removed)
             self.measure_routes(number)
             if audit:
-                self.issue("step_empty", number, None, step, added)
                 self.issue("step_too_big", number, None, step, added)
             if not step.get("kit") and (audit or exact):
                 visible = self.parts if staged else self.visible
@@ -1247,6 +1285,11 @@ class _Assembly:
                     self.check_collisions(meshes, boxes if audit else {}, number, level, extra_pairs, clearance)
                     self.check_insertion(step, number, new, installed, primary, meshes, travel)
                     self.check_zones(meshes, number)
+                    for lead, part, depth, point in leads.blocked(number - 1) if leads else ():
+                        if (key := (lead["from"], lead["to"], part)) not in blocked:
+                            blocked.add(key)
+                            self.issue("wire_blocked", number, lead["from"], part, (lead.get("label") or "").lower() or lead.get("color"),
+                                       depth, other=part, depth_mm=depth, point=list(point))
                 checked_step = True
         if exact:
             visible = self.parts if staged else self.visible

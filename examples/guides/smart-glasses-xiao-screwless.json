@@ -81,6 +81,10 @@
     {
       "id": "computer",
       "label": "Computer with Arduino IDE"
+    },
+    {
+      "id": "lighter",
+      "label": "Lighter, to seal the cord ends"
     }
   ],
   "floor": -55,
@@ -226,7 +230,8 @@
       "model": "adafruit-326-header",
       "what": "The screen: a 0.96-inch display that lights up in white and shows the picture you see in the glasses.",
       "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
-      "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display."
+      "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display.",
+      "short": "the screen"
     },
     {
       "id": "focus-key",
@@ -285,9 +290,9 @@
       "shape": "model",
       "model": "screwless-xiao",
       "position": [
-        150,
+        155,
         5,
-        -70
+        10
       ],
       "what": "Printed pocket that holds the XIAO steady on the bench.",
       "recognise": "A printed tray with four corner pads for the board to rest on."
@@ -317,7 +322,8 @@
       "model": "xiao-esp32s3",
       "what": "The controller: a tiny computer board that sends the picture to the screen.",
       "recognise": "A small board 21 mm × 17.8 mm, about the size of a postage stamp, with a USB-C socket at one end and a metal cover (shield) on top. The pin names are printed on its flat back.",
-      "tell_apart": "The screen board is bigger (29.2 mm × 31.75 mm) and has a glass display and a hole in each corner. The XIAO has the USB-C socket and no display."
+      "tell_apart": "The screen board is bigger (29.2 mm × 31.75 mm) and has a glass display and a hole in each corner. The XIAO has the USB-C socket and no display.",
+      "short": "the XIAO"
     },
     {
       "id": "usb",
@@ -342,6 +348,14 @@
       "model": "screwless-bezel-catch",
       "what": "A sliding catch that stops the bezel from turning loose.",
       "recognise": "A small printed slider with a springy tip, a hook and a short tooth."
+    },
+    {
+      "id": "tether",
+      "shape": "model",
+      "model": "retention-cord",
+      "label": "Sterling AN20040001 safety cord",
+      "what": "A safety cord that catches the mount if it comes loose from the glasses.",
+      "recognise": "Black cord 2 mm thick, sold by the metre."
     }
   ],
   "steps": [
@@ -356,6 +370,8 @@
         "Measure the screen's mounting ears and holes.",
         "Measure the lens rim and its bevel (the sloped edge).",
         "Measure the edges of the beam splitter (the glass plate) and the edge of the XIAO board.",
+        "Cut a short length of safety cord with the scissors.",
+        "Seal both cut ends with a lighter and let them cool.",
         "Measure the safety cord after you have cut and sealed it.",
         "The values already filled in are only placeholders. Replace them with your own readings before you print.",
         "Open the Checks tab for each measurement key, what to measure and which tool to use."
@@ -374,7 +390,43 @@
         "printing",
         "calipers"
       ],
-      "more": "How to use calipers: switch them on, close the jaws fully and press zero. Open the jaws, place the part between them and close them gently until they just touch; do not squeeze. Read the number in mm. The thin rod at the end measures depths and the small top jaws measure inside a hole. Measure each feature two or three times and write every reading down.\n\nHow to print a part (first time): download the part file from Print files. Open it in your slicer, the free program that turns a 3D file into printer instructions (for example PrusaSlicer, Cura or Bambu Studio). Choose your printer and PLA filament, then slice and send the file to the printer. Each file is already turned to its print position and resting on the bed, so do not rotate it. Watch the first layer: it should stick flat to the bed. Let the print cool before you take it off."
+      "more": "How to use calipers: switch them on, close the jaws fully and press zero. Open the jaws, place the part between them and close them gently until they just touch; do not squeeze. Read the number in mm. The thin rod at the end measures depths and the small top jaws measure inside a hole. Measure each feature two or three times and write every reading down.\n\nHow to print a part (first time): download the part file from Print files. Open it in your slicer, the free program that turns a 3D file into printer instructions (for example PrusaSlicer, Cura or Bambu Studio). Choose your printer and PLA filament, then slice and send the file to the printer. Each file is already turned to its print position and resting on the bed, so do not rotate it. Watch the first layer: it should stick flat to the bed. Let the print cool before you take it off.\n\nHow to seal the cord: Hold each cut end beside the flame until the braid softens. Set it on a heatproof surface to cool.",
+      "bench": [
+        "printer-calibration-coupon",
+        "liner",
+        "oled",
+        "lens",
+        "splitter",
+        "xiao",
+        "tether"
+      ],
+      "spans": [
+        {
+          "part": "lens",
+          "axis": "x",
+          "text": "Lens rim"
+        },
+        {
+          "part": "splitter",
+          "axis": "x",
+          "text": "Plate edge"
+        },
+        {
+          "part": "xiao",
+          "axis": "x",
+          "text": "XIAO edge"
+        },
+        {
+          "part": "oled",
+          "axis": "x",
+          "text": "Hole ears"
+        },
+        {
+          "part": "liner",
+          "axis": "x",
+          "text": "Felt strip"
+        }
+      ]
     },
     {
       "title": "Print and prove the locking joints",
@@ -468,7 +520,123 @@
       "teach": [
         "soldering"
       ],
-      "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish."
+      "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish.",
+      "bench": [
+        "oled-bare",
+        "oled-header"
+      ],
+      "leads": [
+        "xiao"
+      ],
+      "add": [
+        "xiao"
+      ],
+      "poses": {
+        "xiao": {
+          "position": [
+            32,
+            4,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "oled": {
+          "position": [
+            -18,
+            14,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "stage": [
+        {
+          "part": "oled-bare",
+          "port": "hole_1",
+          "to": "oled:hole_1_back",
+          "gap": -1.6,
+          "seated": true,
+          "instead_of": "oled"
+        },
+        {
+          "part": "oled-header",
+          "port": "tail_2",
+          "to": "oled-bare:VIN@back",
+          "gap": 8
+        }
+      ],
+      "insets": [
+        {
+          "at": "oled-bare:CS@back",
+          "from": [
+            0.75,
+            -0.7,
+            0.9
+          ],
+          "span": 44,
+          "only": [
+            "oled-bare",
+            "oled-header"
+          ],
+          "arrows": true,
+          "text": "Strip goes in from the back",
+          "callouts": [
+            {
+              "at": "oled-header:pin_4",
+              "text": "Long pins point away"
+            },
+            {
+              "at": "oled-bare:CONN4",
+              "text": "White sockets: the back"
+            }
+          ]
+        },
+        {
+          "at": "xiao:usb_c",
+          "from": [
+            0.45,
+            1,
+            0.2
+          ],
+          "span": 34,
+          "only": [
+            "xiao"
+          ],
+          "text": "XIAO: four wires",
+          "callouts": [
+            {
+              "at": "xiao:3V3",
+              "text": "3V3 - red",
+              "color": "red"
+            },
+            {
+              "at": "xiao:GND",
+              "text": "GND - black",
+              "color": "black"
+            },
+            {
+              "at": "xiao:D4",
+              "text": "D4 - blue",
+              "color": "blue"
+            },
+            {
+              "at": "xiao:D5",
+              "text": "D5 - yellow",
+              "color": "yellow"
+            }
+          ]
+        }
+      ]
     },
     {
       "title": "Set the XIAO in its pocket",
@@ -479,8 +647,7 @@
         "To undo, remove the clips first, then lift the board out."
       ],
       "add": [
-        "xiao-pocket",
-        "xiao"
+        "xiao-pocket"
       ],
       "mates": [
         {
@@ -589,11 +756,17 @@
           0,
           1,
           0
+        ],
+        "rail": [
+          0,
+          -1,
+          0
         ]
       },
       "insert_travel": {
-        "splitter-housing": 19,
-        "lens-housing": 19
+        "rail": 19,
+        "lens-housing": 19,
+        "splitter-housing": 19
       },
       "add": [
         "rail",
@@ -617,6 +790,12 @@
       "insert_together": [
         "lens-housing",
         "splitter-housing"
+      ],
+      "callouts": [
+        {
+          "at": "rail:lens_datum",
+          "text": "Rail comes down over both pegs"
+        }
       ]
     },
     {
@@ -661,7 +840,8 @@
             10,
             20
           ],
-          "text": "Lead with the thin tip."
+          "text": "Thick end first",
+          "right": "Thin tip first"
         }
       ]
     },
@@ -753,7 +933,8 @@
             -8,
             -10
           ],
-          "text": "The thumb end stays outside the channels."
+          "text": "Thumb end inside the channels",
+          "right": "Thumb end stays outside"
         }
       ],
       "more": "Use a clean sliver of removable felt on the non-optical edge if the dummy plate rattles. The gate must stop on the printed housing. Check that the thin dummy cannot escape on inversion and that the thick dummy slides without scraping.",
@@ -776,6 +957,28 @@
       ],
       "action": [
         "test"
+      ],
+      "insets": [
+        {
+          "at": "rail:lens_datum",
+          "from": [
+            0.35,
+            -0.45,
+            -1
+          ],
+          "span": 26,
+          "text": "From below: shoulder against the rail",
+          "callouts": [
+            {
+              "at": [
+                -252.8,
+                44.5,
+                54
+              ],
+              "text": "No gap along this line"
+            }
+          ]
+        }
       ]
     },
     {
@@ -820,7 +1023,8 @@
             10,
             21
           ],
-          "text": "The thick end cannot lead."
+          "text": "Thick end first",
+          "right": "Thin tip first"
         }
       ]
     },
@@ -944,7 +1148,8 @@
             3,
             9
           ],
-          "text": "The short tooth faces the bezel window."
+          "text": "Short tooth faces away",
+          "right": "Short tooth faces the bezel window"
         }
       ],
       "measures": [
@@ -1089,6 +1294,16 @@
           "icon": "eye",
           "expect": "Each spring has caught under its lower guide and each tab covers its ear"
         }
+      ],
+      "camera": [
+        -100,
+        60,
+        -30
+      ],
+      "target": [
+        0,
+        0,
+        0
       ]
     },
     {
@@ -1147,7 +1362,8 @@
             7,
             21
           ],
-          "text": "The captive loop faces outward."
+          "text": "Loop faces inward",
+          "right": "Loop faces outward"
         },
         {
           "part": "focus-keeper",
@@ -1161,7 +1377,50 @@
             4,
             16
           ],
-          "text": "The spring faces outboard where you can reach it."
+          "text": "Spring faces inward",
+          "right": "Spring faces outward"
+        }
+      ],
+      "insets": [
+        {
+          "at": "screen:focus_key",
+          "from": [
+            -1,
+            0.6,
+            0.5
+          ],
+          "span": 50,
+          "hide": [
+            "focus-keeper",
+            "rail"
+          ],
+          "arrows": false,
+          "text": "1. Wedge through the carriage",
+          "callouts": [
+            {
+              "at": "focus-key:slide",
+              "text": "Wedge"
+            }
+          ]
+        },
+        {
+          "at": "screen:keeper",
+          "from": [
+            -0.6,
+            0.9,
+            1
+          ],
+          "span": 40,
+          "hide": [
+            "rail"
+          ],
+          "text": "2. Keeper through the loop",
+          "callouts": [
+            {
+              "at": "focus-keeper:slide",
+              "text": "Keeper"
+            }
+          ]
         }
       ]
     },
@@ -1202,6 +1461,9 @@
       ],
       "action": [
         "cut"
+      ],
+      "bench": [
+        "liner"
       ]
     },
     {
@@ -1249,7 +1511,8 @@
             -6,
             16
           ],
-          "text": "The wide stop remains toward your hand."
+          "text": "Wide stop away from your hand",
+          "right": "Wide stop toward your hand"
         }
       ],
       "action": [
@@ -1322,7 +1585,8 @@
             10,
             20
           ],
-          "text": "Lead with the thin tip."
+          "text": "Thick end first",
+          "right": "Thin tip first"
         }
       ]
     },
@@ -1330,19 +1594,10 @@
       "title": "Tie the separate safety cord",
       "do": [
         "Pass the safety cord through the cord eye on the rail.",
-        "Tie it around a fixed part of the glasses frame.",
+        "Tie it around the corner of the glasses frame, just in front of the hinge.",
         "Leave enough slack for the hinge to fold.",
         "Over a padded surface, test that the cord catches the mount.",
         "To take the mount off, untie the cord."
-      ],
-      "callouts": [
-        {
-          "at": "rail:cord_eye",
-          "text": "Independent cord eye"
-        }
-      ],
-      "uses": [
-        "tether"
       ],
       "action": [
         "test"
@@ -1352,6 +1607,64 @@
           "icon": "eye",
           "expect": "The cord catches the mount and the hinge still folds"
         }
+      ],
+      "add": [
+        "tether"
+      ],
+      "mates": [
+        {
+          "part": "tether",
+          "port": "loop",
+          "to": "rail:cord_eye",
+          "fit": "inside"
+        }
+      ],
+      "highlight": [
+        "glasses"
+      ],
+      "insert_dir": {
+        "tether": [
+          0,
+          1,
+          0
+        ]
+      },
+      "insert_travel": {
+        "tether": 1.0
+      },
+      "insets": [
+        {
+          "at": "rail:cord_eye",
+          "from": [
+            0.45,
+            1,
+            -0.6
+          ],
+          "span": 24,
+          "text": "1. Down through the small eye",
+          "callouts": [
+            {
+              "at": "rail:cord_eye",
+              "text": "Cord eye"
+            }
+          ]
+        },
+        {
+          "at": "tether:tie",
+          "from": [
+            0.4,
+            -0.2,
+            -1
+          ],
+          "span": 34,
+          "text": "2. Knot around the frame",
+          "callouts": [
+            {
+              "at": "tether:tie",
+              "text": "Knot"
+            }
+          ]
+        }
       ]
     },
     {
@@ -1360,22 +1673,34 @@
         {
           "from": "xiao:GND",
           "to": "oled:GND",
-          "color": "#30343a"
+          "color": "#30343a",
+          "cable": "jumpers",
+          "soldered": "from",
+          "label": "Black"
         },
         {
           "from": "xiao:3V3",
           "to": "oled:VIN",
-          "color": "#d1242f"
+          "color": "#d1242f",
+          "cable": "jumpers",
+          "soldered": "from",
+          "label": "Red"
         },
         {
           "from": "xiao:D4",
           "to": "oled:Data",
-          "color": "#2868aa"
+          "color": "#2868aa",
+          "cable": "jumpers",
+          "soldered": "from",
+          "label": "Blue"
         },
         {
           "from": "xiao:D5",
           "to": "oled:Clk",
-          "color": "#db9629"
+          "color": "#db9629",
+          "cable": "jumpers",
+          "soldered": "from",
+          "label": "Yellow"
         }
       ],
       "do": [
@@ -1389,6 +1714,48 @@
       ],
       "action": [
         "wire"
+      ],
+      "callouts": [
+        {
+          "at": "xiao:GND",
+          "text": "GND",
+          "color": "black"
+        },
+        {
+          "at": "oled:GND",
+          "text": "GND",
+          "color": "black"
+        },
+        {
+          "at": "xiao:3V3",
+          "text": "3V3",
+          "color": "red"
+        },
+        {
+          "at": "oled:VIN",
+          "text": "VIN",
+          "color": "red"
+        },
+        {
+          "at": "xiao:D4",
+          "text": "D4",
+          "color": "blue"
+        },
+        {
+          "at": "oled:Data",
+          "text": "Data",
+          "color": "blue"
+        },
+        {
+          "at": "xiao:D5",
+          "text": "D5",
+          "color": "yellow"
+        },
+        {
+          "at": "oled:Clk",
+          "text": "Clk",
+          "color": "yellow"
+        }
       ]
     },
     {
@@ -1488,6 +1855,12 @@
       "more": "Use the smooth wedge with the default printer profile. The optional 0.24 mm rack needs a separate process coupon. Measure the printed tooth and pocket, confirm free engagement and no more than 0.12 mm backlash at the nearest tooth and no more than 0.08 mm of other carriage error, and rerun the focus check before installing it. The dial-indicator limits apply after lock. Fit opposed shims to the lens and splitter, and register the emitting area with the carriage locked.",
       "action": [
         "test"
+      ],
+      "highlight": [
+        "focus-key",
+        "focus-keeper",
+        "screen",
+        "oled"
       ]
     }
   ],
@@ -3106,5 +3479,662 @@
     "flange": "A raised lip around the edge of a part.",
     "bevel": "A sloped edge."
   },
-  "beginner_ready": true
+  "beginner_ready": true,
+  "bench_parts": [
+    {
+      "id": "oled-header",
+      "shape": "model",
+      "family": "pin_header",
+      "label": "Eight-pin screen strip",
+      "params": {
+        "n": 8,
+        "pitch": 2.54,
+        "insulator_height": 2.54,
+        "pin_size": 0.635,
+        "mating_length": 5.84,
+        "tail_length": 2.54
+      }
+    },
+    {
+      "id": "jumpers",
+      "shape": "model",
+      "model": "schmartboard-920-0112-50",
+      "label": "Female jumper wires",
+      "qty": 4
+    },
+    {
+      "id": "liner",
+      "shape": "box",
+      "label": "Removable felt liner",
+      "size": [
+        18,
+        0.35,
+        6
+      ],
+      "color": "#65677a"
+    },
+    {
+      "id": "oled-bare",
+      "shape": "model",
+      "model": "adafruit-326",
+      "label": "Screen board before its pins"
+    }
+  ],
+  "models": {
+    "retention-cord": {
+      "schema": "sunday.part-recipe/v1",
+      "id": "retention-cord",
+      "label": "Sterling AN20040001, dressed loop",
+      "family": "retention_cord",
+      "lod": 2,
+      "pieces": [
+        {
+          "t": "tube",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "path": [
+            [
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              4.5,
+              0.0
+            ],
+            [
+              1.81,
+              7.01,
+              1.27
+            ],
+            [
+              -0.09,
+              7.98,
+              -0.06
+            ],
+            [
+              -3.62,
+              6.64,
+              -1.61
+            ],
+            [
+              -7.32,
+              5.26,
+              -2.47
+            ],
+            [
+              -11.01,
+              3.78,
+              -3.36
+            ],
+            [
+              -14.69,
+              2.31,
+              -4.23
+            ],
+            [
+              -18.35,
+              0.78,
+              -5.06
+            ],
+            [
+              -21.77,
+              -1.4,
+              -5.44
+            ],
+            [
+              -25.09,
+              -3.72,
+              -5.72
+            ],
+            [
+              -28.44,
+              -5.98,
+              -6.01
+            ],
+            [
+              -31.74,
+              -8.43,
+              -6.28
+            ],
+            [
+              -35.38,
+              -9.42,
+              -6.7
+            ],
+            [
+              -39.73,
+              -9.05,
+              -7.02
+            ],
+            [
+              -43.32,
+              -10.02,
+              -7.0
+            ],
+            [
+              -43.5,
+              -14.27,
+              -7.01
+            ],
+            [
+              -43.44,
+              -18.68,
+              -6.64
+            ],
+            [
+              -40.2,
+              -20.0,
+              -6.12
+            ],
+            [
+              -36.05,
+              -19.16,
+              -5.65
+            ],
+            [
+              -32.67,
+              -17.08,
+              -5.34
+            ],
+            [
+              -29.38,
+              -14.67,
+              -5.53
+            ],
+            [
+              -26.04,
+              -12.4,
+              -5.94
+            ],
+            [
+              -22.68,
+              -10.14,
+              -6.3
+            ],
+            [
+              -18.89,
+              -8.72,
+              -6.25
+            ],
+            [
+              -14.89,
+              -8.26,
+              -5.76
+            ],
+            [
+              -10.86,
+              -7.72,
+              -5.39
+            ],
+            [
+              -7.13,
+              -7.62,
+              -3.86
+            ],
+            [
+              -3.4,
+              -7.59,
+              -2.19
+            ],
+            [
+              -0.0,
+              -7.16,
+              -0.59
+            ],
+            [
+              0.0,
+              -3.74,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "r": 1.0
+        },
+        {
+          "t": "sphere",
+          "at": [
+            -29.38,
+            -14.67,
+            -5.53
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "r": 1.5
+        },
+        {
+          "t": "tube",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "r": 0.75,
+          "path": [
+            [
+              -29.91,
+              -15.13,
+              -4.13
+            ],
+            [
+              -29.55,
+              -15.5,
+              -4.26
+            ],
+            [
+              -29.25,
+              -15.81,
+              -4.58
+            ],
+            [
+              -29.08,
+              -16.02,
+              -5.04
+            ],
+            [
+              -29.05,
+              -16.09,
+              -5.56
+            ],
+            [
+              -29.18,
+              -16.02,
+              -6.07
+            ],
+            [
+              -29.43,
+              -15.81,
+              -6.48
+            ],
+            [
+              -29.77,
+              -15.5,
+              -6.75
+            ],
+            [
+              -30.15,
+              -15.13,
+              -6.82
+            ],
+            [
+              -30.52,
+              -14.76,
+              -6.68
+            ],
+            [
+              -30.81,
+              -14.45,
+              -6.36
+            ],
+            [
+              -30.98,
+              -14.24,
+              -5.9
+            ],
+            [
+              -31.01,
+              -14.17,
+              -5.38
+            ],
+            [
+              -30.89,
+              -14.24,
+              -4.87
+            ],
+            [
+              -30.64,
+              -14.45,
+              -4.46
+            ],
+            [
+              -30.29,
+              -14.76,
+              -4.2
+            ],
+            [
+              -29.91,
+              -15.13,
+              -4.13
+            ]
+          ]
+        },
+        {
+          "t": "tube",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "r": 0.75,
+          "path": [
+            [
+              -28.61,
+              -14.21,
+              -4.24
+            ],
+            [
+              -28.24,
+              -14.58,
+              -4.38
+            ],
+            [
+              -27.95,
+              -14.89,
+              -4.7
+            ],
+            [
+              -27.78,
+              -15.1,
+              -5.16
+            ],
+            [
+              -27.75,
+              -15.17,
+              -5.68
+            ],
+            [
+              -27.87,
+              -15.1,
+              -6.19
+            ],
+            [
+              -28.12,
+              -14.89,
+              -6.6
+            ],
+            [
+              -28.47,
+              -14.58,
+              -6.86
+            ],
+            [
+              -28.85,
+              -14.21,
+              -6.93
+            ],
+            [
+              -29.21,
+              -13.84,
+              -6.8
+            ],
+            [
+              -29.51,
+              -13.53,
+              -6.48
+            ],
+            [
+              -29.68,
+              -13.32,
+              -6.02
+            ],
+            [
+              -29.71,
+              -13.25,
+              -5.5
+            ],
+            [
+              -29.58,
+              -13.32,
+              -4.99
+            ],
+            [
+              -29.33,
+              -13.53,
+              -4.58
+            ],
+            [
+              -28.99,
+              -13.84,
+              -4.31
+            ],
+            [
+              -28.61,
+              -14.21,
+              -4.24
+            ]
+          ]
+        },
+        {
+          "t": "tube",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "r": 0.95,
+          "path": [
+            [
+              -29.38,
+              -14.67,
+              -5.53
+            ],
+            [
+              -29.09,
+              -14.09,
+              -6.99
+            ],
+            [
+              -28.72,
+              -13.36,
+              -8.82
+            ],
+            [
+              -28.36,
+              -12.63,
+              -10.64
+            ]
+          ]
+        },
+        {
+          "t": "tube",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "rot": [
+            0,
+            0,
+            0
+          ],
+          "mat": "rubber",
+          "r": 0.95,
+          "path": [
+            [
+              -29.38,
+              -14.67,
+              -5.53
+            ],
+            [
+              -28.5,
+              -14.82,
+              -6.86
+            ],
+            [
+              -27.39,
+              -15.0,
+              -8.51
+            ],
+            [
+              -26.29,
+              -15.19,
+              -10.17
+            ]
+          ]
+        }
+      ],
+      "ports": {
+        "loop": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "kind": "seat",
+          "label": "Through the eyelet"
+        },
+        "top": {
+          "at": [
+            -20.84,
+            8.98,
+            -4.66
+          ],
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "kind": "face",
+          "label": "Top"
+        },
+        "bottom": {
+          "at": [
+            -20.84,
+            -21.0,
+            -4.66
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "face",
+          "label": "Bottom"
+        },
+        "left": {
+          "at": [
+            -44.5,
+            -6.01,
+            -4.66
+          ],
+          "dir": [
+            -1,
+            0,
+            0
+          ],
+          "kind": "face",
+          "label": "Left"
+        },
+        "right": {
+          "at": [
+            2.81,
+            -6.01,
+            -4.66
+          ],
+          "dir": [
+            1,
+            0,
+            0
+          ],
+          "kind": "face",
+          "label": "Right"
+        },
+        "front": {
+          "at": [
+            -20.84,
+            -6.01,
+            -11.59
+          ],
+          "dir": [
+            0,
+            0,
+            -1
+          ],
+          "kind": "face",
+          "label": "Front"
+        },
+        "back": {
+          "at": [
+            -20.84,
+            -6.01,
+            2.27
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ],
+          "kind": "face",
+          "label": "Back"
+        },
+        "tie": {
+          "at": [
+            -29.38,
+            -14.67,
+            -5.53
+          ],
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "kind": "face",
+          "label": "Knot"
+        }
+      },
+      "bbox": {
+        "min": [
+          -44.5,
+          -21.0,
+          -11.59
+        ],
+        "max": [
+          2.81,
+          8.98,
+          2.27
+        ]
+      },
+      "printable": false,
+      "textures": {},
+      "aliases": {},
+      "orientation": {},
+      "provenance": {
+        "type": "family",
+        "approximate": [
+          "ESTIMATED example cord path. Check the full hinge sweep on the delivered frame."
+        ]
+      }
+    }
+  }
 }

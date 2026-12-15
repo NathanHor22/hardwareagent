@@ -16,62 +16,53 @@ EXAMPLE = json.loads((ROOT / 'examples/guides/mini-fpv-3in.json').read_text(enco
 
 class AssemblyGuideTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node is optional for Python-only installations")
-    def test_connected_wires_follow_navigation_and_visible_waypoints(self):
+    def test_step_scene_keeps_both_boards_drops_the_long_cable_and_clears_the_bench(self):
         viewer = (ROOT / "scripts/guide_viewer.js").read_text(encoding="utf-8")
-        functions = viewer[viewer.index("function activeConnections"):viewer.index("function addWire")]
-        # Exercise the viewer's actual history and routing functions without
-        # loading the CDN. Scalar doubles stand in for collinear positions.
-        script = functions + """
+        functions = "\n".join((viewer[viewer.index("const refId"):viewer.index("// Kit coordinates")],
+                               viewer[viewer.index("function corners("):viewer.index("function stepFocus")]))
+        script = f"""
             const assert = require("node:assert/strict");
-            const cable = {from:"a:pin",to:"b:pin",cable:"jumper",via:[
-              {port:"a:pin",offset_mm:3},"p:slot",{port:"b:pin",offset_mm:-4}]};
-            const shown = new Set(["a","b"]);
-            const steps = [{wires:[{points:[]}]},{connect:[cable]}, {remove:["jumper"]}];
-            assert.deepEqual(activeConnections(steps, shown), [cable]);
-            assert.deepEqual(activeConnections(steps.slice(0,1), shown), []);
-            assert.deepEqual(activeConnections(steps, new Set(["a"])), []);
-            const reverse = {from:"b:pin",to:"a:pin"};
-            assert.deepEqual(activeConnections([...steps,{connect:[reverse]}],shown), [reverse]);
-            const parts = {a:{obj:{visible:true}}, b:{obj:{visible:true}}, p:{obj:{visible:false}}};
-            const anchorWorld = ref => ({x:{"a:pin":0,"b:pin":20,"p:slot":10}[ref],
-              addScaledVector(dir, offset){this.x+=dir*offset; return this;}});
-            const portDirection = ref => 1;
-            const THREE = {CatmullRomCurve3:class {constructor(ps){ this.path=ps.map(p=>p.x); }}};
-            assert.deepEqual(wireCurve(cable).path,[0,3,16,20]);
-            parts.p.obj.visible = true;
-            assert.deepEqual(wireCurve(cable).path,[0,3,10,16,20]);
-            const leads = [cable, {...cable}, {...cable}, {...cable}];
-            assert.deepEqual(leads.map(w=>wireLane(w,"p:slot",leads,.5)), [1.5,.5,-.5,-1.5]);
-            assert.equal(wireLane(cable,"a:pin",leads,.5),0);
-        """
-        subprocess.run(["node", "-e", script], check=True)
+            require({json.dumps(str(ROOT / "scripts/three-r160.min.js"))});
+            const {{THREE}} = globalThis.__SUNDAY3D;
+        """ + functions + """
+            const expand = refs => refs || [], modelFor = spec => spec, floorY = 0;
+            const part = (x, size, spec = {}) => {
+              const half = new THREE.Vector3(...size).multiplyScalar(.5);
+              return {spec, obj:{userData:{bounds:new THREE.Box3(half.clone().negate(), half),
+                home:new THREE.Vector3(x, 10, 0), homeQ:new THREE.Quaternion()}}};
+            };
+            const parts = {oled:part(0, [20,4,20]), mcu:part(60, [20,4,20]), far:part(400, [20,4,20]),
+              cord:part(60, [900,4,4], {family:"usb_cable"}), tape:part(0, [8,1,8]), blank:part(0, [8,1,8])};
+            const plan = extra => ({subjects:[], bench:[], context:[], fallback:["oled"], ...extra});
+            const shown = new Set(["oled", "mcu", "far", "cord"]);
+            const joints = [{part:"cord", port:"plug", to:"mcu:usb"}];
+            const scene = (st, visual) => sceneParts({...st, _visual:plan(visual)}, shown, {}, joints);
+            const box = view => new THREE.Box3().setFromPoints(view.points);
 
-    @unittest.skipUnless(shutil.which("node"), "Node is optional for Python-only installations")
-    def test_wiring_camera_frames_the_plug_and_keeps_both_boards_in_view(self):
-        viewer = (ROOT / "scripts/guide_viewer.js").read_text(encoding="utf-8")
-        function = viewer[viewer.index("function stepFocus"):viewer.index("function chooseView")]
-        script = function + """
-            const assert = require("node:assert/strict");
-            class Vector3 {
-              constructor(x) { this.x=x; }
-              clone() { return new Vector3(this.x); }
-              applyQuaternion() { return this; }
-              add(point) { this.x += point.x; return this; }
-            }
-            const THREE={Vector3}, modelFor=spec=>spec, portInfo=()=>null;
-            const partCorners=obj=>[new Vector3(obj.extent)];
-            const part=(x,extent=0)=>({obj:{userData:{home:new Vector3(x)},extent}});
-            const parts={oled:part(10), mcu:part(20), cord:part(20,900), frame:part(0)};
-            parts.cord.spec={family:"usb_cable",ports:{plug:{at:[1,0,0]}}};
-            const connect=[{from:"oled:VIN",to:"mcu:3V3"}];
-            const plug={connect,mates:[{part:"cord",port:"plug",to:"mcu:usb"}]}, finish={};
-            const SPEC={steps:[plug,finish]}, shown=new Set(Object.keys(parts));
-            const xs=(st,id)=>stepFocus(st,shown,[id],{},connect).points.map(p=>p.x);
-            assert.deepEqual(xs(plug,"cord"),[10,20,21]);
-            assert.deepEqual(xs(finish,"frame"),[10,20,0]);
-            assert.deepEqual(xs({},"cord"),[920]);
+            // A wiring step frames both boards and leaves out parts of the build it does not touch.
+            const wiring = scene({connect:[{from:"oled:VIN", to:"mcu:3V3"}]}, {subjects:["oled", "mcu"]});
+            assert.deepEqual([...wiring.emphasis], ["oled", "mcu"]);
+            assert.deepEqual([box(wiring).min.x, box(wiring).max.x], [-10, 70]);
+            assert.equal(wiring.visible.has("far"), false);
+            // A long cable still plugged in is shown, so the picture is truthful about power, but never shrinks the view.
+            const later = scene({}, {subjects:["mcu"]});
+            assert.equal(later.visible.has("cord"), true);
+            assert.deepEqual([box(later).min.x, box(later).max.x], [50, 70]);
+            // A loose part lies beside the work, in view, without touching it.
+            const poses = {}, bench = sceneParts({_visual:plan({subjects:["oled"], bench:["tape"]})}, shown, poses, joints);
+            assert.ok(bench.visible.has("tape") && bench.emphasis.has("tape"));
+            assert.equal(posedBox("tape", poses).intersectsBox(posedBox("oled", poses)), false);
+            assert.ok(box(bench).containsBox(posedBox("tape", poses)));
+            // A loose lead coil is not drawn again beside the board its wires are already soldered to.
+            const leads = {leads:["oled"], _leads:[{cable:"tape"}], _visual:plan({subjects:["oled"], bench:["tape"]})};
+            assert.equal(sceneParts(leads, shown, {}, joints).visible.has("tape"), false);
+            // Words alone still leave something to look at.
+            assert.deepEqual([...scene({}, {}).visible], ["oled"]);
         """
-        subprocess.run(["node", "-e", script], check=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "scene.cjs")
+            path.write_text(script, encoding="utf-8")
+            subprocess.run(["node", str(path)], check=True)
 
     def test_parts_grid_reserves_full_captions_and_a_pager(self):
         page, _ = assembly_guide.render_html(EXAMPLE, "embed", 560)
@@ -84,7 +75,10 @@ class AssemblyGuideTests(unittest.TestCase):
         summary = assembly_guide.validate_spec(EXAMPLE)
         self.assertEqual(len(EXAMPLE['steps']), summary['steps'])
         page, _ = assembly_guide.render_html(EXAMPLE)
-        self.assertIn('three@0.160.0', page)
+        self.assertIn('Copyright 2010-2023 Three.js Authors', page)
+        self.assertIn('Permission is hereby granted', page)
+        self.assertNotRegex(page, r'<(?:script|link|img)[^>]+(?:src|href)="(?:https?:)?//')
+        self.assertNotRegex(page, r'(?:importmap|\bfrom\s*"https?:|\bimport\s*\(?\s*"https?:)')
         self.assertIn(EXAMPLE['steps'][0]['title'], page)
         self.assertNotIn('__SPEC__', page)
 
@@ -165,7 +159,7 @@ class AssemblyGuideTests(unittest.TestCase):
         self.assertLessEqual(float(ratio[1]), 0.25)
         self.assertIn("Math.min(9, length * ARROW_HEAD_RATIO)", page)
         self.assertIn("shaftLength = length - headLength, headRadius = headLength *", page)
-        self.assertEqual(2, page.count("addExtra(directionArrow("))
+        self.assertEqual(3, page.count("addExtra(directionArrow("))  # authored, force and automatic movement arrows
 
     def test_unknown_references_and_bad_values_are_rejected(self):
         base = {'title': 'x', 'parts': [{'id': 'a', 'shape': 'box'}], 'steps': [{'add': ['a']}]}
@@ -205,7 +199,7 @@ class AssemblyGuideTests(unittest.TestCase):
         page, _ = assembly_guide.render_html(spec)
         self.assertNotIn("GLTFLoader", page)
         self.assertNotIn("__VIEWER__", page)
-        for token in ("function recipeMesh", "function wireCurve", "RoomEnvironment", "STLExporter",
+        for token in ("function recipeMesh", "function addLead", "RoomEnvironment", "STLExporter",
                       "window.__guideReady", "Draft review", "sunday.part-recipe/v1"):
             self.assertIn(token, page)
         for pose in ({"position": [0, 0, 0], "quaternion": [0, 0, 0, 0]},

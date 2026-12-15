@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from guide_common import (  # noqa: E402
     ERROR, INFO, WARN, Guide, apply_waivers, as_list, do_lines, explanation_topics, find_any, finding, guide_kind,
     load_json, measurement_tool_needs, plain, ref_part, render_text, sentences, step_actions, step_text,
-    tool_declared, tool_label, tool_needs_in_text, words, HEX_KEY_MM, SKILLS, SKILL_TOOLS,
+    tool_declared, tool_label, tool_needs_in_text, visual_steps, words, CALIBRATION_COUPON, HEX_KEY_MM, SKILLS, SKILL_TOOLS,
 )
 
 SOURCES = {"own", "printed", "cut", "supplied", "consumable"}
@@ -185,20 +185,29 @@ def check_parts(g):
             if stem != re.sub(r"[-_]", " ", pid).strip():
                 by_family.setdefault(("mirror", stem), {}).setdefault(pid, pid)
             continue
-        by_family.setdefault(("family", fam), {}).setdefault(p.get("model") or pid, pid)
+        if fam.startswith("schematic_") and fam != "schematic_propeller":
+            continue  # a drawing shape that unlike parts share, such as a screen and a controller board
+        by_family.setdefault(("family", fam), {}).setdefault(_variant(p), pid)
     for (kind, fam), variants in by_family.items():
         if len(variants) < 2:
             continue
         for variant, pid in variants.items():
-            ids = [q for q in g.part if (g.part[q].get("model") or q) == variant] if kind == "family" else [pid]
+            ids = [q for q in g.part if _variant(g.part[q]) == variant] if kind == "family" else [pid]
             for q in ids:
                 merged = {**g.part.get(q, {}), **g.bom_by_id.get(q, {})}
                 if not merged.get("tell_apart"):
-                    others = sorted(set(variants) - {variant})
+                    others = sorted(variants[v] if v.startswith("{") else v for v in variants if v != variant)
                     out.append(finding("P107", WARN, f"part {q}", g.label(q),
                                        f"Add `tell_apart`: how to tell it from the look-alike {', '.join(map(str, others))} "
                                        "(length, thread size, markings)."))
     return out
+
+
+def _variant(part):
+    """Parts drawn from the same model, or the same family and sizes, are copies and need no telling apart."""
+    if part.get("model") or not part.get("family"):
+        return str(part.get("model") or part.get("id"))
+    return json.dumps({"family": part["family"], "params": part.get("params")}, sort_keys=True)
 
 
 def consumable_used(g, b):
@@ -224,6 +233,7 @@ def check_counts(g):
     used = {}
     uses = {}
     unknown = []
+    loose = {p.get("id") for p in as_list(g.doc.get("bench_parts")) if isinstance(p, dict)}
     for i, s in enumerate(g.steps, 1):
         ids, unk = g.expand(s.get("add"))
         for pid in ids:
@@ -232,7 +242,7 @@ def check_counts(g):
         for field, name in g.step_refs(s):
             if field == "add":
                 continue
-            if name not in g.part and name not in g.groups:
+            if name not in g.part and name not in g.groups and not (field == "callouts" and name in loose):
                 unknown.append((i, field, name))
         for u in as_list(s.get("uses")):
             uid, q = (u, None) if isinstance(u, str) else (u.get("id"), u.get("qty")) if isinstance(u, dict) else (None, None)
@@ -540,6 +550,7 @@ def check_readability(g):
             if tok.lower() not in g.glossary and not re.search(re.escape(tok) + r"\s*\(", title):
                 out.append(finding("R308", WARN, where, title, f"Spell out '{tok}' in the title or add it to the `glossary`."))
         out += check_orientation(g, s, i)
+        out += check_wrong_way(g, s, i)
         out += check_step_shape(g, s, i, title, lines)
         # Skills: soldering, printing, firmware, calipers, multimeter.
         for t in as_list(s.get("teach")):
@@ -576,6 +587,10 @@ RESULT = re.compile(r"\bshould\b|\buntil\b|\bcheck (?:that|the|for|it|each|both|
 # "Find the pin strip in the screen's bag": something the reader takes from a bag.
 IN_BAG = re.compile(r"\b(?:find|take|get|use|grab|pick)\s+(?:out\s+)?(?:the|a|an|its|one|both|two|four)?\s*([a-z][a-z0-9 \-]{1,40}?)\s+"
                     r"(?:in|from|out of)\s+(?:the|its|their|each)?\s*(?:[\w’'\-]+\s+){0,2}bag\b", re.I)
+
+
+# "Correct: thin end first" beside a red cross tells the reader to avoid the right way.
+CORRECT_WAY = re.compile(r"^(?:correct|right|yes|ok)\b(?!\s+(?:side|end|clip|tab|edge|hand))", re.I)
 
 
 def check_step_shape(g, s, i, title, lines):
@@ -623,7 +638,8 @@ def check_orientation(g, s, i):
     out = []
     ids, _ = g.expand(s.get("add"))
     cued = {x.get("part") for k in ("wrong", "flip") for x in as_list(s.get(k)) if isinstance(x, dict)}
-    cued |= {ref_part(x.get("at")) for k in ("arrows", "callouts") for x in as_list(s.get(k)) if isinstance(x, dict)}
+    cued |= {ref_part(x.get("at")) for view in (s, *as_list(s.get("insets"))) if isinstance(view, dict)
+             for k in ("arrows", "callouts") for x in as_list(view.get(k)) if isinstance(x, dict)}
     for m in as_list(s.get("mates")):
         if isinstance(m, dict) and m.get("part") in ids and ORIENTED_PORTS.search(str(m.get("port", ""))) \
                 and m.get("part") not in cued and m.get("part") not in [x for x in ids if oriented(g, x)]:
@@ -632,6 +648,20 @@ def check_orientation(g, s, i):
         if g.qty(pid) > 0 and oriented(g, pid) and pid not in cued:
             out.append(finding("R305", WARN, f"step {i}", f"{g.label(pid)} can go in the wrong way round",
                                f"Add `wrong` (a ghost of the wrong way), `flip` or an `arrows` cue at '{pid}:<port>'."))
+    return out
+
+
+def check_wrong_way(g, s, i):
+    """R311: the red cross names the mistake and the green tick names the right way."""
+    out = []
+    for ghost in as_list(s.get("wrong")):
+        if not isinstance(ghost, dict):
+            continue
+        wrong, right = (str(ghost.get(key) or "").strip() for key in ("text", "right"))
+        if not wrong or not right or wrong.lower() == right.lower() or CORRECT_WAY.search(wrong):
+            out.append(finding("R311", ERROR, f"step {i}", f"{g.label(ghost.get('part'))}: {wrong or '(no text)'}",
+                               "Put the mistake in `text` (\"Thick end first\") and the correct way in `right` "
+                               "(\"Thin end first\"). The picture shows `text` beside a red cross."))
     return out
 
 
@@ -657,7 +687,27 @@ def check_references(g):
 
 # =========================================================================== driver
 
-def lint(doc, path="<spec>", beginner=False, ports=None):
+def check_visual_subjects(g, recipes=None):
+    out = []
+    loose = g.doc.get("bench_parts", [])
+    loose_ids = {part.get("id") for part in loose if isinstance(part, dict)}
+    for i, (step, plan) in enumerate(zip(g.steps, visual_steps(g.doc, recipes)), 1):
+        if step.get("kit"):
+            continue
+        for pid in as_list(step.get("bench")):
+            if not isinstance(pid, str) or not (pid in g.part or pid in g.groups or pid in loose_ids or pid == CALIBRATION_COUPON):
+                out.append(finding("X402", ERROR, f"step {i}", f"Unknown bench part {pid!r}",
+                                   "Use an id from parts or bench_parts, or a part group."))
+        for pid in plan["empty"]:
+            out.append(finding("X402", ERROR, f"step {i}", f"{g.label(pid)} has nothing to draw",
+                               "Give the part a model with a visible shape, or fix the recipe that came out empty."))
+        if not (plan["subjects"] or plan["bench"] or plan["context"]):
+            out.append(finding("X402", ERROR, f"step {i}", step.get("title", ""),
+                               "Name what the reader should see with add, highlight, bench, or another part reference."))
+    return out
+
+
+def lint(doc, path="<spec>", beginner=False, ports=None, recipes=None):
     """Findings for one guide. `beginner=True` makes the beginner rules block whatever `beginner_ready` says:
     review_build uses it because every guide the agent hands a user must meet the standard. `ports` maps part id
     -> port names (from the loaded recipes); without it only legacy-shape parts have their endpoints checked."""
@@ -674,6 +724,7 @@ def lint(doc, path="<spec>", beginner=False, ports=None):
         return apply_waivers(doc, out)
     out = check_parts(g) + check_counts(g) + check_tools(g) + check_readability(g) + check_references(g)
     out += check_ports(g, {**legacy_ports(doc), **(ports or {})})
+    out += check_visual_subjects(g, recipes)
     return promote_beginner_rules(doc, apply_waivers(doc, out), beginner)
 
 
@@ -733,7 +784,9 @@ RULE_NAMES = {
     "T205": "tool label", "R301": "long sentence", "R302": "reading grade", "R303": "several actions on one line",
     "R304": "unexplained jargon", "R305": "orientation cue", "R306": "skill not taught", "R307": "missing unit",
     "R308": "abbreviation in title", "R309": "title is not an instruction", "R310": "no done-right check",
+    "R311": "wrong-way label",
     "P113": "bagged item not listed", "T206": "cable kind not said", "X401": "undefined reference",
+    "X402": "missing visual subject",
 }
 
 
