@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "domain": "processors",
-  "reviewed_on": "2026-10-21",
+  "reviewed_on": "2026-12-15",
   "scope_note": "Seed discovery catalogue, not an exhaustive market database or approved wiring library. No current price/stock verification. Pin-level designs require exact current datasheets.",
   "components": [
     {
@@ -2999,6 +2999,117 @@
         ],
         "ambiguities": [
           "Marking alone does not establish package variant, authenticity, pinout or electrical condition."
+        ],
+        "requires_confirmation": true
+      }
+    },
+    {
+      "id": "seeed-xiao-nrf52840",
+      "name": "Seeed Studio XIAO nRF52840",
+      "manufacturer": "Seeed Studio",
+      "entity_type": "development_board",
+      "category": "development_board",
+      "description": "Compact Bluetooth Low Energy development board with a Nordic nRF52840, onboard antenna, USB-C and battery charging.",
+      "aliases": [
+        "XIAO BLE",
+        "Seeed XIAO BLE",
+        "102010448"
+      ],
+      "ecosystem_tags": [
+        "seeed",
+        "xiao",
+        "nordic",
+        "bluetooth-le",
+        "arduino",
+        "circuitpython",
+        "micropython"
+      ],
+      "specs": {
+        "sku": "102010448",
+        "mcu": "Nordic nRF52840",
+        "core": "Arm Cortex-M4 with FPU",
+        "memory": "1 MB internal flash, 256 KB RAM and 2 MB additional onboard flash",
+        "board_size": "21 × 17.8 mm nominal PCB outline"
+      },
+      "interfaces": [
+        "Bluetooth LE",
+        "USB-C",
+        "GPIO",
+        "ADC",
+        "PWM",
+        "I2C",
+        "UART",
+        "SPI",
+        "SWD",
+        "NFC"
+      ],
+      "package_notes": "Standard XIAO BLE. Confirm the header option and board revision before designing the enclosure.",
+      "sourcing": {
+        "channels": [
+          "Seeed Studio"
+        ],
+        "search_terms": [
+          "XIAO nRF52840",
+          "Seeed XIAO BLE",
+          "102010448",
+          "XIAO nRF52840 开发板"
+        ],
+        "availability": "not_checked",
+        "checked_on": null
+      },
+      "connections": {
+        "summary": [
+          "Use a USB-C data cable for programming.",
+          "Check the standard board pin map against the markings before connecting a peripheral."
+        ],
+        "required_external_parts": [
+          "USB data cable for USB programming"
+        ],
+        "pitfalls": [
+          "The microphone and motion sensor belong to the Sense variants.",
+          "The Plus boards use a different pad layout."
+        ],
+        "pinout_status": "datasheet_required"
+      },
+      "sources": [
+        {
+          "url": "https://www.seeedstudio.com/Seeed-XIAO-BLE-nRF52840-p-5201.html",
+          "title": "Seeed Studio XIAO nRF52840 (XIAO BLE)",
+          "kind": "manufacturer_product",
+          "accessed_on": "2026-12-15",
+          "supports": [
+            "Standard board name, SKU and Bluetooth Low Energy"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://wiki.seeedstudio.com/XIAO_BLE/",
+          "title": "Getting Started with Seeed Studio XIAO nRF52840 Series",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-12-15",
+          "supports": [
+            "Features, specifications comparison, standard board pin map and programming"
+          ],
+          "retrieval_status": "page_read"
+        },
+        {
+          "url": "https://www.seeedstudio.com/blog/wp-content/uploads/2022/08/Seeed-Studio-XIAO-Series-Package-and-PCB-Design.pdf",
+          "title": "Seeed Studio XIAO Series Package and PCB Design, page 4",
+          "kind": "manufacturer_reference",
+          "accessed_on": "2026-12-15",
+          "supports": [
+            "SKU, previous name, pin labels and nominal PCB outline"
+          ],
+          "retrieval_status": "document_excerpt_read"
+        }
+      ],
+      "evidence_level": "manufacturer_documented",
+      "identification": {
+        "visible_clues": [
+          "Look for XIAO-nRF52840 on the shield or XIAO BLE on the reverse."
+        ],
+        "ambiguities": [
+          "Check the order label and pad layout to distinguish standard, Sense, Plus and Sense Plus."
         ],
         "requires_confirmation": true
       }

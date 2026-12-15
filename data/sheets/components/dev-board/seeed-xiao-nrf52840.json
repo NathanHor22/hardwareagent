@@ -1,0 +1,172 @@
+{
+ "id": "seeed-xiao-nrf52840",
+ "category": "dev_board",
+ "identity": {
+  "manufacturer": "Seeed Studio",
+  "part_number": "XIAO nRF52840",
+  "sku": "102010448",
+  "orderable": [
+   "XIAO BLE",
+   "Seeed Studio XIAO nRF52840",
+   "Seeed XIAO BLE"
+  ],
+  "type": "Standard Bluetooth Low Energy development board",
+  "not_the_same_as": [
+   "XIAO nRF52840 Sense",
+   "XIAO nRF52840 Plus",
+   "XIAO nRF52840 Sense Plus",
+   "XIAO BLE Sense"
+  ]
+ },
+ "power_inputs": {
+  "USB": {
+   "kind": "stated",
+   "source": "board",
+   "page": 4,
+   "typ": 5,
+   "unit": "V",
+   "condition": "Nominal USB VBUS label only.",
+   "citation_note": "Front pin diagram, upper right red 5V pad next to USB-C."
+  },
+  "BAT": {
+   "kind": "unknown",
+   "note": "Confirm cell limits and charger configuration for the board revision."
+  }
+ },
+ "recommended_operating": {
+  "USB": {
+   "kind": "stated",
+   "source": "board",
+   "page": 4,
+   "section": "Front view, 5V and GND",
+   "note": "Use the USB-C input for programming. Board supply tolerances are unspecified in this drawing."
+  },
+  "input_range": {
+   "kind": "unknown",
+   "note": "Obtain board-level input limits from Seeed."
+  }
+ },
+ "logic": {
+  "VIH_over_VDD": {
+   "kind": "stated",
+   "source": "mcu",
+   "page": 159,
+   "section": "6.9.3.1 GPIO Electrical Specification",
+   "unit": "",
+   "condition": "Fraction of the actual nRF52840 VDD at a GPIO input.",
+   "min": 0.7
+  },
+  "VIL_over_VDD": {
+   "kind": "stated",
+   "source": "mcu",
+   "page": 159,
+   "section": "6.9.3.1 GPIO Electrical Specification",
+   "unit": "",
+   "condition": "Fraction of the actual nRF52840 VDD at a GPIO input.",
+   "max": 0.3,
+   "note": "Lower bound is VSS."
+  }
+ },
+ "pinout": {
+  "kind": "stated",
+  "source": "board",
+  "page": 4,
+  "section": "Standard board, shield facing viewer and USB-C at top",
+  "left_top_to_bottom": [
+   "D0 P0.02",
+   "D1 P0.03",
+   "D2 P0.28",
+   "D3 P0.29",
+   "D4 P0.04 SDA",
+   "D5 P0.05 SCL",
+   "D6 P1.11 TX"
+  ],
+  "right_top_to_bottom": [
+   "5V",
+   "GND",
+   "3V3",
+   "D10 P1.15 MOSI",
+   "D9 P1.14 MISO",
+   "D8 P1.13 SCK",
+   "D7 P1.12 RX"
+  ]
+ },
+ "mechanical": {
+  "dimensions": {
+   "length": {
+    "kind": "stated",
+    "source": "board",
+    "page": 4,
+    "typ": 21,
+    "unit": "mm",
+    "citation_note": "Recommended PCB land pattern, vertical outline dimension at left. Excludes USB-C overhang."
+   },
+   "width": {
+    "kind": "stated",
+    "source": "board",
+    "page": 4,
+    "typ": 17.8,
+    "unit": "mm",
+    "citation_note": "Recommended PCB land pattern, horizontal outline dimension above the board."
+   },
+   "height": {
+    "kind": "unknown",
+    "note": "Measure the populated board with the chosen headers and plug."
+   }
+  }
+ },
+ "sources": [
+  {
+   "id": "board",
+   "title": "Seeed Studio XIAO Series Package and PCB Design",
+   "publisher": "Seeed Studio",
+   "type": "reference_manual",
+   "revision": "Retrieved 2026-12-15",
+   "url": "https://www.seeedstudio.com/blog/wp-content/uploads/2022/08/Seeed-Studio-XIAO-Series-Package-and-PCB-Design.pdf",
+   "retrieved": "2026-12-15"
+  },
+  {
+   "id": "mcu",
+   "title": "nRF52840 Product Specification",
+   "publisher": "Nordic Semiconductor",
+   "type": "datasheet",
+   "revision": "v1.5, 2021-09-06",
+   "url": "https://files.seeedstudio.com/wiki/XIAO-BLE/nRF52840_PS_v1.5.pdf",
+   "retrieved": "2026-12-15"
+  }
+ ],
+ "schema": "sunday.component-sheet/v1",
+ "review": {
+  "status": "extracted",
+  "extracted_by": "Codex",
+  "date": "2026-12-15",
+  "citations": {
+   "checked": "2026-12-15",
+   "values_checked": 5,
+   "counts": {
+    "explained": 3,
+    "verified": 2
+   },
+   "status": "verified",
+   "pdf_sha256": {
+    "mcu": "0ce32d92af358ebd4daf2a9d50c56219468b9e988628f0d512e3feaee96709de"
+   },
+   "provenance": {
+    "board": {
+     "origin": "url",
+     "sha256": "25e9dc961719df965c81c3424111b70d127c8e8255147fad16634c8e8cdd4267",
+     "url": "https://www.seeedstudio.com/blog/wp-content/uploads/2022/08/Seeed-Studio-XIAO-Series-Package-and-PCB-Design.pdf",
+     "verified": 0
+    },
+    "mcu": {
+     "origin": "url",
+     "sha256": "0ce32d92af358ebd4daf2a9d50c56219468b9e988628f0d512e3feaee96709de",
+     "url": "https://files.seeedstudio.com/wiki/XIAO-BLE/nRF52840_PS_v1.5.pdf",
+     "verified": 2
+    }
+   },
+   "unavailable_sources": {},
+   "tool": "scripts/citations.py"
+  }
+ }
+}

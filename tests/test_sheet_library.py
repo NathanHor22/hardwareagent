@@ -58,6 +58,17 @@ class LibraryTests(unittest.TestCase):
             r = self.agent.require_part_sheet(part, 'dev_board')
             self.assertEqual(('OK', sid, 'exact'), (r['status'], r.get('sheet_id'), r.get('match')), part)
 
+    def test_xiao_nrf52840_board_lookup_keeps_chip_and_variants_distinct(self):
+        board = 'seeed-xiao-nrf52840'
+        for query in ('XIAO nRF52840', 'Seeed Studio XIAO nRF52840', 'XIAO BLE', '102010448'):
+            self.assertEqual(board, self.agent.search_components(query)['results'][0]['id'], query)
+            result = self.agent.require_part_sheet(query, 'dev_board')
+            self.assertEqual(('OK', board, 'exact'), (result['status'], result.get('sheet_id'), result.get('match')), query)
+        self.assertEqual('nrf52840', self.agent.search_components('nRF52840')['results'][0]['id'])
+        for suffix in ('Sense', 'Plus', 'Sense Plus'):
+            result = self.agent.require_part_sheet('XIAO nRF52840 ' + suffix, 'dev_board')
+            self.assertEqual('CONFIRM_EXACT_PART', result['status'], suffix)
+
     def test_mechanical_units_parse(self):
         self.assertAlmostEqual(1e6, sheets.parse_unit('MPa')[0])
         self.assertAlmostEqual(3.6, sheets.parse_unit('mAh')[0])

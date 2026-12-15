@@ -35,7 +35,7 @@ The default Python requirements are `mcp`, `pypdf` and `pypdfium2`. Three.js dra
 - Keep unconfirmed visual observations separate from user-confirmed inventory, and retain project decisions.
 - Inspect selected webcam images during an explicitly authorized bench session.
 
-The current seed contains **149 component/family/module/board records**, including **10 finished-device guides**, plus 14 circuit blocks and three exact GPIO board profiles. Cardputer original, v1.1 and ADV have separate records. Run `stats` for current coverage; a finished-device guide does not automatically provide a physical GPIO profile.
+The current seed contains **150 component/family/module/board records**, including **10 finished-device guides**, plus 14 circuit blocks and three exact GPIO board profiles. Cardputer original, v1.1 and ADV have separate records. Run `stats` for current coverage; a finished-device guide does not automatically provide a physical GPIO profile.
 
 ## Evidence and limits
 
