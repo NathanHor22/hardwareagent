@@ -12,7 +12,7 @@ Install [uv](https://docs.astral.sh/uv/), then install Sunday in Claude Code.
 
 See [Start here](START-HERE.md) for Codex setup and a first prompt.
 
-Ask for the project you want to build and mention the parts you already have. Sunday draws a first concept in the chat. Underneath it, you will see what you need to do, which parts are still uncertain and what needs checking.
+Type `$sunday` (Codex) or `/sunday` (Claude) and say what you want to build. Sunday draws a first concept in the chat. Underneath it, you will see what you need to do, which parts are still uncertain and what needs checking.
 
 Before showing a final guide, Sunday reviews the parts, wiring, measurements and build order. The concept asks seven safety questions. An incomplete answer or a STOP tells you what to resolve before final steps. If the design needs a measurement, Sunday can show the part to measure and save your reading.
 
@@ -24,4 +24,4 @@ Before showing a final guide, Sunday reviews the parts, wiring, measurements and
 - Walk through a lesson from a picture, then ask you to predict what changes.
 - Look at a part on your bench if you explicitly say `camera on`. Say `camera off` to revoke access. A picture can help identify marks and connectors.
 
-Sunday 0.25.0 has one skill and ten tools. [Tool migration and CLI access](docs/design/tools.md) covers the previous names. [Match this](references/match-this.md) describes the guide format. The guide files in `tests/guides` are test fixtures. See [known issues](docs/known-issues.md) for their open defects.
+Sunday 0.25.0 opens the 3D steps when the skill loads. The model sees ten tools. An eleventh serves guide chunks to the viewer. [Tool migration and CLI access](docs/design/tools.md) covers the previous names. [Match this](references/match-this.md) describes the guide format. The guide files in `tests/guides` are test fixtures. See [known issues](docs/known-issues.md) for their open defects.

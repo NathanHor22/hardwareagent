@@ -380,6 +380,69 @@ def _unchecked_section(rows):
             '<p>Sunday has not verified these items.</p><ul>' + "".join(entries) + '</ul></details>')
 
 
+def viewer_bundle():
+    """The shared library prefix used in standalone guides and the MCP App."""
+    bundle = Path(__file__).with_name("three-r160.min.js").read_text(encoding="utf-8")
+    license_notice = Path(__file__).with_name("three.LICENSE").read_text(encoding="utf-8")
+    return f"/*!\n{license_notice}*/\n{bundle}\n"
+
+
+def concept_spec(spec):
+    """Accept title-and-label input and make the first pass visibly provisional."""
+    spec = dict(spec) if isinstance(spec, dict) else {}
+    title = spec.get("title")
+    rows = spec.get("parts")
+    title_missing = not isinstance(title, str) or not title.strip()
+    spec["title"] = "Hardware concept" if title_missing else title.strip()
+    parts = []
+    if isinstance(rows, list):
+        claimed = {p["id"] for p in rows if isinstance(p, dict) and isinstance(p.get("id"), str)}
+        used = set()
+        for i, item in enumerate(rows, 1):
+            part = dict(item) if isinstance(item, dict) else {"label": item}
+            label = next((part.get(key) for key in ("label", "name", "part", "model", "family", "id")
+                          if isinstance(part.get(key), str) and part[key].strip()), None)
+            if not label:
+                continue
+            ident = part.get("id")
+            if not isinstance(ident, str) or not ident.strip() or ident in used:
+                ident = f"concept-part-{i}"
+                while ident in claimed:
+                    ident += "-part"
+            used.add(ident)
+            part.update(id=ident, label=label.strip())
+            has_model = any(isinstance(part.get(key), str) and part[key].strip() for key in ("model", "family"))
+            if not isinstance(part.get("shape"), str) or part["shape"] not in SHAPES:
+                part["shape"] = "model" if has_model else "box"
+            if part["shape"] == "model" and not has_model:
+                part["shape"] = "box"
+            if part.get("position") is None:
+                part.pop("position", None)
+            if part["shape"] != "model":
+                part.setdefault("size", [26, 12, 20])
+            parts.append(part)
+    missing = []
+    if title_missing:
+        missing.append("a build title")
+    parts_missing = not parts
+    if parts_missing:
+        missing.append("part names")
+        parts = [{"id": "concept-placeholder", "label": "Parts to identify", "shape": "box", "size": [26, 12, 20]}]
+    spec["parts"] = parts
+    generated = parts_missing or not isinstance(spec.get("steps"), list) or not spec["steps"]
+    if generated:
+        spec["kit"] = False
+        spec.pop("start", None)
+        spec["steps"] = [{
+            "title": "Identify the parts" if parts_missing else f"Add the {part['label']}",
+            "add": [part["id"]],
+            "do": ["Tell Sunday which parts to show." if parts_missing else f"Find the part marked {part['label']}."],
+            "checks": [{"icon": "eye", "expect": "Find the part highlighted in this step."}],
+        } for part in parts]
+    note = "Please provide " + " and ".join(missing) + "." if missing else ""
+    return spec, generated, note
+
+
 def render_html(spec, layout="page", height=560):
     summary = validate_spec(spec)
     if "checks" not in spec:
@@ -450,8 +513,6 @@ def render_html(spec, layout="page", height=560):
     # Escape script terminators in user-supplied copy and board labels.
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     viewer = Path(__file__).with_name("guide_viewer.js").read_text(encoding="utf-8")
-    bundle = Path(__file__).with_name("three-r160.min.js").read_text(encoding="utf-8")
-    license_notice = Path(__file__).with_name("three.LICENSE").read_text(encoding="utf-8")
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
     checks = spec["checks"]
     uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
@@ -463,7 +524,7 @@ def render_html(spec, layout="page", height=560):
             alert = '<p class="guide-alert">Measurement stop. Wait for review before building or powering parts.</p>'
         elif uncovered:
             alert = '<p class="guide-alert">Some physics checks are open. See the notes below.</p>'
-    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": f"/*!\n{license_notice}*/\n{bundle}\n{viewer}",
+    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer_bundle() + viewer,
                      "__ALTERNATIVE__": alternative_link,
                      "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec),
                      "__ALERT__": alert, "__SAFETY_ALERT__": safety_alert}

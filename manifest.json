@@ -39,8 +39,8 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "bc66374c8b029f7b6c53303fddd77e8c128db9c9d2bbe8a59e71f8d788a61c1f",
-      "bytes": 1924
+      "sha256": "7aa66b7aa8f98060f8095eec85732ff60f09a261f80fb588190f424924f8b284",
+      "bytes": 873
     },
     {
       "path": "CLAUDE.md",
@@ -54,13 +54,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "885b9dc1b757808a8d394905dc9de5af095b5eba3c60609c47369b921161e7d6",
-      "bytes": 1789
+      "sha256": "81094bcd0437ab1c9ccc07989fae55fd1df5ed3609a74d3c7ab819eb2a6bd34e",
+      "bytes": 1873
     },
     {
       "path": "START-HERE.md",
-      "sha256": "13b88b8553f7d893aebcc151475102ec287e74219abb563a980da1f6388dd396",
-      "bytes": 1099
+      "sha256": "f841d8263a5578f0a6aa9a4af8affec309db093505fb5d4c7858f1dc0bfd84d1",
+      "bytes": 1150
     },
     {
       "path": "agents/model-builder.md",
@@ -399,8 +399,8 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "03cda0242874937a4202561fbf6aebf7534faa6e4fb09e42fd827da88e82f9b5",
-      "bytes": 40698
+      "sha256": "080e0c0f385d9f73987d60b8913dea77314d9cdfa1c3df62f39131f4a7091f5e",
+      "bytes": 40690
     },
     {
       "path": "docs/design/capability-sheet.md",
@@ -429,8 +429,8 @@
     },
     {
       "path": "docs/design/tools.md",
-      "sha256": "a5247ce7c1a98a746eedcc944e91d7606466ad59454955763bf33b5957ab2c5b",
-      "bytes": 4252
+      "sha256": "6d55f7af59920398347a32015d2ac21381e4e21fb6fe379a63e0cd97afe93290",
+      "bytes": 5085
     },
     {
       "path": "docs/design/visual-build-tutor.md",
@@ -619,8 +619,8 @@
     },
     {
       "path": "references/runtime.md",
-      "sha256": "144946955d3054bdbce0ec5ba1eb5cdab91466efdfed89b0d5d97124def78943",
-      "bytes": 6986
+      "sha256": "9e4318f86bd52ed276f33b9bc064027db03f4bff1eed35347d665d8fed0a0747",
+      "bytes": 6978
     },
     {
       "path": "references/sensors-modules.md",
@@ -639,8 +639,8 @@
     },
     {
       "path": "release.json",
-      "sha256": "2cfd42ae0819331b319b538e5e12d7e858f43185a2f2b31129f7e69fef72db39",
-      "bytes": 7022
+      "sha256": "25ca1efadacc97545d027edaa4df3baaae0049b0e31cab3c38466c312b0347c5",
+      "bytes": 7058
     },
     {
       "path": "requirements-camera.txt",
@@ -653,9 +653,14 @@
       "bytes": 42
     },
     {
+      "path": "scripts/app_shell.html",
+      "sha256": "171db3a7df6f0f7f19c62251dfa6e40d310b84c1050c4a1ec2de13c038d0c644",
+      "bytes": 5040
+    },
+    {
       "path": "scripts/assembly_guide.py",
-      "sha256": "9754cf32f39ab18f5445d8c3d26d470133a24ea5372ce5ce0c2ea82acfda2717",
-      "bytes": 48455
+      "sha256": "2fe6d01f3004ef7d4f404cc3c780990d59e0ed0b6f547fdb64dc48fb698632bd",
+      "bytes": 51362
     },
     {
       "path": "scripts/bench_camera.py",
@@ -729,8 +734,8 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "09fa13f51a971b81e64ccfb4013e17fc94c7cec9383b1bbb71760189ee503dd7",
-      "bytes": 216248
+      "sha256": "ad2868ac783db9316e43438ff15087fb29b66af01c2dbeb8ce06963903d8161d",
+      "bytes": 216845
     },
     {
       "path": "scripts/mates.py",
@@ -739,8 +744,8 @@
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "6a61bb272a4348cc8a4bf10d6fdc99e342bd5614e3a34809ff82420dc90f7595",
-      "bytes": 23672
+      "sha256": "b42844ce40eaca1dbe204a0efa75e4c3c6d5e5e4b1681c5dfa5a1060deac5ce6",
+      "bytes": 29367
     },
     {
       "path": "scripts/mechanics.py",
@@ -794,8 +799,8 @@
     },
     {
       "path": "scripts/server_instructions.txt",
-      "sha256": "625b3f3a330020415bb879d3ab0d295d580131de9788e4a90543e431637f0c6b",
-      "bytes": 1331
+      "sha256": "3f028783bff1bcb360ac6df76311f2cbc87870852aa47b6c1fa8c34147027165",
+      "bytes": 913
     },
     {
       "path": "scripts/sheets.py",
@@ -823,14 +828,14 @@
       "bytes": 19400
     },
     {
-      "path": "skills/hardware-agent/SKILL.md",
-      "sha256": "5fdb2eb31eb80d46665b5bf1ae83da22620a722e479cdbf98c874baad4f64c89",
-      "bytes": 2917
+      "path": "skills/sunday/SKILL.md",
+      "sha256": "771968d07df1caf52a86a43d9b3b5d97df8d4c0be034b5da22a3a6ef815b820b",
+      "bytes": 2038
     },
     {
-      "path": "skills/hardware-agent/agents/openai.yaml",
-      "sha256": "453c18796014561a66268159603ad19e5e8cdabbfa7b036aced80b1dd8d5d225",
-      "bytes": 119
+      "path": "skills/sunday/agents/openai.yaml",
+      "sha256": "1414eb2f2d1a13580311bb294e9557a964b86839119404f346b9f060b12050b4",
+      "bytes": 195
     },
     {
       "path": "tests/data/part-model-parity.json",
@@ -894,18 +899,18 @@
     },
     {
       "path": "tests/mcp_buffer_smoke.py",
-      "sha256": "b65e2c49c1424fcabadc9c6dfade753e97fef5aacf82fc64a2b76ae960de7561",
-      "bytes": 13577
+      "sha256": "ccde6363ff888b30535c89dc126e14d3eecb9d3e761b44e4c76a80208d9da6d7",
+      "bytes": 13599
     },
     {
       "path": "tests/mcp_camera_smoke.py",
-      "sha256": "f927007ebdddd10080f23e054e752f1c67c1db2d0dfc2068a010086f6f12ca56",
-      "bytes": 4190
+      "sha256": "15fecf0781651df5665178ee6e721c43216a02583d4985d4ac5b5802dcf699a3",
+      "bytes": 4212
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "b6be6e6c2ceb4a4c9a268158cbe06e293f7ca2f8b23ea4bdeab322cd8d0da282",
-      "bytes": 17657
+      "sha256": "2eb17af255f09184626ff2e4a0f49482688fc56c9e00f9e9c01a2db89b030fa2",
+      "bytes": 24130
     },
     {
       "path": "tests/safety_fixtures.py",
@@ -944,8 +949,8 @@
     },
     {
       "path": "tests/test_build_flow.py",
-      "sha256": "671c17b797358c738f4c10b8cf469d5cd5169f5cc7011f8d77654a078ef6cb01",
-      "bytes": 33351
+      "sha256": "93f4919f7d4d8d8ce4d9880ea63abb7ab175e22ba4b0284eb88c33b45c428a15",
+      "bytes": 33702
     },
     {
       "path": "tests/test_build_sim.py",
@@ -1094,8 +1099,8 @@
     },
     {
       "path": "tests/test_unseen_build.py",
-      "sha256": "af11038fc44aefc1b570b08d100a91ab59d9ea53e2439f02647729813654a3b4",
-      "bytes": 12302
+      "sha256": "7fc73eea14b0999fa761d573269d6cf444eca07907e343aa1307c83e0b3edc0f",
+      "bytes": 12294
     },
     {
       "path": "tests/test_wiring.py",

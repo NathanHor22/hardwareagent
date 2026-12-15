@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<style>
+html, body { margin: 0; }
+#wait { font: 16px system-ui, sans-serif; padding: 24px; }
+</style>
+</head>
+<body>
+<p id="wait" role="status">Opening the 3D steps...</p>
+<script>/*LIB*/</script>
+<script>
+(() => {
+  let requestId = 0, initialized = false, started = false, guide;
+  const pending = new Map();
+  const post = message => parent.postMessage({jsonrpc: "2.0", ...message}, "*");
+  function request(method, params) {
+    return new Promise((resolve, reject) => {
+      const id = ++requestId;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error("No response from the chat app"));
+      }, 15000);
+      pending.set(id, {resolve, reject, timer});
+      post({id, method, params});
+    });
+  }
+
+  function data(result) {
+    if (!result || result.isError) throw new Error("The guide is unavailable");
+    if (result.structuredContent) return result.structuredContent;
+    return JSON.parse(result.content.find(item => item.type === "text").text);
+  }
+
+  function fail(message = "The 3D steps could not open here.") {
+    const status = document.createElement("p");
+    status.id = "wait";
+    status.setAttribute("role", "status");
+    status.textContent = message;
+    document.body.replaceChildren(status);
+  }
+
+  async function load() {
+    if (!initialized || !guide || started) return;
+    started = true;
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      if (!gl) {
+        fail("This chat cannot display WebGL 3D steps.");
+        return;
+      }
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+
+      const chunks = [];
+      let total = 1;
+      for (let index = 0; index < total; index++) {
+        const chunk = data(await request("tools/call", {name: "guide_chunk", arguments: {guide, index}}));
+        if (!Number.isInteger(chunk.total) || chunk.total < 1 || typeof chunk.data !== "string") {
+          throw new Error("Invalid guide chunk");
+        }
+        total = chunk.total;
+        chunks.push(chunk.data);
+      }
+      const bytes = Uint8Array.from(atob(chunks.join("")), char => char.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const doc = new DOMParser().parseFromString(await new Response(stream).text(), "text/html");
+      const scripts = [...doc.querySelectorAll("script")];
+      for (const script of scripts) script.remove();
+      document.head.append(...doc.head.querySelectorAll("style"));
+      for (const attr of doc.documentElement.attributes) document.documentElement.setAttribute(attr.name, attr.value);
+      document.body.replaceChildren(...doc.body.childNodes);
+      const size = () => post({method: "ui/notifications/size-changed", params: {
+        height: Math.ceil(document.body.getBoundingClientRect().height), width: innerWidth
+      }});
+      new ResizeObserver(size).observe(document.body);
+      size();
+      for (const script of scripts) {
+        const element = document.createElement("script");
+        element.type = script.type;
+        element.textContent = script.textContent;
+        element.addEventListener("error", () => fail(), {once: true});
+        document.body.append(element);
+      }
+      // The viewer creates its canvas at startup. A failed module must leave a readable result.
+      setTimeout(() => {
+        if (!document.querySelector("#stage canvas") && !document.getElementById("wait")) fail();
+      }, 2000);
+    } catch {
+      fail();
+    }
+  }
+
+  addEventListener("message", event => {
+    const message = event.data;
+    if (event.source !== parent || message?.jsonrpc !== "2.0") return;
+    if (!message.method && pending.has(message.id)) {
+      const {resolve, reject, timer} = pending.get(message.id);
+      pending.delete(message.id);
+      clearTimeout(timer);
+      if (message.error) reject(new Error(message.error.message));
+      else resolve(message.result);
+    } else if (message.method === "ui/notifications/tool-result") {
+      try {
+        const result = data(message.params);
+        if (typeof result.guide !== "string" || !result.guide) throw new Error("No guide");
+        guide = result.guide;
+        load();
+      } catch {
+        fail();
+      }
+    } else if (message.method && message.id != null) {
+      post({id: message.id, result: {}});
+    }
+  });
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26", appInfo: {name: "Sunday", version: "0.25.0"},
+    appCapabilities: {availableDisplayModes: ["inline", "fullscreen"]}
+  }).then(() => {
+    initialized = true;
+    post({method: "ui/notifications/initialized", params: {}});
+    load();
+  }).catch(() => fail());
+})();
+</script>
+</body>
+</html>

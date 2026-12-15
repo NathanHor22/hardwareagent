@@ -1,5 +1,7 @@
 """Real local stdio round-trip with the installed official MCP SDK."""
 import asyncio
+import base64
+import gzip
 import json
 import os
 from pathlib import Path
@@ -9,6 +11,7 @@ from safety_fixtures import inert_safety
 import tempfile
 
 from mcp.client import Client
+from mcp.client.extension import advertise
 from mcp.client.stdio import StdioServerParameters
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,20 +33,125 @@ def cli(tool, state, args=None):
     return json.loads(output.decode("utf-8"))
 
 
+MODEL_TOOLS = {"show_steps", "check_safety", "find_part", "add_part", "my_parts",
+               "camera", "plan_wiring", "calculate", "check_build", "teach"}
+
+
+def assert_tools(listing):
+    by_name = {tool.name: tool for tool in listing.tools}
+    assert set(by_name) == MODEL_TOOLS | {"guide_chunk"}, set(by_name)
+    assert by_name["guide_chunk"].meta["ui"]["visibility"] == ["app"], by_name
+    for name in MODEL_TOOLS:
+        assert (by_name[name].meta or {}).get("openai/visibility") != "private"
+        assert (by_name[name].meta or {}).get("ui", {}).get("visibility") != ["app"]
+    return by_name
+
+
+def guide_spec(html):
+    return json.JSONDecoder().raw_decode(html.split("const SPEC = ", 1)[1])[0]
+
+
+async def read_chunks(client, guide):
+    piece = payload(await client.call_tool("guide_chunk", {"guide": guide, "index": 0}))
+    chunks = [piece["data"]]
+    for index in range(1, piece["total"]):
+        current = payload(await client.call_tool("guide_chunk", {"guide": guide, "index": index}))
+        assert current["total"] == piece["total"], current
+        chunks.append(current["data"])
+    assert all(len(chunk) == 200_000 for chunk in chunks[:-1])
+    return gzip.decompress(base64.b64decode("".join(chunks))).decode("utf-8"), len(chunks)
+
+
+async def app_roundtrip(client):
+    by_name = assert_tools(await client.list_tools())
+    meta = by_name["show_steps"].meta
+    uri = meta["ui"]["resourceUri"]
+    assert uri.startswith("ui://") and meta["openai/outputTemplate"] == uri and meta["openai/widgetAccessible"]
+    resources = (await client.read_resource(uri)).contents
+    shell = resources[0].text
+    assert resources[0].mime_type == "text/html;profile=mcp-app"
+    assert "ui/initialize" in shell and "__SUNDAY3D" in shell and "guide_chunk" in shell
+    assert "probe_report" not in shell and 'load("glasses")' not in shell
+    assert "connect-src 'none'" not in shell or 'src="https://' not in shell
+
+    for tool, arguments in (
+        ("plan_wiring", {"action": "blocks"}),
+        ("calculate", {"action": "plan", "args": {"features": []}}),
+        ("check_build", {"action": "review"}),
+        ("teach", {"action": "lessons"}),
+        ("teach", {"action": "explain", "args": {"topic": "tapeout"}}),
+    ):
+        blocked = payload(await client.call_tool(tool, arguments))
+        assert blocked["error"] == "Show the 3D steps first", blocked
+        assert blocked["call"]["name"] == "show_steps" and blocked["call"]["arguments"]["action"] == "concept", blocked
+
+    # Put arbitrary data in the guide payload so the wire actually spans multiple chunks.
+    import random
+    noise = base64.b64encode(random.Random(123).randbytes(235_000)).decode("ascii")
+    spec = {"title": "Screen and support", "parts": ["Screen", {"label":"Support", "model":"unknown-sample-part"}], "note": noise}
+    result = await client.call_tool("show_steps", {"action":"concept", "project":"app-labels", "spec":spec})
+    concept = payload(result)
+    assert concept["status"] == "CONCEPT_RENDERED" and concept["safety"]["status"] == "INCOMPLETE", concept
+    assert "already displayed above" in concept["show_user"]
+    wire = result.model_dump_json(by_alias=True)
+    assert "file://" not in wire and ".html" not in wire and "spec_file" not in wire, wire
+    html, total = await read_chunks(client, concept["guide"])
+    assert total > 1, total
+    shaped = guide_spec(html)
+    assert shaped["note"] == noise
+    assert [s["title"] for s in shaped["steps"]] == ["Add the Screen", "Add the Support"], shaped["steps"]
+    assert [len(s["add"]) for s in shaped["steps"]] == [1, 1]
+    assert [p["label"] for p in shaped["parts"]] == ["Screen", "Support"]
+    assert shaped["parts"][1]["position"][0] - shaped["parts"][0]["position"][0] > 26
+    assert "Draft order" in shaped["draft"]["text"] and "INCOMPLETE:" in html
+    assert "const {THREE" in html and "WebGLRenderer" in html
+    assert "globalThis.__SUNDAY3D=" not in html, "The App already bundles Three.js"
+
+    guessed = await client.call_tool("guide_chunk", {"guide": "client-chosen.html", "index": 0})
+    assert guessed.is_error is True, guessed
+    other = payload(await client.call_tool("calculate", {"action":"coverage", "args":{"project":"unshown"}}))
+    assert other["error"] == "Show the 3D steps first", other
+    shown = payload(await client.call_tool("calculate", {"action":"coverage", "args":{"project":"app-labels"}}))
+    assert shown["project"] == "app-labels", shown
+    blocks = payload(await client.call_tool("plan_wiring", {"action":"blocks","args":{"project":"app-labels"}}))
+    assert "blocks" in blocks, blocks
+    topics = payload(await client.call_tool("teach", {"action":"lessons","args":{"project":"app-labels"}}))
+    assert topics["topics"], topics
+    placeholder = payload(await client.call_tool("show_steps", {"action":"concept","spec":{"title":"Name only"}}))
+    assert "part names" in placeholder["concept_note"], placeholder
+    page, _ = await read_chunks(client, placeholder["guide"])
+    assert guide_spec(page)["parts"][0]["id"] == "concept-placeholder"
+
+    # A request for final must still deliver a visibly blocked draft, even with allow_unchecked.
+    for expected in ("INCOMPLETE", "STOP"):
+        blocked_spec = {"title": "Held guide", "parts": [{"id":"p","label":"Block","shape":"box"}],
+                        "steps":[{"title":"Set down the block","add":["p"]}]}
+        if expected == "STOP":
+            blocked_spec["safety"] = {"hazards":{"high_voltage":{"answer":"yes","because":"This is a STOP fixture."}}}
+        blocked = payload(await client.call_tool("show_steps", {"action":"final", "project":expected,
+                                                                  "spec":blocked_spec,"allow_unchecked":True}))
+        assert blocked["status"] == "BLOCKED_SAFETY" and blocked["safety"]["status"] == expected and blocked["draft"], blocked
+        page, _ = await read_chunks(client, blocked["guide"])
+        assert expected + ":" in page and "Draft" in guide_spec(page)["draft"]["text"]
+        assert "path" not in blocked and "uri" not in blocked
+
+
 async def run():
     reports = []
     scratch = Path.cwd() / "work" / "hardware-agent-tests"
     scratch.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="mcp-", dir=scratch) as state:
+        server_params = StdioServerParameters(command=sys.executable,
+            args=[str(ROOT/"scripts/mcp_server.py")],
+            env=dict(os.environ,HARDWARE_AGENT_STATE=state,HARDWARE_AGENT_CAMERA_ENABLED='0'))
+        async with Client(server_params, mode="2026-07-28", read_timeout_seconds=25,
+                          extensions=[advertise("io.modelcontextprotocol/ui", {"mimeTypes": ["text/html;profile=mcp-app"]})]) as client:
+            await app_roundtrip(client)
         for mode in ("2026-07-28", "legacy"):
-            params = StdioServerParameters(command=sys.executable,
-                args=[str(ROOT/"scripts/mcp_server.py")],
-                env=dict(os.environ,HARDWARE_AGENT_STATE=state,HARDWARE_AGENT_CAMERA_ENABLED='0'))
-            async with Client(params, mode=mode, read_timeout_seconds=25) as client:
+            async with Client(server_params, mode=mode, read_timeout_seconds=25) as client:
                 listing = await client.list_tools()
-                names = {tool.name for tool in listing.tools}
-                assert names == {"show_steps", "check_safety", "find_part", "add_part", "my_parts",
-                                 "camera", "plan_wiring", "calculate", "check_build", "teach"}, names
+                assert_tools(listing)
+                names = MODEL_TOOLS
                 for tool in listing.tools:
                     assert tool.description and "\n\n" not in tool.description.strip(), tool.name
                 unknown = payload(await client.call_tool('find_part', {'action': 'unknown'}))
@@ -61,6 +169,7 @@ async def run():
                     assert error["isError"], error
                     assert all(token in error["content"][0]["text"] for token in tokens), error
                 installed = payload(await client.call_tool("show_steps", {"action":"sample"}))
+                assert Path(installed["path"]).is_file() and "html_preview" in installed["show_user"], installed
                 assert any(s.get("connect") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
@@ -99,7 +208,8 @@ async def run():
                 order = payload(await client.call_tool('check_build', {'action': 'simulate', **({'spec':spec})}))
                 assert order['status'] == 'PASS' and order['final_state']['parts']['base'] == 'bench', order
                 blocked = payload(await client.call_tool('show_steps', {'action': 'final', **(args)}))
-                assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and blocked['missing'], blocked
+                assert blocked['status'] == 'BLOCKED_PHYSICS_UNCHECKED' and blocked['missing'] and blocked['draft'], blocked
+                assert Path(blocked["path"]).is_file(), blocked
                 review = payload(await client.call_tool('check_build', {'action': 'review', **({'spec':spec,'project':args['project']})}))
                 assert next(c for c in review['checks'] if c['id'] == 'diagram_first')['status'] == 'PASS', review
                 guide = payload(await client.call_tool('show_steps', {'action': 'final', **(args | {'allow_unchecked':True})}))
@@ -205,7 +315,7 @@ async def run():
                                           "printed fit, screw engagement, coupon, project measurements and optics",
                                           "part sheets, BJT switch design and power sequencing","component search/read","I2C calculation","unconfirmed observation storage",'exact GPIO/header plan','counted transistor topology','mechanical guide retrieval','voice guide retrieval','camera status without capture','phase transitions and disabled-camera error without opening hardware']})
     print(json.dumps({"mcp_stdio_roundtrip":"passed","reports":reports},indent=2))
-    print("MCP smoke passed: exactly 10 tools in both modes.")
+    print("MCP smoke passed: 10 model tools, 11 on the wire. App resource and chunks verified.")
 
 
 if __name__ == "__main__":

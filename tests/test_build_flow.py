@@ -44,7 +44,7 @@ class BuildFlowTests(unittest.TestCase):
         self.enterContext(patch.object(mates, "check", return_value={"ok": True, "problems": []}))
         self.writer = self.enterContext(patch.object(assembly_guide, "write_guide", wraps=assembly_guide.write_guide))
 
-    def test_concept_generates_a_step_and_briefs_from_title_and_parts(self):
+    def test_concept_generates_a_draft_order_and_briefs_from_title_and_parts(self):
         spec = {"title": "Test fixture", "parts": [{"id": "base", "label": "Base"}]}
         result = self.agent.render_assembly_guide(spec, stage="concept")
         self.assertEqual(result["status"], "CONCEPT_RENDERED")
@@ -53,7 +53,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertEqual(rendered["steps"][0]["add"], ["base"])
         self.assertTrue(rendered["steps"][0]["do"])
         self.assertTrue(rendered["steps"][0]["checks"])
-        self.assertEqual(rendered["draft"], {"text": "Draft: parts and physics not checked yet"})
+        self.assertEqual(rendered["draft"], {"text": "Draft order: parts and physics not checked yet"})
         self.assertEqual(rendered["parts"][0]["shape"], "box")
         self.assertNotIn("steps", spec)
         self.assertEqual(result["next"]["parts-scout"]["parts"][0]["part"], "Base")
@@ -475,7 +475,9 @@ class RuntimeTests(unittest.TestCase):
             self.assertFalse(agent.begin_bench_session()["camera_authorized"])
 
     def test_server_reads_instruction_file_and_has_three_sentence_fallback(self):
-        modules = {name: ModuleType(name) for name in ("mcp", "mcp.server", "mcp.types", "mcp.server.mcpserver.exceptions")}
+        modules = {name: ModuleType(name) for name in (
+            "mcp", "mcp.server", "mcp.server.apps", "mcp.types", "mcp.server.mcpserver.exceptions"
+        )}
         sdk_server = modules["mcp.server"]
         sdk_types = modules["mcp.types"]
         class MockServer:
@@ -486,6 +488,11 @@ class RuntimeTests(unittest.TestCase):
                 return lambda fn: fn
 
         sdk_server.MCPServer = MockServer
+        sdk_apps = modules["mcp.server.apps"]
+        sdk_apps.Apps = Mock()
+        sdk_apps.Apps.return_value.tool.return_value = lambda fn: fn
+        sdk_apps.Context = object
+        sdk_apps.client_supports_apps = lambda ctx: False
         sdk_types.CallToolResult = sdk_types.TextContent = sdk_types.ImageContent = object
         modules["mcp.server.mcpserver.exceptions"].ToolError = RuntimeError
         spec = importlib.util.spec_from_file_location("test_mcp_server", ROOT / "scripts" / "mcp_server.py")
@@ -500,7 +507,8 @@ class RuntimeTests(unittest.TestCase):
                 self.assertIn(str(extras.resolve()), sys.path)
             path = Path(state) / "instructions.txt"
             fallback = module.load_server_instructions(path)
-            self.assertTrue(fallback.startswith('Call show_steps with action="concept"'))
+            self.assertTrue(fallback.startswith("Call show_steps immediately"))
+            self.assertIn("sample when there is no build", fallback)
             self.assertEqual(fallback.count("."), 3)
             self.assertIn("interactive WebGL", fallback)
             self.assertIn("if the app cannot show 3D", fallback)

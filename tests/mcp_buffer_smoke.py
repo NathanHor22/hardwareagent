@@ -135,7 +135,7 @@ async def run():
                 listing = await client.list_tools()
                 trace(mode, "tool listing received")
                 names = {tool.name for tool in listing.tools}
-                assert len(names) == expected_tools, (len(names), expected_tools)
+                assert len(names - {'guide_chunk'}) == expected_tools and 'guide_chunk' in names, names
                 assert "camera" in names, names
                 initial = payload(await client.call_tool('camera', {'action': 'status'}))
                 trace(mode, "initial status received without device access")

@@ -176,7 +176,7 @@ class PicoModel(unittest.TestCase):
 
 class Instructions(unittest.TestCase):
     def test_skill_brief_and_spec_agree_on_consumables_and_no_solder(self):
-        skill = (ROOT / "skills" / "hardware-agent" / "SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "skills" / "sunday" / "SKILL.md").read_text(encoding="utf-8")
         scout = (ROOT / "agents" / "parts-scout.md").read_text(encoding="utf-8")
         spec = (ROOT / "references" / "build-guide-spec.md").read_text(encoding="utf-8")
         for text in (skill, scout, spec):

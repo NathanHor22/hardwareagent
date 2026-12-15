@@ -2554,6 +2554,29 @@ class HardwareAgent:
         return models, missing, lod
 
     @staticmethod
+    def _stage_concept_parts(spec, models):
+        import mates
+
+        if all("position" in part for part in spec["parts"]):
+            return
+        floor = spec.get("floor", -12)
+        right = 0
+        pending = []
+        for part in spec["parts"]:
+            recipe = models.get(mates.model_key(part), {})
+            bounds = mates._geometry(part, recipe)[0] or ((-13, -6, -10), (13, 6, 10))
+            center, axes, half = mates._box(bounds, mates._pose(part))
+            box = center, axes, half
+            x_span = mates._radius(box, mates.AXES[0])
+            if "position" in part:
+                right = max(right, center[0] + x_span + 10)
+            else:
+                pending.append((part, center, x_span, mates._radius(box, mates.AXES[1])))
+        for part, center, x_span, y_span in pending:
+            part["position"] = [right - center[0] + x_span, floor - center[1] + y_span, 0]
+            right += 2 * x_span + 10
+
+    @staticmethod
     def _guide_models(spec, models):
         import mates
 
@@ -3038,14 +3061,7 @@ class HardwareAgent:
             raise ValueError("The measurement_stop action requires a measurement_stop spec.")
 
         if stage == "concept":
-            if isinstance(spec, dict) and isinstance(spec.get("parts"), list):
-                for part in spec["parts"]:
-                    if isinstance(part, dict):
-                        part.setdefault("shape", "model" if part.get("model") or part.get("family") else "box")
-                if not spec.get("steps"):
-                    spec["steps"] = [{"title": "Look at the planned parts", "add": [p["id"] for p in spec["parts"]],
-                                      "do": ["Turn the preview to see where each part may go."],
-                                      "checks": [{"icon": "eye", "expect": "Find the parts you want to include."}]}]
+            spec, generated, concept_note = assembly_guide.concept_spec(spec)
             assembly_guide.validate_spec(spec)
             spec["project"] = project
             if description:
@@ -3055,19 +3071,21 @@ class HardwareAgent:
             safety_report = self.check_safety(spec, bom, project, description)
             inferred = self._infer_features(spec, bom, spec.get("features"))
             concept_file = self._build_path(project).with_suffix(".concept.json")
-            write_json(concept_file, spec)
             brief_context = {"project": project, "spec_file": str(concept_file)}
             parts_to_gate = _concept_parts_to_gate(bom, spec["parts"])
-            spec, why_missing = self.explainer.fill_steps(spec)
             models, missing, lod = self._load_build_models(spec, project, offline_ok=True)
+            self._stage_concept_parts(spec, models)
+            write_json(concept_file, spec)
+            spec, why_missing = self.explainer.fill_steps(spec)
             resolved, report = mates.resolve(spec, models, exact=False)
             resolved["checks"] = assembly_guide.checks_payload(problems=report["problems"])
-            resolved.update(models=self._guide_models(resolved, models), draft={"text": "Draft: parts and physics not checked yet"})
+            draft = "Draft order: parts and physics not checked yet" if generated else "Draft: parts and physics not checked yet"
+            resolved.update(models=self._guide_models(resolved, models), draft={"text": draft})
             resolved["safety_notice"] = self._safety_text(safety_report)
             result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
             write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
             return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
-                    "safety": safety_report,
+                    "safety": safety_report, "concept_note": concept_note, "draft_order": generated,
                     "missing_models": missing, "next": {
                         "parts-scout": {**brief_context, "brief": "Gate sheet items with find_part/require_sheet and measure specimen items.",
                                         "parts": parts_to_gate, **self.sheets.category_vocabulary()},

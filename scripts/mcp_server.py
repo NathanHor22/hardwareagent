@@ -3,36 +3,49 @@
 Local stdio by default. No camera opens at startup; snapshots need
 HARDWARE_AGENT_CAMERA_ENABLED=1 and the optional camera dependency.
 """
-import base64
 import atexit
-from contextlib import contextmanager
+import base64
+from contextlib import contextmanager, nullcontext
+import gzip
 import hashlib
 from inspect import Parameter, signature
 import json
 import os
 from pathlib import Path
+from secrets import token_urlsafe
+from tempfile import TemporaryDirectory
+from threading import Lock
 
 # Plugin installs: keep private state out of the (replaceable) plugin folder.
 if not os.environ.get("HARDWARE_AGENT_STATE"):
     _data = os.environ.get("CLAUDE_PLUGIN_DATA") or os.environ.get("PLUGIN_DATA")
     os.environ["HARDWARE_AGENT_STATE"] = str(Path(_data) / "state" if _data else Path.home() / ".sunday" / "state")
 
+import assembly_guide
 from bench_camera import CameraError
-from hardware_agent import HardwareAgent, VERSION
+from hardware_agent import HardwareAgent, VERSION, _build_project, _guide_spec
 
 try:
     from mcp.server import MCPServer
+    from mcp.server.apps import Apps, Context, client_supports_apps
     from mcp.server.mcpserver.exceptions import ToolError
     from mcp.types import CallToolResult, TextContent, ImageContent
 except ImportError as error:
     raise SystemExit("Install the official MCP SDK: python -m pip install -r requirements-mcp.txt") from error
 
 DEFAULT_INSTRUCTIONS = (
-    'Call show_steps with action="concept" first for every build, assembly or wiring request and display '
-    'the interactive WebGL guide inline in the chat. Put short instructions, parts and checks underneath and '
-    'say so in one sentence if the app cannot show 3D. Camera starts off, requires explicit human '
-    'Camera on, and Camera off revokes it.'
+    'Call show_steps immediately when Sunday loads, using concept for a named request or sample when there is no build. '
+    'The app displays the interactive WebGL steps inline in the chat; in T3 use html_preview then html_render on any '
+    'returned path and say so in one sentence if the app cannot show 3D. Put short instructions and checks underneath; '
+    'ask what to build after the sample.'
 )
+
+APP_URI = "ui://sunday/steps.html"
+CHUNK_SIZE = 200_000
+apps = Apps()
+app_guides = {}
+app_lock = Lock()
+displayed_projects = set()
 
 
 def load_server_instructions(path=Path(__file__).with_name("server_instructions.txt")):
@@ -45,8 +58,11 @@ def load_server_instructions(path=Path(__file__).with_name("server_instructions.
 agent = HardwareAgent()
 agent.camera.add_extras_path()
 atexit.register(agent.close)
-def _bind(handler, args, name):
-    parameters = signature(handler).parameters
+
+
+def _bind(handler, args, name, injected=None):
+    handler_signature = signature(handler)
+    parameters = {key: value for key, value in handler_signature.parameters.items() if key != injected}
     allowed = set(parameters)
     unknown = set(args) - allowed
     missing = {key for key, val in parameters.items() if val.default is Parameter.empty and key not in args}
@@ -56,14 +72,14 @@ def _bind(handler, args, name):
             return ", ".join(sorted(items)) or "none"
         raise ToolError(f"{name}: missing arguments: {keys(missing)}. "
                         f"Unknown arguments: {keys(unknown)}. Allowed arguments: {keys(allowed)}.")
-    return signature(handler).bind(**args)
+    return handler_signature.replace(parameters=parameters.values()).bind(**args)
 
 
 class SundayServer(MCPServer):
     async def call_tool(self, name, arguments, context=None):
         tool = self._tool_manager.get_tool(name)
         if tool is not None:
-            _bind(tool.fn, arguments, name)
+            _bind(tool.fn, arguments, name, tool.context_kwarg)
             action = arguments.get("action")
             if name == "check_build" and action in ("lint", "simulate") and "description" in arguments:
                 raise ToolError(f"check_build/{action}: unknown argument: description. "
@@ -82,6 +98,12 @@ class SundayServer(MCPServer):
                 if nested != arguments["command"]:
                     raise ToolError("Conflicting camera command arguments. Pass the user's explicit command once.")
         try:
+            if name in {"plan_wiring", "calculate", "check_build"} or (
+                name == "teach" and arguments.get("action") in {"explain", "lessons"}
+            ):
+                help_args = _steps_needed(name, arguments)
+                if help_args is not None:
+                    return _result(help_args)
             return await super().call_tool(name, arguments, context)
         except Exception as exc:
             if isinstance(exc.__cause__, ValueError):
@@ -89,17 +111,17 @@ class SundayServer(MCPServer):
             raise
 
 
-server = SundayServer("hardware-agent", version=VERSION, instructions=load_server_instructions())
-
-
-def _dispatch(action, args, actions):
+def _dispatch(action, args, actions, *, steps_project=False):
     """Send only explicitly listed actions to the library."""
     handler = actions.get(action)
     if handler is None:
         return {"error": f"Unknown action: {action}", "valid_actions": list(actions)}
     if isinstance(handler, str):
         handler = getattr(agent, handler)
-    bound = _bind(handler, args or {}, action)
+    args = args or {}
+    if steps_project and "project" in args and "project" not in signature(handler).parameters:
+        args = {key: value for key, value in args.items() if key != "project"}
+    bound = _bind(handler, args, action)
     return handler(*bound.args, **bound.kwargs)
 
 
@@ -110,22 +132,105 @@ def _result(result):
                           structured_content=result)
 
 
-@server.tool()
-def show_steps(action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
+def _steps_needed(name, arguments):
+    args = arguments.get("args")
+    args = args if isinstance(args, dict) else {}
+    spec = arguments.get("spec") or args.get("spec")
+    if name == "check_build" and arguments.get("spec_file"):
+        spec = _guide_spec(spec, arguments["spec_file"])
+    project = arguments.get("project") or args.get("project") or (spec.get("project") if isinstance(spec, dict) else "")
+    if project in displayed_projects or not project and displayed_projects:
+        return None
+    call = {"action": "concept", "spec": spec if isinstance(spec, dict) else {"title": project or "Hardware concept"}}
+    if project:
+        call["project"] = project
+    return {"error": "Show the 3D steps first", "call": {"name": "show_steps", "arguments": call}}
+
+
+def _pack_guide(path):
+    html = Path(path).read_text(encoding="utf-8").replace(assembly_guide.viewer_bundle(), "", 1)
+    packed = base64.b64encode(gzip.compress(html.encode("utf-8"))).decode("ascii")
+    guide = token_urlsafe(24)
+    with app_lock:
+        app_guides[guide] = packed
+    return guide
+
+
+def _without_paths(value):
+    if isinstance(value, dict):
+        return {key: _without_paths(item) for key, item in value.items()
+                if key not in {"path", "uri", "spec_file", "opened_path", "show_user"}}
+    if isinstance(value, list):
+        return [_without_paths(item) for item in value]
+    return value
+
+
+def _show_guide(action, spec, spec_file, project, bom, description, allow_unchecked, output_dir):
+    if action == "calibration_coupon":
+        result = agent.get_calibration_coupon(project=project, output_dir=output_dir, render=True, layout="embed")
+        return {**result["guide"], **result, "project": project or "default"}
+    sample = agent.get_assembly_guide_example() if action == "sample" else None
+    spec = sample["spec"] if sample else _guide_spec(spec, spec_file)
+    project = _build_project(project, spec)
+    render = dict(spec=spec, project=project, bom=bom, description=description,
+                  layout="embed", output_dir=output_dir)
+    if action in ("concept", "sample"):
+        result = agent.render_assembly_guide(**render, stage="concept")
+        return {**sample, **result} if sample else result
+    # Keep the review verdict and questions even when the picture falls back to a draft.
+    result = agent.render_assembly_guide(**render, allow_unchecked=allow_unchecked,
+                                         require_measurement_stop=action == "measurement_stop")
+    if result["status"].startswith("BLOCKED_"):
+        draft = agent.render_assembly_guide(**render, stage="concept")
+        return {**draft, **result, "draft": True}
+    return {"project": project, **result}
+
+
+@apps.tool(resource_uri=APP_URI, title="Show 3D steps",
+           meta={"openai/outputTemplate": APP_URI, "openai/widgetAccessible": True, "ui/resourceUri": APP_URI})
+def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
                bom: list | None = None, description: str = "", allow_unchecked: bool = False) -> dict:
-    """Call concept FIRST for every build, assembly or wiring request, using a title and parts in spec and the user's description. Render interactive WebGL inline in chat via the returned path. Use the same project for final after check_build, or measurement_stop with a measurement_stop spec to collect readings. The concept returns the seven safety questions to answer next. Use sample for the installed guide spec, or calibration_coupon for the printable 3D coupon and measurement form. Final uses a spec or spec_file; allow_unchecked is for an explicitly requested draft."""
+    """Call this first whenever Sunday loads. Use concept with a title and parts or sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, or calibration_coupon to show the printable coupon. A blocked final still displays the draft."""
     actions = ("concept", "final", "measurement_stop", "calibration_coupon", "sample")
     if action not in actions:
         return {"error": f"Unknown action: {action}", "valid_actions": list(actions)}
-    if action == "sample":
-        return agent.get_assembly_guide_example()
-    if action == "calibration_coupon":
-        return agent.get_calibration_coupon(project=project, render=True, layout="embed")
-    return agent.render_assembly_guide(
-        spec=spec, spec_file=spec_file, project=project, bom=bom, description=description,
-        layout="embed", stage="concept" if action == "concept" else "final",
-        allow_unchecked=allow_unchecked, require_measurement_stop=action == "measurement_stop",
-    )
+    embedded = client_supports_apps(ctx)
+    directory = nullcontext("")
+    if embedded:
+        agent.state_dir.mkdir(parents=True, exist_ok=True)
+        directory = TemporaryDirectory(prefix="app-guide-", dir=agent.state_dir)
+    with directory as output_dir:
+        result = _show_guide(action, spec, spec_file, project, bom, description, allow_unchecked, output_dir)
+        rendered_project = result.get("project") or _build_project(project, spec)
+        if embedded:
+            guide = _pack_guide(result["path"])
+            result = {**_without_paths(result), "guide": guide}
+            instruction = "The interactive 3D steps are already displayed above."
+        else:
+            instruction = ("This client did not advertise MCP Apps. In T3, pass the returned path through "
+                           "html_preview then html_render to show the 3D steps inline. "
+                           "If inline 3D is unavailable, say so in one sentence.")
+        displayed_projects.add(rendered_project)
+    below = ("Ask in one line what the user wants to build." if action == "sample" else
+             "Write short instructions, parts, open checks and the next questions underneath.")
+    return {**result, "show_user": f"{instruction} {below}"}
+
+
+@apps.tool(resource_uri=APP_URI, visibility=["app"],
+           meta={"openai/widgetAccessible": True, "openai/visibility": "private"})
+def guide_chunk(guide: str, index: int) -> dict:
+    """Viewer only: retrieve one compressed chunk of this render."""
+    with app_lock:
+        packed = app_guides.get(guide)
+    if packed is None or not 0 <= index < (total := -(-len(packed) // CHUNK_SIZE)):
+        raise ToolError("The guide or chunk is unavailable.")
+    return {"total": total, "data": packed[index * CHUNK_SIZE:(index + 1) * CHUNK_SIZE]}
+
+
+shell = Path(__file__).with_name("app_shell.html").read_text(encoding="utf-8")
+apps.add_html_resource(APP_URI, shell.replace("/*LIB*/", assembly_guide.viewer_bundle().replace("</script", "<\\/script")),
+                       title="Sunday 3D steps", prefers_border=False)
+server = SundayServer("hardware-agent", version=VERSION, extensions=[apps], instructions=load_server_instructions())
 
 
 @server.tool()
@@ -186,7 +291,7 @@ def my_parts(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def plan_wiring(action: str, args: dict | None = None) -> dict:
-    """Plan how parts connect. Pass action-specific keyword arguments in args. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id) or power_sequence (rails, signals, loads). Confirm exact board and pinout before wiring."""
+    """Plan how parts connect. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id) or power_sequence (rails, signals, loads). Confirm exact board and pinout before wiring."""
     return _dispatch(action, args, {
         "gpio": "plan_gpio",
         "logic": "check_logic_connection",
@@ -196,12 +301,12 @@ def plan_wiring(action: str, args: dict | None = None) -> dict:
         "instantiate": "instantiate_circuit_block",
         "patterns": "find_connection_patterns",
         "power_sequence": "plan_power_sequence",
-    })
+    }, steps_project=True)
 
 
 @server.tool()
 def calculate(action: str, args: dict | None = None) -> dict:
-    """Work through sourced maths and keep checks with the project. Pass action-specific keyword arguments in args. Quantities accept {min,max,unit,label} bounds or {value,unit,label}. Use list for physics checks and inputs, features (spec, bom, declared), plan (features), run (check, inputs, project, part, uncovered), design (calculation, parameters), bjt (sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma; optional drive_label, load_label, forced_beta, ambient_c_max, inductive_load, flyback_diode, resistor_tolerance, series), fit (mating, kind; optional play_limit, floor, project, part, feature), screw (screw_length, stack, nut_thickness; optional project, part, thread_start, thread_end, max_tip_mm), display (config, project, part), coverage (project, spec, bom, features), replay (checks_file, project), multirotor (mass, motor_positions_mm, max_thrust_per_motor, cg_mm, project), or waive (check, reason, project) for documented inapplicability."""
+    """Work through sourced maths and keep checks with the project. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Quantities accept {min,max,unit,label} bounds or {value,unit,label}. Use list for physics checks and inputs, features (spec, bom, declared), plan (features), run (check, inputs, project, part, uncovered), design (calculation, parameters), bjt (sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma; optional drive_label, load_label, forced_beta, ambient_c_max, inductive_load, flyback_diode, resistor_tolerance, series), fit (mating, kind; optional play_limit, floor, project, part, feature), screw (screw_length, stack, nut_thickness; optional project, part, thread_start, thread_end, max_tip_mm), display (config, project, part), coverage (project, spec, bom, features), replay (checks_file, project), multirotor (mass, motor_positions_mm, max_thrust_per_motor, cg_mm, project), or waive (check, reason, project) for documented inapplicability."""
     return _dispatch(action, args, {
         "list": "list_physics_checks",
         "plan": "plan_physics_checks",
@@ -216,17 +321,17 @@ def calculate(action: str, args: dict | None = None) -> dict:
         "coverage": "physics_coverage",
         "replay": "replay_physics",
         "waive": "waive_physics_check",
-    })
+    }, steps_project=True)
 
 
 @server.tool()
 def teach(action: str, args: dict | None = None) -> dict:
-    """Teach with a picture first, a small table of sourced or calculated numbers, and a prediction before the answer. Pass action-specific keyword arguments in args. Use explain (topic, style, outcome) for a mapped explanation, guide (topic) for an engineering reference, or lessons to list available topics."""
+    """Teach with a picture first, a small table of sourced or calculated numbers, and a prediction before the answer. Pass action-specific keyword arguments in args. Use explain (topic, style, outcome) for a mapped explanation, guide (topic) for an engineering reference, or lessons to list available topics. Explain and lessons accept args.project to identify the displayed project."""
     return _dispatch(action, args, {
         "explain": "explain_why",
         "guide": "get_engineering_guide",
         "lessons": "list_explanations",
-    })
+    }, steps_project=action in {"explain", "lessons"})
 
 
 @server.tool()

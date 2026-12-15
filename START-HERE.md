@@ -9,7 +9,7 @@
 
    In Codex, install Sunday from the plugin marketplace or use the [local MCP configuration example](mcp.codex.example.toml).
 
-3. Ask Sunday about a build. For example, "Help me put together a small desk thermometer. I have a Raspberry Pi Pico and a display, but I don't know the display model."
+3. Type `$sunday` (Codex) or `/sunday` (Claude) and say what you want to build. For example, "Help me put together a small desk thermometer. I have a Raspberry Pi Pico and a display, but I don't know the display model."
 
 Sunday starts with an interactive 3D concept inside the chat. Turn it to see the parts and use the arrows to move through the steps. Look below the guide for what to do and what to check. If you can read a part number, tell Sunday so it can look up the right datasheet.
 

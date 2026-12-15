@@ -43,7 +43,7 @@ async def run():
                 env=dict(os.environ, HARDWARE_AGENT_STATE=state, HARDWARE_AGENT_CAMERA_ENABLED='0'))
             async with Client(params, mode=mode, read_timeout_seconds=25) as client:
                 names = {tool.name for tool in (await client.list_tools()).tools}
-                assert len(names) == expected_tools, (len(names), expected_tools)
+                assert len(names - {'guide_chunk'}) == expected_tools and 'guide_chunk' in names, names
                 assert 'camera' in names, names
                 result = await client.call_tool('camera', {'action': 'saved_capture', 'args': {'capture_id':fixture['capture_id']}})
                 wire = result.model_dump(mode='json', by_alias=True)

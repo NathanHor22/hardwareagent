@@ -248,7 +248,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 ## 6. Skill, subagents, docs
 
 - `agents/parts-scout.md`, `agents/physics-checker.md`, `agents/model-builder.md` at the plugin root (Claude Code plugin subagents; also the briefs other hosts read).
-- `skills/hardware-agent/SKILL.md` is rewritten around the loop above, at most ~90 lines. Long sections move into `references/*.md` served by `teach/guide` (register new topics in `scripts/engineering.py` `GUIDES`).
+- `skills/sunday/SKILL.md` is rewritten around the loop above, at most ~90 lines. Long sections move into `references/*.md` served by `teach/guide` (register new topics in `scripts/engineering.py` `GUIDES`).
 - `scripts/server_instructions.txt`, `README.md` ("How Sunday works"), `AGENTS.md`, `START-HERE.md`, `references/runtime.md` updated to match.
 
 ## File ownership during the rebuild

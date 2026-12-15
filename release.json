@@ -208,7 +208,7 @@
   "mcp_tools": 10,
   "software_verification": {
     "unit_tests": 611,
-    "unit_test_seconds": 392.01,
+    "unit_test_seconds": 462.328,
     "unit_test_result": "passed",
     "catalogue_validation": "passed",
     "mcp_modes": [
@@ -233,6 +233,7 @@
       "result": "passed"
     },
     "guide_lint": "passed",
-    "build_sim": "passed"
+    "build_sim": "passed",
+    "mcp_app_roundtrip": "passed"
   }
 }
