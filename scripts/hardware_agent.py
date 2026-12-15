@@ -43,7 +43,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.25.0"
+VERSION = "0.26.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -117,6 +117,18 @@ def _fit_contributors(inputs):
             yield from _fit_contributors(item["inputs"])
         elif "source" in item or set(item) == {"name"}:
             yield item
+
+
+def _unplaced_parts(spec):
+    """Labels of parts whose place in the build is unknown. One loose part is fine when the rest are mated to it."""
+    joined = set()
+    for step in spec["steps"]:
+        joined.update(mate.get("part") for mate in step.get("mates", []) if isinstance(mate, dict))
+        joined.update(step.get("poses", {}))
+    loose = [part for part in spec["parts"] if "position" not in part and part["id"] not in joined]
+    if len(loose) == 1 and not any("position" in part for part in spec["parts"]):
+        return []
+    return [part["label"] for part in loose]
 
 
 def _concept_parts_to_gate(bom, parts):
@@ -1276,7 +1288,7 @@ class HardwareAgent:
                   "verdict": "PASS", "label": "CALCULATED"}
         if render or output_dir or open_in_browser:
             ident = recipe["id"]
-            spec = {"title": recipe["label"], "kit": False,
+            spec = {"title": recipe["label"], "kit": False, "finish": False,
                     "parts": [{"id": ident, "shape": "model", "model": ident}],
                     "models": {ident: recipe}, "steps": [{"title": "Print the calibration coupon", "add": [ident]}]}
             target = Path(output_dir) if output_dir else self.state_dir / "guides"
@@ -3074,11 +3086,19 @@ class HardwareAgent:
             brief_context = {"project": project, "spec_file": str(concept_file)}
             parts_to_gate = _concept_parts_to_gate(bom, spec["parts"])
             models, missing, lod = self._load_build_models(spec, project, offline_ok=True)
+            unplaced = _unplaced_parts(spec)
             self._stage_concept_parts(spec, models)
             write_json(concept_file, spec)
             spec, why_missing = self.explainer.fill_steps(spec)
             resolved, report = mates.resolve(spec, models, exact=False)
             resolved["checks"] = assembly_guide.checks_payload(problems=report["problems"])
+            no_words = [i for i, step in enumerate(spec["steps"], 1) if not step.get("do")]
+            needs = []
+            if unplaced or any(problem["level"] == "error" for problem in report["problems"]):
+                resolved["layout_only"] = True
+                needs.append("a position or mate for " + ", ".join(unplaced) if unplaced else "the part joints in problems fixed")
+            if generated or no_words:
+                needs.append("your own steps, each with a title, add, do and checks")
             draft = "Draft order: parts and physics not checked yet" if generated else "Draft: parts and physics not checked yet"
             resolved.update(models=self._guide_models(resolved, models), draft={"text": draft})
             # Keep the picture readable: spell out a STOP, and only count what is still to answer.
@@ -3090,6 +3110,7 @@ class HardwareAgent:
             write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
             return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
                     "safety": safety_report, "concept_note": concept_note, "draft_order": generated,
+                    "needs": ("Call show_steps again with " + " and ".join(needs) + ".") if needs else "",
                     "missing_models": missing, "next": {
                         "parts-scout": {**brief_context, "brief": "Gate sheet items with find_part/require_sheet and measure specimen items.",
                                         "parts": parts_to_gate, **self.sheets.category_vocabulary()},
@@ -3162,7 +3183,7 @@ class HardwareAgent:
         if confirm_features:
             resolved["draft"] = {"text": "Draft: confirm what the build does"}
             inferred = self._infer_features(spec, bom, spec.get("features"))
-            confirm = dict(resolved, title=spec["title"] + " · features", steps=[inferred["confirm_step"]])
+            confirm = dict(resolved, title=spec["title"] + " · features", steps=[inferred["confirm_step"]], finish=False)
             result = assembly_guide.write_guide(confirm, target, layout, height)
             return {**result, "status": "CONFIRM_FEATURES", "features": inferred["features"], "evidence": inferred["evidence"],
                     "always_ask": [q["ask"] for q in physics_ledger.ALWAYS_ASK], "review": review,

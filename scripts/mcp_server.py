@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
+import time
 
 # Plugin installs: keep private state out of the (replaceable) plugin folder.
 if not os.environ.get("HARDWARE_AGENT_STATE"):
@@ -23,7 +24,7 @@ if not os.environ.get("HARDWARE_AGENT_STATE"):
 
 import assembly_guide
 from bench_camera import CameraError
-from hardware_agent import HardwareAgent, VERSION, _build_project, _guide_spec
+from hardware_agent import HardwareAgent, VERSION, _build_project, _guide_spec, write_json
 
 try:
     from mcp.server import MCPServer
@@ -36,7 +37,7 @@ except ImportError as error:
 DEFAULT_INSTRUCTIONS = (
     'Call show_steps immediately when Sunday loads, using concept for a named request or sample when there is no build. '
     'The app displays the interactive WebGL steps inline in the chat; in T3 use html_preview then html_render on any '
-    'returned path and say so in one sentence if the app cannot show 3D. Put short instructions and checks underneath; '
+    'returned path and say so in one sentence if the app cannot show 3D. Put only open checks underneath; during a build use teach with action step to follow the open step; '
     'ask what to build after the sample.'
 )
 
@@ -146,6 +147,64 @@ def _steps_needed(name, arguments):
     return {"error": "Show the 3D steps first", "call": {"name": "show_steps", "arguments": call}}
 
 
+def _save_pages(path, project, guide):
+    """Keep the guide's pages as text so the AI can follow along by voice or chat."""
+    folder = agent.state_dir / "shown-guides"
+    write_json(folder / f"{guide}.pages.json", {"project": project, **assembly_guide.shown_pages(path)})
+    for old in sorted(folder.glob("*.pages.json"), key=lambda f: f.stat().st_mtime, reverse=True)[KEPT_GUIDES:]:
+        for kind in ("pages", "open", "move"):
+            (folder / f"{old.name.split('.')[0]}.{kind}.json").unlink(missing_ok=True)
+
+
+def _read_state(guide, kind):
+    path = agent.state_dir / "shown-guides" / f"{guide}.{kind}.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), path.stat().st_mtime
+    except FileNotFoundError:
+        return {}, 0
+
+
+def _open_page(guide):
+    """The page on screen, counting a move the viewer has not made yet. The viewer and the AI each write their own file."""
+    shown, reported = _read_state(guide, "open")
+    move, _ = _read_state(guide, "move")
+    moves = move.get("moves", 0)
+    page = move["page"] if moves > shown.get("seen", 0) else shown.get("page", 0)
+    return page, moves, time.time() - reported < 10
+
+
+def _guide_step(project="", go="stay"):
+    folder = agent.state_dir / "shown-guides"
+    latest = []
+    for saved in folder.glob("*.pages.json"):
+        guide = saved.name.split(".")[0]
+        data, shown = _read_state(guide, "pages")
+        if data and (not project or data["project"] == project):
+            latest.append((max(shown, _read_state(guide, "open")[1]), guide, data))
+    if not latest:
+        return {"error": "No 3D steps are open for this project. Call show_steps first."}
+    _, guide, data = max(latest, key=lambda row: row[0])
+    pages = data["pages"]
+    page, moves, live = _open_page(guide)
+    numbers = {row["page"].split()[1]: i for i, row in enumerate(pages) if row["page"].startswith("Step ")}
+    places = {"stay": page, "next": page + 1, "back": page - 1, "parts": 0, "finish": len(pages) - 1, **numbers}
+    wanted = str(go).strip().lower()
+    if wanted not in places:
+        return {"error": f"Unknown step: {go}", "valid_go": ["stay", "next", "back", "parts", "finish", *numbers]}
+    target = max(0, min(len(pages) - 1, places[wanted]))
+    if target != page:
+        write_json(folder / f"{guide}.move.json", {"page": target, "moves": moves + 1})
+    result = {"project": data["project"], "guide_title": data["title"], **pages[target],
+              "next_page": pages[target + 1]["title"] if target + 1 < len(pages) else "",
+              "draft": data["draft"], "safety": data["safety"], "picture_follows": live,
+              "instruction": "Guide the user through this page only, one short action at a time. Say any warning first."}
+    if not live:
+        result["instruction"] += " The picture is not connected, so ask the user to move it with the arrow buttons."
+    if data["draft"] or data["safety"]:
+        result["instruction"] += " This is a draft. Explain it, but do not tell the user to build or power anything yet."
+    return result
+
+
 def _pack_guide(path):
     html = Path(path).read_text(encoding="utf-8").replace(assembly_guide.viewer_bundle(), "", 1)
     packed = base64.b64encode(gzip.compress(html.encode("utf-8"))).decode("ascii")
@@ -204,6 +263,7 @@ def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: s
         directory = TemporaryDirectory(prefix="app-guide-", dir=agent.state_dir)
     with directory as output_dir:
         result = _show_guide(action, spec, spec_file, project, bom, description, allow_unchecked, output_dir)
+        page_path = result["path"]
         rendered_project = result.get("project") or _build_project(project, spec)
         if embedded:
             guide = _pack_guide(result["path"])
@@ -213,9 +273,14 @@ def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: s
             instruction = ("This client did not advertise MCP Apps. In T3, pass the returned path through "
                            "html_preview then html_render to show the 3D steps inline. "
                            "If inline 3D is unavailable, say so in one sentence.")
+            guide = token_urlsafe(24)
+        _save_pages(page_path, rendered_project, guide)
         displayed_projects.add(rendered_project)
     below = ("Ask in one line what the user wants to build." if action == "sample" else
-             "Write short instructions, parts, open checks and the next questions underneath.")
+             "The steps, parts and checks are in the guide. Underneath, write only open checks and the next questions. "
+             "When the user talks about a step or says next or back, call teach with action step.")
+    if result.get("needs"):
+        below = f"{result['needs']} {below}"
     return _result({**result, "show_user": f"{instruction} {below}"})
 
 
@@ -228,6 +293,20 @@ def guide_chunk(guide: str, index: int) -> dict:
     if packed is None or not 0 <= index < (total := -(-len(packed) // CHUNK_SIZE)):
         raise ToolError("The guide or chunk is unavailable.")
     return {"total": total, "data": packed[index * CHUNK_SIZE:(index + 1) * CHUNK_SIZE]}
+
+
+@apps.tool(resource_uri=APP_URI, visibility=["app"],
+           meta={"openai/widgetAccessible": True, "openai/visibility": "private"})
+def guide_step(guide: str, page: int | None = None, seen: int = 0) -> dict:
+    """Viewer only: report the open page and receive a page the AI asked for."""
+    pages = _read_state(guide, "pages")[0].get("pages") if re.fullmatch(r"[\w-]{32}", guide, re.A) else None
+    if not pages or page is not None and not 0 <= page < len(pages):
+        raise ToolError("The guide or page is unavailable.")
+    wanted, moves, _ = _open_page(guide)
+    if page is None or moves > seen:
+        page = wanted
+    write_json(agent.state_dir / "shown-guides" / f"{guide}.open.json", {"page": page, "seen": moves})
+    return {"page": page, "moves": moves}
 
 
 shell = Path(__file__).with_name("app_shell.html").read_text(encoding="utf-8")
@@ -329,11 +408,12 @@ def calculate(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def teach(action: str, args: dict | None = None) -> dict:
-    """Teach with a picture first, a small table of sourced or calculated numbers, and a prediction before the answer. Pass action-specific keyword arguments in args. Use explain (topic, style, outcome) for a mapped explanation, guide (topic) for an engineering reference, or lessons to list available topics. Explain and lessons accept args.project to identify the displayed project."""
+    """Teach with a picture first, a small table of sourced or calculated numbers, and a prediction before the answer. Pass action-specific keyword arguments in args. Use explain (topic, style, outcome) for a mapped explanation, guide (topic) for an engineering reference, or lessons to list available topics. Use step (project, go) during a build, by voice or chat, to read the 3D step the user has open; go is stay, next, back, parts, finish or a step number and moves the picture too. Explain and lessons accept args.project to identify the displayed project."""
     return _dispatch(action, args, {
         "explain": "explain_why",
         "guide": "get_engineering_guide",
         "lessons": "list_explanations",
+        "step": _guide_step,
     }, steps_project=action in {"explain", "lessons"})
 
 

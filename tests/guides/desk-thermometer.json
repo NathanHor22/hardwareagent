@@ -37,7 +37,6 @@
   },
   "title": "Desk thermometer in a printed box",
   "project": "desk-thermometer",
-  "kit": false,
   "tools": [
     {
       "id": "3d-printer",

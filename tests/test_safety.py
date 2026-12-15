@@ -277,7 +277,7 @@ class GuideSafety(unittest.TestCase):
         page,_=assembly_guide.render_html(spec,layout="embed")
         self.assertIn('id="step-warning" class="safety-alert" role="alert"',page)
         self.assertLess(page.index('id="step-warning"'),page.index('id="instructions"'))
-        self.assertIn('#app #sidebar>:not(#instructions):not(.safety-alert)',page)
+        self.assertNotRegex(page,r'#sidebar>[^{]*safety-alert[^{]*\{display:none')
         self.assertIn('showStepWarnings(st);',page)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is needed to execute the viewer warning logic")
@@ -305,7 +305,7 @@ assert.ok(checks.innerHTML.includes("The board boots."));
 assert.ok(!checks.innerHTML.includes("The motor spins."));
 EMBED = true;
 showStepWarnings(st);
-assert.ok(alert.textContent.includes("Done right: The board boots."));
+assert.ok(alert.textContent.startsWith("Stop: Unplug the cable."));
 showStepWarnings({checks: [{bad:true, expect:"Check the cable."}]});
 assert.equal(alert.textContent, "Warning: Check the cable.");
 showStepWarnings({checks: [{expect:"The board boots."}]});

@@ -5,7 +5,9 @@ Use the [installed guide sample](guide-sample.json), returned by `show_steps` wi
 ## What the user sees
 
 1. **The 3D steps come first, inside the chat.** Interactive WebGL, one step at a time, like a LEGO booklet. No flat pictures, links, side panels or browser tabs in its place. If the app can't show 3D, say so in one sentence.
-2. **Everything else goes underneath as short chat text:** what to do, the parts, what to check.
+2. **The guide carries the instructions.** It opens with every part and its count. Each step shows what to do, the parts it uses and what done right looks like beside the picture. The last page shows the finished build with its parts list.
+3. **Only open checks and questions go underneath** as short chat text.
+4. **The AI follows along.** In a voice or text chat, `teach` with `action: step` reads the step on screen and moves it.
 
 ## Every step
 

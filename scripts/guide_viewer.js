@@ -1026,7 +1026,7 @@ const counter = document.getElementById("stepcounter"), kitOffset = Number(!!SPE
 SPEC.steps.forEach((st, i) => {
   const dot = document.createElement("button");
   dot.className = "dot";
-  dot.setAttribute("aria-label", st.kit ? "What you need" : `Step ${i + 1 - kitOffset}: ${st.title || ""}`);
+  dot.setAttribute("aria-label", st.finish ? st.title : st.kit ? "What you need" : `Step ${i + 1 - kitOffset}: ${st.title || ""}`);
   dot.onclick = () => go(i);
   dots.append(dot);
 });
@@ -1049,12 +1049,15 @@ function updateNavigation() {
     if (i === step) dot.setAttribute("aria-current", "step");
     else dot.removeAttribute("aria-current");
   });
-  const stepCount = SPEC.steps.length - kitOffset;
-  counter.textContent = SPEC.steps[step].kit ? "Parts" : `${step + 1 - kitOffset} / ${stepCount}`;
+  const stepCount = SPEC.steps.filter(s => !s.finish).length - kitOffset;
+  counter.textContent = SPEC.steps[step].kit ? "Parts" : SPEC.steps[step].finish ? SPEC.layout_only ? "Layout" : "Finished" : `${step + 1 - kitOffset} / ${stepCount}`;
   document.getElementById("prev").disabled = step === 0;
   document.getElementById("next").disabled = step === SPEC.steps.length - 1;
   fitNavigation();
+  // The chat app shell passes this on, so the AI knows which page is open.
+  dispatchEvent(new CustomEvent("guide-step", {detail:{page:step, text:spoken(SPEC.steps[step])}}));
 }
+addEventListener("guide-go", e => { if (e.detail.page !== step) go(e.detail.page); });
 function stepState(i) {
   const shown = new Set();
   for (let k = 0; k <= i; k++) { for (const id of expand(SPEC.steps[k].add)) shown.add(id); for (const id of expand(SPEC.steps[k].remove)) shown.delete(id); }
@@ -1300,7 +1303,8 @@ function layoutKit(w, h) {
   const kitTools = document.getElementById("kittools");
   const closedTools = [...kitTools.querySelectorAll(":scope > details:not([hidden]) > summary")]
     .reduce((height, summary) => height + summary.offsetHeight + 14, 0);
-  const headBottom = sidebar.offsetTop + (inspecting && w <= 520 ? sidebar.offsetHeight : head.offsetHeight);
+  const headBottom = inspecting && w <= 520 ? sidebar.offsetTop + sidebar.offsetHeight
+    : head.getBoundingClientRect().bottom - app.getBoundingClientRect().top;
   const top = Math.max(headBottom, kitTools.offsetTop + closedTools) + 5;
   const bottom = nav.offsetTop - 8;
   const width = right - left, height = Math.max(1, bottom - top);
@@ -1377,17 +1381,14 @@ function stepWarnings(st) {
 function showStepWarnings(st) {
   const alert = document.getElementById("step-warning");
   const warnings = stepWarnings(st);
-  const expected = (EMBED || SPEC.draft ? st.checks || [] : [])
-    .filter(check => typeof check.bad === "string" && check.expect)
-    .map(check => "Done right: " + check.expect);
-  alert.textContent = [...warnings, ...expected].join(" ");
+  alert.textContent = warnings.join(" ");
   alert.hidden = !warnings.length;
 }
 function spoken(st) {
   const warnings = stepWarnings(st);
   if (st.say) return [...warnings, st.say].join(" ");
   const lines = (st.do || []).map(d => (typeof d === "string" ? d : d.text).replace(/\*\*/g, "").replace(/→/g, " to "));
-  return [`Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. ${st.title || ""}.`, ...warnings, ...lines].join(" ");
+  return [`${st.finish ? "" : `Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. `}${st.title || ""}.`, ...warnings, ...lines].join(" ");
 }
 function speak() {
   if (!voiceOn || !("speechSynthesis" in window)) return;
@@ -1442,10 +1443,11 @@ function go(i) {
   const stagedMoves = stageParts(st, poses);
   const picture = sceneParts(st, shown, poses, joints), {visible, primary, emphasis, benchIds} = picture;
   // The outline marks what the hands move. When nothing moves it marks the one part the step is about.
+  if (st.finish) st.callouts = finishCallouts([...visible], poses);
   const moved = new Set([...expand(st.add), ...(st.mates || []).map(m => m.part), ...(st.stage || []).filter(s => !s.seated).map(s => s.part), ...benchIds]);
   const listed = st.highlight || [], about = new Set(listed.length < 5 ? expand(listed.slice(0, 1)) : []);   // five or more is the whole build
   const handled = id => emphasis.has(id) && (moved.size ? moved.has(id) : about.has(id));
-  const compare = !st.connect && !st.physics && (!!st.wrong?.length || [...visible].some(id => !handled(id)));
+  const compare = !st.finish && !st.connect && !st.physics && (!!st.wrong?.length || [...visible].some(id => !handled(id)));
   const now = performance.now();
   anim = [];
   for (const [id, part] of Object.entries(parts)) {
@@ -1542,7 +1544,7 @@ function go(i) {
     ah.userData.wirePoints = [ah.position, ah.position.clone().lerp(tip, .5), tip];
     if (f.label) st._forceLabels.push({at:tip.toArray(), text:f.label, color:f.labelColor || ""});
   }
-  document.getElementById("stepno").textContent = step + 1 - kitOffset;
+  document.getElementById("stepno").textContent = st.finish ? "" : step + 1 - kitOffset;
   document.getElementById("stepname").textContent = st.title || "";
   // "do": the numbered how-to for this step. **bold** marks pad/part names; {#color} puts a wire-colour dot.
   const dol = document.getElementById("do"); dol.innerHTML = "";
@@ -1571,12 +1573,12 @@ function go(i) {
   if (!kitOffset && step === 0) fillTools(toolsBox); else toolsBox.hidden = true;   // no parts page: tools before step 1
   document.getElementById("kithint").hidden = true;
   const box = document.getElementById("partsbox"), counts = new Map();
-  for (const id of fresh) { const p = parts[id].spec, key = p.label || p.id; const c = counts.get(key) || {n:0, p}; c.n += p.qty ?? 1; counts.set(key, c); }
+  for (const id of st.finish ? expand(st.highlight) : fresh) { const p = parts[id].spec, key = p.label || p.id; const c = counts.get(key) || {n:0, p}; c.n += p.qty ?? 1; counts.set(key, c); }
   for (const b of st.bring||[]) counts.set(b.label, {n:b.qty||1, p:{color:b.color||"#8c959f", badges:b.badges}});
   for (const [k, c] of counts) if (!c.n) counts.delete(k);   // moved parts (qty 0) are not new parts to fetch
   box.innerHTML = [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${safeColor(p.color)}"></span><span class="qty">${n}×</span><span>${escape(k)}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${escape(b)}</span>`).join("")}</div>` : "")).join("");
   box.hidden = !!st.hideParts || !counts.size;
-  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).filter(c => c.bad !== true && c.expect).map(c => `<div class="check${c.ask ? ' ask' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
+  document.getElementById("checks").innerHTML = (st.checks || []).filter(c => c.bad !== true && c.expect).map(c => `<div class="check${c.ask ? ' ask' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : SPEC.draft ? "" : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
   showMore(st);
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
@@ -1591,6 +1593,23 @@ function go(i) {
   go.started = true;
   if (!EMBED) location.hash = "step-" + (step + 1);
   placeShadows(); speak();
+}
+// Name each part that can be seen on the finished build. Parts inside or behind another one stay in the list only.
+function finishCallouts(ids, poses) {
+  const boxes = ids.filter(id => !/screw|nut|washer|cable|wire/.test(modelFor(parts[id].spec)?.family || ""))
+    .map(id => ({id, box:posedBox(id, poses)}));
+  const seen = new Set(), out = [];
+  for (const {id, box} of boxes) {
+    const middle = box.getCenter(new THREE.Vector3()), name = shortName(id);
+    if (seen.has(name) || (parts[id].spec.qty ?? 1) === 0 ||
+      boxes.some(o => o.id !== id && extent(o.box) > extent(box) && (o.box.containsPoint(middle) ||
+        o.box.max.z <= middle.z && box.min.z - o.box.max.z < 2 && o.box.max.y >= box.max.y - 1 && o.box.min.x < middle.x && o.box.max.x > middle.x))) continue;
+    seen.add(name);
+    const covered = boxes.some(o => o.id !== id && o.box.min.y > middle.y &&
+      o.box.min.x < middle.x && o.box.max.x > middle.x && o.box.min.z < middle.z && o.box.max.z > middle.z);
+    out.push({at:covered ? [middle.x, middle.y, box.min.z] : [middle.x, box.max.y, middle.z], text:name});
+  }
+  return out.slice(0, 8);
 }
 function goKit(st) {
   anim = []; clearExtras();
@@ -2830,6 +2849,7 @@ function resize(force=false, animate=false) {
     return;
   }
   app.style.setProperty("--view-top", `${sidebar.offsetTop + sidebar.offsetHeight + 9}px`);
+  app.style.setProperty("--view-bottom", `${h - sidebar.offsetTop + 9}px`);
   const left = view.offsetLeft, top = view.offsetTop;
   const right = left + view.clientWidth, bottom = top + view.clientHeight;
   if (!focus || right <= left || bottom <= top) return;

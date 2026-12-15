@@ -15,6 +15,7 @@ html, body { margin: 0; }
 <script>
 (() => {
   let requestId = 0, initialized = false, started = false, guide;
+  let page = null, seen = 0, busy = false, failures = 0, tellsModel = false;
   const pending = new Map();
   const post = message => parent.postMessage({jsonrpc: "2.0", ...message}, "*");
   function request(method, params) {
@@ -42,6 +43,30 @@ html, body { margin: 0; }
     status.textContent = message;
     document.body.replaceChildren(status);
   }
+
+  // Keep the AI and the picture on the same page: report what is open, and follow "next" or "go back" from the chat.
+  async function sync() {
+    if (busy || document.hidden || failures > 2) return;
+    busy = true;
+    try {
+      const state = data(await request("tools/call", {name: "guide_step", arguments: {guide, page, seen}}));
+      if (page === null || state.moves > seen) dispatchEvent(new CustomEvent("guide-go", {detail: {page: state.page}}));
+      seen = state.moves;
+      page ??= state.page;
+      failures = 0;
+    } catch {
+      failures++;
+    }
+    busy = false;
+  }
+  addEventListener("guide-step", event => {
+    if (page === null) return;
+    page = event.detail.page;
+    sync();
+    if (tellsModel) request("ui/update-model-context", {
+      content: [{type: "text", text: `The Sunday guide on screen is open at: ${event.detail.text}`}]
+    }).catch(() => {});
+  });
 
   async function load() {
     if (!initialized || !guide || started) return;
@@ -85,6 +110,8 @@ html, body { margin: 0; }
         element.addEventListener("error", () => fail(), {once: true});
         document.body.append(element);
       }
+      setTimeout(sync, 500);
+      setInterval(sync, 2000);
       // The viewer creates its canvas at startup. A failed module must leave a readable result.
       setTimeout(() => {
         if (!document.querySelector("#stage canvas") && !document.getElementById("wait")) fail();
@@ -118,9 +145,10 @@ html, body { margin: 0; }
   });
 
   request("ui/initialize", {
-    protocolVersion: "2026-01-26", appInfo: {name: "Sunday", version: "0.25.0"},
+    protocolVersion: "2026-01-26", appInfo: {name: "Sunday", version: "0.26.0"},
     appCapabilities: {availableDisplayModes: ["inline", "fullscreen"]}
-  }).then(() => {
+  }).then(host => {
+    tellsModel = !!host?.hostCapabilities?.updateModelContext;
     initialized = true;
     post({method: "ui/notifications/initialized", params: {}});
     load();

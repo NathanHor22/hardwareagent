@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.25.0 groups the build workflow into ten tools. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.26.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -87,6 +87,6 @@ Version 0.25.0 groups the build workflow into ten tools. Pass the listed action 
 
 ## Inline viewer
 
-`show_steps` opens the MCP App on hosts that declare support. The chunk tool is bound to the same resource with app-only visibility. The wire lists eleven tools. Ten are visible to the model.
+`show_steps` opens the MCP App on hosts that declare support. The chunk and step tools are bound to the same resource with app-only visibility. The wire lists twelve tools. Ten are visible to the model.
 
 The app shell and standalone guides share `scripts/three-r160.min.js`. The bundle entry imports Three.js from `three@0.160.0` and OrbitControls, RoomEnvironment, RoundedBoxGeometry and STLExporter from its addons, then assigns them as `{THREE, OrbitControls, RoomEnvironment, RoundedBoxGeometry, STLExporter}` to `globalThis.__SUNDAY3D`. With `three@0.160.0` and `esbuild@0.28.2` installed beside the entry, run `npx esbuild lib.js --bundle --minify --format=iife --outfile=three-r160.min.js`. The licence is in `scripts/three.LICENSE`. The shell inlines this bundle and receives the guide without a second library copy.
