@@ -305,7 +305,9 @@ class ModelAuditTests(unittest.TestCase):
         steps = spec["steps"]
         titles = [step["title"] for step in steps]
         solder = titles.index("Solder the screen strip and the four XIAO leads")
-        first_mount = min(i for i, step in enumerate(steps) if {"xiao", "xiao-pocket", "oled"} & set(step.get("add", [])))
+        # The loose boards lie on the bench while they are soldered, so a board counts as mounted when it is mated.
+        first_mount = min(i for i, step in enumerate(steps) if "xiao-pocket" in step.get("add", [])
+                          or {"xiao", "oled"} & {mate["part"] for mate in step.get("mates", [])})
         self.assertLess(solder, first_mount)
         self.assertIn("eight-pin strip", " ".join(steps[solder]["do"]))
         text = json.dumps(spec, ensure_ascii=False)
@@ -571,6 +573,18 @@ class WireReachGuideTests(unittest.TestCase):
         models, _ = parts3d.load_for_spec(spec, self.cache, offline_ok=True)
         resolved, _ = mates.resolve(spec, models, exact=False)
         return self.agent._review_wire_reach(spec, resolved, None)
+
+    def test_a_cable_without_a_sheet_waits_for_its_measured_length(self):
+        wire = {"from": "a:p", "to": "b:p", "cable": "cord", "_route": {"length_mm": 95, "step": 2}}
+        resolved = {"steps": [{"connect": [wire]}]}
+        row = lambda bom, *readings: self.agent._review_wire_reach({}, resolved, bom, {"measurements": list(readings)})["a:p to b:p"]
+        asks = [{"id": "cord", "measurements": [{"key": "cord:length"}]}]
+        self.assertEqual("FAIL", row([{"id": "cord"}])["verdict"])   # nothing says how long it is
+        self.assertEqual("TODO", row(asks)["verdict"])
+        for value, verdict in ((100, "PASS"), (95.2, "FAIL")):
+            reading = {"key": "cord:length", "value_mm": value, "tool": "ruler", "resolution_mm": 1, "repeats": [value, value],
+                       "date": "2026-12-15"}
+            self.assertEqual((verdict, "MEASURED"), tuple(row(asks, reading)[k] for k in ("verdict", "label")))
 
     def test_screen_jumpers_reach_at_every_step(self):
         spec = guide(SCREW)

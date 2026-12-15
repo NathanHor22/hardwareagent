@@ -120,6 +120,100 @@ def ref_part(ref):
     return ref.split(":", 1)[0]
 
 
+CALIBRATION_COUPON = "printer-calibration-coupon"
+
+
+def visual_steps(doc, recipes=None):
+    """Resolve visible subjects and temporary bench occurrences for rendering and lint."""
+    parts = {p["id"]: p for p in doc.get("parts", []) if isinstance(p, dict) and p.get("id")}
+    loose = {p["id"]: p for p in doc.get("bench_parts", []) if isinstance(p, dict) and p.get("id")}
+    groups = {}
+    for pid, part in parts.items():
+        if part.get("group"):
+            groups.setdefault(part["group"], []).append(pid)
+
+    if __package__:
+        from . import geometry
+    else:
+        import geometry
+
+    def drawable(pid, part):
+        key = part.get("model") or pid
+        recipe = (recipes or {}).get(key, (doc.get("models") or {}).get(key))
+        if recipe is not None:
+            for piece in recipe.get("pieces", []):
+                material = piece.get("mat")
+                if isinstance(material, dict) and material.get("alpha") == 0:
+                    continue
+                if mesh := piece.get("physical_mesh"):
+                    if mesh.get("positions") and mesh.get("indices"):
+                        return True
+                else:
+                    try:
+                        if any(geometry._has_area(t) for t in geometry._piece_triangles(piece, geometry.CHORD_TOLERANCE)):
+                            return True
+                    except (KeyError, TypeError, ValueError):
+                        continue
+            return False
+        if recipes and pid in loose and part.get("shape") == "model":
+            return False  # nothing else reports a bench part whose model did not load
+        size = part.get("size")
+        return bool(part.get("shape") or part.get("family") or part.get("model")) and (
+            size is None or any(isinstance(n, (float, int)) and n > 0 for n in size))
+
+    available = {pid for pid, part in (parts | loose).items() if drawable(pid, part)}
+
+    def expand(refs):
+        return dict.fromkeys(pid for ref in refs if isinstance(ref, str)
+                             for pid in groups.get(ref, [ref]) if pid in parts or pid in loose)
+
+    shown, plans = {}, []
+    for step in doc.get("steps", []):
+        if not isinstance(step, dict):
+            continue
+        added = expand(as_list(step.get("add")))
+        shown.update(added)
+        for pid in expand(as_list(step.get("remove"))):
+            shown.pop(pid, None)
+        refs = list(added) + as_list(step.get("highlight")) + as_list(step.get("targets"))
+        refs += as_list(step.get("prints"))
+        refs += [use.get("id") if isinstance(use, dict) else use for use in as_list(step.get("uses"))]
+        joint = []
+        for mate in as_list(step.get("mates")):
+            if isinstance(mate, dict):
+                refs.append(mate.get("part"))
+                joint.append(ref_part(mate.get("to")))
+        for wire in as_list(step.get("connect")) + as_list(step.get("wires")):
+            if isinstance(wire, dict):
+                refs += [ref_part(ref) for ref in [wire.get("from"), wire.get("to"), *as_list(wire.get("points"))]]
+        refs += [ref_part(label.get("at")) for key in ("callouts", "arrows")
+                 for label in as_list(step.get(key)) if isinstance(label, dict)]
+        for ref in as_list(step.get("measures")):
+            pid = ref_part(ref)
+            if pid:
+                refs += [pid]
+                if pid not in parts:
+                    refs += [key for key, p in parts.items() if pid in (p.get("family"), p.get("model"))]
+        bench = expand(as_list(step.get("bench")))
+        bench.update(expand([item.get("part") for item in as_list(step.get("stage")) if isinstance(item, dict)]))
+        if CALIBRATION_COUPON in as_list(step.get("bench")) or (
+                not added and re.search(r"\bcalibration (?:coupon|piece)\b", str(step.get("title", "")), re.I)):
+            bench[CALIBRATION_COUPON] = None
+        subjects = expand(refs)
+        # Do not pull a removed part back in unless the author explicitly puts it on the bench.
+        for pid in expand(as_list(step.get("remove"))):
+            subjects.pop(pid, None)
+        context = {pid: None for pid in expand(joint) if pid in shown and pid not in bench}
+        bench.update(dict.fromkeys(pid for pid in subjects if pid not in shown))
+        empty = [pid for pid in dict.fromkeys([*subjects, *bench]) if pid not in available and pid != CALIBRATION_COUPON]
+        subjects = [pid for pid in subjects if pid in shown and pid not in bench and pid in available]
+        plans.append({"subjects": subjects, "bench": [pid for pid in bench if pid in available or pid == CALIBRATION_COUPON],
+                      "context": [pid for pid in context if pid in available], "empty": empty,
+                      "fallback": [pid for pid in shown if pid in available] or
+                      [pid for pid in [*parts, *loose] if pid in available][:1]})
+    return plans
+
+
 class Guide:
     """Indexes a spec once: parts, groups, BOM lines, tools and per-step references."""
 

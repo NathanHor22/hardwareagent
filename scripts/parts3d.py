@@ -12,11 +12,12 @@ from tempfile import NamedTemporaryFile
 
 if __package__:
     from . import fits as tolerance
-    from . import part_models
+    from . import part_models, schematics
     from .sheets import KIND_LABEL, SheetStore, evidence_ref
 else:
     import fits as tolerance
     import part_models
+    import schematics
     from sheets import KIND_LABEL, SheetStore, evidence_ref
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +51,7 @@ PARAMS = {
                    "gender": ("male", None, None, "choice")},
     "jumper_wire": {"length": (50, 10, 500), "diameter": (1.2, .3, 4), "color": ("#d1242f", None, None, "color"),
                     "gender": ("female", None, None, "choice"), "housing_width": (2.45, 1.6, 8),
-                    "housing_thickness": (2.45, 1.6, 8), "housing_length": (7.5, 4, 25)},
+                    "housing_thickness": (2.45, 1.6, 8), "housing_length": (7.5, 4, 25), "housing_color": ("", None, None, "color")},
     "usb_cable": {"length": (150, 25, 3000), "diameter": (3.4, 1, 8), "color": ("#313846", None, None, "color"),
                   "plug_width": (11.2, 6, 30), "plug_height": (6.8, 3, 20), "plug_length": (14, 8, 45),
                   "shell_length": (6.5, 3, 10), "ends": ("C-C", None, None, "choice"),
@@ -134,8 +135,8 @@ FAMILY_CATEGORIES = {
     **dict.fromkeys(("jumper_wire", "usb_cable"), "wire_cable"),
     **dict.fromkeys(("screw", "nut", "washer", "standoff"), "fastener"),
     **dict.fromkeys(PRINTABLE | GENERATED | {"screwless_mount"}, "material"),
-    "led": "diode", "motor_bldc": "bldc_motor", "propeller": "propeller",
-    "battery_lipo": "battery_lipo", "power_bank": "battery_li_ion",
+    "led": "diode", "motor_bldc": "bldc_motor", "propeller": "propeller", "schematic_propeller": "propeller",
+    "battery_lipo": "battery_lipo", "schematic_battery": "battery_lipo", "power_bank": "battery_li_ion",
 }
 FAMILY_FEATURES = {
     **dict.fromkeys(PRINTABLE | GENERATED | {"screwless_mount"}, ("printed_or_wooden_parts", "holds_load")),
@@ -786,7 +787,7 @@ def _bore_loop(diameter, x=0, y=0, sides=None):
 
 
 def _mount(family, p, supplied, printer_profile=None, measurements=None):
-    mat = "pla_red"
+    mat = "pla_white"
     ports, fits, dims, pending = {}, [], {}, []
     observations = {item["key"]: item for item in (measurements or {}).get("measurements", [])}
     profile = tolerance.default_printer_profile() if printer_profile is None else printer_profile
@@ -869,6 +870,8 @@ def _mount(family, p, supplied, printer_profile=None, measurements=None):
         tether_x = length / 2 + cord / 2 + .75
         if tether_x + cord / 2 >= l / 2 or cord >= w:
             raise ValueError("Leave material around the separate rail tether hole")
+        # The link's rounded end covers the rail end it is screwed to, so the cord needs the other end.
+        tether_x = math.copysign(tether_x, -p["link_at"])
         solid.prism("y", -h / 2, h / 2, _round_rect(l, w, 1),
                     [_round_rect(length, slot, slot / 2), _bore_loop(cord, tether_x)])
         for k, x in (("clamp_end", 3), ("slot_start", 8), ("slot_end", l - 8)):
@@ -1489,7 +1492,7 @@ class _Joinery:
         return self.fit("tapered keyway height", "cross-key at entry cheek",
                         self.male("key at entry cheek", thick), ports=("keyway",))
 
-    def finish(self, faces, print_on, *, up, supports=None, material="pla_red", extra=None):
+    def finish(self, faces, print_on, *, up, supports=None, material="pla_white", extra=None):
         mesh = [[[tuple(round(v, 8) for v in point) for point in loop] for loop in face]
                 for face in _joinery_edges(faces)]
         return [_piece("solid", material, faces=mesh)], self.ports, {
@@ -2571,14 +2574,16 @@ def _generate(family, p, supplied, printer_profile=None, measurements=None, *, s
                 if micro:
                     section = _usb_b_profile(p["micro_width"], -p["micro_height"] / 2, p["micro_height"] / 2)
                     pieces.append(_extrude(section, shell, "steel", (x, 0, end), holes=[_shrink(section, .83, .76)]))
-                else:
-                    pieces.append(_box((12, 4.5, shell) if a_host else (8.25, 2.4, shell),
-                                       (x, 0, -length - shell / 2), "steel", .35 if a_host else .65))
+                elif a_host:
+                    pieces.append(_box((12, 4.5, shell), (x, 0, -length - shell / 2), "steel", .35))
+                else:   # a USB-C shell has fully rounded ends like its socket, and is open for the socket's tongue
+                    pieces.append(_extrude(_round_rect(8.25, 2.4, 1.19), shell, "steel", (x, 0, end), holes=[_round_rect(7, .9, .2)]))
             else:
                 female = p["gender"] == "female"
                 width, height, depth = (p[k] for k in ("housing_width", "housing_thickness", "housing_length"))
                 end = 1.5 - depth
-                pieces.append(_extrude(_round_rect(width, height, .24), depth, "plastic_black", (x, 0, end),
+                pieces.append(_extrude(_round_rect(width, height, .24), depth,
+                                       {"color": p["housing_color"], "rough": .55} if p["housing_color"] else "plastic_black", (x, 0, end),
                                        holes=[_round_rect(.88, .88, .09)] if female else []))
                 if female:
                     pieces.append(_extrude(_round_rect(1.02, 1.02, .09), 2.8, "gold", (x, 0, end + .2),
@@ -2687,9 +2692,10 @@ def _generate(family, p, supplied, printer_profile=None, measurements=None, *, s
                   _extrude(_round_rect(w, h, h * .27), l * .10, "plastic_grey", (0, h / 2, -l / 2),
                            holes=[[[x + port_x, y + port_y - h / 2] for x, y in _round_rect(9.2, 3.4, 1.7)]]),
                   _box((w * .16, .18, h * .28), (w * .25, h + .012, -l * .37), "rubber", .075)]
-        for p2 in _usb(8.94, 3.16, 4):
+        deep = min(7.3, l * .07)   # as deep as the casing allows, so a whole plug goes in
+        for p2 in _usb(8.94, 3.16, deep, opening_w=8.66, tongue_depth=2.9):
             x, y, z = p2["at"]
-            pieces.append({**p2, "at": [x + port_x, y + port_y - 1.58, z - l / 2 + 2.03]})
+            pieces.append({**p2, "at": [x + port_x, y + port_y - 1.58, z - l / 2 + deep / 2 + .03]})
         for i in range(4):
             pieces.extend(_led(1, .5, .12, "#68b4fa")[:1])
             pieces[-1]["at"] = [i * 1.6 - 2.4, h + .024, -l * .39]
@@ -3209,6 +3215,14 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None, resol
     else:
         raise ValueError("Part reference must be a model ID or a family object")
     family, model_source = entry["family"], entry.get("source", {}) if isinstance(ref, str) else {}
+    if family in schematics.FAMILIES:
+        params = entry.get("params", {})
+        if not isinstance(params, dict):
+            raise ValueError("Part params must be an object")
+        pieces, ports = schematics.build(family, params)
+        return _recipe(model_id, entry.get("label") or family.replace("_", " ").capitalize(), family, 1, pieces, ports,
+                       {"type": "schematic", "url": None, "licence": "Sunday (MIT)", "attribution": "Generated by Sunday",
+                        "approximate": [schematics.WARNING]}, orientation=entry.get("orientation", {}))
     if family in GENERATED:
         return _generated(entry, model_id, cache, printer_profile, measurements, resolve_part)
     if family == "dev_board" and isinstance(ref, dict):
@@ -3239,7 +3253,7 @@ def build(ref, cache_dir=None, *, printer_profile=None, measurements=None, resol
                   "attribution": model_source.get("attribution", "Generated by Sunday"), "approximate": approx}
     cache_file = cache / f"{model_id}.json" if isinstance(ref, str) else None
     if family not in PARAMS:
-        raise ValueError(f"Unknown family {family!r}. Known families: {', '.join(PARAMS)}")
+        raise ValueError(f"Unknown family {family!r}. Known families: {', '.join([*PARAMS, *schematics.FAMILIES])}")
     params = entry.get("params", {})
     if not isinstance(params, dict):
         raise ValueError("Part params must be an object")
@@ -3375,7 +3389,7 @@ def _with_held_models(ref, spec):
             if model is not None:
                 item = {**item, "model": model}
             if "size" not in item and isinstance(source.get("size"), list):
-                item["size"] = source["size"]
+                item = {**item, "size": source["size"]}
         filled.append(item)
     return {**ref, "params": {**params, "holds": filled}}
 

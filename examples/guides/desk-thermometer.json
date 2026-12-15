@@ -456,7 +456,8 @@
       ],
       "what": "The controller: a small computer board that reads the sensor and draws on the screen.",
       "recognise": "A green board 51 mm × 21 mm with a micro-USB socket at one end, a white button marked BOOTSEL and a row of pads with half-holes along each long edge.",
-      "tell_apart": "The screen board is shorter and has a glass display. The sensor board is the smallest board."
+      "tell_apart": "The screen board is shorter and has a glass display. The sensor board is the smallest board.",
+      "short": "the Pico"
     },
     {
       "id": "oled",
@@ -470,13 +471,13 @@
       ],
       "what": "The screen: a 0.96-inch display that shows the temperature.",
       "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
-      "tell_apart": "The Pico is longer, green and has a USB socket. The sensor board is smaller and has no glass."
+      "tell_apart": "The Pico is longer, green and has a USB socket. The sensor board is smaller and has no glass.",
+      "short": "the screen"
     },
     {
       "id": "sensor",
-      "label": "Adafruit 2652 BME280 temperature sensor board (part model pending)",
+      "label": "Adafruit 2652 BME280 temperature sensor board (approximate shape)",
       "shape": "model",
-      "model": "adafruit-2652",
       "size": [
         25.4,
         3.0,
@@ -484,12 +485,73 @@
       ],
       "position": [
         -60,
-        1.5,
+        0,
         -70
       ],
       "what": "The temperature sensor: a small board that measures the air temperature in the box.",
       "recognise": "A small board with a tiny silver square sensor chip and a small white socket at each end.",
-      "tell_apart": "It is the smallest board and has no display or USB socket."
+      "tell_apart": "It is the smallest board and has no display or USB socket.",
+      "family": "schematic_board",
+      "params": {
+        "size": [
+          25.4,
+          1.6,
+          17.8
+        ],
+        "color": "#1c2b4a",
+        "holes": [
+          [
+            -10.2,
+            -6.4
+          ],
+          [
+            10.2,
+            -6.4
+          ],
+          [
+            -10.2,
+            6.4
+          ],
+          [
+            10.2,
+            6.4
+          ]
+        ],
+        "hole_diameter": 2.5,
+        "chips": [
+          {
+            "at": [
+              0,
+              0
+            ],
+            "size": [
+              2.5,
+              0.95,
+              2.5
+            ],
+            "mat": "steel"
+          }
+        ],
+        "sockets": {
+          "socket_1": {
+            "at": [
+              -10.4,
+              0
+            ],
+            "side": "left",
+            "label": "Sensor cable socket"
+          },
+          "socket_2": {
+            "at": [
+              10.4,
+              0
+            ],
+            "side": "right",
+            "label": "Sensor cable socket"
+          }
+        }
+      },
+      "short": "the sensor board"
     },
     {
       "id": "stemma-cable",
@@ -499,10 +561,11 @@
       "params": {
         "length": 100,
         "color": "#1f2328",
-        "gender": "male",
+        "gender": "female",
         "housing_width": 4.0,
         "housing_thickness": 3.0,
-        "housing_length": 6.0
+        "housing_length": 6.0,
+        "housing_color": "#f3efe2"
       },
       "end_state": "wired",
       "position": [
@@ -776,6 +839,11 @@
           "icon": "eye",
           "expect": "Five readings are written down"
         }
+      ],
+      "bench": [
+        "sensor",
+        "usb",
+        "stemma-cable"
       ]
     },
     {
@@ -868,6 +936,14 @@
           "icon": "eye",
           "expect": "Ten readings are written down"
         }
+      ],
+      "bench": [
+        "pico-screw-3",
+        "pico-nut-3",
+        "lid-screw-1",
+        "lid-nut-1",
+        "pico",
+        "oled"
       ]
     },
     {
@@ -882,27 +958,6 @@
         "Hold the black bar flat against the back of the board.",
         "Solder each short end on the glass side.",
         "If the strip came already soldered, inspect those joints instead."
-      ],
-      "flip": [
-        {
-          "part": "oled",
-          "from": [
-            180,
-            0,
-            0
-          ]
-        }
-      ],
-      "arrows": [
-        {
-          "at": "oled:VIN@front",
-          "dir": [
-            0,
-            1,
-            0
-          ],
-          "text": "Solder on the glass side"
-        }
       ],
       "checks": [
         {
@@ -919,7 +974,72 @@
       "teach": [
         "soldering"
       ],
-      "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish."
+      "more": "How to solder (first time): wear eye protection and work where the fumes can drift away. The iron tip is hot enough to burn you, so always put it back in its stand. Let the iron heat up, melt a little solder on the tip and wipe it clean. Touch the tip to the pin and to the metal ring around its hole at the same time for about two seconds. Feed solder wire into the joint, not onto the tip, until it flows round the pin. Take the solder away first, then the iron. A good joint is a small shiny cone around the pin. A ball, a dull blob or solder joining two pins needs reheating. Unplug the iron when you finish.",
+      "bench": [
+        "oled-bare",
+        "oled-header"
+      ],
+      "stage": [
+        {
+          "part": "oled-bare",
+          "port": "hole_1",
+          "to": "oled:hole_1_back",
+          "gap": -1.6,
+          "seated": true,
+          "instead_of": "oled"
+        },
+        {
+          "part": "oled-header",
+          "port": "tail_2",
+          "to": "oled-bare:VIN@back",
+          "gap": 8
+        }
+      ],
+      "callouts": [
+        {
+          "at": "oled-header:pin_4",
+          "text": "Long pins point away from the board"
+        },
+        {
+          "at": "oled-bare:CONN4",
+          "text": "Back of the board, with the white sockets"
+        }
+      ],
+      "camera": [
+        55,
+        -38,
+        60
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "insets": [
+        {
+          "at": "oled-bare:CS",
+          "from": [
+            0.1,
+            1,
+            0.45
+          ],
+          "span": 30,
+          "text": "Glass side: solder here",
+          "only": [
+            "oled-bare"
+          ],
+          "callouts": [
+            {
+              "at": "oled-bare:VIN",
+              "text": "VIN"
+            },
+            {
+              "at": "oled-bare:Data",
+              "text": "Data"
+            }
+          ]
+        }
+      ]
     },
     {
       "title": "Solder four wires to the Pico",
@@ -990,7 +1110,10 @@
       "targets": [
         "pico"
       ],
-      "more": "Pin numbers count from pin 1 next to the USB socket, down one long edge and back up the other. The names are printed on the back of the Pico (Raspberry Pi Pico datasheet, pinout)."
+      "more": "Pin numbers count from pin 1 next to the USB socket, down one long edge and back up the other. The names are printed on the back of the Pico (Raspberry Pi Pico datasheet, pinout).",
+      "leads": [
+        "pico"
+      ]
     },
     {
       "title": "Check the Pico for a short with power off",
@@ -1081,17 +1204,6 @@
         "Push an M3 × 12 screw out through each hole in the back wall from inside the box.",
         "Push it on through the stand."
       ],
-      "arrows": [
-        {
-          "at": "stand:base",
-          "dir": [
-            0,
-            -1,
-            0
-          ],
-          "text": "Flat leg on the desk"
-        }
-      ],
       "wrong": [
         {
           "part": "stand",
@@ -1105,13 +1217,57 @@
             10,
             0
           ],
-          "text": "The flat leg goes down on the desk."
+          "text": "Flat leg up",
+          "right": "Flat leg down on the desk"
         }
       ],
       "checks": [
         {
           "icon": "eye",
           "expect": "Both screw heads are inside the box and both tips stick out behind the stand"
+        }
+      ],
+      "insets": [
+        {
+          "at": "box:mount_1_inner",
+          "from": [
+            0.35,
+            0.75,
+            -1
+          ],
+          "span": 34,
+          "text": "2. Inside the box: screw heads",
+          "hide": [],
+          "callouts": [
+            {
+              "at": "stand-screw-1:under_head",
+              "text": "Screw 1"
+            },
+            {
+              "at": "stand-screw-2:under_head",
+              "text": "Screw 2"
+            }
+          ]
+        },
+        {
+          "at": "stand:a_hole_1_back",
+          "from": [
+            0.7,
+            0.45,
+            1
+          ],
+          "span": 34,
+          "text": "Outside: tips stick out",
+          "callouts": [
+            {
+              "at": "stand-screw-1:tip_inward",
+              "text": "Tip 1"
+            },
+            {
+              "at": "stand-screw-2:tip_inward",
+              "text": "Tip 2"
+            }
+          ]
         }
       ]
     },
@@ -1275,13 +1431,60 @@
             10,
             0
           ],
-          "text": "The USB socket faces the hole in the end wall."
+          "text": "USB socket faces away",
+          "right": "USB socket faces the hole in the end wall"
         }
       ],
       "checks": [
         {
           "icon": "eye",
           "expect": "The USB socket lines up with the end hole and the board sits flat"
+        }
+      ],
+      "insets": [
+        {
+          "at": "box:pico_bore_4_bottom",
+          "from": [
+            -0.35,
+            -1,
+            0.45
+          ],
+          "span": 40,
+          "text": "2. Under the floor: screw heads",
+          "callouts": [
+            {
+              "at": "pico-screw-3:under_head",
+              "text": "Screw 1"
+            },
+            {
+              "at": "pico-screw-4:under_head",
+              "text": "Screw 2"
+            }
+          ]
+        },
+        {
+          "at": "pico:hole_3",
+          "from": [
+            -0.5,
+            0.8,
+            0.15
+          ],
+          "span": 26,
+          "depth": 18,
+          "hide": [
+            "stand"
+          ],
+          "text": "3. On top of the board: nuts",
+          "callouts": [
+            {
+              "at": "pico-nut-3:bore_top",
+              "text": "Nut 1"
+            },
+            {
+              "at": "pico-nut-4:bore_top",
+              "text": "Nut 2"
+            }
+          ]
         }
       ]
     },
@@ -1306,17 +1509,6 @@
         "Peel the other backing.",
         "Press the sensor into the low printed frame next to the slots in the box wall, chip side up."
       ],
-      "arrows": [
-        {
-          "at": "sensor:top",
-          "dir": [
-            0,
-            1,
-            0
-          ],
-          "text": "Chip side up"
-        }
-      ],
       "checks": [
         {
           "icon": "eye",
@@ -1325,6 +1517,38 @@
       ],
       "action": [
         "cut"
+      ],
+      "bench": [
+        "tape-pad"
+      ],
+      "stage": [
+        {
+          "part": "tape-pad",
+          "port": "bottom",
+          "to": "box:sensor_seat",
+          "gap": 33
+        },
+        {
+          "part": "sensor",
+          "port": "bottom",
+          "to": "box:sensor_seat",
+          "gap": 44
+        }
+      ],
+      "callouts": [
+        {
+          "at": "sensor:top",
+          "text": "Silver chip on top"
+        },
+        {
+          "at": "tape-pad:left",
+          "text": "Foam tape under the board"
+        }
+      ],
+      "view": [
+        -0.55,
+        1,
+        -0.75
       ]
     },
     {
@@ -1338,6 +1562,7 @@
         "sensor"
       ],
       "do": [
+        "Lay the screen glass side down on a soft cloth next to the box.",
         {
           "text": "Red wire. Push its socket onto screen pin **VIN**. Its other end is soldered to Pico 3V3(OUT) (its 3.3 V power pin, pin 36).",
           "color": "#d1242f"
@@ -1364,59 +1589,149 @@
           "to": "pico:3V3(OUT)",
           "color": "#d1242f",
           "label": "Red",
-          "cable": "jumpers"
+          "cable": "jumpers",
+          "soldered": "to",
+          "via": [
+            [
+              -18.65,
+              24,
+              -67
+            ],
+            [
+              -12.649999999999999,
+              40,
+              -50
+            ],
+            [
+              27.7,
+              40,
+              -22
+            ],
+            [
+              31.7,
+              24,
+              8.9
+            ]
+          ]
         },
         {
           "from": "oled:GND",
           "to": "pico:GND_38",
           "color": "#1f2328",
           "label": "Black",
-          "cable": "jumpers"
+          "cable": "jumpers",
+          "soldered": "to",
+          "via": [
+            [
+              -16.1,
+              24,
+              -67
+            ],
+            [
+              -10.100000000000001,
+              40,
+              -50
+            ],
+            [
+              32.7,
+              40,
+              -22
+            ],
+            [
+              36.7,
+              24,
+              8.9
+            ]
+          ]
         },
         {
           "from": "oled:Data",
           "to": "pico:GP4",
           "color": "#1f6feb",
           "label": "Blue",
-          "cable": "jumpers"
+          "cable": "jumpers",
+          "soldered": "to",
+          "via": [
+            [
+              -33.9,
+              24,
+              -67
+            ],
+            [
+              -27.9,
+              40,
+              -50
+            ],
+            [
+              25.1,
+              40,
+              -22
+            ],
+            [
+              29.1,
+              24,
+              -8.9
+            ]
+          ]
         },
         {
           "from": "oled:Clk",
           "to": "pico:GP5",
           "color": "#bf8700",
           "label": "Yellow",
-          "cable": "jumpers"
+          "cable": "jumpers",
+          "soldered": "to",
+          "via": [
+            [
+              -31.35,
+              24,
+              -67
+            ],
+            [
+              -25.35,
+              40,
+              -50
+            ],
+            [
+              22.6,
+              40,
+              -22
+            ],
+            [
+              26.6,
+              24,
+              -8.9
+            ]
+          ]
         },
         {
           "from": "oled:CONN1",
-          "to": "sensor:top",
-          "label": "Sensor cable"
-        }
-      ],
-      "callouts": [
-        {
-          "at": "oled:VIN",
-          "text": "VIN",
-          "color": "red"
-        },
-        {
-          "at": "oled:GND",
-          "text": "GND",
-          "color": "black"
-        },
-        {
-          "at": "oled:Data",
-          "text": "Data",
-          "color": "blue"
-        },
-        {
-          "at": "oled:Clk",
-          "text": "Clk",
-          "color": "yellow"
-        },
-        {
-          "at": "oled:CONN1",
-          "text": "Sensor cable socket"
+          "to": "sensor:socket_1",
+          "label": "Sensor cable",
+          "color": "#1f2328",
+          "cable": "stemma-cable",
+          "via": [
+            [
+              -46,
+              12,
+              -48
+            ],
+            [
+              -46,
+              36,
+              -30
+            ],
+            [
+              -43,
+              37,
+              -14
+            ],
+            [
+              -42.6,
+              20,
+              -2
+            ]
+          ]
         }
       ],
       "checks": [
@@ -1427,6 +1742,112 @@
       ],
       "action": [
         "wire"
+      ],
+      "poses": {
+        "oled": {
+          "position": [
+            -25,
+            1.5,
+            -54
+          ],
+          "quaternion": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "insets": [
+        {
+          "at": "oled:CS",
+          "from": [
+            -0.15,
+            1,
+            0.5
+          ],
+          "span": 40,
+          "text": "Back of the screen",
+          "hide": [
+            "stand"
+          ],
+          "callouts": [
+            {
+              "at": "oled:VIN",
+              "text": "VIN - red",
+              "color": "red"
+            },
+            {
+              "at": "oled:GND",
+              "text": "GND - black",
+              "color": "black"
+            },
+            {
+              "at": "oled:Data",
+              "text": "Data - blue",
+              "color": "blue"
+            },
+            {
+              "at": "oled:Clk",
+              "text": "Clk - yellow",
+              "color": "yellow"
+            },
+            {
+              "at": "oled:CONN1",
+              "text": "Sensor cable"
+            }
+          ]
+        },
+        {
+          "at": [
+            30,
+            8,
+            0
+          ],
+          "from": [
+            0.25,
+            1,
+            0
+          ],
+          "span": 40,
+          "hide": [
+            "box"
+          ],
+          "text": "Pico: wires already soldered",
+          "callouts": [
+            {
+              "at": "pico:3V3(OUT)",
+              "text": "3V3(OUT) - red",
+              "color": "red"
+            },
+            {
+              "at": "pico:GND_38",
+              "text": "GND - black",
+              "color": "black"
+            },
+            {
+              "at": "pico:GP4",
+              "text": "GP4 - blue",
+              "color": "blue"
+            },
+            {
+              "at": "pico:GP5",
+              "text": "GP5 - yellow",
+              "color": "yellow"
+            }
+          ]
+        }
+      ],
+      "callouts": [
+        {
+          "at": "sensor:socket_1",
+          "text": "Sensor cable socket"
+        }
+      ],
+      "view": [
+        0.35,
+        1,
+        -0.45
       ]
     },
     {
@@ -1452,16 +1873,207 @@
       "action": [
         "test"
       ],
-      "callouts": [
+      "poses": {
+        "oled": {
+          "position": [
+            -25,
+            22,
+            -56
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "bench": [
+        "dry-block"
+      ],
+      "stage": [
         {
-          "at": "oled:VIN@front",
-          "text": "VIN solder pad",
-          "color": "red"
+          "part": "dry-block",
+          "port": "under_hole",
+          "to": "oled:hole_3_back",
+          "gap": 0,
+          "seated": true
+        }
+      ],
+      "routes": [
+        {
+          "from": "oled:Data",
+          "to": "pico:GP4",
+          "via": [
+            [
+              -33.9,
+              4,
+              -42
+            ],
+            [
+              -29.9,
+              16,
+              -31
+            ],
+            [
+              -23.9,
+              40,
+              -24
+            ],
+            [
+              23.1,
+              38,
+              -14
+            ],
+            [
+              29.1,
+              24,
+              -8.9
+            ]
+          ]
         },
         {
-          "at": "oled:GND@front",
-          "text": "GND solder pad",
-          "color": "black"
+          "from": "oled:Clk",
+          "to": "pico:GP5",
+          "via": [
+            [
+              -31.35,
+              4,
+              -42
+            ],
+            [
+              -27.35,
+              16,
+              -31
+            ],
+            [
+              -21.35,
+              40,
+              -24
+            ],
+            [
+              20.6,
+              38,
+              -14
+            ],
+            [
+              26.6,
+              24,
+              -8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:VIN",
+          "to": "pico:3V3(OUT)",
+          "via": [
+            [
+              -18.65,
+              4,
+              -42
+            ],
+            [
+              -14.649999999999999,
+              16,
+              -31
+            ],
+            [
+              -8.649999999999999,
+              40,
+              -24
+            ],
+            [
+              25.7,
+              38,
+              -14
+            ],
+            [
+              31.7,
+              24,
+              8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:GND",
+          "to": "pico:GND_38",
+          "via": [
+            [
+              -16.1,
+              4,
+              -42
+            ],
+            [
+              -12.100000000000001,
+              16,
+              -31
+            ],
+            [
+              -6.100000000000001,
+              40,
+              -24
+            ],
+            [
+              30.700000000000003,
+              38,
+              -14
+            ],
+            [
+              36.7,
+              24,
+              8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:CONN1",
+          "to": "sensor:socket_1",
+          "via": [
+            [
+              -48,
+              20,
+              -48
+            ],
+            [
+              -46,
+              36,
+              -30
+            ],
+            [
+              -43,
+              37,
+              -14
+            ],
+            [
+              -42.6,
+              20,
+              -2
+            ]
+          ]
+        }
+      ],
+      "insets": [
+        {
+          "at": "oled:3Vo@front",
+          "from": [
+            0.1,
+            1,
+            0.5
+          ],
+          "span": 24,
+          "text": "Touch these two solder joints",
+          "callouts": [
+            {
+              "at": "oled:VIN@front",
+              "text": "VIN",
+              "color": "red"
+            },
+            {
+              "at": "oled:GND@front",
+              "text": "GND",
+              "color": "black"
+            }
+          ]
         }
       ]
     },
@@ -1518,37 +2130,200 @@
         "Check that you can see all four screen edges.",
         "Then tighten the screen screws."
       ],
-      "arrows": [
-        {
-          "at": "oled:display",
-          "dir": [
-            0,
-            1,
-            0
-          ],
-          "text": "Glass faces the window"
-        }
-      ],
       "wrong": [
         {
           "part": "oled",
           "rotation": [
-            180,
+            0,
             0,
             0
           ],
           "offset": [
             0,
-            -12,
+            24,
             0
           ],
-          "text": "The glass faces the window, not the box."
+          "text": "Glass faces into the box",
+          "right": "Glass faces the window"
         }
       ],
       "checks": [
         {
           "icon": "eye",
           "expect": "Through the window you see the whole glass of the screen"
+        }
+      ],
+      "poses": {
+        "lid": {
+          "position": [
+            0,
+            58,
+            -62
+          ],
+          "quaternion": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "insets": [
+        {
+          "at": [
+            -10,
+            26,
+            -62
+          ],
+          "from": [
+            0.25,
+            -1,
+            -0.55
+          ],
+          "span": 52,
+          "text": "Under the lid: the screws go up here",
+          "callouts": [
+            {
+              "at": "oled-screw-3:under_head",
+              "text": "Screw 1"
+            },
+            {
+              "at": "oled-screw-4:under_head",
+              "text": "Screw 2"
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "from": "oled:Data",
+          "to": "pico:GP4",
+          "via": [
+            [
+              -18.9,
+              54,
+              -72
+            ],
+            [
+              -10.899999999999999,
+              60,
+              -50
+            ],
+            [
+              25.1,
+              46,
+              -20
+            ],
+            [
+              29.1,
+              24,
+              -8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:Clk",
+          "to": "pico:GP5",
+          "via": [
+            [
+              -16.35,
+              54,
+              -72
+            ],
+            [
+              -8.350000000000001,
+              60,
+              -50
+            ],
+            [
+              22.6,
+              46,
+              -20
+            ],
+            [
+              26.6,
+              24,
+              -8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:VIN",
+          "to": "pico:3V3(OUT)",
+          "via": [
+            [
+              -3.65,
+              54,
+              -72
+            ],
+            [
+              4.35,
+              60,
+              -50
+            ],
+            [
+              27.7,
+              46,
+              -20
+            ],
+            [
+              31.7,
+              24,
+              8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:GND",
+          "to": "pico:GND_38",
+          "via": [
+            [
+              -1.1,
+              54,
+              -72
+            ],
+            [
+              6.9,
+              60,
+              -50
+            ],
+            [
+              32.7,
+              46,
+              -20
+            ],
+            [
+              36.7,
+              24,
+              8.9
+            ]
+          ]
+        },
+        {
+          "from": "oled:CONN1",
+          "to": "sensor:socket_1",
+          "via": [
+            [
+              -39,
+              44,
+              -54
+            ],
+            [
+              -44,
+              42,
+              -34
+            ],
+            [
+              -43,
+              38,
+              -12
+            ],
+            [
+              -42.6,
+              20,
+              -2
+            ]
+          ]
         }
       ]
     },
@@ -1688,6 +2463,168 @@
         {
           "icon": "eye",
           "expect": "Four screw tips stick out of the lid, one at each corner"
+        }
+      ],
+      "insets": [
+        {
+          "at": [
+            0,
+            10,
+            0
+          ],
+          "from": [
+            -0.45,
+            -1,
+            0.6
+          ],
+          "span": 104,
+          "text": "2. Under the box: four screws go up",
+          "callouts": [
+            {
+              "at": [
+                40.61,
+                0,
+                17.61
+              ],
+              "text": "Screw 1"
+            },
+            {
+              "at": [
+                -40.61,
+                0,
+                17.61
+              ],
+              "text": "Screw 2"
+            },
+            {
+              "at": [
+                -40.61,
+                0,
+                -17.61
+              ],
+              "text": "Screw 3"
+            },
+            {
+              "at": [
+                40.61,
+                0,
+                -17.61
+              ],
+              "text": "Screw 4"
+            }
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "from": "oled:Data",
+          "to": "pico:GP4",
+          "via": [
+            [
+              -18.9,
+              14.5,
+              15
+            ],
+            [
+              -4,
+              14.5,
+              17
+            ],
+            [
+              12,
+              15,
+              12
+            ],
+            [
+              29.1,
+              15,
+              -6
+            ]
+          ]
+        },
+        {
+          "from": "oled:Clk",
+          "to": "pico:GP5",
+          "via": [
+            [
+              -16.35,
+              16.5,
+              15
+            ],
+            [
+              -2,
+              16,
+              16
+            ],
+            [
+              10,
+              16.5,
+              9
+            ],
+            [
+              26.6,
+              15,
+              -6
+            ]
+          ]
+        },
+        {
+          "from": "oled:VIN",
+          "to": "pico:3V3(OUT)",
+          "via": [
+            [
+              -3.65,
+              15,
+              14
+            ],
+            [
+              14,
+              16,
+              15
+            ],
+            [
+              31.7,
+              15,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "oled:GND",
+          "to": "pico:GND_38",
+          "via": [
+            [
+              -1.1,
+              16.5,
+              15
+            ],
+            [
+              16,
+              18,
+              17
+            ],
+            [
+              36.7,
+              16,
+              10
+            ]
+          ]
+        },
+        {
+          "from": "oled:CONN1",
+          "to": "sensor:socket_1",
+          "via": [
+            [
+              -35,
+              24,
+              0.6
+            ],
+            [
+              -42,
+              15,
+              0.3
+            ]
+          ]
         }
       ]
     },
@@ -2481,6 +3418,70 @@
       "key": "usb-cable:shoulder_gap",
       "what": "Gap from the metal shoulder to the start of the plastic moulding",
       "tool": "calipers"
+    }
+  ],
+  "bench_parts": [
+    {
+      "id": "oled-header",
+      "shape": "model",
+      "family": "pin_header",
+      "label": "Eight-pin screen strip",
+      "params": {
+        "n": 8,
+        "pitch": 2.54,
+        "insulator_height": 2.54,
+        "pin_size": 0.635,
+        "mating_length": 5.84,
+        "tail_length": 2.54
+      }
+    },
+    {
+      "id": "oled-bare",
+      "shape": "model",
+      "model": "adafruit-326",
+      "label": "Screen board before its pins"
+    },
+    {
+      "id": "tape-pad",
+      "shape": "model",
+      "family": "schematic_plate",
+      "label": "Foam tape",
+      "params": {
+        "size": [
+          16,
+          1,
+          12
+        ],
+        "color": "#d9d4c5"
+      }
+    },
+    {
+      "id": "dry-block",
+      "shape": "model",
+      "family": "schematic_plate",
+      "label": "Dry block",
+      "params": {
+        "size": [
+          26,
+          20,
+          9
+        ],
+        "color": "#b98a55",
+        "ports": {
+          "under_hole": {
+            "at": [
+              12.065,
+              20,
+              -1.5
+            ],
+            "dir": [
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      }
     }
   ]
 }

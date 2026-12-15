@@ -122,7 +122,8 @@
    ],
    "what": "The controller: a tiny computer board that sends the picture to the screen.",
    "recognise": "A small board 21 mm × 17.8 mm, about the size of a postage stamp, with a USB-C socket at one end and a metal cover (shield) on top. The pin names are printed on its flat back.",
-   "tell_apart": "The screen board is bigger (29.2 mm × 31.75 mm) and has a glass display and a hole in each corner. The XIAO has the USB-C socket and no display."
+   "tell_apart": "The screen board is bigger (29.2 mm × 31.75 mm) and has a glass display and a hole in each corner. The XIAO has the USB-C socket and no display.",
+   "short": "the XIAO"
   },
   {
    "id": "row-a",
@@ -157,7 +158,8 @@
    ],
    "what": "The screen: a 0.96-inch display that lights up in white and shows the picture you see in the glasses.",
    "recognise": "A board 29.2 mm × 31.75 mm with a glass display on one side, a 2.5 mm hole in each corner and two small white sockets on the back. A loose eight-pin strip comes with it.",
-   "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display."
+   "tell_apart": "The XIAO is smaller (21 mm × 17.8 mm), has a USB-C socket and no display.",
+   "short": "the screen"
   },
   {
    "id": "jumpers",
@@ -836,6 +838,11 @@
    ],
    "action": [
     "measure"
+   ],
+   "bench": [
+    "glasses",
+    "oled",
+    "lens"
    ]
   },
   {
@@ -863,7 +870,14 @@
     "measure",
     "test"
    ],
-   "more": "How to seal a cord end: work on a clear table, away from paper. Hold the cord a hand’s length from its end and bring the end beside the flame, not into it. The threads soften and join into a smooth, hard tip. Melted cord is very hot and sticks to skin, so do not touch the tip until it has cooled. A sealed end is smooth and does not spread into loose threads."
+   "more": "How to seal a cord end: work on a clear table, away from paper. Hold the cord a hand’s length from its end and bring the end beside the flame, not into it. The threads soften and join into a smooth, hard tip. Melted cord is very hot and sticks to skin, so do not touch the tip until it has cooled. A sealed end is smooth and does not spread into loose threads.",
+   "bench": [
+    "tether",
+    "jumpers",
+    "row-a",
+    "row-b",
+    "xiao"
+   ]
   },
   {
    "title": "Solder the two pin strips to the XIAO",
@@ -902,17 +916,6 @@
     "Solder every short pin end on the shield side (the side with the metal cover).",
     "Look at each joint for bridges (solder joining two pins) before you connect power."
    ],
-   "arrows": [
-    {
-     "at": "row-a:pin_4",
-     "dir": [
-      0,
-      -1,
-      0
-     ],
-     "text": "Long ends stick out of the back"
-    }
-   ],
    "checks": [
     {
      "icon": "eye",
@@ -933,12 +936,16 @@
    ],
    "callouts": [
     {
-     "at": "row-b:pin_4",
-     "text": "Long ends on the back"
-    },
-    {
      "at": "xiao:usb_c",
      "text": "USB-C end"
+    },
+    {
+     "at": "row-a:pin_4",
+     "text": "Long ends stick out of the back"
+    },
+    {
+     "at": "row-b:pin_4",
+     "text": "Same on this side"
     }
    ]
   },
@@ -972,22 +979,15 @@
     "measure",
     "cut",
     "file"
+   ],
+   "bench": [
+    "oled-header"
    ]
   },
   {
    "title": "Solder the screen’s pin strip",
    "add": [
     "oled"
-   ],
-   "camera": [
-    100,
-    90,
-    80
-   ],
-   "target": [
-    65,
-    3,
-    -20
    ],
    "do": [
     "Turn the screen glass side up.",
@@ -997,17 +997,6 @@
     "Solder each short end on the glass side.",
     "If the strip came already soldered, inspect those joints instead."
    ],
-   "arrows": [
-    {
-     "at": "oled:VIN@front",
-     "dir": [
-      0,
-      1,
-      0
-     ],
-     "text": "Solder on the glass side"
-    }
-   ],
    "checks": [
     {
      "icon": "eye",
@@ -1015,21 +1004,71 @@
     }
    ],
    "more": "This guide uses the Adafruit 326 revision with two white STEMMA QT sockets and its factory I²C configuration. The screen and the supplied strip are one kit on the parts page. https://www.adafruit.com/product/326",
-   "flip": [
-    {
-     "part": "oled",
-     "from": [
-      180,
-      0,
-      0
-     ]
-    }
-   ],
    "action": [
     "solder"
    ],
    "targets": [
     "oled"
+   ],
+   "callouts": [
+    {
+     "at": "oled-header:pin_4",
+     "text": "Long pins point away from the board"
+    },
+    {
+     "at": "oled-bare:CONN4",
+     "text": "Back of the board, with the white sockets"
+    }
+   ],
+   "stage": [
+    {
+     "part": "oled-bare",
+     "port": "hole_1",
+     "to": "oled:hole_1_back",
+     "gap": -1.6,
+     "seated": true,
+     "instead_of": "oled"
+    },
+    {
+     "part": "oled-header",
+     "port": "tail_2",
+     "to": "oled-bare:VIN@back",
+     "gap": 8
+    }
+   ],
+   "bench": [
+    "oled-bare",
+    "oled-header"
+   ],
+   "view": [
+    55,
+    -38,
+    60
+   ],
+   "insets": [
+    {
+     "at": "oled-bare:CS",
+     "from": [
+      0.1,
+      1,
+      0.45
+     ],
+     "span": 30,
+     "text": "Glass side: solder all eight here",
+     "only": [
+      "oled-bare"
+     ],
+     "callouts": [
+      {
+       "at": "oled-bare:VIN",
+       "text": "VIN"
+      },
+      {
+       "at": "oled-bare:Data",
+       "text": "Data"
+      }
+     ]
+    }
    ]
   },
   {
@@ -1088,7 +1127,7 @@
       "xiao-pocket:lead_exit",
       {
        "port": "xiao:3V3",
-       "offset_mm": -31
+       "offset_mm": -29
       }
      ]
     },
@@ -1110,7 +1149,7 @@
       "xiao-pocket:lead_exit",
       {
        "port": "xiao:GND",
-       "offset_mm": -31
+       "offset_mm": -29
       }
      ]
     },
@@ -1132,7 +1171,7 @@
       "xiao-pocket:lead_exit",
       {
        "port": "xiao:D4",
-       "offset_mm": -31
+       "offset_mm": -29
       }
      ]
     },
@@ -1154,20 +1193,9 @@
       "xiao-pocket:lead_exit",
       {
        "port": "xiao:D5",
-       "offset_mm": -31
+       "offset_mm": -29
       }
      ]
-    }
-   ],
-   "arrows": [
-    {
-     "at": "oled:VIN@front",
-     "dir": [
-      0,
-      1,
-      0
-     ],
-     "text": "Read the label, follow the pin through"
     }
    ],
    "callouts": [
@@ -1230,7 +1258,8 @@
     "jumpers"
    ],
    "highlight": [
-    "xiao"
+    "xiao",
+    "oled"
    ],
    "camera": [
     100,
@@ -1317,7 +1346,101 @@
       13,
       0
      ],
-     "text": "The USB port faces the open end."
+     "text": "USB port faces the closed end",
+     "right": "USB port faces the open end"
+    }
+   ],
+   "poses": {
+    "oled": {
+     "position": [
+      88,
+      10.5,
+      -58
+     ],
+     "quaternion": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "routes": [
+    {
+     "from": "oled:VIN",
+     "to": "xiao:3V3",
+     "via": [
+      {
+       "port": "oled:VIN",
+       "offset_mm": 16
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 9
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:3V3",
+       "offset_mm": -29
+      }
+     ]
+    },
+    {
+     "from": "oled:GND",
+     "to": "xiao:GND",
+     "via": [
+      {
+       "port": "oled:GND",
+       "offset_mm": 16
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 9
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:GND",
+       "offset_mm": -29
+      }
+     ]
+    },
+    {
+     "from": "oled:Data",
+     "to": "xiao:D4",
+     "via": [
+      {
+       "port": "oled:Data",
+       "offset_mm": 16
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 9
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:D4",
+       "offset_mm": -29
+      }
+     ]
+    },
+    {
+     "from": "oled:Clk",
+     "to": "xiao:D5",
+     "via": [
+      {
+       "port": "oled:Clk",
+       "offset_mm": 16
+      },
+      {
+       "port": "xiao-pocket:lead_exit",
+       "offset_mm": 9
+      },
+      "xiao-pocket:lead_exit",
+      {
+       "port": "xiao:D5",
+       "offset_mm": -29
+      }
+     ]
     }
    ]
   },
@@ -1379,7 +1502,8 @@
       5,
       0
      ],
-     "text": "The hooks point toward the board edge."
+     "text": "Hooks point away from the board",
+     "right": "Hooks point toward the board edge"
     }
    ],
    "measures": [
@@ -1429,17 +1553,6 @@
     "Push the USB-C plug (the small oval plug) straight into the socket on the end of the XIAO.",
     "Plug the other end of the data cable into your computer."
    ],
-   "arrows": [
-    {
-     "at": "xiao:usb_c",
-     "dir": [
-      1,
-      0,
-      0
-     ],
-     "text": "USB-C socket"
-    }
-   ],
    "checks": [
     {
      "icon": "usb",
@@ -1449,12 +1562,19 @@
    "more": "Why the ears are taped down: the cradle and board weigh about 12.5 g (cradle 7.69 cm³ × 1.23 g/cm³ = 9.5 g solid, plus about 3 g for the XIAO), about 0.12 N. The USB plug axis is 35.6 mm above the bench. Standing free, the cradle tips at F = W × b / h = 0.12 N × 13.3 mm / 35.6 mm ≈ 0.045 N along the plug, and 0.12 N × 23.4 mm / 35.6 mm ≈ 0.08 N sideways across the ears. A USB-C plug needs roughly 5 to 20 N to insert and 8 to 20 N to pull out (ESTIMATED from the USB Type-C connector specification; neither the XIAO nor the cable sheet gives a force). No practical base width resists that: 5 N would need a 1.5 m lever. So the 12 mm ears exist to take a strip of tape or a small clamp, and your hand takes the plug force. ESTIMATED.",
    "action": [
     "power"
+   ],
+   "callouts": [
+    {
+     "at": "xiao:usb_c",
+     "text": "USB-C socket"
+    }
    ]
   },
   {
    "title": "Measure the voltage at the screen",
    "highlight": [
-    "oled"
+    "oled",
+    "xiao"
    ],
    "camera": [
     100,
@@ -1474,17 +1594,6 @@
     "If the reading is near zero or has a minus sign, unplug USB.",
     "In that case, trace both wires from end to end before you go on."
    ],
-   "arrows": [
-    {
-     "at": "oled:VIN@front",
-     "dir": [
-      0,
-      1,
-      0
-     ],
-     "text": "Red probe here"
-    }
-   ],
    "checks": [
     {
      "icon": "multimeter",
@@ -1493,6 +1602,30 @@
    ],
    "action": [
     "measure"
+   ],
+   "insets": [
+    {
+     "at": "oled:3Vo@front",
+     "from": [
+      0.1,
+      1,
+      0.5
+     ],
+     "span": 26,
+     "text": "Touch these two solder joints",
+     "callouts": [
+      {
+       "at": "oled:VIN@front",
+       "text": "Red probe on VIN",
+       "color": "red"
+      },
+      {
+       "at": "oled:GND@front",
+       "text": "Black probe on GND",
+       "color": "black"
+      }
+     ]
+    }
    ]
   },
   {
@@ -1539,19 +1672,8 @@
   {
    "title": "Print the clamp and link and trial the screw",
    "add": [
-    "glasses",
     "clamp",
     "clamp-nut"
-   ],
-   "camera": [
-    170,
-    105,
-    -80
-   ],
-   "target": [
-    40,
-    16,
-    20
    ],
    "do": [
     "Print the clamp and link together.",
@@ -1572,17 +1694,6 @@
     }
    ],
    "more": "Print the clamp standing on one end; it needs supports under the roof and boss in every orientation. This untested v1 clamp assumes a 3 × 4.5 mm arm. Check the grip on your own frame. The raised boss has a through hole and the hex pocket captures the nut. Keep the glasses off your face during fitting and check that the screw clears the frame.",
-   "arrows": [
-    {
-     "at": "clamp:temple_slot",
-     "dir": [
-      0,
-      -1,
-      0
-     ],
-     "text": "Match this opening to your frame"
-    }
-   ],
    "mates": [
     {
      "part": "clamp-nut",
@@ -1609,20 +1720,49 @@
     "print",
     "cut",
     "test"
+   ],
+   "callouts": [
+    {
+     "at": "arm:rail_end",
+     "text": "Link"
+    },
+    {
+     "at": "clamp-washer:bore_top",
+     "text": "Washer"
+    },
+    {
+     "at": "clamp-screw:under_head",
+     "text": "Screw"
+    },
+    {
+     "at": "clamp-nut:bore_bottom",
+     "text": "Nut goes in the pocket below"
+    }
+   ],
+   "stage": [
+    {
+     "part": "arm",
+     "port": "clamp_end",
+     "to": "clamp:rail_boss",
+     "gap": 16,
+     "twist": 52.8
+    },
+    {
+     "part": "clamp-washer",
+     "port": "bore_bottom",
+     "to": "arm:hole_1_top",
+     "gap": 9
+    },
+    {
+     "part": "clamp-screw",
+     "port": "under_head",
+     "to": "clamp-washer:bore_top",
+     "gap": 19
+    }
    ]
   },
   {
    "title": "Seat the clamp on the right temple",
-   "camera": [
-    170,
-    105,
-    -80
-   ],
-   "target": [
-    56,
-    24,
-    28
-   ],
    "mates": [
     {
      "part": "clamp",
@@ -1680,6 +1820,123 @@
    ],
    "action": [
     "cut"
+   ],
+   "add": [
+    "glasses"
+   ],
+   "view": [
+    0.72,
+    0.77,
+    -1
+   ],
+   "wires": [
+    {
+     "cord": true,
+     "color": "#20242b",
+     "radius": 1,
+     "points": [
+      [
+       86,
+       19.58,
+       87.41
+      ],
+      [
+       78,
+       24.58,
+       92.41
+      ],
+      [
+       69.96,
+       24.58,
+       92.41
+      ],
+      [
+       61.04,
+       24.58,
+       92.41
+      ],
+      [
+       57.2,
+       24.58,
+       94.91
+      ],
+      [
+       57.2,
+       24.58,
+       105.09
+      ],
+      [
+       61.04,
+       24.58,
+       107.59
+      ],
+      [
+       69.96,
+       24.58,
+       107.59
+      ],
+      [
+       78,
+       24.58,
+       107.59
+      ],
+      [
+       86,
+       19.58,
+       112.59
+      ]
+     ]
+    }
+   ],
+   "insets": [
+    {
+     "at": [
+      65.5,
+      27,
+      100
+     ],
+     "from": [
+      -1,
+      -0.35,
+      -0.5
+     ],
+     "span": 38,
+     "text": "Inner side: the cord runs along",
+     "callouts": [
+      {
+       "at": "clamp:lace_inner_front",
+       "text": "Hole 2"
+      },
+      {
+       "at": "clamp:lace_inner_back",
+       "text": "Hole 3"
+      }
+     ]
+    },
+    {
+     "at": [
+      68,
+      27,
+      100
+     ],
+     "from": [
+      1,
+      -0.25,
+      -0.45
+     ],
+     "span": 42,
+     "text": "Outer side: both ends come out",
+     "callouts": [
+      {
+       "at": "clamp:lace_outer_front",
+       "text": "Hole 1: in"
+      },
+      {
+       "at": "clamp:lace_outer_back",
+       "text": "Hole 4: out"
+      }
+     ]
+    }
    ]
   },
   {
@@ -1834,7 +2091,6 @@
     "screen-spacer-4"
    ],
    "highlight": [
-    "oled",
     "screen-holder"
    ],
    "camera": [
@@ -1873,17 +2129,6 @@
     "Find the four round seats on the back of the screen holder.",
     "Place one spacer (a small black plastic sleeve) in each seat."
    ],
-   "arrows": [
-    {
-     "at": "oled:display",
-     "dir": [
-      -1,
-      0,
-      0
-     ],
-     "text": "Lit face toward the lens"
-    }
-   ],
    "checks": [
     {
      "icon": "eye",
@@ -1891,23 +2136,6 @@
     }
    ],
    "more": "The board has 2.5 mm mounting holes. This trial uses smaller M2 screws and 2 mm spacers to clear the raised glass and solder tails. Verify the entire lit area and the fit on your actual print before tightening. M3 mount screws belong on the rail. The holder window is enlarged because Adafruit’s lit area is offset from the centre of the four holes.",
-   "wrong": [
-    {
-     "part": "oled",
-     "rotation": [
-      0,
-      0,
-      -90
-     ],
-     "offset": [
-      0,
-      0,
-      45
-     ],
-     "text": "Pins toward the lens",
-     "right": "Glass toward the lens"
-    }
-   ],
    "remove": [
     "oled"
    ]
@@ -1958,10 +2186,21 @@
     "Turn the screen so its glass faces the holder's window.",
     "Hold it flat on all four spacers, one corner hole over each spacer."
    ],
-   "callouts": [
+   "wrong": [
     {
-     "at": "oled:display",
-     "text": "Glass faces the window"
+     "part": "oled",
+     "rotation": [
+      90,
+      0,
+      -90
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "text": "Pins face the window",
+     "right": "Glass faces the window"
     }
    ]
   },
@@ -2281,7 +2520,8 @@
       2,
       0
      ],
-     "text": "The cap goes flat against both ears."
+     "text": "Cap tilted off its ears",
+     "right": "Cap flat on both ears"
     }
    ],
    "insert_dir": {
@@ -2439,17 +2679,6 @@
     "Fit a washer and a nut underneath.",
     "Lay a straightedge across the glass seat. The screw head must sit below it."
    ],
-   "arrows": [
-    {
-     "at": "plate-holder:plate_seat",
-     "dir": [
-      1,
-      0,
-      -1
-     ],
-     "text": "Coated side faces this way"
-    }
-   ],
    "checks": [
     {
      "icon": "eye",
@@ -2466,7 +2695,13 @@
    },
    "insert_travel": {
     "plate-holder": 20
-   }
+   },
+   "callouts": [
+    {
+     "at": "plate-holder:plate_seat",
+     "text": "Glass plate goes here next"
+    }
+   ]
   },
   {
    "title": "Slide the splitter into its edge channels",
@@ -2568,7 +2803,8 @@
       -8,
       -10
      ],
-     "text": "Keep the thumb grip outside the channels."
+     "text": "Thumb grip inside the channels",
+     "right": "Thumb grip stays outside"
     }
    ],
    "insert_dir": {
@@ -2813,7 +3049,51 @@
      -1,
      0
     ]
-   }
+   },
+   "insets": [
+    {
+     "at": "arm:hole_2_bottom",
+     "from": [
+      0.5,
+      -0.9,
+      -0.5
+     ],
+     "span": 34,
+     "text": "2. From below: the screw goes up",
+     "hide": [
+      "glasses"
+     ],
+     "wires": false,
+     "arrows": true,
+     "callouts": [
+      {
+       "at": "link-rail-screw:under_head",
+       "text": "Screw"
+      }
+     ]
+    },
+    {
+     "at": "rail:link_screw_bottom",
+     "from": [
+      0.5,
+      0.75,
+      -0.6
+     ],
+     "span": 34,
+     "text": "3. On top: washer, then nut",
+     "arrows": true,
+     "callouts": [
+      {
+       "at": "link-rail-nut:bore_top",
+       "text": "Nut"
+      },
+      {
+       "at": "link-rail-washer:bore_top",
+       "text": "Washer"
+      }
+     ]
+    }
+   ]
   },
   {
    "title": "Check the view from the right eye",
@@ -2859,15 +3139,6 @@
      ],
      "len": 16,
      "text": "Reflected light toward eye"
-    },
-    {
-     "at": "glasses:right_eye",
-     "dir": [
-      0,
-      0,
-      -1
-     ],
-     "text": "Look forward from here"
     }
    ],
    "checks": [
@@ -2879,6 +3150,12 @@
    "more": "Keep brightness low. The eye is a viewing marker and is excluded from the parts count. Eye position, frame dimensions and clearances vary by wearer.",
    "action": [
     "test"
+   ],
+   "callouts": [
+    {
+     "at": "eye:centre",
+     "text": "Your right eye looks forward from here"
+    }
    ]
   },
   {
@@ -2920,6 +3197,23 @@
    "more": "Load case (ESTIMATED). The XIAO and USB cable stay on the bench. The checks show the current load envelope for each joint. The hanging parts are treated as solid PLA at the sheet density. The model includes the three holders, rail, link and nominal screen mass. The optics, fixings and carried leads have trial mass allowances. Weigh the complete rail and link. The assumed load ranges from their weight to three times their weight during handling. A drop or a taut cord needs a separate test.\n\nBending (ESTIMATED). For the rail and link, the weakest section is the material left beside the slot or screw hole. The PLA sheet gives typical tensile modulus and strength across the printed layers for solid coupons. F = m × g × load factor. The fixed support balances force and moment (ΣF = 0, ΣM = 0). Weight beyond each member’s end adds a moment. For a conservative end-bend estimate use F_eq = F + 1.5 × M_end/L, I = b × h³/12, root stress = F_eq × L × h/(2I), and end bend = F_eq × L³/(3EI). The strength margin is layer strength divided by root stress. Measure bending and twisting on the actual print.\n\nSteel screw (ESTIMATED). Each mount joint has one screw and one shear plane. The rail-to-link joint uses one M3 × 12 screw. The clamp joint uses one M3 × 14 screw. A screw pulling against a contact land gives T = F + M/d. The assumed minimum contact lever d is 2 mm. The sideways clamp reaction bounds shear V. Pull margin = stress area × proof strength / T. Shear margin = stress area × shear strength / V. The tool evaluates the two modes separately. The Unbrako US Product Guide, pp. 17 and 19, lists class 12.9 parts 120870 (12 mm) and 400509 (14 mm). Its M3 table gives no 18 mm part number. The replay uses the current mass for the 12 mm rail-to-link screw and the 14 mm clamp screw.\n\nOpen bench tests. Over a padded bench, proof-load the fitted mount off the face. Record the applied load and direction, rail and link movement, clamp slip or twist, plastic crushing around each hole, and nut or head pull-through. Check engagement, joint opening and residual movement after unloading. Verify the longer screws and their mating hardware. Label the observations MEASURED only after the test.\n\nScreen wires (CALCULATED). R = ρ × 2L/A, voltage drop = I × R, and wire heating = I² × R. This uses the 20 °C conductor-resistance limit, nominal XIAO supply and the OLED maker’s typical current. Lit pixels change the current. Measure the voltage at both ends and the current at the brightest intended setting to include connector losses.\n\nTwo-support beam check (WAIVED). The glasses arm clip is the only frame support. The link carries the rail at its free end. The screen window, lens ring and angled plate holder each hang from one rail screw. The OLED is a plate secured on four corner spacers, the lens bears on a ring, and the reflecting plate sits in a jaw. None is a beam spanning two independent supports. The slack retention cord only catches a detached mount.",
    "action": [
     "test"
+   ],
+   "arrows": [
+    {
+     "at": "oled:CS@front",
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "text": "Press down here"
+    }
+   ],
+   "callouts": [
+    {
+     "at": "arm:rail_end",
+     "text": "Held by this screw"
+    }
    ]
   },
   {
@@ -2951,20 +3245,9 @@
    ],
    "do": [
     "Thread the safety cord through the eyelet (the separate small hole) on the rail.",
-    "Tie the cord to a fixed point on the glasses, leaving it slack.",
+    "Tie the cord around the bridge (the bar between the two lenses), leaving it slack.",
     "Pull the cord away from the display.",
     "Fold the arm all the way. The cord must clear the hinge."
-   ],
-   "arrows": [
-    {
-     "at": "rail:slot_3",
-     "dir": [
-      0,
-      1,
-      0
-     ],
-     "text": "Thread the free slot"
-    }
    ],
    "checks": [
     {
@@ -2982,7 +3265,47 @@
    },
    "insert_travel": {
     "tether": 1.0
-   }
+   },
+   "callouts": [
+    {
+     "at": "rail:tether_slot",
+     "text": "Cord goes through here"
+    }
+   ],
+   "insets": [
+    {
+     "at": "rail:tether_slot",
+     "from": [
+      0.35,
+      1,
+      -0.5
+     ],
+     "span": 20,
+     "text": "1. Down through the small hole",
+     "callouts": [
+      {
+       "at": "rail:tether_slot",
+       "text": "Small hole, not the long slot"
+      }
+     ]
+    },
+    {
+     "at": "tether:tie",
+     "from": [
+      -0.35,
+      0.75,
+      1
+     ],
+     "span": 26,
+     "text": "2. Knot around the bridge",
+     "callouts": [
+      {
+       "at": "tether:tie",
+       "text": "Knot"
+      }
+     ]
+    }
+   ]
   }
  ],
  "models": {
@@ -3158,116 +3481,474 @@
      "path": [
       [
        0.0,
-       0.0,
+       1.77,
        0.0
       ],
       [
-       0.0,
-       5.0,
-       0.0
-      ],
-      [
-       4.0,
-       7.0,
-       0.0
-      ],
-      [
-       6.0,
-       4.0,
-       0.0
-      ],
-      [
-       6.0,
-       -3.0,
-       0.0
-      ],
-      [
-       4.0,
-       -5.0,
-       5.0
+       0.02,
+       3.67,
+       0.16
       ],
       [
        0.0,
-       -7.0,
-       11.0
-      ],
-      [
-       -12.765458990848913,
-       -8.0,
-       14.0
-      ],
-      [
-       -33.76545899084891,
-       -10.0,
-       9.0
-      ],
-      [
-       -43.76545899084891,
-       -7.428643216080403,
+       5.77,
        0.0
       ],
       [
-       -47.26545899084891,
-       -8.428643216080403,
-       -2.0
+       -0.11,
+       6.81,
+       -1.03
       ],
       [
-       -51.26545899084891,
-       -10.428643216080403,
-       -2.0
+       -0.28,
+       7.37,
+       -2.5
       ],
       [
-       -51.26545899084891,
-       -16.428643216080403,
-       -2.0
+       -0.52,
+       7.66,
+       -4.12
       ],
       [
-       -47.26545899084891,
-       -17.928643216080403,
-       -2.0
+       -0.78,
+       7.57,
+       -6.0
       ],
       [
-       -42.76545899084891,
-       -17.428643216080403,
-       -2.0
+       -1.03,
+       7.05,
+       -8.16
       ],
       [
-       -40.76545899084891,
-       -11.428643216080403,
-       1.0
+       -1.28,
+       6.07,
+       -10.5
       ],
       [
-       -32.76545899084891,
-       2.0,
-       10.0
+       -1.53,
+       4.48,
+       -12.94
       ],
       [
-       -12.765458990848913,
-       7.0,
-       10.0
+       -1.78,
+       2.57,
+       -15.5
       ],
       [
-       -2.0,
-       8.0,
-       6.0
+       -2.04,
+       0.57,
+       -18.35
+      ],
+      [
+       -2.28,
+       -1.43,
+       -21.0
+      ],
+      [
+       -2.5,
+       -3.15,
+       -22.99
+      ],
+      [
+       -2.68,
+       -4.93,
+       -24.4
+      ],
+      [
+       -2.84,
+       -7.19,
+       -25.13
+      ],
+      [
+       -2.98,
+       -9.43,
+       -25.2
+      ],
+      [
+       -3.15,
+       -11.35,
+       -24.56
+      ],
+      [
+       -3.28,
+       -12.83,
+       -23.4
+      ],
+      [
+       -3.36,
+       -13.59,
+       -21.81
+      ],
+      [
+       -3.38,
+       -13.83,
+       -20.0
+      ],
+      [
+       -3.37,
+       -13.62,
+       -18.26
+      ],
+      [
+       -3.28,
+       -13.03,
+       -16.4
+      ],
+      [
+       -3.12,
+       -12.05,
+       -14.26
+      ],
+      [
+       -2.88,
+       -10.93,
+       -12.0
+      ],
+      [
+       -2.57,
+       -9.96,
+       -9.73
+      ],
+      [
+       -2.18,
+       -9.03,
+       -7.5
+      ],
+      [
+       -1.75,
+       -8.14,
+       -5.39
+      ],
+      [
+       -1.28,
+       -7.23,
+       -3.5
+      ],
+      [
+       -0.8,
+       -6.26,
+       -1.89
+      ],
+      [
+       -0.38,
+       -5.23,
+       -0.7
+      ],
+      [
+       -0.14,
+       -4.25,
+       -0.18
       ],
       [
        0.0,
-       5.0,
-       3.0
-      ],
-      [
-       0.0,
-       3.0,
+       -2.93,
        0.0
       ],
       [
+       0.02,
+       -0.44,
+       0.04
+      ],
+      [
        0.0,
-       0.0,
-       0.0
+       1.77,
+       0
       ]
      ],
      "r": 1.0
+    },
+    {
+     "t": "sphere",
+     "at": [
+      -3.28,
+      -13.03,
+      -16.4
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mat": "rubber",
+     "r": 1.5
+    },
+    {
+     "t": "tube",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mat": "rubber",
+     "r": 0.75,
+     "path": [
+      [
+       -4.67,
+       -13.32,
+       -17.06
+      ],
+      [
+       -4.55,
+       -13.77,
+       -16.79
+      ],
+      [
+       -4.25,
+       -14.15,
+       -16.57
+      ],
+      [
+       -3.8,
+       -14.4,
+       -16.44
+      ],
+      [
+       -3.28,
+       -14.49,
+       -16.42
+      ],
+      [
+       -2.77,
+       -14.4,
+       -16.51
+      ],
+      [
+       -2.34,
+       -14.15,
+       -16.69
+      ],
+      [
+       -2.06,
+       -13.77,
+       -16.94
+      ],
+      [
+       -1.98,
+       -13.32,
+       -17.23
+      ],
+      [
+       -2.1,
+       -12.88,
+       -17.5
+      ],
+      [
+       -2.41,
+       -12.5,
+       -17.71
+      ],
+      [
+       -2.85,
+       -12.24,
+       -17.84
+      ],
+      [
+       -3.37,
+       -12.16,
+       -17.87
+      ],
+      [
+       -3.88,
+       -12.24,
+       -17.78
+      ],
+      [
+       -4.31,
+       -12.5,
+       -17.6
+      ],
+      [
+       -4.59,
+       -12.88,
+       -17.34
+      ],
+      [
+       -4.67,
+       -13.32,
+       -17.06
+      ]
+     ]
+    },
+    {
+     "t": "tube",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mat": "rubber",
+     "r": 0.75,
+     "path": [
+      [
+       -4.58,
+       -12.74,
+       -15.57
+      ],
+      [
+       -4.46,
+       -13.18,
+       -15.3
+      ],
+      [
+       -4.15,
+       -13.56,
+       -15.09
+      ],
+      [
+       -3.71,
+       -13.82,
+       -14.96
+      ],
+      [
+       -3.19,
+       -13.9,
+       -14.93
+      ],
+      [
+       -2.68,
+       -13.82,
+       -15.02
+      ],
+      [
+       -2.25,
+       -13.56,
+       -15.2
+      ],
+      [
+       -1.97,
+       -13.18,
+       -15.46
+      ],
+      [
+       -1.89,
+       -12.74,
+       -15.74
+      ],
+      [
+       -2.01,
+       -12.29,
+       -16.01
+      ],
+      [
+       -2.31,
+       -11.91,
+       -16.23
+      ],
+      [
+       -2.76,
+       -11.66,
+       -16.36
+      ],
+      [
+       -3.28,
+       -11.57,
+       -16.38
+      ],
+      [
+       -3.79,
+       -11.66,
+       -16.29
+      ],
+      [
+       -4.22,
+       -11.91,
+       -16.11
+      ],
+      [
+       -4.5,
+       -12.29,
+       -15.86
+      ],
+      [
+       -4.58,
+       -12.74,
+       -15.57
+      ]
+     ]
+    },
+    {
+     "t": "tube",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mat": "rubber",
+     "r": 0.95,
+     "path": [
+      [
+       -3.28,
+       -13.03,
+       -16.4
+      ],
+      [
+       -4.04,
+       -13.66,
+       -15.14
+      ],
+      [
+       -4.98,
+       -14.45,
+       -13.56
+      ],
+      [
+       -5.93,
+       -15.24,
+       -11.99
+      ]
+     ]
+    },
+    {
+     "t": "tube",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "mat": "rubber",
+     "r": 0.95,
+     "path": [
+      [
+       -3.28,
+       -13.03,
+       -16.4
+      ],
+      [
+       -2.19,
+       -13.44,
+       -15.31
+      ],
+      [
+       -0.82,
+       -13.95,
+       -13.94
+      ],
+      [
+       0.55,
+       -14.47,
+       -12.57
+      ]
+     ]
     }
    ],
    "ports": {
@@ -3287,9 +3968,9 @@
     },
     "top": {
      "at": [
-      -22.6327295,
-      9.0,
-      6.0
+      -2.69,
+      8.66,
+      -12.52
      ],
      "dir": [
       0,
@@ -3301,9 +3982,9 @@
     },
     "bottom": {
      "at": [
-      -22.6327295,
-      -18.928643,
-      6.0
+      -2.69,
+      -16.19,
+      -12.52
      ],
      "dir": [
       0,
@@ -3315,9 +3996,9 @@
     },
     "left": {
      "at": [
-      -52.265459,
-      -4.9643215000000005,
-      6.0
+      -6.88,
+      -3.77,
+      -12.52
      ],
      "dir": [
       -1,
@@ -3329,9 +4010,9 @@
     },
     "right": {
      "at": [
-      7.0,
-      -4.9643215000000005,
-      6.0
+      1.5,
+      -3.77,
+      -12.52
      ],
      "dir": [
       1,
@@ -3343,9 +4024,9 @@
     },
     "front": {
      "at": [
-      -22.6327295,
-      -4.9643215000000005,
-      -3.0
+      -2.69,
+      -3.77,
+      -26.2
      ],
      "dir": [
       0,
@@ -3357,9 +4038,9 @@
     },
     "back": {
      "at": [
-      -22.6327295,
-      -4.9643215000000005,
-      15.0
+      -2.69,
+      -3.77,
+      1.16
      ],
      "dir": [
       0,
@@ -3368,18 +4049,32 @@
      ],
      "kind": "face",
      "label": "Back"
+    },
+    "tie": {
+     "at": [
+      -3.28,
+      -13.03,
+      -16.4
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "kind": "face",
+     "label": "Knot"
     }
    },
    "bbox": {
     "min": [
-     -52.265459,
-     -18.928643,
-     -3.0
+     -6.88,
+     -16.19,
+     -26.2
     ],
     "max": [
-     7.0,
-     9.0,
-     15.0
+     1.5,
+     8.66,
+     1.16
     ]
    },
    "printable": false,
@@ -6227,5 +6922,29 @@
    "reason": "Cut from stock (cord, shim sheet, soft pad sheet) to sizes measured during the build, so there is no single product picture. Adding parts would change the checked scene; the what/recognise lines describe them instead."
   }
  ],
- "beginner_ready": true
+ "beginner_ready": true,
+ "bench_parts": [
+  {
+   "id": "oled-header",
+   "shape": "model",
+   "family": "pin_header",
+   "label": "Eight-pin screen strip",
+   "params": {
+    "n": 8,
+    "pitch": 2.54,
+    "insulator_height": 2.54,
+    "pin_size": 0.635,
+    "mating_length": 5.84,
+    "tail_length": 2.54
+   },
+   "qty": 0
+  },
+  {
+   "id": "oled-bare",
+   "shape": "model",
+   "model": "adafruit-326",
+   "label": "Screen board before its pins",
+   "qty": 0
+  }
+ ]
 }

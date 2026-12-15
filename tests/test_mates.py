@@ -365,7 +365,7 @@ class MateTests(unittest.TestCase):
         oversized = problems(report, "step_too_big")
         self.assertEqual([(item["step"], item["level"]) for item in oversized], [(1, "warn")])
         self.assertIn("5 parts", oversized[0]["message"])
-        self.assertEqual([item["step"] for item in problems(report, "step_empty")], [2])
+        # Empty steps are reported once, by the beginner lint (X402), which also knows about bench parts.
 
     def test_legacy_face_ports_match_primitive_dimensions_and_front_is_negative_z(self):
         spec = {"parts": [{"id": "base", "shape": "board", "size": [6, 2, 4]},

@@ -95,6 +95,54 @@ def _vec(value, path, n=3):
         raise ValueError(f"{path} must be a list of {n} numbers")
 
 
+def _picture_keys(step, where, ids, every):
+    """Keys that change only the picture of one step: close-ups, parts held apart, dimension lines and wire routes."""
+    def items(key):
+        rows = step.get(key, [])
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ValueError(f"{where}.{key} must be a list of objects")
+        return rows
+
+    def endpoint(ref, key, known=ids):
+        if not isinstance(ref, str) or ref.partition(":")[0] not in known or not ref.partition(":")[2]:
+            raise ValueError(f"{where}.{key} needs a partId:port reference, not {ref!r}")
+
+    for row in items("stage"):
+        if row.get("part") not in every or not isinstance(row.get("port"), str):
+            raise ValueError(f"{where}.stage needs a known part and its port")
+        endpoint(row.get("to"), "stage.to", every)
+        if row.get("instead_of") is not None and row["instead_of"] not in ids:
+            raise ValueError(f"{where}.stage.instead_of must name a known part")
+    for row in items("spans"):
+        if row.get("part") not in every or row.get("axis", "x") not in ("x", "y", "z") or not isinstance(row.get("text"), str):
+            raise ValueError(f"{where}.spans needs a known part, an axis of x, y or z, and text")
+    for row in items("routes"):
+        endpoint(row.get("from"), "routes.from")
+        endpoint(row.get("to"), "routes.to")
+        if not isinstance(row.get("via"), list):
+            raise ValueError(f"{where}.routes needs a via list")
+    for ref in step.get("disconnect", []):
+        endpoint(ref, "disconnect")
+    if "view" in step:
+        _vec(step["view"], f"{where}.view")
+        if not any(step["view"]):
+            raise ValueError(f"{where}.view needs a direction to look from")
+    for row in items("insets"):
+        at = row.get("at")
+        if isinstance(at, str):
+            endpoint(at, "insets.at", every)
+        else:
+            _vec(at, f"{where}.insets.at")
+        if "from" in row:
+            _vec(row["from"], f"{where}.insets.from")
+        for key in ("only", "hide"):
+            if any(ref not in every for ref in row.get(key, [])):
+                raise ValueError(f"{where}.insets.{key} must list known parts")
+        for callout in row.get("callouts", []):
+            if not isinstance(callout.get("text"), str) or not isinstance(callout.get("at"), (str, list)):
+                raise ValueError(f"{where}.insets.callouts need a place and text")
+
+
 def validate_spec(spec):
     if not isinstance(spec, dict):
         raise ValueError("spec must be an object")
@@ -104,7 +152,10 @@ def validate_spec(spec):
     if not isinstance(spec["title"], str) or not isinstance(spec["parts"], list) or not isinstance(spec["steps"], list):
         raise ValueError("spec needs a text title and lists of parts and steps")
     ids, groups = set(), set()
-    for i, part in enumerate(spec["parts"]):
+    bench_parts = spec.get("bench_parts", [])
+    if not isinstance(bench_parts, list):
+        raise ValueError("bench_parts must be a list")
+    for i, part in enumerate(spec["parts"] + bench_parts):
         where = f"parts[{i}]"
         if not isinstance(part, dict) or not isinstance(part.get("id"), str):
             raise ValueError(f"{where} needs a string id")
@@ -127,6 +178,8 @@ def validate_spec(spec):
             if not isinstance(pad.get("name"), str):
                 raise ValueError(f"{where}.pads need names")
             _vec(pad.get("at"), f"{where}.pads.at", 2)
+    bench_ids = {p["id"] for p in bench_parts}
+    ids -= bench_ids
     names = ids | groups
     if not spec["steps"]:
         raise ValueError("spec needs at least one step")
@@ -134,7 +187,11 @@ def validate_spec(spec):
         where = f"steps[{i}]"
         if not isinstance(step, dict):
             raise ValueError(f"{where} must be an object")
-        for ref in step.get("add", []) + step.get("highlight", []) + step.get("remove", []):
+        bench = step.get("bench", [])
+        if not isinstance(bench, list) or any(not isinstance(ref, str) or
+                ref not in names | bench_ids | {"printer-calibration-coupon"} for ref in bench):
+            raise ValueError(f"{where}.bench must list known parts or groups")
+        for ref in step.get("add", []) + step.get("highlight", []) + step.get("remove", []) + step.get("leads", []):
             if ref not in names:
                 raise ValueError(f"{where} references unknown part or group {ref!r}")
         for w, wire in enumerate(step.get("wires", [])):
@@ -165,6 +222,9 @@ def validate_spec(spec):
                 ref = connection.get(end) if isinstance(connection, dict) else None
                 if not isinstance(ref, str) or ":" not in ref or not all(ref.split(":", 1)):
                     raise ValueError(f"{where}.connect.{end} needs a partId:port reference")
+            if connection.get("soldered") not in (None, "from", "to", "both"):
+                raise ValueError(f"{where}.connect.soldered must be from, to or both")
+        _picture_keys(step, where, ids, ids | bench_ids)
         for arrow in step.get("arrows", []):
             at = arrow.get("at")
             if isinstance(at, str):
@@ -182,7 +242,7 @@ def validate_spec(spec):
             if not isinstance(c.get("text"), str):
                 raise ValueError(f"{where}.callouts need text")
             if isinstance(c.get("at"), str):
-                if c["at"].split(":")[0] not in ids:
+                if c["at"].split(":")[0] not in ids | bench_ids:
                     raise ValueError(f"{where}.callout targets unknown part {c['at']!r}")
             else:
                 _vec(c.get("at"), f"{where}.callouts.at")
@@ -325,7 +385,7 @@ def render_html(spec, layout="page", height=560):
         spec = dict(spec, checks=checks_payload())
     if layout not in ("page", "embed"):
         raise ValueError("layout must be page or embed")
-    if spec.get("kit", True) and not any(st.get("kit") for st in spec["steps"]):
+    if spec.get("kit", True) and (spec["parts"] or spec.get("bench_parts")) and not any(st.get("kit") for st in spec["steps"]):
         # LEGO-style first page: every part laid out with its count, before step 1
         spec = dict(spec, steps=[{"kit": True, "title": "What you need"}] + list(spec["steps"]),
                     start=(spec["start"] + 1) if isinstance(spec.get("start"), int) else spec.get("start"))
@@ -339,7 +399,32 @@ def render_html(spec, layout="page", height=560):
         alternative_link = (f'<a class="alternative-guide" href="{alternative["slug"]}{suffix}.html">'
                             f'{html.escape(alternative["label"])}</a>')
     css = PAGE_CSS if layout == "page" else EMBED_CSS.replace("__HEIGHT__", str(int(height)))
-    if spec.get("models"):
+    if __package__:
+        from . import fits, guide_common
+        from .wiring import Leads
+    else:
+        import fits
+        import guide_common
+        from wiring import Leads
+    plans = guide_common.visual_steps(spec)
+    visual_parts = list(spec.get("bench_parts", []))
+    models = dict(spec.get("models", {}))
+    coupon = guide_common.CALIBRATION_COUPON
+    if any(coupon in plan["bench"] for plan in plans) and not any(p["id"] == coupon for p in spec["parts"] + visual_parts):
+        models[coupon] = fits.calibration_coupon()
+        visual_parts.append({"id": coupon, "shape": "model", "model": coupon, "qty": 0, "label": models[coupon]["label"]})
+    if any(not (st.get("kit") or plan["subjects"] or plan["bench"] or plan["context"] or plan["fallback"])
+           for st, plan in zip(spec["steps"], plans)):
+        placeholder = {"id": "__concept_placeholder", "shape": "box", "size": [25, 6, 18],
+                       "label": "Concept placeholder", "qty": 0}
+        visual_parts.append(placeholder)
+        for plan in plans:
+            if not plan["fallback"]:
+                plan["fallback"] = [placeholder["id"]]
+    spec = {**spec, "bench_parts": visual_parts, "models": models}
+    leads = Leads(spec, lambda part: models.get(part.get("model") or part["id"]))
+    spec["steps"] = [{**st, "_visual": plan, "_leads": leads.step(i)} for i, (st, plan) in enumerate(zip(spec["steps"], plans))]
+    if models:
         from base64 import b64encode
         if __package__:
             from .geometry import viewer_piece
@@ -364,6 +449,8 @@ def render_html(spec, layout="page", height=560):
     # Escape script terminators in user-supplied copy and board labels.
     data = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     viewer = Path(__file__).with_name("guide_viewer.js").read_text(encoding="utf-8")
+    bundle = Path(__file__).with_name("three-r160.min.js").read_text(encoding="utf-8")
+    license_notice = Path(__file__).with_name("three.LICENSE").read_text(encoding="utf-8")
     viewer = viewer.replace("__EMBED__", "true" if layout == "embed" else "false").replace("__SPEC__", data)
     checks = spec["checks"]
     uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
@@ -373,7 +460,8 @@ def render_html(spec, layout="page", height=560):
             alert = '<p class="guide-alert">Measurement stop. Wait for review before building or powering parts.</p>'
         elif uncovered:
             alert = '<p class="guide-alert">Some physics checks are open. See the notes below.</p>'
-    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": viewer, "__ALTERNATIVE__": alternative_link,
+    substitutions = {"__BASECSS__": css, "__TITLE__": title, "__VIEWER__": f"/*!\n{license_notice}*/\n{bundle}\n{viewer}",
+                     "__ALTERNATIVE__": alternative_link,
                      "__UNCHECKED__": _unchecked_section(uncovered), "__MEASUREMENT_STOP__": _measurement_stop_section(spec),
                      "__ALERT__": alert}
     page = re.sub(r"__(?:BASECSS|TITLE|VIEWER|ALTERNATIVE|UNCHECKED|MEASUREMENT_STOP|ALERT)__", lambda m: substitutions[m[0]], TEMPLATE)
@@ -435,6 +523,11 @@ TEMPLATE = r"""<!doctype html>
 #labels{position:absolute;inset:0;pointer-events:none;z-index:1}
 .callout{position:absolute;background:var(--panel);border:1.5px solid var(--accent);border-radius:9px;padding:2px 7px;font-weight:700;font-size:13px;line-height:1.25;overflow-wrap:anywhere;box-shadow:0 2px 5px #0003;z-index:1}
 .leader{position:absolute;height:1px;background:var(--muted);opacity:.85;transform-origin:left center}
+.leader::before{content:"";position:absolute;left:-3px;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--panel)}
+.callout.move{background:#f59e0b;border-color:#14202c;color:#14202c;border-radius:50%;min-width:22px;height:22px;padding:0;line-height:19px;text-align:center;font-size:13px;box-sizing:border-box}
+.callout.quiet{border-style:dashed;border-color:var(--muted);font-weight:600}
+.inset{position:absolute;box-sizing:border-box;border:1px solid #afc4dc66;border-radius:10px;background:#afc4dc10;pointer-events:none;z-index:1}
+.inset span{position:absolute;left:0;top:0;max-width:100%;box-sizing:border-box;padding:2px 8px;border-radius:9px 0 8px 0;background:var(--panel);font-size:11px;font-weight:700}
 .callout.red{border-color:#f06062}.callout.green{border-color:#34a865}.callout.black{border-color:var(--muted)}.callout.blue{border-color:#5698fc}.callout.yellow{border-color:#c99925}
 #sidebar{position:absolute;top:var(--inset);left:var(--inset);bottom:var(--nav-space);width:var(--sidebar-width);display:flex;flex-direction:column;gap:8px;z-index:2}
 #instructions{min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:8px}
@@ -562,10 +655,10 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 }
 __BASECSS__
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head><body>
 <div id="app"><div id="stage"><div id="view" aria-hidden="true"></div></div><div id="labels"></div>
 <div id="portdots" hidden></div><div class="callout" id="porttip" role="status" hidden></div>
+<div id="insets"></div>
 <canvas id="gizmo" width="174" height="120" role="img" aria-label="Up and front directions" hidden></canvas>
 <aside id="sidebar">
 __UNCHECKED__

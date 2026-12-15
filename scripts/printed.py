@@ -37,7 +37,7 @@ UP, DOWN = (0, 1, 0), (0, -1, 0)
 # ---- parameter schema. Each generator: summary, params, ports, interfaces, example.
 _COMMON = {
     "label": {"type": "text", "doc": "Name shown on the parts page"},
-    "material": {"type": "text", "default": "pla_red", "doc": "Material preset (pla_red, pla_grey, pla_white, pla_black)"},
+    "material": {"type": "text", "default": "pla_white", "doc": "Material preset (pla_red, pla_grey, pla_white, pla_black)"},
     "fit_close": {"type": "mm", "default": .1, "min": .1, "doc": "Close-fit clearance floor (full dimension)"},
     "fit_loose": {"type": "mm", "default": 1.0, "min": 1.0, "doc": "Loose-fit clearance floor (full dimension)"},
     "play_limits": {"type": "object", "default": {},

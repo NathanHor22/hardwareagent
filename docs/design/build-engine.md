@@ -32,7 +32,7 @@ Hosts without subagents run the three roles in sequence from the same `agents/*.
 
 - Units mm. Y up. Front = -Z. Right-handed. Rotations: Euler degrees `[x, y, z]`, three.js default order `XYZ`. Solver output uses quaternions `[x, y, z, w]`.
 - Python: standard library only for everything in this document. No numpy, trimesh, shapely, build123d, pillow. Allowed third-party at runtime: `mcp`, `pypdf`, `pypdfium2` only.
-- Browser: three.js `0.160.0` from `https://cdn.jsdelivr.net/npm/three@0.160.0/` (core, `examples/jsm` add-ons). No other CDN, no WASM, no build step. The guide stays one self-contained HTML file apart from that import.
+- Browser: three.js `0.160.0` (core and the `examples/jsm` add-ons the viewer uses) ships in `scripts/three-r160.min.js` and is inlined into every guide with the notice in `scripts/three.LICENSE`. No CDN, no WASM, no build step. A guide is one self-contained HTML file that makes no network requests.
 - Numbers come from official files or part sheets. Anything else is listed in `provenance.approximate` in plain words.
 
 ## 1. Part recipes — `scripts/parts3d.py` (replaces `scripts/models.py`)

@@ -165,14 +165,14 @@ def _quote(text, limit=110):
     return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
 
 
-def guide_findings(spec, check, ports=None):
+def guide_findings(spec, check, ports=None, recipes=None):
     """Run the beginner lint ("lint") or the build simulation ("sim") on a spec. Returns non-INFO findings,
     each with its `send_to` role. Every guide shown to a user is held to the beginner standard. `ports` (part id ->
     port names from the loaded recipes) lets the lint check mate and connect endpoints as review_build does."""
     if check == "lint":
         import guide_lint
 
-        found, names = guide_lint.lint(spec, beginner=True, ports=ports), guide_lint.RULE_NAMES
+        found, names = guide_lint.lint(spec, beginner=True, ports=ports, recipes=recipes), guide_lint.RULE_NAMES
     else:
         import build_sim
 
@@ -2501,10 +2501,11 @@ class HardwareAgent:
         guide = {}
         shown = {**spec, "bom": bom} if valid and isinstance(bom, list) else spec   # the BOM the review gates is the one checked
         ports = self._ports_from_models(spec.get("parts", []), models, missing) if valid and models is not None else None
+        recipes = {**self._guide_models(spec, models or {}), **self._bench_models(shown)} if valid else None
         for key, check, passed in (("beginner_guide", "lint", "The guide meets the beginner standard."),
                                    ("build_order", "sim", "A first-time builder can follow the steps in this order.")):
             if valid:
-                guide[key] = guide_findings(shown, check, ports if check == "lint" else None)
+                guide[key] = guide_findings(shown, check, ports, recipes)
                 row, owner = guide_findings_row(guide[key], passed, key)
             else:
                 row, owner = pending_spec, "model-builder"
@@ -2547,6 +2548,15 @@ class HardwareAgent:
         # The HTML spec uses instance IDs for inline recipes, including copies from each mates.
         return {part.get("model") or part["id"]: models[key] for part in spec["parts"]
                 if part.get("shape") == "model" and (key := mates.model_key(part)) in models}
+
+    def _bench_models(self, spec):
+        import parts3d
+
+        if not spec.get("bench_parts"):
+            return {}
+        bench_spec = {**spec, "parts": spec["bench_parts"]}
+        models, _ = parts3d.load_for_spec(bench_spec, self.state_dir / "models", offline_ok=True)
+        return self._guide_models(bench_spec, models)
 
     @staticmethod
     def _final_poses(resolved, model_parts):
@@ -2700,9 +2710,12 @@ class HardwareAgent:
                 rows[ident] = {"verdict": "FAIL", "label": "UNKNOWN", "detail": str(exc)}
         return rows
 
-    def _review_wire_reach(self, spec, resolved, bom):
-        """Check each connected wire that names its cable against that cable's sheet length."""
-        sheets_by_id = {row.get("id"): row.get("sheet") for row in (bom or spec.get("bom") or []) if isinstance(row, dict)}
+    def _review_wire_reach(self, spec, resolved, bom, observations=None):
+        """Check each connected wire that names its cable against that cable's sheet length, or against the measured
+        length when its BOM line asks for a `<cable>:length` reading. Until that reading exists the wire is TODO."""
+        lines = {row.get("id"): row for row in (bom or spec.get("bom") or []) if isinstance(row, dict)}
+        sheets_by_id = {key: row.get("sheet") for key, row in lines.items()}
+        recorded = {row["key"]: fits.measurement_contributor(row) for row in (observations or {}).get("measurements", [])}
         limits = spec.get("measurement_limits", {})
         rows = {}
         for number, step in enumerate(resolved.get("steps", []), 1):
@@ -2714,6 +2727,16 @@ class HardwareAgent:
                 sheet = self.sheets.sheets.get(sheets_by_id.get(cable) or "")
                 route = wire.get("_route")
                 slack = limits.get(f"{cable}:routed_slack", {}).get("min_mm", 0)
+                reading = f"{cable}:length"
+                if sheet is None and route is not None and any(
+                        isinstance(row, dict) and row.get("key") == reading for row in lines.get(cable, {}).get("measurements") or []):
+                    rows[key] = {"verdict": "TODO", "label": "UNKNOWN", "detail": f"needs a bounded reading for {reading}"}
+                    if reading in recorded:
+                        measured = recorded[reading]
+                        shortest = {"kind": "measured", "min": measured["nominal"] - measured["minus"]}
+                        rows[key] = {**part_sheets.wire_reach(route["length_mm"], slack, shortest), "label": measured["label"]}
+                    rows[key].update(step=route["step"], cable=cable)
+                    continue
                 if sheet is None or route is None:
                     rows[key] = {"verdict": "FAIL", "label": "UNKNOWN", "step": number,
                                  "detail": f"no sheet for cable {cable}" if sheet is None else "no solved route"}
@@ -2785,9 +2808,12 @@ class HardwareAgent:
                 observed.update(verdict="FAIL", min_mm=travel, basis="Required stock travel from the optics sweep.")
         failed = [f"{key}: {row['minimum']:.3f} to {row['maximum']:.3f} mm. {row['basis']}"
                   for key, row in inspections.items() if row["verdict"] == "FAIL"]
-        wires = self._review_wire_reach(spec, resolved, bom)
+        wires = self._review_wire_reach(spec, resolved, bom, observations)
         failed += [f"Wire {key} is too short: {row['detail']} at step {row.get('step')}."
                    for key, row in wires.items() if row["verdict"] == "FAIL"]
+        waiting = [f"Wire {key} {row['detail']}." for key, row in wires.items() if row["verdict"] == "TODO"]
+        if waiting:
+            fit_check = ("TODO" if fit_check[0] in ("PASS", "N/A") else fit_check[0], " ".join([*waiting, fit_check[1]]))
         if failed:
             fit_check = ("FAIL", " ".join([*failed, fit_check[1]]))
         audit_spec = spec
@@ -3068,8 +3094,9 @@ class HardwareAgent:
                             "RENDERED_WITH_UNCHECKED" if coverage["uncovered"] else "RENDERED")
         return {**result, "review": review}
 
-    @staticmethod
-    def _write_build_guide(spec, target, layout, height, open_in_browser, why_missing):
+    def _write_build_guide(self, spec, target, layout, height, open_in_browser, why_missing):
+        if spec.get("bench_parts"):
+            spec = {**spec, "models": {**self._bench_models(spec), **spec.get("models", {})}}
         result = assembly_guide.write_guide(spec, target, layout, height)
         if why_missing:
             result["why_topics_not_found"] = why_missing
@@ -3151,28 +3178,30 @@ class HardwareAgent:
                                  "units": "mm, y up, front = -z",
                                  "spec_keys": ["access", "sight", "clearance_min", "insert_travel", "fits",
                                                "screw_engagement", "display_path", "measurement_needs", "measurement_stop", "bom",
-                                               "tools", "glossary", "beginner_ready", "lint_waivers", "sim_waivers"],
+                                               "tools", "glossary", "beginner_ready", "lint_waivers", "sim_waivers", "bench_parts"],
                                  "part_keys": ["label", "qty", "what", "recognise", "tell_apart", "maker", "part_number",
                                                "supply", "from", "orientation_sensitive", "end_state"],
                                  "step_keys": ["title", "add", "remove", "highlight", "explode", "wires", "spins",
                                  "mates", "poses", "connect", "insert_dir", "insert_travel", "do",
                                  "callouts", "checks", "bring", "camera", "target", "fade", "more",
                                  "arrows", "flip", "wrong", "action", "prints", "measures", "uses", "targets",
-                                 "teach", "lessons"]}}
+                                 "teach", "lessons", "bench", "leads", "routes", "disconnect",
+                                 "stage", "spans", "insets", "view"]}}
 
-    def _spec_ports(self, spec, project):
+    def _spec_visual_inputs(self, spec, project):
         """Part id -> port names from the recipes review_build loads for this project (printer profile and
         measurements included). Parts whose model cannot be loaded are left out, so they are not checked."""
         import mates
 
         if not isinstance(spec.get("parts"), list):
-            return {}
+            return {}, {}
         parts = [p for p in spec["parts"] if isinstance(p, dict) and isinstance(p.get("id"), str)]
         try:
             models, missing, _ = self._load_build_models({**spec, "parts": deepcopy(parts)}, project)
         except (OSError, ValueError, KeyError, TypeError):
-            return {}
-        return self._ports_from_models(parts, models, missing)
+            return {}, {}
+        recipes = {**self._bench_models(spec), **self._guide_models({"parts": parts}, models)}
+        return self._ports_from_models(parts, models, missing), recipes
 
     @staticmethod
     def _ports_from_models(parts, models, missing=()):
@@ -3202,7 +3231,8 @@ class HardwareAgent:
         if "measurement_stop" in spec:
             assembly_guide.validate_spec(spec)
         project = _build_project(project, spec)
-        findings = guide_findings(spec, "lint", self._spec_ports(spec, project))
+        ports, recipes = self._spec_visual_inputs(spec, project)
+        findings = guide_findings(spec, "lint", ports, recipes)
         (status, detail), owner = guide_findings_row(findings, "The guide meets the beginner standard.", "findings")
         return {"id": "beginner_guide", "status": status, "detail": detail, "send_to": owner, "findings": findings,
                 "project": project}

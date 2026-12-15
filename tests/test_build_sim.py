@@ -53,6 +53,26 @@ def has(doc, rule, level="ERROR"):
     return (rule, level) in codes(doc)
 
 
+class SolderedJoints(unittest.TestCase):
+    def test_a_soldered_joint_is_not_a_plugged_wire(self):
+        doc = good()
+        wire = {"from": "board:VCC", "to": "screen:VCC"}
+        doc["steps"].insert(2, {"title": "Join the boards", "action": "wire", "add": ["board", "screen"], "connect": [wire],
+                                "do": ["Join them."]})
+        self.assertTrue(has(doc, "S105"))
+        wire["soldered"] = "both"
+        self.assertFalse(has(doc, "S105"))
+
+    def test_a_battery_that_comes_with_its_plug_is_not_a_wiring_change(self):
+        doc = good()
+        doc["parts"] += [{"id": i, "label": i, "shape": "box", "group": "pack", "end_state": "bench"} for i in ("battery", "plug")]
+        wire = {"from": "battery:plus", "to": "plug:plus", "soldered": "both"}
+        doc["steps"][5].update(add=["usb", "pack"], connect=[wire])
+        self.assertFalse(has(doc, "S116"))
+        wire["to"] = "board:VCC"
+        self.assertTrue(has(doc, "S116"))
+
+
 class Good(unittest.TestCase):
     def test_good_guide_runs_clean(self):
         findings, state = run(good())
