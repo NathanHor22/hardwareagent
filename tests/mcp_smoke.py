@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 import subprocess
+from safety_fixtures import inert_safety
 import tempfile
 
 from mcp.client import Client
@@ -47,6 +48,22 @@ async def run():
                     assert tool.description and "\n\n" not in tool.description.strip(), tool.name
                 unknown = payload(await client.call_tool('find_part', {'action': 'unknown'}))
                 assert 'require_sheet' in unknown['valid_actions'], unknown
+                for tool, params, tokens in [
+                    ("calculate", {"action":"coverage","project":"wrong","features":["holds_load"]},
+                     ["Unknown arguments", "features, project", "Allowed arguments"]),
+                    ("find_part", {"action":"search","query":"radar"}, ["Unknown arguments", "query"]),
+                    ("find_part", {"action":"details","args":{"query":"radar"}},
+                     ["missing arguments: component_id","Unknown arguments: query","Allowed arguments: component_id"]),
+                    ("find_part", {"action":"sheet","args":{"sheet_id":"missing"}},
+                     ["Unknown part sheet: missing. Use find_part/sheets."]),
+                ]:
+                    error = (await client.call_tool(tool, params)).model_dump(mode="json", by_alias=True)
+                    assert error["isError"], error
+                    assert all(token in error["content"][0]["text"] for token in tokens), error
+                installed = payload(await client.call_tool("show_steps", {"action":"sample"}))
+                assert any(s.get("connect") for s in installed["spec"]["steps"]), installed
+                assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
+                assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
                 assert stats["version"] == "0.25.0"
                 assert stats["components"] >= 100
@@ -68,12 +85,12 @@ async def run():
                 example = cli('get_assembly_guide_example', state, {'name': 'mini-fpv-3in'})
                 feats = payload(await client.call_tool('calculate', {'action': 'features', 'args': {'spec':example['spec']}}))
                 assert 'flies_multirotor' in feats['features'], feats
-                spec = {'title':'Motor mount','floor':0,'features':['motor_driven'],'tools':[], 'parts':[
+                spec = {'title':'Motor mount', 'safety':inert_safety(),'floor':0,'features':['motor_driven'],'tools':[], 'parts':[
                     {'id':'base','label':'Base plate','shape':'box','size':[10, 2, 10],'position':[0, 1, 0],'supply':'own',
                      'what':'A flat block that holds the motor.','recognise':'A square block 10 mm wide.'}]}
                 args = {'spec':spec,'project':f'smoke-{mode}'}
                 stop = payload(await client.call_tool('check_safety', {'description': 'Build a heater without a cutoff.'}))
-                assert stop['status'] == 'STOP', stop
+                assert stop['status'] == 'INCOMPLETE', stop
                 concept = payload(await client.call_tool('show_steps', {'action': 'concept', **(args)}))
                 assert concept['status'] == 'CONCEPT_RENDERED' and concept['path'].endswith('.html'), concept
                 spec['steps'] = [{'title':'Set down the base','add':['base'],'do':['Set the base flat on the bench.']}]
@@ -95,6 +112,10 @@ async def run():
                     'motor_positions_mm': [[50, 50], [50, -50], [-50, 50], [-50, -50]],
                     'max_thrust_per_motor': {'value': 5, 'unit': 'N'}})
                 assert statics['equilibrium']['sum_forces_N'] == 0.0, statics
+                statics_mcp = payload(await client.call_tool("calculate", {"action":"multirotor","args":{
+                    "mass":{"value":200,"unit":"g"}, "motor_positions_mm":[[50,50],[50,-50],[-50,50],[-50,-50]],
+                    "max_thrust_per_motor":{"value":5,"unit":"N"}}}))
+                assert statics_mcp["equilibrium"] == statics["equilibrium"], statics_mcp
                 gate = payload(await client.call_tool('find_part', {'action': 'require_sheet', 'args': {'part':'T-Motor F1404 3800KV','category':'bldc_motor'}}))
                 assert gate['status'] == 'BLOCKED_NEEDS_DATASHEET', gate
                 plan = payload(await client.call_tool('calculate', {'action': 'plan', 'args': {'features':['holds_load','motor_driven']}}))

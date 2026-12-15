@@ -886,7 +886,7 @@ def validate(doc, sheets=None):
     if doc.get("units", "mm") != "mm":
         _err(errors, "units", 'all dimensions are millimetres: "mm"')
     if "sheet" in doc and (not isinstance(doc["sheet"], str) or not ID_RE.fullmatch(doc["sheet"])):
-        _err(errors, "sheet", "the part sheet id (submit_part_sheet) for this exact part")
+        _err(errors, "sheet", "the part sheet id (add_part/sheet) for this exact part")
     if sheets is not None and isinstance(doc.get("sheet"), str):
         try:
             sheets.require(doc["sheet"])
@@ -1503,7 +1503,7 @@ RULES = [
     "Units are mm. Plane coordinates are seen from the top (component) side: x right, y up the drawing.",
     "Every dimension cites the maker's document (sources[].id + page/figure/locator) or a part sheet value "
     "(field_sources.<field> = {sheet, path}), or is marked approximate with the reason (only a photo or a scaled drawing).",
-    "Never invent a dimension. A missing value is either measured by the user (record_measurement) or approximate with a reason.",
+    "Never invent a dimension. A missing value is either measured by the user (my_parts/measure) or approximate with a reason.",
     "Sizes, diameters, pitches and thickness are positive. Pins, holes, pads and component centres lie inside the outline.",
     "Bodies (components and connectors) on the same side may not overlap. Bores may not merge or run through a body "
     "unless the hole's owner is that body.",
@@ -1524,7 +1524,7 @@ def template():
             "ic_packages": list(IC_PACKAGES), "hole_purposes": list(HOLE_PURPOSES), "solid_shapes": list(SOLID_SHAPES),
             "board_materials": list(BOARD_MATERIALS), "jumper_states": list(JUMPER_STATES),
             "dimension_fields": {k: list(v) for k, v in DIMENSIONS.items()},
-            "reference": "get_engineering_guide('part-model') has the full field reference.",
-            "instruction": ("Research the maker's mechanical drawing (fetch_datasheet, render_datasheet_page), fill this "
-                            "template for the exact part, then call submit_part_model. Fix every error it returns by "
+            "reference": "teach/guide('part-model') has the full field reference.",
+            "instruction": ("Research the maker's mechanical drawing (add_part/datasheet, add_part/page), fill this "
+                            "template for the exact part, then call add_part/model. Fix every error it returns by "
                             "re-reading the source; do not guess numbers.")}

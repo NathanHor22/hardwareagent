@@ -7,6 +7,7 @@ import base64
 import atexit
 from contextlib import contextmanager
 import hashlib
+from inspect import Parameter, signature
 import json
 import os
 from pathlib import Path
@@ -44,9 +45,51 @@ def load_server_instructions(path=Path(__file__).with_name("server_instructions.
 agent = HardwareAgent()
 agent.camera.add_extras_path()
 atexit.register(agent.close)
-server = MCPServer("hardware-agent", version=VERSION, instructions=load_server_instructions())
+def _bind(handler, args, name):
+    parameters = signature(handler).parameters
+    allowed = set(parameters)
+    unknown = set(args) - allowed
+    missing = {key for key, val in parameters.items() if val.default is Parameter.empty and key not in args}
+    if unknown or missing:
+        # Keep handler errors separate from argument placement errors.
+        def keys(items):
+            return ", ".join(sorted(items)) or "none"
+        raise ToolError(f"{name}: missing arguments: {keys(missing)}. "
+                        f"Unknown arguments: {keys(unknown)}. Allowed arguments: {keys(allowed)}.")
+    return signature(handler).bind(**args)
 
 
+class SundayServer(MCPServer):
+    async def call_tool(self, name, arguments, context=None):
+        tool = self._tool_manager.get_tool(name)
+        if tool is not None:
+            _bind(tool.fn, arguments, name)
+            action = arguments.get("action")
+            if name == "check_build" and action in ("lint", "simulate") and "description" in arguments:
+                raise ToolError(f"check_build/{action}: unknown argument: description. "
+                                "Allowed arguments: action, bom, project, spec, spec_file.")
+            if name == "show_steps" and action in ("sample", "calibration_coupon"):
+                allowed = {"action"} if action == "sample" else {"action", "project"}
+                if extras := set(arguments) - allowed:
+                    raise ToolError(f"show_steps/{action}: unknown arguments: {', '.join(sorted(extras))}. "
+                                    f"Allowed arguments: {', '.join(sorted(allowed))}.")
+            if name == "camera" and action not in ("on", "off", "session_command") and "command" in arguments:
+                raise ToolError(f"camera/{action}: unknown argument: command. Allowed arguments: action, args.")
+            if name == "camera" and action != "on" and "fps" in arguments:
+                raise ToolError(f"camera/{action}: unknown argument: fps. Allowed arguments: action, args, command for consent actions.")
+            if name == "camera" and isinstance(arguments.get("args"), dict) and "command" in arguments:
+                nested = arguments["args"].get("command", arguments["command"])
+                if nested != arguments["command"]:
+                    raise ToolError("Conflicting camera command arguments. Pass the user's explicit command once.")
+        try:
+            return await super().call_tool(name, arguments, context)
+        except Exception as exc:
+            if isinstance(exc.__cause__, ValueError):
+                raise ToolError(str(exc.__cause__)) from exc
+            raise
+
+
+server = SundayServer("hardware-agent", version=VERSION, instructions=load_server_instructions())
 
 
 def _dispatch(action, args, actions):
@@ -56,7 +99,8 @@ def _dispatch(action, args, actions):
         return {"error": f"Unknown action: {action}", "valid_actions": list(actions)}
     if isinstance(handler, str):
         handler = getattr(agent, handler)
-    return handler(**(args or {}))
+    bound = _bind(handler, args or {}, action)
+    return handler(*bound.args, **bound.kwargs)
 
 
 def _result(result):
@@ -69,10 +113,12 @@ def _result(result):
 @server.tool()
 def show_steps(action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
                bom: list | None = None, description: str = "", allow_unchecked: bool = False) -> dict:
-    """Call concept FIRST for every build, assembly or wiring request, using a title and parts in spec and the user's description. Render interactive WebGL inline in chat via the returned path. Use the same project for final after check_build, or measurement_stop with a measurement_stop spec to collect readings. Use calibration_coupon for the printable 3D coupon and its measurement form. Final uses a spec or spec_file; allow_unchecked is for an explicitly requested draft."""
-    actions = ("concept", "final", "measurement_stop", "calibration_coupon")
+    """Call concept FIRST for every build, assembly or wiring request, using a title and parts in spec and the user's description. Render interactive WebGL inline in chat via the returned path. Use the same project for final after check_build, or measurement_stop with a measurement_stop spec to collect readings. The concept returns the seven safety questions to answer next. Use sample for the installed guide spec, or calibration_coupon for the printable 3D coupon and measurement form. Final uses a spec or spec_file; allow_unchecked is for an explicitly requested draft."""
+    actions = ("concept", "final", "measurement_stop", "calibration_coupon", "sample")
     if action not in actions:
         return {"error": f"Unknown action: {action}", "valid_actions": list(actions)}
+    if action == "sample":
+        return agent.get_assembly_guide_example()
     if action == "calibration_coupon":
         return agent.get_calibration_coupon(project=project, render=True, layout="embed")
     return agent.render_assembly_guide(
@@ -85,7 +131,7 @@ def show_steps(action: str, spec: dict | None = None, spec_file: str = "", proje
 @server.tool()
 def check_safety(spec: dict | None = None, bom: list | None = None, project: str = "",
                  description: str = "") -> dict:
-    """Screen a guide spec, parts list, project and plain-text description for mains and heater hazards, first-power checks, loose lithium cells, propellers and transmitter antennas, and parts near the eye. Returns STOP, FIX or NOTE findings with reasons and next steps. Run on the concept and after any changes. A STOP blocks final rendering and a clean result only describes the checks run."""
+    """Check the seven required spec.safety.hazards answers and their structured part and step references. Each answer needs yes, no or unknown and a because. Use the questions returned by concept or check_safety and the build-guide-spec reference for the input shape. INCOMPLETE and STOP block final rendering. A complete questionnaire only reports what was checked."""
     return agent.check_safety(spec=spec, bom=bom, project=project, description=description)
 
 
@@ -140,7 +186,7 @@ def my_parts(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def plan_wiring(action: str, args: dict | None = None) -> dict:
-    """Plan how parts connect. Pass action-specific keyword arguments in args. Use gpio (board_id, signals, reserved_gpios), logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id) or power_sequence (rails, signals, loads). Confirm exact board and pinout before wiring."""
+    """Plan how parts connect. Pass action-specific keyword arguments in args. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id) or power_sequence (rails, signals, loads). Confirm exact board and pinout before wiring."""
     return _dispatch(action, args, {
         "gpio": "plan_gpio",
         "logic": "check_logic_connection",
@@ -155,11 +201,12 @@ def plan_wiring(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def calculate(action: str, args: dict | None = None) -> dict:
-    """Work through sourced maths and keep checks with the project. Pass action-specific keyword arguments in args. Use list for physics checks and inputs, features (spec, bom, declared), plan (features), run (check, inputs, project, part, uncovered), design (calculation, parameters), bjt (sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma, inductive_load), fit (mating, kind, play_limit, project), screw (screw_length, stack, nut_thickness, project), display (config, project, part), coverage (project, spec, bom, features), replay (checks_file, project), or waive (check, reason, project) for documented inapplicability."""
+    """Work through sourced maths and keep checks with the project. Pass action-specific keyword arguments in args. Quantities accept {min,max,unit,label} bounds or {value,unit,label}. Use list for physics checks and inputs, features (spec, bom, declared), plan (features), run (check, inputs, project, part, uncovered), design (calculation, parameters), bjt (sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma; optional drive_label, load_label, forced_beta, ambient_c_max, inductive_load, flyback_diode, resistor_tolerance, series), fit (mating, kind; optional play_limit, floor, project, part, feature), screw (screw_length, stack, nut_thickness; optional project, part, thread_start, thread_end, max_tip_mm), display (config, project, part), coverage (project, spec, bom, features), replay (checks_file, project), multirotor (mass, motor_positions_mm, max_thrust_per_motor, cg_mm, project), or waive (check, reason, project) for documented inapplicability."""
     return _dispatch(action, args, {
         "list": "list_physics_checks",
         "plan": "plan_physics_checks",
         "run": "physics_check",
+        "multirotor": "analyze_multirotor",
         "design": "calculate_design",
         "bjt": "design_bjt_switch",
         "fit": "solve_fit",
@@ -309,7 +356,7 @@ def _set_bench_mode(session_id: str, mode: str, camera_index: int | None = None,
     """Set planning, identify, connect, paused or stopped from actual user intent.
 
     Entering identify/connect takes an initial snapshot only after explicit camera on, returning pixels if successful.
-    Idle phases do not capture. A repeated unchanged mode does not invent a new scan; use inspect_bench_session
+    Idle phases do not capture. A repeated unchanged mode does not invent a new scan; use camera/inspect_session
     for a relevant follow-up. Stopped sessions are terminal. Hypothetical/quoted examples are not activation.
     """
     return bench_session_result(agent.set_bench_mode(session_id, mode, camera_index, project_id))
@@ -340,9 +387,9 @@ def camera(action: str, args: dict | None = None, command: str = "camera off",
     """Camera starts off. Only a present, explicit human "camera on" authorizes on or session_command with command="camera on"; quoted or hypothetical commands do not authorize it. "Camera off" revokes access with off, even during startup, without a session ID. Use status or adapter_status without opening a device; look for selected frames, capture for a single requested frame, crop or saved_capture for registered evidence. Pass session_id and other action-specific keywords in args. begin_session, session_status, session_command, set_mode and inspect_session support snapshot workflows; setup and list_devices are for explicitly requested setup only."""
     args = dict(args or {})
     if action in ("on", "off", "session_command"):
-        args["command"] = command
+        args.setdefault("command", command)
     if action == "on":
-        args["fps"] = fps
+        args.setdefault("fps", fps)
     return _result(_dispatch(action, args, {
         "on": _start_camera_session,
         "look": _inspect_camera_session,

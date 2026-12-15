@@ -1,4 +1,40 @@
 {
+  "safety": {
+    "hazards": {
+      "high_voltage": {
+        "answer": "no",
+        "because": "The pictured build uses only a low-voltage USB or battery feed.",
+        "confirmed": true
+      },
+      "heat": {
+        "answer": "no",
+        "because": "The fixture has no powered heating load."
+      },
+      "lithium": {
+        "answer": "no",
+        "because": "The fixture has no lithium cells."
+      },
+      "moving": {
+        "answer": "no",
+        "because": "The guide does not assemble any motor-driven moving parts.",
+        "confirmed": true
+      },
+      "transmitter": {
+        "answer": "no",
+        "because": "The fixture has no powered transmitter."
+      },
+      "near_eye": {
+        "answer": "no",
+        "because": "The fixture is used on the bench, away from the face."
+      },
+      "own_wiring": {
+        "answer": "yes",
+        "because": "The two boards are soldered and wired. The guide calls for a short check but no separate polarity check.",
+        "short_step": 13,
+        "power_step": 18
+      }
+    }
+  },
   "title": "Desk thermometer in a printed box",
   "project": "desk-thermometer",
   "kit": false,
@@ -1146,7 +1182,7 @@
         }
       ],
       "action": [
-        "test"
+        "short_check"
       ],
       "teach": [
         "multimeter"
@@ -1862,9 +1898,7 @@
         "Set the multimeter to its beep setting.",
         "Touch one probe to the exposed solder around the screen's VIN pin.",
         "Touch the other probe to the exposed solder around its GND pin.",
-        "If the beep stays on, find the short before putting the lid on.",
-        "Check that the red wire goes from 3V3(OUT) to VIN.",
-        "Check the polarity of the black wire. It goes from GND to GND."
+        "If the beep stays on, find the short before putting the lid on."
       ],
       "checks": [
         {
@@ -1873,7 +1907,7 @@
         }
       ],
       "action": [
-        "test"
+        "short_check"
       ],
       "poses": {
         "oled": {

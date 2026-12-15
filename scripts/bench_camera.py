@@ -27,7 +27,7 @@ import time
 import uuid
 
 CAMERA_ENABLED_ENV = "HARDWARE_AGENT_CAMERA_ENABLED"
-CAMERA_SETUP_MESSAGE = "Call setup_camera_support to install the optional camera dependency."
+CAMERA_SETUP_MESSAGE = "Call camera/setup to install the optional camera dependency."
 MAX_WIDTH = 3840
 MAX_HEIGHT = 2160
 MAX_PIXELS = MAX_WIDTH * MAX_HEIGHT

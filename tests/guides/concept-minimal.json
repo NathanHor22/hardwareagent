@@ -1,4 +1,38 @@
 {
+  "safety": {
+    "hazards": {
+      "high_voltage": {
+        "answer": "no",
+        "because": "The pictured build uses only a low-voltage USB or battery feed.",
+        "confirmed": true
+      },
+      "heat": {
+        "answer": "no",
+        "because": "The fixture has no powered heating load."
+      },
+      "lithium": {
+        "answer": "no",
+        "because": "The fixture has no lithium cells."
+      },
+      "moving": {
+        "answer": "no",
+        "because": "The guide does not assemble any motor-driven moving parts.",
+        "confirmed": true
+      },
+      "transmitter": {
+        "answer": "no",
+        "because": "The fixture has no powered transmitter."
+      },
+      "near_eye": {
+        "answer": "yes",
+        "because": "The concept positions a display next to the right eye."
+      },
+      "own_wiring": {
+        "answer": "unknown",
+        "because": "There are no wiring steps yet."
+      }
+    }
+  },
   "title": "A folded display for the right eye",
   "parts": [
     {

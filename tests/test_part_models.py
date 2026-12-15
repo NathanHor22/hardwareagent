@@ -235,7 +235,7 @@ class SubmitRenderReview(unittest.TestCase):
     def test_template_fetch(self):
         template = self.agent.fetch_part_model("template")
         self.assertEqual(part_models.SCHEMA, template["template"]["schema"])
-        self.assertIn("submit_part_model", template["instruction"])
+        self.assertIn("add_part/model", template["instruction"])
 
     def test_placeholder_first_then_the_submitted_model(self):
         concept = self.concept()                                      # diagram first: renders before any part model

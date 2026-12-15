@@ -19,11 +19,12 @@ import citations
 import mates
 import parts3d
 from hardware_agent import HardwareAgent
+from safety_fixtures import inert_safety
 
 
 def guide_spec():
     # Meets the beginner standard, so review_build's beginner_guide and build_order rows pass.
-    return {"title": "Test fixture", "parts": [{"id": "base", "label": "Base", "shape": "box", "supply": "own",
+    return {"safety": inert_safety(), "title": "Test fixture", "parts": [{"id": "base", "label": "Base", "shape": "box", "supply": "own",
                                                "what": "The block the test sets down.", "recognise": "A plain grey block."}],
             "steps": [{"title": "Set down the base", "add": ["base"], "do": ["Set it flat."]}]}
 
@@ -246,7 +247,7 @@ class BuildFlowTests(unittest.TestCase):
         self.assertFalse(review["ready"])
 
     def test_review_holds_every_guide_to_the_beginner_standard(self):
-        spec = {"title": "Show a word", "tools": [{"id": "3d-printer", "label": "3D printer"}, {"id": "filament", "label": "Filament"}],
+        spec = {"title": "Show a word", "safety": inert_safety(), "tools": [{"id": "3d-printer", "label": "3D printer"}, {"id": "filament", "label": "Filament"}],
                 "parts": [
                     {"id": "case", "label": "Printed case", "shape": "box", "supply": "printed",
                      "what": "The box that holds the board.", "recognise": "A small grey box."},
@@ -451,7 +452,7 @@ class RuntimeTests(unittest.TestCase):
             session = agent.begin_bench_session()["session_id"]
             agent.camera_control(session, "camera on")
             with patch.dict(sys.modules, {"cv2": None}):
-                with self.assertRaisesRegex(bench_camera.CameraError, "^Call setup_camera_support.*\\.$"):
+                with self.assertRaisesRegex(bench_camera.CameraError, "^Call camera/setup.*\\.$"):
                     agent.capture_bench(session, 0)
             agent.camera.capture_factory.assert_not_called()
 
@@ -477,8 +478,14 @@ class RuntimeTests(unittest.TestCase):
         modules = {name: ModuleType(name) for name in ("mcp", "mcp.server", "mcp.types", "mcp.server.mcpserver.exceptions")}
         sdk_server = modules["mcp.server"]
         sdk_types = modules["mcp.types"]
-        sdk_server.MCPServer = Mock()
-        sdk_server.MCPServer.return_value.tool.return_value = lambda fn: fn
+        class MockServer:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def tool(self):
+                return lambda fn: fn
+
+        sdk_server.MCPServer = MockServer
         sdk_types.CallToolResult = sdk_types.TextContent = sdk_types.ImageContent = object
         modules["mcp.server.mcpserver.exceptions"].ToolError = RuntimeError
         spec = importlib.util.spec_from_file_location("test_mcp_server", ROOT / "scripts" / "mcp_server.py")
@@ -501,7 +508,7 @@ class RuntimeTests(unittest.TestCase):
             path.write_text("  Use the custom instructions.\n", encoding="utf-8")
             self.assertEqual(module.load_server_instructions(path), "Use the custom instructions.")
             with patch.object(module.agent, "crop_bench", side_effect=bench_camera.CameraError(bench_camera.CAMERA_SETUP_MESSAGE)):
-                with self.assertRaisesRegex(RuntimeError, "^Call setup_camera_support.*\\.$"):
+                with self.assertRaisesRegex(RuntimeError, "^Call camera/setup.*\\.$"):
                     module.camera("crop", {"capture_id": "test", "left": 0, "top": 0, "right": 1, "bottom": 1})
 
 

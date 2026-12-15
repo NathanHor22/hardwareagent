@@ -295,17 +295,30 @@ class BenchSession:
             self._save(state)
             return self._view(state, now)
 
-    def revoke_camera_access(self, session_id=None):
-        """Revoke this controller's grants, including any pending buffer session."""
-        if session_id is None and not self.state_dir.exists():
-            return None
+    def clear_camera_grants(self):
+        """Remove all runtime authorization before dealing with the camera or disk."""
+        if not self.state_dir.exists() and not self._camera_grants:
+            return set()
         with self.lock_factory():
             session_ids = set(self._camera_grants)
-            if session_id:
-                session_ids.add(session_id)
+            self._camera_grants.clear()
+        return session_ids
+
+    def record_camera_revocation(self, session_ids, session_id=None):
+        """Record revocation after the buffer stops. Deleted session files stay deleted."""
+        if session_id:
+            session_ids = session_ids | {session_id}
+        if not session_ids:
+            return None
+        with self.lock_factory():
             current = None
             for ident in sorted(session_ids):
-                state = self._load(ident)
+                try:
+                    state = self._load(ident)
+                except BenchSessionError:
+                    if not self._path(ident).is_file():
+                        continue
+                    raise
                 self._revoke_camera(state)
                 state["last_activity_reason"] = "explicit_camera_off"
                 self._save(state)
@@ -336,7 +349,7 @@ class BenchSession:
     def authorize_inspection(self, session_id):
         """Authorize one host-invoked inspection attempt and refresh its activity time.
 
-        The host must still invoke capture_bench, then re-read and compare
+        The host must still invoke camera/capture, then re-read and compare
         mode_version/camera_index before returning pixels after a concurrent
         pause, stop or camera change. This method does not prove capture success.
         """

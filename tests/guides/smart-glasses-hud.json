@@ -1,14 +1,46 @@
 {
+ "safety": {
+  "hazards": {
+   "high_voltage": {
+    "answer": "no",
+    "because": "The pictured build uses only a low-voltage USB or battery feed.",
+    "confirmed": true
+   },
+   "heat": {
+    "answer": "no",
+    "because": "The fixture has no powered heating load."
+   },
+   "lithium": {
+    "answer": "yes",
+    "because": "The USB power bank contains a lithium pack, but its protection and charging method are unspecified."
+   },
+   "moving": {
+    "answer": "no",
+    "because": "The guide does not assemble any motor-driven moving parts.",
+    "confirmed": true
+   },
+   "transmitter": {
+    "answer": "no",
+    "because": "No step installs a radio antenna or uses a transmitter.",
+    "confirmed": true
+   },
+   "near_eye": {
+    "answer": "yes",
+    "because": "The reflector sits in front of the eye."
+   },
+   "own_wiring": {
+    "answer": "yes",
+    "because": "The builder makes four jumper connections before the USB test.",
+    "power_step": 3
+   }
+  }
+ },
  "title": "Smart glasses: one-eye display",
  "project": "smart-glasses",
  "tools": [
   {
    "id": "computer",
    "label": "Computer with Arduino IDE"
-  },
-  {
-   "id": "multimeter",
-   "label": "Multimeter with a beep setting"
   }
  ],
  "camera": [
@@ -1009,10 +1041,6 @@
     "breadboard"
    ],
    "do": [
-    "Keep both ends of the USB cable unplugged.",
-    "Use the beep setting on the multimeter to check for a short between VCC and GND.",
-    "Stop if the meter gives a steady beep.",
-    "Check the polarity by following VCC to 3V3 and GND to GND.",
     "Plug the USB cable into the board and your computer.",
     "Ask Sunday for the screen test program and press Upload in Arduino IDE.",
     "The screen shows **HELLO**. Nothing? Check the 4 wires."
@@ -1029,7 +1057,6 @@
     "test"
    ],
    "teach": [
-    "multimeter",
     "firmware"
    ],
    "more": "Uploading code for the first time: install Arduino IDE (free, from arduino.cc) on your computer. Add support for ESP32 boards in its Boards Manager (search for esp32). Plug the board in with the data cable; a new entry then appears under Tools > Port. If you do not see one, try another USB socket on the computer and check the cable is a data cable, not a charge-only one.",
@@ -1180,7 +1207,6 @@
     "combiner"
    ],
    "do": [
-    "Unplug the USB cable.",
     "Tie the bracket to the right arm of the glasses with cable ties.",
     "Fix the screen at the outer end and the lens in the middle, at the distance you found.",
     "Put the reflector in front of the right lens at 45°, at the top corner, out of your main view."
@@ -1349,10 +1375,6 @@
      "span": 44,
      "text": "Ties hold the bracket to the arm"
     }
-   ],
-   "action": [
-    "unpower",
-    "assemble"
    ]
   },
   {
@@ -1366,10 +1388,6 @@
    "do": [
     "Keep the board and power bank in your pocket.",
     "Run the 4 screen wires along the glasses arm to the board.",
-    "Keep both ends of the USB cable unplugged.",
-    "Use the beep setting on the multimeter to check for a short between VCC and GND.",
-    "Stop if the meter gives a steady beep.",
-    "Check the polarity by following VCC to 3V3 and GND to GND.",
     "Plug the board into the power bank."
    ],
    "checks": [
@@ -1385,8 +1403,7 @@
    ],
    "action": [
     "wire",
-    "power",
-    "test"
+    "power"
    ],
    "highlight": [
     "oled",
@@ -1685,9 +1702,6 @@
      "at": "esp32:usb_c",
      "text": "USB plug in the board"
     }
-   ],
-   "teach": [
-    "multimeter"
    ]
   },
   {
@@ -1782,9 +1796,7 @@
   "SCL": "The clock wire of the screen's two-wire connection (I2C).",
   "OLED": "The type of small screen used here: each dot makes its own light.",
   "combiner": "The see-through reflector that mixes the screen's image with your view.",
-  "temple": "The arm of your glasses that runs from the hinge back to your ear.",
-  "multimeter": "A meter that can beep when two probe tips touch connected metal.",
-  "short": "An unwanted connection between wires or metal pins."
+  "temple": "The arm of your glasses that runs from the hinge back to your ear."
  },
  "beginner_ready": true
 }

@@ -1,3 +1,4 @@
+from safety_fixtures import inert_safety
 from pathlib import Path
 import json
 from contextlib import redirect_stdout
@@ -38,6 +39,7 @@ def estimate(name):
 
 
 WATCH = {
+    "safety": inert_safety(),
     "title": "Mechanical wristwatch",
     "description": "The gear train turns the hands. The mainspring drives the movement.",
     "beginner_ready": True,
@@ -52,6 +54,7 @@ WATCH = {
 
 
 ORNITHOPTER = {
+    "safety": inert_safety(),
     "title": "Flapping-wing bird",
     "description": "An ornithopter with a flexible wing.",
     "beginner_ready": True,

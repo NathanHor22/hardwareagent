@@ -1367,14 +1367,19 @@ function stepWarnings(st) {
     if (check.stop) warnings.push("Stop: " + check.stop);
     if (check.warning) warnings.push("Warning: " + check.warning);
     if (typeof check.bad === "string") warnings.push("Warning: " + check.bad);
-    if (check.bad === true && !check.stop && !check.warning) warnings.push("Stop and resolve the check before continuing.");
+    if (check.bad === true && !check.warning && (check.text || check.expect)) {
+      warnings.push("Warning: " + (check.text || check.expect));
+    }
   }
   return warnings;
 }
 function showStepWarnings(st) {
   const alert = document.getElementById("step-warning");
   const warnings = stepWarnings(st);
-  alert.textContent = warnings.join(" ");
+  const expected = (EMBED || SPEC.draft ? st.checks || [] : [])
+    .filter(check => typeof check.bad === "string" && check.expect)
+    .map(check => "Done right: " + check.expect);
+  alert.textContent = [...warnings, ...expected].join(" ");
   alert.hidden = !warnings.length;
 }
 function spoken(st) {
@@ -1570,7 +1575,7 @@ function go(i) {
   for (const [k, c] of counts) if (!c.n) counts.delete(k);   // moved parts (qty 0) are not new parts to fetch
   box.innerHTML = [...counts].map(([k,{n,p}]) => `<div class="prow"><span class="sw" style="background:${safeColor(p.color)}"></span><span class="qty">${n}×</span><span>${escape(k)}</span></div>` + (p.badges?.length ? `<div class="badges">${p.badges.map(b=>`<span class="badge">${escape(b)}</span>`).join("")}</div>` : "")).join("");
   box.hidden = !!st.hideParts || !counts.size;
-  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).filter(c => !c.bad && c.expect).map(c => `<div class="check${c.ask ? ' ask' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
+  document.getElementById("checks").innerHTML = (SPEC.draft ? [] : st.checks || []).filter(c => c.bad !== true && c.expect).map(c => `<div class="check${c.ask ? ' ask' : ''}">${icon(c.icon)}<span>${escape(c.expect)}</span>${c.ask ? '<span style="color:var(--ask)">?</span>' : '<span style="color:var(--ok)">✓</span>'}</div>`).join("");
   showMore(st);
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();

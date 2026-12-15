@@ -169,7 +169,7 @@ def _quote(text, limit=110):
 def guide_findings(spec, check, ports=None, recipes=None):
     """Run the beginner lint ("lint") or the build simulation ("sim") on a spec. Returns non-INFO findings,
     each with its `send_to` role. Every guide shown to a user is held to the beginner standard. `ports` (part id ->
-    port names from the loaded recipes) lets the lint check mate and connect endpoints as review_build does."""
+    port names from the loaded recipes) lets the lint check mate and connect endpoints as check_build/review does."""
     if check == "lint":
         import guide_lint
 
@@ -491,7 +491,7 @@ class HardwareAgent:
     def get_component(self, component_id):
         self._require_valid()
         if component_id not in self.components:
-            raise ValueError(f"Unknown component id: {component_id}. Use search_components first.")
+            raise ValueError(f"Unknown component id: {component_id}. Use find_part/search first.")
         item = self.components[component_id]
         return item | {'evidence_summary':evidence_summary(item,self.catalog_audit)}
 
@@ -504,7 +504,7 @@ class HardwareAgent:
                  'identity':c['finished_device']['identity'],'variant_checks':c['finished_device']['variant_checks'],
                  'evidence_summary':evidence_summary(c,self.catalog_audit)} for score,c in ranked if score>0][:limit],
                 'status':'candidate_retrieval_only_not_image_identification',
-                'next_step':'Confirm exact markings/revision, then get_device_guide. Do not infer identity from lexical score or appearance alone.'}
+                'next_step':'Confirm exact markings/revision, then read the completed-device guide with the CLI. Do not infer identity from lexical score or appearance alone.'}
 
     def get_device_guide(self, component_id, workflow='overview'):
         return device_guide(self.get_component(component_id), workflow)
@@ -818,7 +818,7 @@ class HardwareAgent:
                 result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
                                         errors="replace", timeout=300)
         except FileNotFoundError:
-            return {"status": "INSTALL_FAILED", "detail": "Install uv and call setup_camera_support again."}
+            return {"status": "INSTALL_FAILED", "detail": "Install uv and call camera/setup again."}
         except (OSError, subprocess.TimeoutExpired) as exc:
             return {"status": "INSTALL_FAILED", "detail": str(exc)}
         if result.returncode:
@@ -863,10 +863,11 @@ class HardwareAgent:
         return self.bench_sessions.get_session(session_id)
 
     def camera_control(self, session_id, command):
-        session = self.bench_sessions.camera_control(session_id, command)
-        if not session['camera_authorized']:
-            self._stop_buffer_for(session_id, 'camera_off')
-        return session
+        with self._camera_lifecycle_lock:
+            session = self.bench_sessions.camera_control(session_id, command)
+            if not session['camera_authorized']:
+                self._stop_buffer_for(session_id, 'camera_off')
+            return session
 
     def _buffer(self):
         with self._buffer_init_lock:
@@ -896,7 +897,7 @@ class HardwareAgent:
                              buffer_seconds=7, fps=3, cue=True):
         """One setup call only after the actual human says Camera on.
 
-        This deliberately opens the webcam; unlike camera_control it starts
+        This deliberately opens the webcam; unlike camera/session_command it starts
         an explicitly requested memory buffer. App approval remains separate.
         """
         with self._camera_start_lock:
@@ -927,7 +928,7 @@ class HardwareAgent:
             return {'session':current, 'camera':camera,
                     'status':'camera_session_started_no_model_inspection_yet',
                     'continuous_model_awareness':False,
-                    'note':'Only the local camera buffer is running. The host must call inspect_camera_session to obtain and interpret images.'}
+                    'note':'Only the local camera buffer is running. The host must call camera/look to obtain and interpret images.'}
         except Exception:
             self.bench_sessions.camera_control(ident, 'camera off')
             self._stop_buffer_for(ident, 'start_failed')
@@ -941,11 +942,15 @@ class HardwareAgent:
             ident = self._camera_session_id
             if ident is None and self._buffered_camera is not None:
                 ident = self._buffered_camera.cached_status().get('session_id')
-            session = self.bench_sessions.revoke_camera_access(ident)
-            if self._buffered_camera is not None:
-                camera = self._buffered_camera.stop(reason='explicit_camera_off')
-            else:
-                camera = {'active':False,'buffer_frames':0,'memory_bytes':0}
+            self._camera_session_id = None
+            grants = self.bench_sessions.clear_camera_grants()
+            try:
+                if self._buffered_camera is not None:
+                    camera = self._buffered_camera.stop(reason='explicit_camera_off')
+                else:
+                    camera = {'active':False,'buffer_frames':0,'memory_bytes':0}
+            finally:
+                session = self.bench_sessions.record_camera_revocation(grants, ident)
         return {'session':session,'camera':camera,'camera_authorized':False,
                 'device_opened_by_this_call':False,
                 'note':'Camera access is revoked; buffered acquisition is stopped and temporary frame memory is cleared. Previously delivered or explicitly saved evidence is separate.'}
@@ -954,7 +959,7 @@ class HardwareAgent:
         session = self.bench_sessions.authorize_inspection(session_id)
         status = self.buffered_camera_status()
         if not status.get('active') or status.get('session_id') != session_id:
-            raise ValueError('No active camera buffer for this session. A new explicit Camera on command must start_camera_session; a look request cannot re-arm it.')
+            raise ValueError('No active camera buffer for this session. A new explicit Camera on command is required for camera/on; a look request cannot re-arm it.')
         if type(lookback_seconds) not in (int,float) or not math.isfinite(lookback_seconds) or not 0<=lookback_seconds<=7:
             raise ValueError('lookback_seconds must be finite and between 0 and 7')
         actual_lookback = min(lookback_seconds, status.get('buffer_seconds',7))
@@ -1121,7 +1126,7 @@ class HardwareAgent:
             record = next((row for row in fits.load_measurements(self.state_dir, project)["measurements"]
                            if row["key"] == key), None)
             if record is None:
-                return {"name": f"record_measurement {key}", "source": {"measured": key}, "label": "UNKNOWN"}
+                return {"name": f"my_parts/measure {key}", "source": {"measured": key}, "label": "UNKNOWN"}
             result = fits.measurement_contributor(record)
             if not strict:
                 return {"value": result["nominal"], "minus": result["minus"], "plus": result["plus"],
@@ -1328,7 +1333,7 @@ class HardwareAgent:
         return self.review_cache.get_or_compute(gate, inputs, compute)
 
     def _display_path(self, resolved):
-        """optics.check_display_path on already-resolved inputs, through the result cache."""
+        """Display-path optics on already-resolved inputs, through the result cache."""
         return self._cached("optics.check_display_path", resolved, lambda: optics.check_display_path(resolved))
 
     def _replay_input(self, value, project="", *, bounded=False, max_limit=False):
@@ -1497,7 +1502,7 @@ class HardwareAgent:
                          "manufacturer": self.sheets.sheets[h]["identity"].get("manufacturer")} for h in hits[:5]],
                     "instruction": ("Only a generic name matched. Ask the user for the exact maker and part (one short question, "
                                     "with these candidates as choices). Values from one brand or variant must not be used for "
-                                    "another. If it is a candidate, call require_part_sheet again with its part number; "
+                                    "another. If it is a candidate, call find_part/require_sheet again with its part number; "
                                     "otherwise treat it as a new part (BLOCKED_NEEDS_DATASHEET flow).")}
         requested = self.sheets.category(category)
         actual = self.sheets.category(sheet["category"])
@@ -1540,7 +1545,7 @@ class HardwareAgent:
             return {**result, "status": "CONFIRM_EXACT_PART",
                     "instruction": "Confirm the exact order code or select the sheet ID before using any values."}
         result["status"] = "OK"
-        result["instruction"] = ("Use only values from this sheet (get_part_sheet / query_part_value) and report their labels. "
+        result["instruction"] = ("Use only values from this sheet (find_part/sheet / find_part/value) and report their labels. "
                                  + ("This sheet was submitted in a session and is not reviewed yet: say so." if result["origin"] == "user" else ""))
         return result
 
@@ -1566,8 +1571,8 @@ class HardwareAgent:
 
         return {"models": models, "families": parts3d.families(), "generators": printed.describe_generators(),
                 "instruction": ("Use shape 'model' with a model ID or with family and params. Target ports as '<partId>:<port>'. "
-                                "A board or module that is not listed needs a part model: fetch_part_model('template'), "
-                                "then submit_part_model. A printed part uses a generator (enclosure, bracket, clip, printed_standoff, "
+                                "A board or module that is not listed needs a part model: find_part/model('template'), "
+                                "then add_part/model. A printed part uses a generator (enclosure, bracket, clip, printed_standoff, "
                                 "hinge, plate, rib) as its family; its openings are solved with the project printer profile.")}
 
     def fetch_part_model(self, model_id):
@@ -1594,7 +1599,7 @@ class HardwareAgent:
         import parts3d
 
         if not isinstance(model, dict):
-            raise ValueError("model must be an object (sunday.part-model/v1); get one from fetch_part_model('template')")
+            raise ValueError("model must be an object (sunday.part-model/v1); get one from find_part/model('template')")
         model.setdefault("schema", part_models.SCHEMA)
         ident = model.get("id")
         errors = part_models.validate(model, self.sheets)
@@ -1633,7 +1638,7 @@ class HardwareAgent:
         out = citations.extract(path, pages, find)
         return {"source": source, "sha256": sha, **out,
                 "instruction": ("Cite pages as the PDF page numbers shown in the markers (or set the source's page_offset). "
-                                "Numbers in drawings are not in the text: use render_datasheet_page to read them.")}
+                                "Numbers in drawings are not in the text: use add_part/page to read them.")}
 
     def render_datasheet_page(self, source, page, scale=1.6):
         """Render one PDF page to PNG, for reading drawings, graphs and tables the text layer misses."""
@@ -1722,7 +1727,7 @@ class HardwareAgent:
             if cite["counts"].get("not_found") or cite["counts"].get("page_mismatch"):
                 return {"status": "REJECTED_CITATIONS", "problems": cite["problems"], "counts": cite["counts"],
                         "instruction": ("These numbers are not printed on their cited pages. Re-read the datasheet "
-                                        "(fetch_datasheet / render_datasheet_page), fix the value or page, then resubmit. "
+                                        "(add_part/datasheet / add_part/page), fix the value or page, then resubmit. "
                                         "Use citation_note only for honest transcriptions such as unit conversions or drawings.")}
             citations.stamp(sheet, cite, datetime.now(timezone.utc).date().isoformat())
         sid = sheet["id"]
@@ -1742,7 +1747,7 @@ class HardwareAgent:
         return {"status": "SAVED" if comp["complete"] else "SAVED_INCOMPLETE", "sheet_id": sid, "path": str(path) if path else None,
                 "citations": None if cite is None else {k: cite[k] for k in ("status", "checked", "counts", "provenance", "unavailable_sources")},
                 "values": sum(counts.values()), "unknown_values": counts.get("unknown", 0), "completeness": comp,
-                "instruction": ("Run require_part_sheet before using these values. Preserve each value's label and mention that the sheet is unreviewed."
+                "instruction": ("Run find_part/require_sheet before using these values. Preserve each value's label and mention that the sheet is unreviewed."
                                 if comp["complete"] else
                                 "Incomplete: the missing fields stay UNKNOWN. Tell the user which numbers cannot be given yet and why.")}
 
@@ -1990,7 +1995,7 @@ class HardwareAgent:
         detail = [*failures, *pending_fits]
         if not bom:
             detail.insert(0, "Supply the bill of materials and classify each item for sheet or measurement evidence or as a consumable.")
-        detail.extend(f"Measure {row['what']} with {row['tool']} and record_measurement key {row['key']}."
+        detail.extend(f"Measure {row['what']} with {row['tool']} and my_parts/measure key {row['key']}."
                       for row in measurements)
         status = "FAIL" if failures else "TODO" if detail else "PASS"
         optional = [key for key in optional if key not in needs and key not in measured]
@@ -2132,7 +2137,7 @@ class HardwareAgent:
                         and result.get("tight_ok") is True and result.get("loose_ok") is False):
                     calibration = "Measure the process coupon for this controlled opening and regenerate the print."
                 if not result:
-                    pending.append(f"{label} needs solve_fit inputs.")
+                    pending.append(f"{label} needs calculate/fit inputs.")
                 if not calibration and drawn is not None and result.get("feature_nominal") is not None:
                     designed = result["feature_nominal"]
                     actual = drawn if isinstance(drawn, dict) else {"size": drawn}
@@ -2342,7 +2347,7 @@ class HardwareAgent:
         report = {"results": {}, "formulas": [], "rays": [], "label": "UNKNOWN", "verdict": "UNKNOWN",
                   "missing_inputs": []}
         if not isinstance(path, dict) or not isinstance(path.get("config"), dict):
-            return ("TODO", "Declare display_path.config for check_display_path."), report
+            return ("TODO", "Declare display_path.config for calculate/display."), report
         try:
             result = self.check_display_path(path["config"], project)
             nominal = self._dimension_inputs(path["config"], project, strict=False)
@@ -2948,6 +2953,8 @@ class HardwareAgent:
 
     def check_safety(self, spec=None, bom=None, project="", description="", *, coverage=None):
         """Screen known build hazards and return findings with next steps."""
+        if spec is None and bom is None and not project and not description:
+            return safety.check()
         project = _build_project(project, spec)
         concept_path = self._build_path(project).with_suffix(".concept.json")
         concept = read_json(concept_path) if concept_path.is_file() else {}
@@ -2959,14 +2966,31 @@ class HardwareAgent:
         if coverage is None and isinstance(spec, dict):
             try:
                 coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
-            except ValueError:
+            except (ValueError, TypeError, AttributeError):
                 coverage = {}
         waived = (coverage or {}).get("waived", [])
         if waived:
             passed = {entry["check"] for entry in self.physics.current(project)
                       if entry["pass"] is True and not entry.get("part")}
             waived = [entry for entry in waived if entry["check"] not in passed]
-        return safety.check(spec, bom, project, description, waived)
+        stop_path = self._build_path(project).with_suffix(".safety.json")
+        with self._directory_lock(".safety.lock"):
+            previous = read_json(stop_path) if stop_path.is_file() else {}
+            report = safety.check(spec, bom, project, description, waived, previous)
+            stopped = {}
+            for finding in report["findings"]:
+                if finding["level"] != "STOP":
+                    continue
+                key = finding.get("hazard", finding["rule"])
+                row = report["answers"].get(key, {})
+                if finding.get("retained"):
+                    stopped.setdefault(key, previous.get(key, {}))
+                else:
+                    stopped[key] = {"because": row.get("because", "").strip(),
+                                    "response": {k: v for k, v in row.items() if k != "because"}}
+            if stopped != previous:
+                write_json(stop_path, stopped)
+        return report
 
     def review_build(self, spec=None, spec_file="", bom=None, project="", description=""):
         """Check build readiness and route each outstanding check to its subagent."""
@@ -3063,7 +3087,7 @@ class HardwareAgent:
         if validity[0] != "PASS":
             raise ValueError(validity[1])
         safety_report = self.check_safety(spec, bom, project, description, coverage={})
-        if safety_report["status"] == "STOP":
+        if safety_report["status"] in {"STOP", "INCOMPLETE"}:
             return self._blocked_safety(safety_report)
         models, missing, lod = self._load_build_models(spec, project)
         spec, why_missing = self.explainer.fill_steps(spec)
@@ -3073,7 +3097,7 @@ class HardwareAgent:
             findings, report, payload = self._build_findings(spec, resolved, models, project, bom)
         coverage = self.physics_coverage(project, spec, bom, spec.get("features"))
         safety_report = self.check_safety(spec, bom, project, description, coverage=coverage)
-        if safety_report["status"] == "STOP":
+        if safety_report["status"] in {"STOP", "INCOMPLETE"}:
             return self._blocked_safety(safety_report)
         review = self._build_review(spec, project, validity, findings, models, lod, missing,
                                     self._review_physics(coverage), bom, safety_report)
@@ -3249,7 +3273,7 @@ class HardwareAgent:
                                  "stage", "spans", "insets", "view"]}}
 
     def _spec_visual_inputs(self, spec, project):
-        """Part id -> port names from the recipes review_build loads for this project (printer profile and
+        """Part id -> port names from the recipes check_build/review loads for this project (printer profile and
         measurements included). Parts whose model cannot be loaded are left out, so they are not checked."""
         import mates
 
@@ -3282,7 +3306,7 @@ class HardwareAgent:
 
     def lint_guide(self, spec=None, spec_file="", project="", *, bom=None):
         """Check a draft guide against the beginner standard: the review's beginner_guide row, without the full review.
-        `project` has the same meaning as in review_build (models, printer profile and measurements)."""
+        `project` has the same meaning as in check_build/review (models, printer profile and measurements)."""
         spec = _guide_spec(spec, spec_file)
         if not isinstance(spec, dict):
             raise ValueError("Pass a guide spec object or a spec_file.")
@@ -3299,7 +3323,7 @@ class HardwareAgent:
 
     def simulate_build(self, spec=None, spec_file="", project="", *, bom=None):
         """Dry-run the steps in order as a first-time builder: the review's build_order row, without the full review.
-        `project` has the same meaning as in review_build."""
+        `project` has the same meaning as in check_build/review."""
         spec = _guide_spec(spec, spec_file)
         if not isinstance(spec, dict):
             raise ValueError("Pass a guide spec object or a spec_file.")

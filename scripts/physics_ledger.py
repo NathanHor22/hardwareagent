@@ -3,8 +3,8 @@
 Three layers, so a missed check is an error instead of silence:
 1. infer_features(spec, bom, declared): deterministic features from the 3D spec and the parts list,
    merged with what the model declared. Anything inferred but not declared is reported as missed.
-2. PhysicsLedger: every physics_check / analyze_multirotor result is logged per project with an id.
-3. coverage(): required checks (from the features) versus logged results. render_assembly_guide
+2. PhysicsLedger: every calculate/run / calculate/multirotor result is logged per project with an id.
+3. coverage(): required checks (from the features) versus logged results. show_steps
    blocks missing checks. Declared coverage gaps render with a visible list of unchecked items.
 """
 
@@ -282,14 +282,14 @@ def infer_features(spec=None, bom=None, declared=None, model_cache=None):
             "always_ask": ALWAYS_ASK,
         },
         "confirm_step": confirm_step(spec, evidence, features),
-        "instruction": ("Use `features` (not your own list) for plan_physics_checks. "
+        "instruction": ("Use `features` (not your own list) for calculate/plan. "
                         + (f"You missed {missed}: resolve their checks or coverage gaps too. " if missed else "")
                         + "Confirm features with the user (always_ask) before building; add any they report."),
     }
 
 
 def _need_candidate(check, name):
-    return {"check": check, "name": name, "run_with": f"physics_check('{check}', inputs, uncovered=True)"}
+    return {"check": check, "name": name, "run_with": f"calculate/run with check={check} and uncovered=true"}
 
 
 def plan_checks(features):
@@ -297,7 +297,7 @@ def plan_checks(features):
                                   (f not in FEATURE_NEEDS or f in mechanics.FEATURE_CHECKS)])
     plan["available_features"] = sorted(set(plan["available_features"]) | {DISPLAY_FEATURE} | FEATURE_NEEDS.keys())
     if DISPLAY_FEATURE in features:
-        plan["checks"].append({"check": "display_path", "run_with": "check_display_path(config, project)",
+        plan["checks"].append({"check": "display_path", "run_with": "calculate/display(config, project)",
                                "teaches": "bounded focus and sampled display and scene clipping"})
     candidates = [_need_candidate(check, title)
                   for feature, (check, title) in FEATURE_NEEDS.items() if feature in features]

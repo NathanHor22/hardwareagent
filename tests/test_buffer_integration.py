@@ -385,6 +385,35 @@ class MCPBufferIntegrationTests(IntegrationFixture):
             for session_id in sessions:
                 self.assertFalse(self.agent.get_bench_session(session_id)["camera_authorized"])
 
+    def test_camera_off_stops_buffer_and_revokes_other_grants_when_session_file_is_missing(self):
+        active = self.start()["session"]["session_id"]
+        other = self.agent.begin_bench_session()["session_id"]
+        self.agent.camera_control(other, "camera on")
+        manager = self.agent.bench_sessions
+        manager._path(active).unlink()
+        stop = self.agent._buffered_camera.stop
+
+        def check_before_record(**kwargs):
+            self.assertEqual({}, manager._camera_grants)
+            self.assertNotEqual("explicit_camera_off", manager._load(other)["last_activity_reason"])
+            return stop(**kwargs)
+
+        with patch.object(self.agent._buffered_camera, "stop", side_effect=check_before_record):
+            result = self.agent.stop_camera_session()
+        self.assertFalse(result["camera"]["active"])
+        self.assertFalse(self.agent.get_bench_session(other)["camera_authorized"])
+        self.assertEqual("explicit_camera_off", manager._load(other)["last_activity_reason"])
+        self.assertFalse(manager._path(active).exists())
+        restarted = self.start()
+        self.assertTrue(restarted["camera"]["active"])
+        self.assertNotEqual(active, restarted["session"]["session_id"])
+
+    def test_nested_fps_wins_over_a_top_level_value_and_the_default(self):
+        with patch.object(self.adapter.agent, "start_camera_session", return_value={"active":True}) as start:
+            for kwargs in ({}, {"fps":4}):
+                self.adapter.camera("on", {"fps":5}, command="camera on", **kwargs)
+                self.assertEqual(5, start.call_args.args[7])
+
     def test_mcp_post_encoding_revocation_discards_all_selected_artifacts(self):
         from mcp.types import CallToolResult, TextContent
         session_id = self.start()["session"]["session_id"]

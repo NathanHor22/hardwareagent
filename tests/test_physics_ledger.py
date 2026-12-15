@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import physics_ledger as pl
 from hardware_agent import HardwareAgent
+from safety_fixtures import inert_safety
 
 V = lambda x, u=None: {'value': x, **({'unit': u} if u else {})}
 SHELF_INPUTS = {'span': V(800), 'section': {'type': 'rect', 'width': V(200), 'height': V(18)},
@@ -19,7 +20,7 @@ HINTS = {'supply': 'own', 'what': 'A part of the shelf.', 'recognise': 'It is th
 
 
 def shelf_spec(**extra):
-    return {'title': 'Wall shelf', 'parts': [
+    return {"safety": inert_safety(), 'title': 'Wall shelf', 'parts': [
         {'id': 'shelf-board', 'label': 'Pine shelf board', 'shape': 'box', 'size': [800, 18, 200], 'material': 'pine', **HINTS},
         {'id': 'bracket-l', 'label': 'Steel bracket', 'shape': 'box', 'size': [4, 150, 150], 'position': [-300, -80, 0], **HINTS},
         {'id': 'screw-1', 'label': 'Wood screw', 'shape': 'screw', **HINTS}],

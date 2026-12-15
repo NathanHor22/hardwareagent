@@ -305,7 +305,7 @@ class PartRecipeTests(unittest.TestCase):
             self.assertEqual(missing, ["maker-unknown-board"])
             self.assertTrue(placeholder["pending_part_model"])
             self.assertIn("Pending its part model", placeholder["provenance"]["approximate"][0])
-            self.assertIn("submit_part_model", placeholder["provenance"]["approximate"][0])
+            self.assertIn("add_part/model", placeholder["provenance"]["approximate"][0])
             self.assertEqual([-10.5, -1, -9], placeholder["bbox"]["min"])
             self.assertFalse(placeholder["printable"])
             self.assertFalse((Path(cache) / "maker-unknown-board.json").exists())
@@ -435,17 +435,12 @@ class ManufacturerBoardTests(unittest.TestCase):
                 self.assertFalse(ready["guide_checks"]["measurements_needed"])
                 self.assertTrue(any("calibration coupon" in warning for warning in ready["guide_checks"]["warnings"]))
                 final = agent.render_assembly_guide(spec=spec, layout="embed")
-                if name == "smart-glasses-xiao":
-                    # This replay still waives a required structural check.
-                    self.assertFalse(ready["ready"], ready["checks"])
-                    safety_row = next(row for row in ready["checks"] if row["id"] == "safety")
-                    self.assertEqual("FIX", safety_row["status"])
-                    self.assertIn("simply_supported_beam was waived", safety_row["detail"])
-                    self.assertEqual("BLOCKED_BUILD_CHECKS", final["status"], final)
-                    final = agent.render_assembly_guide(spec=spec, layout="embed", allow_unchecked=True)
-                    self.assertEqual("RENDERED_UNCHECKED", final["status"], final)
-                else:
-                    self.assertTrue(ready["ready"], ready["checks"])
-                    self.assertEqual("RENDERED", final["status"], final)
+                self.assertFalse(ready["ready"], ready["checks"])
+                safety_row = next(row for row in ready["checks"] if row["id"] == "safety")
+                self.assertEqual("STOP", safety_row["status"])
+                self.assertIn("near eye", safety_row["detail"])
+                self.assertEqual("BLOCKED_SAFETY", final["status"], final)
+                self.assertEqual("BLOCKED_SAFETY", agent.render_assembly_guide(
+                    spec=spec, layout="embed", allow_unchecked=True)["status"])
                 link = spec["alternative_guide"]["slug"] + "-embed.html"
-                self.assertIn(f'href="{link}"', Path(final["path"]).read_text(encoding="utf-8"))
+                self.assertIn(f'href="{link}"', Path(concept["path"]).read_text(encoding="utf-8"))

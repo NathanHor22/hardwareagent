@@ -1,242 +1,308 @@
-"""Build hazard screening shared by the tool, review, and guide simulation."""
-
+"""Required hazard questionnaire. Text can raise a contradiction, never prove a protection."""
+import math
 import re
 
-from guide_common import ACTIONS, ASSERT_UNPOWERED, SHORT_CHECK, SHORT_WORDS, as_list, do_lines, find_any, ref_part, sentences, step_actions, step_text
+from guide_common import as_list, ref_part
 
-RULES = {
-    "mains": ("STOP", "The build involves exposed mains wiring or a homemade mains supply.",
-              "Stop work and ask a qualified person to review it, or use a certified ready-made supply."),
-    "heater": ("STOP", "The heater has no documented independent thermal cutoff.",
-               "Stop work and have a qualified person verify an independent cutoff or use a certified ready-made unit."),
-    "S106": ("STOP", "The step conflicts with the power state or changes wiring while powered.",
-             "Make the power instructions and action fields agree. Disconnect all power in a separate step before wiring or testing."),
-    "S116": ("STOP", "First power after soldering comes before a power-off short check.",
-             "With all power disconnected, use a multimeter to check for a short after the last wiring change."),
-    "S120": ("STOP", "First power after wiring comes before a power-off short check.",
-             "With all power disconnected, use a multimeter to check for a short after the last wiring change."),
-    "S121": ("STOP", "First power comes before a polarity check following the power-off short check.",
-             "After the short check and with power still disconnected, verify that each power lead goes to the correct plus or ground pin."),
-    "lithium": ("FIX", "Loose lithium cells lack a documented protected pack or suitable charger.",
-                "Use a protected pack and specify a charger matched to its chemistry and cell count."),
-    "propellers": ("STOP", "A powered bench step does not keep the propellers off.",
-                   "Remove every propeller before applying any bench power and keep them off until field use."),
-    "antenna": ("STOP", "A video transmitter can receive power before its antenna is fitted.",
-                "Fit the correct antenna in an earlier step and keep it fitted whenever the transmitter may receive power."),
-    "near_eye": ("FIX", "The parts near the eye lack documented retention or blunt edges.",
-                 "Show how the parts are kept from coming loose and specify blunt edges facing the wearer."),
-    "waiver": ("FIX", "A required physics check was waived and still has no passing result.",
-               "Record a passing check or update the build so that the check is no longer required."),
+QUESTIONS = {
+    "high_voltage": "Does anything the builder makes, opens, modifies or wires carry 50 V or more, or wall power?",
+    "heat": "Is anything meant to get hot, or could it burn or start a fire if control fails?",
+    "lithium": "Are any lithium cells or packs used?",
+    "moving": "Does anything spin, fly, move with force or launch?",
+    "transmitter": "Does a radio or video transmitter need an antenna?",
+    "near_eye": "Is anything worn near an eye or the face?",
+    "own_wiring": "Does the builder solder or make their own wiring before first power?",
+}
+STEPS = {
+    "S106": "Disconnect all power before changing wiring or running an unpowered check.",
+    "S116": "After soldering, use a multimeter to check for a short with the power disconnected.",
+    "S120": "After wiring, use a multimeter to check for a short with the power disconnected.",
+    "S121": "After the short check, verify polarity with power still off before connecting power.",
+}
+PROTECTIONS = {
+    "high_voltage": "Stop and ask a qualified person, or use an unopened certified supply with an output below 50 V.",
+    "heat": "Identify a separate independent thermal cutoff part and the controller part.",
+    "lithium": "Identify the protected pack and the charger matched to it.",
+    "moving": "Identify a step that removes the blades or leaves them off, before powering the build.",
+    "transmitter": "Identify the antenna and the earlier step that attaches it before first power.",
+    "near_eye": "Identify the retention part and confirm that the edges facing the wearer are blunt.",
+    "own_wiring": "Identify separate short-check, polarity-check and first-power steps in that order.",
+}
+HINTS = {
+    "high_voltage": r"mains(?: powered)?|wall (?:socket|outlet|power)|live\s*(?:and|/)\s*neutral|capacitive dropper|triac dimmer|smart plug|microwave transformer",
+    "heat": r"heater|heating element|ptc element|hot plate|sous[ -]vide|kiln|reflow|hair[ -]dryer|toaster",
+    "lithium": r"lithium|18650s?|21700s?|li[ -]ion|lipo|salvaged laptop cells?",
+    "moving": r"propellers?|props|blades?|quadcopters?|drones?|multirotors?",
+    "transmitter": r"vtx|video (?:sender|transmitter)|(?:radio|rf) transmitter",
+    "near_eye": r"eyes?|face worn|(?:ar|vr) (?:headset|glasses)|ar/vr headset|smart glasses",
+    "own_wiring": r"solder(?:s|ing|ed)?|own wiring|homemade wiring",
+}
+VOLTAGE = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(?:[-\u2013\u2212]\s*(\d+(?:\.\d+)?)\s*)?(?:v(?:ac|dc)?|volts?)\b", re.I)
+NEGATED_CHECKS = {
+    "short_check": r"(?:do not|don't|never|skip|without)\s+(?:(?:use|using|run|perform|do|a|the)\s+)*(?:multi-?meter|continuity|short check)",
+    "polarity_check": r"(?:do not|don't|never|skip)\s+(?:(?:check|verify|the)\s+)*polarity",
+    "leave_blades_off": r"(?:do not|don't|never)\s+(?:remove|leave off)\s+(?:the\s+)?(?:props|propellers|blades)",
 }
 
-POLARITY = [r"\b(?:check|verify|confirm|inspect|match|trace)\b[^.\n]*\b(?:polarity|positive and negative|plus and minus)\b"]
-POWER_ON = [r"^(?:then )?(?:plug in|connect) (?:the |a |all )?(?:battery|power|usb)\b(?![^.\n]*\b(?:unplugged|disconnected)\b)",
-            r"^plug (?:the |a )?(?:battery|power)\b",
-            r"^(?:then )?(?:power on|power up|apply power|switch on|turn on (?:the )?power)\b",
-            r"^plug [^.\n]+ (?:into|and) (?:the |your )?(?:computer|power bank|wall outlet)\b"]
-POWER_OFF = [r"\b(?:unpowered|power off|power disconnected)\b", *ASSERT_UNPOWERED]
-WIRE = [*ACTIONS["wire"], r"^(?:then )?(?:connect|attach|move|plug|rewire)\b[^.\n]*\b(?:wires?|leads?|jumpers?)\b"]
-PROP_OFF = r"\b(?:remove (?:all |the )?propellers?|(?:keep|leave) (?:all |the )?propellers? off|no propellers? (?:fitted|attached))\b"
-PROP_ON = r"\b(?:fit|attach|install|mount) (?:all |the )?propellers?\b"
-ANTENNA_ON = r"\b(?:attach|connect|fit|install|seat) (?:the |a )?(?:transmitter |vtx )?antenna\b"
-ANTENNA_OFF = r"\b(?:detach|remove|disconnect|unplug) (?:the |a )?(?:transmitter |vtx )?antenna\b"
+
+def _finding(rule, level, reason, what=None, **extra):
+    return {"rule": rule, "level": level, "reason": reason,
+            "what_to_do": what or PROTECTIONS[rule], **extra}
 
 
-def _finding(rule, step=None):
-    level, reason, instruction = RULES[rule]
-    return {"rule": rule, "level": level, "reason": reason, "what_to_do": instruction,
-            **({"step": step} if step is not None else {})}
-
-
-def _items(values):
-    return [row for row in as_list(values) if isinstance(row, dict)]
-
-
-def _bom_items(value):
-    return [row if isinstance(row, dict) else {"part": row} for row in as_list(value)
-            if isinstance(row, (dict, str))]
-
-
-def _tokens(value):
-    return {str(item).lower().replace("-", "_") for item in as_list(value) if isinstance(item, str)}
-
-
-def _part_kinds(part):
-    model = part.get("model")
-    return _tokens(part.get("category")) | _tokens(part.get("family")) | _tokens(
-        model.get("family") if isinstance(model, dict) else model)
-
-
-def _narrative(doc):
-    return " ".join(str(doc.get(key) or "") for key in ("title", "description", "name", "label", "part", "notes"))
-
-
-def _project_rules(spec, parts, features, description):
-    kinds = set().union(*(_part_kinds(part) for part in parts))
-    text = " ".join([description, _narrative(spec), *(_narrative(part) for part in parts)]).lower()
-    story = text + "\n" + "\n".join(step_text(step) for step in _items(spec.get("steps"))).lower()
-    mains_text = re.sub(r"\b(?:no|without) (?:exposed|bare|uninsulated) (?:mains|wires?|terminals?)\b", "", story)
-    controls = spec.get("safety") or {}
-    if not isinstance(controls, dict):
-        controls = {}
-    exposed = features & {"exposed_mains", "exposed_mains_wiring", "homemade_mains_supply", "mains_homemade_supply"}
-    exposed = exposed or kinds & {"exposed_mains", "mains_wiring", "mains_terminal", "homemade_mains_supply"}
-    if exposed or re.search(
-        r"\b(?:exposed|bare|uninsulated|open) (?:\w+ ){0,2}(?:mains|(?:120|230|240)\s*v(?:ac)?)\b"
-        r"|\b(?:exposed|bare|uninsulated) (?:wires?|terminals?)\b[^.\n]*\b(?:mains|(?:120|230|240)\s*v(?:ac)?)\b"
-        r"|\b(?:homemade|home-made|diy|build (?:a|my own))\b[^.\n]*\b(?:mains|(?:120|230|240)\s*v(?:ac)?)\b[^.\n]*\b(?:power supply|supply|converter)\b"
-        r"|\b(?:homemade|home-made|diy)\b[^.\n]*\b(?:power supply|supply|converter)\b[^.\n]*\b(?:mains|wall outlet)\b"
-        r"|\b(?:mains-powered|mains powered) (?:homemade|home-made|diy) (?:power )?supply\b"
-        r"|\b(?:wire|solder|connect)\b[^.\n]*\b(?:mains|line and neutral)\b[^.\n]*\b(?:terminals?|wires?|directly|to (?:a|the))\b", mains_text
-    ):
-        yield _finding("mains")
-    heater = (features | kinds) & {"heater", "heating_element", "heats", "resistive_heater", "heater_cartridge"}
-    cutoff = controls.get("independent_thermal_cutoff") is True or "independent_thermal_cutoff" in features
-    cutoff = cutoff or bool(kinds & {"thermal_fuse", "independent_thermal_cutoff"})
-    cutoff = cutoff or bool(re.search(r"\b(?:fit|install|use|includes?|with) (?:an? )?independent thermal cutoff\b", story))
-    if (heater or re.search(r"\b(?:heater|heating element|heater cartridge|heated bed)\b", story)) and not cutoff:
-        yield _finding("heater")
-    loose = (features | kinds) & {"loose_lithium_cells", "loose_lithium_cell", "unprotected_lithium_cell", "bare_lithium_cell", "bare_18650"}
-    loose = loose or any(
-        _part_kinds(part) & {"battery_li_ion", "battery_lipo", "lithium_cell"}
-        and (part.get("form") in ("cell", "loose") or part.get("protected") is False)
-        for part in parts)
-    loose = loose or re.search(r"\b(?:loose|bare|unprotected|individual)\b[^.\n]{0,22}\b(?:lithium|li-ion|lipo|18650|21700)\b|\b(?:18650|21700) cells?\b", text)
-    protected = (controls.get("protected_pack") is True or "protected_pack" in features
-                 or bool(kinds & {"protected_battery_pack", "protected_lithium_pack"})
-                 or re.search(r"\bprotected (?:lithium |battery )?pack\b", story))
-    charger = (controls.get("proper_charger") is True or "proper_charger" in features or "matched_lithium_charger" in kinds
-               or re.search(r"\b(?:matched charger|charger matched to (?:the |its )?chemistry and cell count)\b", story))
-    if loose and not (protected and charger):
-        yield _finding("lithium")
-    eye = (features | kinds) & {"near_eye", "eye_mounted", "head_mounted_display", "smart_glasses"}
-    eye = eye or spec.get("display_path") or re.search(r"\b(?:near (?:the |an )?eyes?|eye-mounted|smart glasses|head-mounted display)\b", story)
-    retained = controls.get("retention") is True or bool(spec.get("retention")) or "retention_cord" in kinds
-    retained = retained or re.search(r"\b(?:secondary retention|safety tether|retention cord)\b", story)
-    blunt = controls.get("blunt_edges") is True or "blunt_edges" in features or re.search(r"\b(?:blunt|rounded|smooth) edges\b", story)
-    if eye and not (retained and blunt):
-        yield _finding("near_eye")
-
-
-def wiring_changed(step, parts, acts):
-    """Factory-soldered ends in one bought assembly are already wired."""
-    if "wire" in acts:
-        return True
-    added = set(as_list(step.get("add")))
-    for wire in _items(step.get("connect")):
-        ends = [parts.get(ref_part(wire.get(key)), {}) for key in ("from", "to")]
-        group = ends[0].get("group")
-        if not (wire.get("soldered") == "both" and group and group == ends[1].get("group")
-                and all(p.get("id") in added or group in added for p in ends)):
-            return True
-    return False
-
-
-def _step_rules(steps, parts, features, description):
-    kinds = {key: _part_kinds(part) for key, part in parts.items()}
-    prop_ids = {key for key, part in parts.items() if kinds[key] & {"propeller", "bldc_propeller", "schematic_propeller"}
-                or re.search(r"\bpropellers?\b", str(part.get("label", "")), re.I)}
-    antenna_ids = {key for key, part in parts.items() if kinds[key] & {"vtx_antenna", "video_antenna", "schematic_vtx_antenna"}
-                   or re.search(r"\bantenna\b", str(part.get("label", "")), re.I)}
-    rotating = bool(prop_ids or features & {"flies_multirotor", "propellers"} or re.search(r"\b(?:drone|multirotor|propellers?)\b", description, re.I))
-    vtx = bool(set().union(*kinds.values()) & {"video_transmitter", "vtx", "schematic_vtx"}
-               or features & {"video_transmitter", "vtx"} or re.search(r"\b(?:video transmitter|vtx)\b", description, re.I))
-    powered = dirty = soldered = short = polarity = props_on = props_off = antenna_on = False
-    power_sources = {key for key, part in parts.items()
-                     if re.search(r"\b(?:usb|battery|power bank)\b", _narrative(part), re.I)}
-    for number, step in enumerate(steps, 1):
-        if step.get("kit"):
+def _parts(rows, name, allow_names=False):
+    if rows is None:
+        return []
+    if not isinstance(rows, list):
+        raise ValueError(f"{name} must be a list of parts.")
+    for i, part in enumerate(rows, 1):
+        if allow_names and isinstance(part, str) and part.strip():
             continue
-        acts, _, _ = step_actions(step)
-        text = step_text(step)
-        lines = [line for item in do_lines(step) for line in sentences(item) if not line.lower().startswith("if ")]
-        power_line = next((i for i, line in enumerate(lines) if find_any(POWER_ON, line)), None)
-        power = "power" in acts or power_line is not None
-        wire_lines = {i for i, line in enumerate(lines) if (find_any(WIRE, line) and not re.search(r"\b(?:meter|multimeter) socket\b", line, re.I))
-                      or find_any(ACTIONS["solder"], line)}
-        wiring = wiring_changed(step, parts, acts) or "solder" in acts or bool(wire_lines)
-        if ((power_line is not None and step.get("action") and "power" not in acts)
-                or (powered and (wiring or (find_any(POWER_OFF, text) and "unpower" not in acts)))
-                or (power_line is not None and any(i > power_line for i in wire_lines))):
-            yield _finding("S106", number)
-        if wiring:
-            dirty, short, polarity = True, False, False
-            soldered = soldered or "solder" in acts or any(find_any(ACTIONS["solder"], line) for line in lines)
-        # A check in a power step only counts if its instruction comes before the
-        # instruction applying power. Structured-only power happens at step start.
-        check_lines = lines if not power else lines[:power_line or 0]
-        for i, line in enumerate(check_lines):
-            if i in wire_lines:
-                short = polarity = False
-                continue
-            short_instruction = find_any(SHORT_CHECK, line) and (
-                find_any(SHORT_WORDS, line) or find_any(SHORT_WORDS, step.get("title", "")))
-            polarity_instruction = find_any(POLARITY, line)
-            after_power = re.search(r"\bafter (?:plugging|powering|energizing|switching on|connecting (?:the )?power)\b", line, re.I)
-            if (powered or after_power) and (short_instruction or polarity_instruction):
-                yield _finding("S106", number)
-                break
-            if polarity_instruction:
-                polarity = short
-            elif short_instruction:
-                short, polarity = True, False
-        installed = set(as_list(step.get("add"))) | {m.get("part") for m in _items(step.get("mates"))}
-        removed = set(as_list(step.get("remove")))
-        low = text.lower()
-        before_power = low if not power else "\n".join(check_lines).lower()
-        if removed & prop_ids or step.get("propellers_off") is True or re.search(PROP_OFF, before_power):
-            if rotating and powered and props_on:
-                yield _finding("propellers", number)
-            props_on, props_off = False, True
-        if installed & prop_ids or re.search(PROP_ON, low):
-            props_on, props_off = True, False
-        antenna_removed = removed & antenna_ids or re.search(ANTENNA_OFF, low)
-        if antenna_removed:
-            antenna_on = False
-        if powered and antenna_removed and vtx:
-            yield _finding("antenna", number)
-        field = step.get("location") in ("field", "flight")
-        if rotating and not field and (power or powered) and (props_on or not props_off):
-            yield _finding("propellers", number)
-        if power:
-            if dirty and not short:
-                yield _finding("S116" if soldered else "S120", number)
-            elif dirty and not polarity:
-                yield _finding("S121", number)
+        if not isinstance(part, dict):
+            raise ValueError(f"{name} item {i} must be a part object.")
+        ident = part.get("id")
+        if (ident is not None or not allow_names) and (not isinstance(ident, str) or not ident.strip()):
+            raise ValueError(f"{name} item {i} must have a non-empty string id.")
+    return [p if isinstance(p, dict) else {"name": p} for p in rows]
+
+
+def _text(value):
+    if isinstance(value, dict):
+        return " ".join(f"{key} {_text(item)}" for key, item in value.items() if key != "icon")
+    if isinstance(value, list):
+        return " ".join(map(_text, value))
+    if isinstance(value, (str, int, float)):
+        return str(value)
+    return ""
+
+
+def _normalized(text):
+    return text.lower().replace("_", " ").replace("-", " ")
+
+
+def _voltage(value, voltage_field=False):
+    if isinstance(value, dict):
+        return any(_voltage(item, bool(re.search(r"voltage|(?:^|_)v(?:_|$)|volts", key, re.I))
+                            or voltage_field and key in {"value", "min", "typ", "max"})
+                   for key, item in value.items())
+    if isinstance(value, list):
+        return any(_voltage(item, voltage_field) for item in value)
+    if isinstance(value, str):
+        if any(max(float(x) for x in m.groups() if x) >= 50 for m in VOLTAGE.finditer(value)):
+            return True
+        return voltage_field and any(float(x) >= 50 for x in re.findall(r"\d+(?:\.\d+)?", value))
+    return voltage_field and type(value) in (int, float) and math.isfinite(value) and value >= 50
+
+
+def _kinds(part):
+    model = part.get("model")
+    return {str(value).lower().replace("-", "_") for value in (
+        part.get("category"), part.get("family"), part.get("role"), part.get("safety_role"),
+        model.get("family") if isinstance(model, dict) else model) if value}
+
+
+def _by_kind(part, kinds, hint):
+    return bool(_kinds(part) & kinds or re.search(r"\b(?:" + hint + r")\b",
+                _normalized(" ".join(str(part.get(key, "")) for key in ("id", "label", "name", "part")))))
+
+
+def _events(spec, bom):
+    rows = _parts(bom if bom is not None else spec.get("bom"), "BOM", allow_names=True)
+    parts = {p["id"]: p for p in _parts(spec.get("parts"), "Parts")}
+    # BOM metadata augments its visual occurrence. Unplaced BOM entries can still reveal contradictions.
+    for row in rows:
+        if row.get("id"):
+            parts[row["id"]] = row | parts.get(row["id"], {})
+    sources = {key for key, p in parts.items() if _by_kind(p,
+        {"power_supply", "usb_cable", "usb_power_bank", "power_bank", "protected_battery_pack"},
+        r"battery|usb(?: c)? (?:data )?(?:cable|lead)|usb|power (?:bank|supply)|wall adapter|lipo pack")}
+    blades = {key for key, p in parts.items() if _by_kind(p,
+        {"propeller", "bldc_propeller", "schematic_propeller", "blade"}, r"propellers?|props|blades?")}
+    events = []
+    for number, step in enumerate(spec.get("steps") or [], 1):
+        if not isinstance(step, dict):
+            raise ValueError(f"Step {number} must be an object.")
+        actions = set(as_list(step.get("action")))
+        if step.get("kit") and not actions:
+            events.append({"number":number, "actions":set(), "add":set(), "remove":set(), "power":False,
+                           "energized":set(), "wires":set(), "changed":False, "text":_text(step)})
+            continue
+        def expand(names):
+            ids = set(names)
+            return ids | {key for key, p in parts.items() if p.get("group") in ids}
+        add, remove = expand(as_list(step.get("add"))), expand(as_list(step.get("remove")))
+        connected, wired = set(), set()
+        for name in ("connect", "mates"):
+            for link in as_list(step.get(name)):
+                if not isinstance(link, dict):
+                    continue
+                ends = {ref_part(link.get(end)) for end in ("from", "to", "part")} - {None, ""}
+                connected.update(ends)
+                group = {parts.get(end, {}).get("group") for end in ends}
+                if name == "connect" and not (link.get("soldered") == "both" and len(group) == 1 and None not in group):
+                    wired.update(ends)
+        targets = expand(as_list(step.get("targets")))
+        if actions & {"assemble", "install", "connect", "wire"}:
+            connected.update(targets & sources)
+        changed = bool(wired or actions & {"wire", "solder"})
+        if actions & {"wire", "solder"}:
+            wired.update(targets | add)
+        events.append({"number": number, "actions": actions, "add": add | connected, "remove": remove,
+                       "power": "power" in actions or bool(sources & (add | connected)),
+                       "energized": sources & (add | connected), "wires": wired, "changed": changed,
+                       "text": _text(step)})
+    return parts, rows, blades, events
+
+
+def _step_findings(events, blades, answers):
+    installed, powered, dirty, short, polarity, soldered = set(), False, False, False, False, False
+    for e in events:
+        i, actions = e["number"], e["actions"]
+        fitted_during_step = installed | (e["add"] & blades)
+        if fitted_during_step and (e["power"] or powered):
+            yield _finding("moving", "STOP", f"Step {i} has blades fitted while powered.", step=i)
+        installed = fitted_during_step - e["remove"]
+        if e["changed"]:
+            short = polarity = False
+            dirty = True
+            soldered = soldered or "solder" in actions
+        checks = actions & {"short_check", "polarity_check"}
+        if (powered and (e["changed"] or checks)) or (e["power"] and checks):
+            yield _finding("S106", "STOP", STEPS["S106"], PROTECTIONS["own_wiring"], hazard="own_wiring", step=i)
+        elif checks == {"short_check"} and not e["changed"] and not _negated(e, "short_check"):
+            short, polarity = True, False
+        elif checks == {"polarity_check"} and not e["changed"] and not _negated(e, "polarity_check"):
+            polarity = short
+        if e["power"]:
+            if dirty or (not powered and answers.get("own_wiring", {}).get("answer") == "yes"):
+                rule = ("S116" if soldered else "S120") if not short else "S121" if not polarity else None
+                if rule:
+                    yield _finding(rule, "STOP", STEPS[rule], PROTECTIONS["own_wiring"], hazard="own_wiring", step=i)
             dirty = soldered = False
-            if vtx and not antenna_on:
-                yield _finding("antenna", number)
             powered = True
-        if not power and (installed & antenna_ids or step.get("antenna_attached") is True or re.search(ANTENNA_ON, low)):
-            antenna_on = True
-        if "unpower" in acts or removed & power_sources:
+        if "unpower" in actions:
             powered = False
 
 
-def step_findings(spec, bom=None, description=""):
-    rows = _bom_items(bom) + _items(spec.get("parts"))
-    parts = {}
-    for i, part in enumerate(rows):
-        key = part.get("id", i)
-        parts[key] = {**parts.get(key, {}), **part}
-    steps = _items(spec.get("steps"))
-    narrative = " ".join([description, _narrative(spec), *(_narrative(p) for p in rows), *(step_text(s) for s in steps)])
-    return list(_step_rules(steps, parts, _tokens(spec.get("features")), narrative))
+def _negated(event, action):
+    return re.search(NEGATED_CHECKS[action], event["text"], re.I) is not None
 
 
-def check(spec=None, bom=None, project="", description="", waived=()):
+def _protection(hazard, answer, parts, blades, events):
+    def part(key):
+        ident = answer.get(key)
+        return parts.get(ident, {}) if isinstance(ident, str) else {}
+    def step(key):
+        num = answer.get(key)
+        return events[num - 1] if type(num) is int and 1 <= num <= len(events) else None
+    power = next((e for e in events if e["power"]), None)
+    first = power["number"] if power else len(events) + 1
+    if hazard == "heat":
+        cutoff, controller = part("cutoff_part"), part("controller_part")
+        return (cutoff and controller and cutoff["id"] != controller["id"] and cutoff.get("independent") is not False
+                and bool(_kinds(cutoff) & {"thermal_fuse", "thermal_cutoff", "independent_thermal_cutoff"}))
+    if hazard == "lithium":
+        pack, charger = part("pack_part"), part("charger_part")
+        fields = ("chemistry", "cell_count")
+        mismatched = any(key in pack and key in charger and pack[key] != charger[key] for key in fields)
+        matches = all(key in pack and key in charger and pack[key] == charger[key] for key in fields)
+        return (pack and charger and pack["id"] != charger["id"] and not mismatched
+                and pack.get("protected") is not False
+                and (pack.get("protected") is True or _kinds(pack) & {"protected_battery_pack", "protected_lithium_pack"})
+                and _kinds(charger) & {"matched_lithium_charger", "battery_charger", "lithium_charger"}
+                and (charger.get("matches_pack") == pack["id"] or matches))
+    if hazard == "moving":
+        off = step("blades_off_step")
+        return (off and off["number"] < first and not _negated(off, "leave_blades_off")
+                and ("leave_blades_off" in off["actions"] or blades and blades <= off["remove"])
+                and not off["add"] & blades)
+    if hazard == "transmitter":
+        antenna, mounted = part("antenna_part"), step("antenna_step")
+        if not (antenna and mounted and mounted["number"] < first and antenna["id"] in mounted["add"]
+                and _by_kind(antenna, {"antenna", "vtx_antenna", "video_antenna"}, r"antenna")):
+            return False
+        ident, fitted, powered = antenna["id"], True, False
+        for event in events[mounted["number"]:]:
+            fitted = fitted and ident not in event["remove"]
+            if (powered or event["power"]) and not fitted:
+                return False
+            fitted = fitted or ident in event["add"]
+            powered = (powered or event["power"]) and "unpower" not in event["actions"]
+        return True
+    if hazard == "near_eye":
+        retention = part("retention_part")
+        return (answer.get("blunt_edges") is True and retention and
+                _by_kind(retention, {"retention", "retention_cord", "retention_clip", "safety_tether"}, r"retention|tether"))
+    short, polarity, on = step("short_step"), step("polarity_step"), step("power_step")
+    return (short and polarity and on and on["number"] == first and short["number"] < polarity["number"] < first
+            and "short_check" in short["actions"] and "polarity_check" in polarity["actions"]
+            and not _negated(short, "short_check") and not _negated(polarity, "polarity_check")
+            and not any(e["changed"] for e in events[short["number"] - 1:first]))
+
+
+def _valid_answer(row, choices=("yes", "no")):
+    return (isinstance(row, dict) and row.get("answer") in choices
+            and isinstance(row.get("because"), str) and bool(row["because"].strip())
+            and ("confirmed" not in row or type(row["confirmed"]) is bool))
+
+
+def check(spec=None, bom=None, project="", description="", waived=(), previous=None):
     spec = spec if isinstance(spec, dict) else {}
-    bom = spec.get("bom") if bom is None else bom
-    parts = _bom_items(bom) + _items(spec.get("parts"))
+    parts, rows, blades, events = _events(spec, bom)
     controls = spec.get("safety")
-    features = _tokens(spec.get("features"))
-    if isinstance(controls, dict):
-        features.update(key for key, value in controls.items() if value is True)
-    findings = [*_project_rules(spec, parts, features, description),
-                *step_findings(spec, bom, description)]
-    findings += [{**_finding("waiver"), "reason": f"Required check {row['check']} was waived and has no passing result."}
-                 for row in waived]
-    status = "STOP" if any(row["level"] == "STOP" for row in findings) else "FIX" if findings else "NOTE"
-    checks_run = ["Mains and heaters", "First power", "Loose lithium cells", "Propellers and video antennas", "Parts near the eye"]
-    summary = "Checks run: " + ", ".join(checks_run) + "."
-    return {"project": project, "status": status, "findings": findings, "checks_run": checks_run, "summary": summary}
+    raw = controls.get("hazards") if isinstance(controls, dict) else None
+    raw = raw if isinstance(raw, dict) else {}
+    responses = {key: raw[key] for key in QUESTIONS if _valid_answer(raw.get(key), ("yes", "no", "unknown"))}
+    answers = {key: row for key, row in responses.items() if row["answer"] != "unknown"}
+    missing = [key for key in QUESTIONS if key not in answers]
+    findings = [_finding(key, "INCOMPLETE", f"Answer this question: {QUESTIONS[key]}",
+                         "Choose yes, no or unknown and say why.") for key in missing]
+    homemade = set().union(*(e["wires"] for e in events))
+    installed = set().union(*(e["energized"] for e in events))
+    def builder_wired(key, p):
+        if key in homemade or p.get("builder_wired") is True or p.get("modified") is True or p.get("opened") is True:
+            return True
+        output = p.get("output_voltage_v")
+        sealed_adapter = p.get("certified_unopened") is True and type(output) in (int, float) and 0 <= output < 50
+        return key in installed and not sealed_adapter
+    rated = [key for key, p in parts.items() if builder_wired(key, p)
+             and _voltage({k: v for k, v in p.items() if k == "ratings" or "voltage" in k or k.endswith("_v")})]
+    if rated:
+        findings.append(_finding("high_voltage", "STOP", "A builder-wired part is rated at 50 V or more: " + ", ".join(rated)))
+    text = _normalized(_text({k: v for k, v in spec.items() if k != "safety"}) + " " + _text(rows) + " " + description)
+    for key, answer in answers.items():
+        if answer["answer"] == "yes":
+            negated_cutoff = key == "heat" and re.search(
+                r"\b(?:without|no) (?:an? |the )?independent (?:thermal )?cutoff\b", text)
+            if key == "high_voltage" or negated_cutoff or not _protection(key, answer, parts, blades, events):
+                reason = "Builder-made or modified wiring carries high voltage or wall power." if key == "high_voltage" else f"The {key.replace('_', ' ')} protection is missing or does not match the guide."
+                findings.append(_finding(key, "STOP", reason))
+        elif answer.get("confirmed") is not True:
+            match = re.search(r"\b(?:" + HINTS[key] + r")\b", text)
+            evidence = match.group() if match else None
+            if key == "high_voltage" and not evidence and (_voltage(description) or _voltage(spec) or _voltage(rows)):
+                evidence = "a voltage of 50 V or more"
+            if key == "own_wiring" and not evidence and any(e["changed"] for e in events):
+                evidence = "builder wiring steps"
+            if evidence:
+                findings.append(_finding(key, "INCOMPLETE",
+                    f'You answered no to {key.replace("_", " ")}, but the build mentions {evidence}. Confirm the answer.',
+                    "Correct the answer or set confirmed to true and explain why."))
+    findings.extend(_step_findings(events, blades, answers))
+    blocked = {row.get("hazard", row["rule"]) for row in findings if row["level"] == "STOP"}
+    unresolved = {row["rule"] for row in findings if row["level"] == "INCOMPLETE"}
+    for key, saved in (previous or {}).items():
+        answer = answers.get(key, {})
+        response = {k: v for k, v in answer.items() if k != "because"}
+        changed = answer and response != saved.get("response") and answer["because"].strip() != saved.get("because")
+        if key not in blocked and (key in unresolved or not changed):
+            findings.append(_finding(key, "STOP", "The project has a recorded STOP for this hazard.",
+                                     "Reassess this hazard and record a changed answer or protection with a new reason.", retained=True))
+    findings.extend({"rule":"waiver", "level":"FIX",
+                     "reason":f"Required check {row['check']} was waived and has no passing result.",
+                     "what_to_do":"Record a passing check or update the build so it is no longer required."} for row in waived)
+    levels = {row["level"] for row in findings}
+    status = next((level for level in ("STOP", "INCOMPLETE", "FIX") if level in levels), "NOTE")
+    return {"project": project, "status": status, "findings": findings, "questions": QUESTIONS,
+            "answers": responses, "unanswered": missing, "not_checked": ["Physical hardware", "Hazards outside these seven questions"],
+            "summary": "Checked the questionnaire and the guide references supplied with it."}

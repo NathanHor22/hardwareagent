@@ -1,4 +1,43 @@
 {
+ "safety": {
+  "hazards": {
+   "high_voltage": {
+    "answer": "no",
+    "because": "The pictured build uses only a low-voltage USB or battery feed.",
+    "confirmed": true
+   },
+   "heat": {
+    "answer": "no",
+    "because": "The fixture has no powered heating load."
+   },
+   "lithium": {
+    "answer": "no",
+    "because": "The fixture has no lithium cells."
+   },
+   "moving": {
+    "answer": "no",
+    "because": "The guide does not assemble any motor-driven moving parts.",
+    "confirmed": true
+   },
+   "transmitter": {
+    "answer": "no",
+    "because": "No step installs a radio antenna or uses a transmitter.",
+    "confirmed": true
+   },
+   "near_eye": {
+    "answer": "yes",
+    "because": "The assembly goes near the right eye. There is a safety tether, but the guide does not confirm blunt edges.",
+    "retention_part": "tether",
+    "blunt_edges": false
+   },
+   "own_wiring": {
+    "answer": "yes",
+    "because": "The builder solders the pin strips and connects the display. No separate polarity check precedes USB power.",
+    "short_step": 8,
+    "power_step": 11
+   }
+  }
+ },
  "title": "Build the Sunday smart glasses mount",
  "project": "smart-glasses-xiao",
  "tools": [
@@ -1276,9 +1315,7 @@
     "Turn the multimeter (a meter for volts that also beeps) to its beep setting.",
     "Touch the two probe tips together. The meter should beep.",
     "Hold one probe on the XIAO's **3V3** pin and the other on its **GND** pin.",
-    "If the beep stays on, inspect the solder joints and wires before you connect USB.",
-    "Check that the red wire goes from 3V3 to VIN.",
-    "Check the polarity of the black wire. It goes from GND to GND."
+    "If the beep stays on, inspect the solder joints and wires before you connect USB."
    ],
    "checks": [
     {
@@ -1299,7 +1336,7 @@
     }
    ],
    "action": [
-    "test"
+    "short_check"
    ],
    "teach": [
     "multimeter"
@@ -3126,7 +3163,6 @@
    ],
    "do": [
     "Hold the glasses open over the bench.",
-    "Check for blunt edges on the side facing your eye.",
     "Look through the right lens from the eye marker's side.",
     "Look for the reflected word and the scene beyond the plate.",
     "If the word is cut off at an edge, move the rail on the link over the bench.",

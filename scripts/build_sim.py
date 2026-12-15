@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import safety
-from guide_common import (  # noqa: E402
+from guide_common import (
+    ACTIONS, SHORT_CHECK, SHORT_WORDS, sentences,  # noqa: E402
     ASSERT_UNPOWERED, ERROR, INFO, PROMISES, WARN, Guide, apply_waivers, as_list, find_any, finding, guide_kind,
     load_json, measurement_keys, ref_part, render_text, step_actions, step_text, tool_declared,
     do_lines, more_text, plain, sentences,
@@ -76,6 +76,82 @@ class State:
 
 def _expand(g, names):
     return g.expand(names)[0]
+
+
+POLARITY = [r"\b(?:check|verify|confirm|inspect|match|trace)\b[^.\n]*\b(?:polarity|positive and negative|plus and minus)\b"]
+POWER_ON = [r"^(?:then )?(?:plug in|connect) (?:the |a |all )?(?:battery|power|usb)\b(?![^.\n]*\b(?:unplugged|disconnected)\b)",
+            r"^plug (?:the |a )?(?:battery|power)\b",
+            r"^(?:then )?(?:power on|power up|apply power|switch on|turn on (?:the )?power)\b",
+            r"^plug [^.\n]+ (?:into|and) (?:the |your )?(?:computer|power bank|wall outlet)\b"]
+POWER_OFF = [r"\b(?:unpowered|power off|power disconnected)\b", *ASSERT_UNPOWERED]
+WIRE = [*ACTIONS["wire"], r"^(?:then )?(?:connect|attach|move|plug|rewire)\b[^.\n]*\b(?:wires?|leads?|jumpers?)\b"]
+
+def wiring_changed(step, parts, acts):
+    """Factory-soldered ends in one bought assembly are already wired."""
+    if "wire" in acts:
+        return True
+    added = set(as_list(step.get("add")))
+    for wire in as_list(step.get("connect")):
+        if not isinstance(wire, dict):
+            continue
+        ends = [parts.get(ref_part(wire.get(key)), {}) for key in ("from", "to")]
+        group = ends[0].get("group")
+        if not (wire.get("soldered") == "both" and group and group == ends[1].get("group")
+                and all(p.get("id") in added or group in added for p in ends)):
+            return True
+    return False
+
+
+def _legacy_power_findings(g):
+    """Flag text ordering in older drafts. Text never answers the safety questionnaire."""
+    parts = g.part
+    powered = dirty = soldered = short = polarity = False
+    power_sources = {key for key in parts if POWER_SOURCE.search(g.label(key))}
+    for number, step in enumerate(g.steps, 1):
+        if step.get("kit"):
+            continue
+        acts, _, _ = step_actions(step)
+        text = step_text(step)
+        lines = [line for item in do_lines(step) for line in sentences(item) if not line.lower().startswith("if ")]
+        power_line = next((i for i, line in enumerate(lines) if find_any(POWER_ON, line)), None)
+        power = "power" in acts or power_line is not None
+        wire_lines = {i for i, line in enumerate(lines) if (find_any(WIRE, line) and not re.search(r"\b(?:meter|multimeter) socket\b", line, re.I))
+                      or find_any(ACTIONS["solder"], line)}
+        wiring = wiring_changed(step, parts, acts) or "solder" in acts or bool(wire_lines)
+        if ((power_line is not None and step.get("action") and "power" not in acts)
+                or (powered and (wiring or (find_any(POWER_OFF, text) and "unpower" not in acts)))
+                or (power_line is not None and any(i > power_line for i in wire_lines))):
+            yield ("S106", number)
+        if wiring:
+            dirty, short, polarity = True, False, False
+            soldered = soldered or "solder" in acts or any(find_any(ACTIONS["solder"], line) for line in lines)
+        # A check in a power step only counts if its instruction comes before the
+        # instruction applying power. Structured-only power happens at step start.
+        check_lines = lines if not power else lines[:power_line or 0]
+        for i, line in enumerate(check_lines):
+            if i in wire_lines:
+                short = polarity = False
+                continue
+            short_instruction = find_any(SHORT_CHECK, line) and (
+                find_any(SHORT_WORDS, line) or find_any(SHORT_WORDS, step.get("title", "")))
+            polarity_instruction = find_any(POLARITY, line)
+            after_power = re.search(r"\bafter (?:plugging|powering|energizing|switching on|connecting (?:the )?power)\b", line, re.I)
+            if (powered or after_power) and (short_instruction or polarity_instruction):
+                yield ("S106", number)
+                break
+            if polarity_instruction:
+                polarity = short
+            elif short_instruction:
+                short, polarity = True, False
+        if power:
+            if dirty and not short:
+                yield ("S116" if soldered else "S120", number)
+            elif dirty and not polarity:
+                yield ("S121", number)
+            dirty = soldered = False
+            powered = True
+        if "unpower" in acts or set(as_list(step.get("remove"))) & power_sources:
+            powered = False
 
 
 def _matches(key, patterns):
@@ -240,7 +316,7 @@ def simulate(doc, path="<spec>"):
                 st.attached.setdefault(part, {})[target] = i
 
         # 8. Wires.
-        wiring = safety.wiring_changed(s, g.part, acts)
+        wiring = wiring_changed(s, g.part, acts)
         for c in as_list(s.get("connect")):
             if not isinstance(c, dict):
                 continue
@@ -377,9 +453,14 @@ def simulate(doc, path="<spec>"):
         pass
 
     required = {"S106", "S116", "S120", "S121"}
-    ordered = [finding(row["rule"], ERROR, f"step {row['step']}", row["reason"], row["what_to_do"])
-               for row in safety.step_findings(doc)
-               if row["rule"] in required]
+    if isinstance(doc.get("safety"), dict) and "hazards" in doc["safety"]:
+        # A guide with a questionnaire reports its safety results in the required review row.
+        # The simulator still checks the ordinary wiring, ordering and assembly rules above.
+        ordered = []
+    else:
+        fixed = "With all power disconnected, use a multimeter for a short check, then check polarity before power."
+        ordered = [finding(rule, ERROR, f"step {number}", RULE_NAMES[rule], fixed)
+                   for rule, number in _legacy_power_findings(g)]
     ordered = [row for row in ordered if not any(old["rule"] == row["rule"] and old["where"] == row["where"]
                                                 for old in out)]
     can_waive = [row for row in out if row["rule"] not in required]

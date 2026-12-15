@@ -683,7 +683,7 @@ def _sourced_quantity(value, unit, resolved):
 
 def run_check(name, inputs, *, resolved_sources=False):
     if name == "multirotor_statics":
-        raise ValueError("Use the analyze_multirotor tool for multirotors")
+        raise ValueError("Use the calculate/multirotor tool for multirotors")
     spec = CHECKS.get(name)
     if not spec:
         raise ValueError(f"Unknown check {name}; available: {sorted(CHECKS)}")
@@ -733,7 +733,7 @@ def run_check(name, inputs, *, resolved_sources=False):
     params = signature(spec["fn"]).parameters
     missing = [key for key, param in params.items() if param.default is Parameter.empty and key not in kwargs]
     if missing:
-        raise ValueError(f"{name} requires inputs: {', '.join(missing)}. See list_physics_checks for units and argument details.")
+        raise ValueError(f"{name} requires inputs: {', '.join(missing)}. See calculate/list for units and argument details.")
     return spec["fn"](**kwargs)
 
 
@@ -744,7 +744,7 @@ def describe_checks():
                    "doc": (spec["fn"].__doc__ or "").strip()} for name, spec in CHECKS.items()} | {
         "_conventions": "Quantities are {min,max|value, unit, label}; omit unit to use the default shown. Sections: "
                         "{type: rect, width, height} | {type: round, diameter} | {type: tube, outer, inner} | {type: given, I, c}. "
-                        "Material/part properties must come from require_part_sheet sources or be labelled ESTIMATED.",
+                        "Material/part properties must come from find_part/require_sheet sources or be labelled ESTIMATED.",
         "_reference_constants": REFERENCE}
 
 
@@ -790,9 +790,9 @@ def plan_checks(features):
         for p in FEATURE_PARTS.get(f, []):
             if p not in parts:
                 parts.append(p)
-    tool = lambda c: "analyze_multirotor" if c == "multirotor_statics" else f"physics_check('{c}', …)"
+    tool = lambda c: "calculate/multirotor" if c == "multirotor_statics" else f"calculate/run('{c}', …)"
     return {"checks": [{"check": c, "run_with": tool(c), "teaches": CHECKS[c]["teaches"] if c in CHECKS else "hover equilibrium"} for c in checks],
             "gate_parts_first": parts,
-            "always": ["require_part_sheet for every part before using its numbers",
+            "always": ["find_part/require_sheet for every part before using its numbers",
                        "show results on the 3D guide as force arrows and check chips"],
             "available_features": sorted(FEATURE_CHECKS)}
