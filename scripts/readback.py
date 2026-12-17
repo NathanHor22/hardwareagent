@@ -11,6 +11,13 @@ with the same turn Sunday's exporter uses. In the box it finds the inside floor 
 lines through the mesh, so the frame comes from the file, not from the brief. The lid is placed as Sunday's slide
 lid sits when closed: centred left to right, its back edge at the inside of the back wall, its underside at the
 lid rest height. All lines run along x, y or z.
+
+A custom casing (calculate/casing) is read the same way, with three differences. Its lid is placed where the casing
+script drew it closed, from the known turns of the two print files. The lid rest is the lid's underside as drawn, and
+the gap rows see the lid too. Sunday's slide-lid rules (groove depth, the 6.3 mm grooved wall, the rail bearing) do
+not apply, so those rows are NOT_MEASURED and the casing's walls, floor and lid are measured against the thinnest
+printable wall instead. What lines along x, y and z cannot judge on a shaped casing, such as rounded corners, is
+listed as NOT_MEASURED, never PASS.
 """
 import hashlib
 import json
@@ -37,6 +44,16 @@ NOT_MEASURED_ALWAYS = [
     "Whether the lid stays on. The rail bearing is worked out from the printer profile, not read from a file.",
     "The parts themselves. Their sizes are the user's readings; the gap rows place them where the brief does.",
     "Everything between the sample lines. Each size is read along a few lines, so a narrow bump between them is missed."]
+NOT_MEASURED_CASING = [
+    "How the print comes out. The file is the drawn shape; printed sizes are the printer profile's prediction.",
+    "The parts themselves. Their sizes are the user's readings; the gap rows place them where the brief does.",
+    "Everything between the sample lines. Each size is read along a few lines, so a narrow bump between them is missed.",
+    "Openings the brief does not ask for. Only the brief's openings are looked for.",
+    "Strength, and how the casing feels to hold. Only sizes are read."]
+CASING_ROWS = {
+    "casing.lid_hold": ("Whether the lid stays on", "A lip, clip, magnet or screw that holds the lid is not judged."),
+    "casing.outside": ("The casing's outside shape", "The brief sets the inside, not the outside, so any outside shape is allowed.")}
+SLIDE_ONLY = "A rule of Sunday's plain box with a slide lid. A custom casing is measured against casing.{} instead."
 
 
 def _r(value):
@@ -125,7 +142,9 @@ class _Box:
 
     def __init__(self, path, height):
         turned = _rotate_back(stl_check.read_triangles(path), BOX_UP)
-        self.mesh = stl_check.Mesh(_shift(turned, _box_frame(stl_check.Mesh(turned), height)))
+        self.shift = _box_frame(stl_check.Mesh(turned), height)
+        self.triangles = _shift(turned, self.shift)
+        self.mesh = stl_check.Mesh(self.triangles)
         self.top = self.mesh.bbox["max"][1]
 
 
@@ -259,8 +278,59 @@ def _items(brief):
     return {i["id"]: i for i in brief["items"]}
 
 
-def box_readback(brief, box_path, lid_path=None):
-    """Measure the box (and lid) files against a READY brief. Returns the report's rows and what was not measured."""
+def _intervals(mesh, axis, a, b):
+    hits = mesh.crossings(axis, a, b)
+    return list(zip(hits[0::2], hits[1::2]))
+
+
+def _clash(box, lid):
+    """On upright lines over the lid: the deepest overlap of the closed lid into the box (0 when they only touch), and
+    the smallest drop from a lid surface down onto the box below it (0 when the lid rests on the box)."""
+    lo, hi = lid.bbox["min"], lid.bbox["max"]
+    worst, lines, drops = 0.0, 0, []
+    for x in _spread(lo[0], hi[0], 13, .5):
+        for z in _spread(lo[2], hi[2], 9, .5):
+            spans = _intervals(lid, 1, x, z)
+            if not spans:
+                continue
+            lines += 1
+            below = _intervals(box, 1, x, z)
+            for a0, a1 in spans:
+                for b0, b1 in below:
+                    worst = max(worst, min(a1, b1) - max(a0, b0))
+                    if b1 <= a0 + TOL:
+                        drops.append(a0 - b1)
+    return worst, lines, (max(0.0, min(drops)) if drops else None)
+
+
+def _corners(triangles, half_w, half_d, levels):
+    """Wall thickness out from each inside upright corner at 45 degrees, where a rounded outside is thinnest.
+
+    The mesh is turned about y so the corner's diagonal runs along x, then lines come in from outside, just either side
+    of the corner edge: the first surface is the outside, the next the inside face. None when a line finds no wall."""
+    found = []
+    for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        c, s = sx / math.sqrt(2), sz / math.sqrt(2)
+        turned = stl_check.Mesh([tuple((p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c) for p in t) for t in triangles])
+        corner = (half_w * sx) * c + (half_d * sz) * s
+        side = -(half_w * sx) * s + (half_d * sz) * c
+        for y in levels:
+            for off in (-.02, .02):
+                hits = [h for h in turned.crossings(0, y, side + off) if h > corner - 1]
+                outside = [h for h in hits if h > corner + 1e-3]
+                if not outside:
+                    continue
+                inner = max((h for h in hits if h <= corner + 1e-3), default=None)
+                if inner is None or len(outside) < 1:
+                    continue
+                found.append(outside[0] - inner)
+    return min(found) if found else None, len(found)
+
+
+def box_readback(brief, box_path, lid_path=None, casing=None):
+    """Measure the box (and lid) files against a READY brief. Returns the report's rows and what was not measured.
+
+    casing, for a custom casing, gives the lid's place from its print turns (lifts) and the thinnest wall allowed."""
     items = _items(brief)
     W, H, D = (items[f"cavity.{a}"]["value"] for a in "xyz")
     rows, failures = {}, []
@@ -282,8 +352,26 @@ def box_readback(brief, box_path, lid_path=None):
     stats = stl_check.inspect_stl(box_path)
     report["mesh"]["box"] = {k: stats[k] for k in ("triangles", "components", "bad_edges", "misoriented_edges")}
 
+    lid = None
+    if lid_path and casing:
+        import casing as casings
+        lid = _lid_at(lid_path, casings.lid_shift(box.shift, casing["lifts"]))
+    elif lid_path:
+        lid = _lid(lid_path, W, H, D)
+    seen = stl_check.Mesh(box.triangles + lid.triangles) if lid is not None and casing else mesh
     # Lid rest first: it sets the cavity height every other sample uses.
     rest, groove, rest_how = _rest_height(mesh, W / 2, D / 2, box.top)
+    if casing and lid is not None:
+        tops = []
+        for x in _spread(-W / 2, W / 2, 5, 3):
+            for z in _spread(-D / 2, D / 2, 5, 3):
+                above = ray(seen, (x, .5, z), 1, 1)
+                if above:
+                    tops.append(.5 + above[0])
+        if tops:
+            rest, rest_how = min(tops), f"underside of the lid as the casing script drew it closed, lowest of {len(tops)} upright lines"
+    elif casing:
+        rest_how += " (no lid file, so the top of the box is the rest)"
     levels = [(rest or H) * f + J for f in (.2, .5, .8)]
     spans_x, walls_x = _spans(mesh, 0, levels, _spread(-D / 2, D / 2, 5, 1.5), 2)
     spans_z, walls_z = _spans(mesh, 2, levels, _spread(-W / 2, W / 2, 5, 1.5), 0)
@@ -303,7 +391,25 @@ def box_readback(brief, box_path, lid_path=None):
 
     walls = {"left": walls_x[-1], "right": walls_x[1], "front": walls_z[-1], "back": walls_z[1]}
     thinnest = {face: min(v) for face, v in walls.items() if v}
-    if "box.wall" in items:
+    if casing:
+        for key in ("wall", "floor", "lid_thickness", "groove_depth"):
+            if f"box.{key}" in items:
+                it = items[f"box.{key}"]
+                put(it["id"], it["what"], None, it["min"], None, "NOT_MEASURED",
+                    SLIDE_ONLY.format({"lid_thickness": "lid", "groove_depth": "wall"}.get(key, key)), item=it)
+        limit = casing["walls"]
+        it = {"confidence": limit["wall"]["confidence"]}
+        value = min(thinnest.values()) if thinnest else None
+        face = min(thinnest, key=thinnest.get) if thinnest else ""
+        put("casing.wall", limit["wall"]["what"], value, limit["wall"]["min"], None, item=it,
+            how=f"Thinnest of {sum(len(v) for v in walls.values())} lines along x and z through the four side walls "
+                "below the lid rest" + (f"; thinnest at the {face} wall." if face else "."),
+            by_wall={k: _r(v) for k, v in thinnest.items()})
+        corner, lines = _corners(box.triangles, Wm / 2, Dm / 2, levels)
+        put("casing.corners", "Thinnest wall round the upright corners", corner, limit["wall"]["min"], None, item=it,
+            how=(f"{lines} lines at 45 degrees out from the four inside corners, at three heights. A corner whose "
+                 "thinnest point is not on that diagonal is missed."))
+    elif "box.wall" in items:
         item = items["box.wall"]
         value = min(thinnest.values()) if thinnest else None
         face = min(thinnest, key=thinnest.get) if thinnest else ""
@@ -317,11 +423,15 @@ def box_readback(brief, box_path, lid_path=None):
             hits = ray(mesh, (x, Hm * .5, z), 1, -1)
             if len(hits) >= 2:
                 floors.append(hits[1] - hits[0])
-    if "box.floor" in items:
+    if casing:
+        put("casing.floor", casing["walls"]["floor"]["what"], min(floors) if floors else None,
+            casing["walls"]["floor"]["min"], None, item={"confidence": casing["walls"]["floor"]["confidence"]},
+            how=f"Thinnest of {len(floors)} lines down through the floor.")
+    elif "box.floor" in items:
         item = items["box.floor"]
         put("box.floor", item["what"], min(floors) if floors else None, item["min"], None, item=item,
             how=f"Thinnest of {len(floors)} lines down through the floor.")
-    if "box.groove_depth" in items:
+    if "box.groove_depth" in items and not casing:
         item = items["box.groove_depth"]
         if groove is None:
             put("box.groove_depth", item["what"], None, item["min"], None, "FAIL" if rest is not None else "NOT_MEASURED",
@@ -331,7 +441,6 @@ def box_readback(brief, box_path, lid_path=None):
                 how="How much further the side walls are just above the lid rest than below it.")
 
     # Openings in the box walls (and floor), and in the lid.
-    lid = _lid(lid_path, W, H, D) if lid_path else None
     if lid is not None:
         stats = stl_check.inspect_stl(lid_path)
         report["mesh"]["lid"] = {k: stats[k] for k in ("triangles", "components", "bad_edges", "misoriented_edges")}
@@ -348,7 +457,10 @@ def box_readback(brief, box_path, lid_path=None):
                     put(it["id"], it["what"], None, it["min"], it["max"], "NOT_MEASURED", "No lid file was given.", item=it)
             continue
         target = lid if on_lid else mesh
-        if on_lid:
+        if on_lid and casing:
+            frame_low, frame_span = low, span
+            through = (Hm - .5, lid.bbox["max"][1] + 1)
+        elif on_lid:
             frame_low, frame_span = {0: -W / 2, 1: 0.0, 2: -D / 2}, {0: W, 1: H, 2: D}
             through = (H - .5, H + lid_thickness_guess(lid) + 1)
         elif face == "floor":
@@ -410,7 +522,32 @@ def box_readback(brief, box_path, lid_path=None):
                 gaps = [(slots[k + 1][0] + slots[k + 1][1] - slots[k][0] - slots[k][1]) / 2 for k in range(len(slots) - 1)]
                 put(pitch_it["id"], pitch_it["what"], statistics.mean(gaps), pitch_it["min"], pitch_it["max"], item=pitch_it,
                     how="Average distance between slot centres.")
-    if "box.lid_thickness" in items:
+    if casing:
+        limit = casing["walls"]["lid"]
+        plates = []
+        if lid is not None:
+            for x in _spread(-Wm / 2, Wm / 2, 5, 3):
+                for z in _spread(-Dm / 2, Dm / 2, 5, 3):
+                    hits = ray(lid, (x, Hm - .5, z), 1, 1)
+                    if len(hits) >= 2:
+                        plates.append(hits[1] - hits[0])
+        if lid is None:
+            put("casing.lid", limit["what"], None, limit["min"], None, "NOT_MEASURED", "No lid file was given.")
+        else:
+            put("casing.lid", limit["what"], min(plates) if plates else None, limit["min"], None,
+                item={"confidence": limit["confidence"]}, how=f"Thinnest of {len(plates)} lines up through the lid.")
+            worst, lines, drop = _clash(mesh, lid)
+            put("casing.lid_clash", "How far the closed lid runs into the box", worst, None, 0.0,
+                item={"confidence": "CALCULATED"},
+                how=f"Deepest overlap on {lines} upright lines over the lid, where the script drew it closed.")
+            put("casing.lid_rest", "How far the closed lid floats above the box", drop, None, 0.0,
+                item={"confidence": "CALCULATED"},
+                **({"status": "FAIL", "reason": "The lid is nowhere above the box, so nothing holds it up."} if drop is None else {}),
+                how=f"Smallest drop from the lid down onto the box on {lines} upright lines. 0 when it rests on the box.")
+        for ident, (what, why) in CASING_ROWS.items():
+            put(ident, what, None, None, None, "NOT_MEASURED", why)
+            rows[ident]["unit"] = ""
+    elif "box.lid_thickness" in items:
         it = items["box.lid_thickness"]
         if lid is None:
             put(it["id"], it["what"], None, it["min"], None, "NOT_MEASURED", "No lid file was given.", item=it)
@@ -424,7 +561,7 @@ def box_readback(brief, box_path, lid_path=None):
             put(it["id"], it["what"], min(plates) if plates else None, it["min"], None, item=it,
                 how=f"Thinnest of {len(plates)} lines down through the lid.")
 
-    _gaps(brief, items, mesh, low, span, put)
+    _gaps(brief, items, seen, low, span, put)
     for name, mesh_stats in report["mesh"].items():
         ok = mesh_stats["components"] == 1 and mesh_stats["bad_edges"] == 0 and mesh_stats["misoriented_edges"] == 0
         put(f"mesh.{name}", f"The {name} file is one closed solid", None, None, None, "PASS" if ok else "FAIL",
@@ -439,19 +576,26 @@ def box_readback(brief, box_path, lid_path=None):
             ordered.append(rows.pop(item["id"]))
             continue
         ordered.append({"id": item["id"], "what": item["what"], "value": None, "min": item["min"], "max": item["max"],
-                        "unit": "mm", "status": "NOT_MEASURED", "reason": _why_not(item), "confidence": "UNKNOWN",
+                        "unit": "mm", "status": "NOT_MEASURED", "reason": _why_not(item, bool(casing)), "confidence": "UNKNOWN",
                         "limit_confidence": item["confidence"], "how": ""})
     ordered += list(rows.values())
     report.update(items=ordered, failures=failures, frame={
         "words": ("Box turned floor down to y up. Origin at the middle of the measured inside floor; x left to right, "
-                  "z front to back. Lid placed as Sunday's slide lid sits closed: centred, its back edge at the inside "
-                  "of the back wall, its underside at the brief's lid rest."),
-        "inside_mm": {"x": _r(measured["x"]), "y": _r(measured["y"]), "z": _r(measured["z"])}})
+                  "z front to back. " + ("Lid placed where the casing script drew it closed." if casing else
+                                         "Lid placed as Sunday's slide lid sits closed: centred, its back edge at the inside "
+                                         "of the back wall, its underside at the brief's lid rest.")),
+        "inside_mm": {"x": _r(measured["x"]), "y": _r(measured["y"]), "z": _r(measured["z"])},
+        "box_shift": [round(v, 6) for v in box.shift]})
     return report
 
 
 def lid_thickness_guess(lid):
     return lid.bbox["max"][1] - lid.bbox["min"][1]
+
+
+def _lid_at(path, shift):
+    """The lid file in the brief's frame, moved by a known shift."""
+    return stl_check.Mesh(_shift(_rotate_back(stl_check.read_triangles(path), LID_UP), shift))
 
 
 def _lid(path, W, H, D):
@@ -462,8 +606,10 @@ def _lid(path, W, H, D):
     return stl_check.Mesh(_shift(turned, ((lo[0] + hi[0]) / 2, lo[1] - H, hi[2] - D / 2)))
 
 
-def _why_not(item):
+def _why_not(item, casing=False):
     on = (item.get("measure") or {}).get("on")
+    if casing and on == "box+lid":
+        return "A rule of Sunday's slide lid. A custom casing has its own lid; casing.lid_clash checks where it sits."
     if item["id"].startswith("keepout."):
         return "A free space the user asked for. It is checked as the gap row for that side of the part."
     if on == "part" or item["kind"] == "input" or item["id"].endswith(".source"):
@@ -595,7 +741,8 @@ def finish(report, *, project, target, stage, files, brief_saved_at):
     report.update(schema=SCHEMA, project=project, target=target, stage=stage, status=status, files=files,
                   brief_saved_at=brief_saved_at,
                   counts={s: sum(r["status"] == s for r in report["items"]) for s in STATUSES},
-                  not_measured=extra + (NOT_MEASURED_ALWAYS if target == "box" else []))
+                  not_measured=extra + (NOT_MEASURED_ALWAYS if target == "box" else
+                                        NOT_MEASURED_CASING if target == "casing" else []))
     if not measured:
         report["failures"].append("Nothing could be measured.")
     return report

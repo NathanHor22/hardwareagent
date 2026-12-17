@@ -160,12 +160,30 @@ Limits: a cavity size must lie between the brief item's `min` and `max`. A wall,
 
 | Record field | Holds |
 |---|---|
-| `check` | `brief`, `box_stl`, `mesh_check`, `readback-box` or `readback-pcb-<part>`. |
+| `check` | `brief`, `box_stl`, `mesh_check`, `casing_export`, `readback-box`, `readback-casing` or `readback-pcb-<part>`. |
 | `inputs`, `outputs` | `{name, kind, sha256, from?}`. `kind` is `file` (with `path`), `brief`, `brief_part` (with `key`), `measurement` (with `key`) or `printer_profile`. `from` names the check that wrote it. A missing file or measurement has `sha256` null. |
-| `tools` | `sunday` version and `kicad`: the board file's version for a board readback, else null. |
+| `tools` | `sunday` version and `kicad`: the board file's version for a board readback, else null. A casing export adds `build123d`, `ocp` and `python`. |
 | `at` | When it ran. |
 
 `check_build/impact` returns each check as `CURRENT` or `STALE` with `why`, and `next`, the calls to make again. A check is stale when an input or output hash changed. When a check's own inputs changed, every check that used its outputs is stale too.
+
+## Custom casings
+
+`calculate/casing` runs a build123d script in the optional CAD runtime. The runtime is a separate Python environment at `SUNDAY_CAD_RUNTIME`, else `<plugin data>/cad-runtime`, else `~/.sunday/cad-runtime`, never inside a Git checkout. `install.json` there says `PREPARING`, `READY` (with the build123d, OCP and Python versions and the SHA-256 of `requirements-cad.txt`) or `FAILED` (with a plain reason); `install.log` keeps the details.
+
+The script gets one read-only object, `sunday` (`sunday.casing-params/v1`), built from the saved `READY` brief. Every number keeps the brief item's `id`, `value`, `min`, `max` and `confidence`.
+
+| Field | Holds |
+|---|---|
+| `frame` | Millimetres; x left to right, y up from the inside floor, z front to back; origin at the middle of the inside floor. Draw `box` and `lid` (closed) here. |
+| `cavity`, `inside` | `cavity.x`, `cavity.y` and `cavity.z`, and the inside faces as coordinates. |
+| `walls` | `casing.wall`, `casing.floor` and `casing.lid`: the thinnest Sunday accepts, three nozzle widths from the printer profile. |
+| `openings` | By id: `face`, `kind`, `u_axis`, `v_axis`, `normal_axis`, `centre` on the inside face, `u`, `v`, and `width` and `height` for a port or `slots`, `slot_width` and `slot_pitch` for a grille. |
+| `parts`, `keep_outs`, `lid` | Each part's measured size, lowest corner and centre where the brief draws it; each keep-out's depth; the lid's underside height. |
+
+The script sets `box` and may set `lid`. Sunday turns them as it turns its own box (floor down) and lid (top face down), rests each on Z = 0 and writes `casing-box.stl`, `casing-lid.stl`, `casing-box.step` and `casing-lid.step`, with the script as `casing.py`, in `<state>/prints/<project>-<hash>/casing/`. `sunday.casing/v1` at `<state>/projects/<project>-<hash>.casing.json` keeps the run: `status`, `script_sha256`, `files`, `lifts` (how far each print was raised to rest on the bed, used to put the lid back where it was drawn), `versions` and `warnings`.
+
+The readback target is `casing`, saved as `.readback-casing.json`. Sunday's slide-lid rows (`box.wall`, `box.floor`, `box.lid_thickness`, `box.groove_depth`, `lid.rail_bearing`) are `NOT_MEASURED` there. Extra rows: `casing.wall`, `casing.floor`, `casing.lid` and `casing.corners` (45 degree lines out from the inside corners) against the `walls` minimum; `casing.lid_clash` (the closed lid may not run into the box) and `casing.lid_rest` (it must rest on it); and `casing.lid_hold`, `casing.outside`, always `NOT_MEASURED`. `cavity.y` is the drawn lid's underside. The `casing_export` change record lists the script and brief as inputs and the four files as outputs, with `tools.build123d`, `tools.ocp` and `tools.python`. The casing stage gate needs `readback-casing` passed at the `casing` stage and current; a `box` readback never counts.
 
 ## Pin contracts
 

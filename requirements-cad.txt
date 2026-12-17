@@ -1,0 +1,60 @@
+# Sunday's optional CAD runtime (custom casings). Not a core dependency: calculate/prepare_cad_runtime installs
+# these into a separate environment outside the repo, only at the casing stage and only after the user agrees.
+# Every package is pinned. Made with: uv pip compile (build123d==0.14.0) --python-version 3.11 --universal
+# Python 3.11 and 3.12. build123d is Apache-2.0; see THIRD_PARTY_NOTICES.md. Downloaded, not shipped.
+anytree==2.13.0
+asttokens==3.0.2
+bd-materials==0.2.6
+build123d==0.14.0
+cadquery-ocp-novtk==8.0.1.1.0
+cadquery-ocp-proxy==8.0.1.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+colorama==0.4.6 ; sys_platform == 'win32'
+dataclasses-json==0.6.7
+deprecated==1.3.1 ; python_full_version < '3.12'
+deprecated==3.0.1 ; python_full_version >= '3.12'
+executing==2.3.0
+ezdxf==1.4.5
+fonttools==4.69.1
+idna==3.22
+ipython==9.19.1
+ipython-pygments-lexers==1.2.0
+jedi==0.20.2
+lib3mf==2.5.0 ; platform_machine != 'aarch64' or sys_platform != 'linux'
+marshmallow==3.26.2
+matplotlib-inline==0.2.2
+mypy-extensions==1.2.0
+numpy==2.4.6 ; python_full_version < '3.12'
+numpy==2.5.5 ; python_full_version >= '3.12'
+ocp-gordon==0.3.1
+ocpsvg==0.7.0
+packaging==26.4
+parso==0.8.8
+pexpect==4.9.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
+pillow==13.0.0
+platformdirs==4.15.1
+prompt-toolkit==3.0.53
+psutil==7.2.2 ; sys_platform != 'android' and sys_platform != 'cygwin' and sys_platform != 'emscripten'
+ptyprocess==0.7.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
+pure-eval==0.2.4
+py-lib3mf==2.5.0 ; platform_machine == 'aarch64' and sys_platform == 'linux'
+pygltflib==1.16.5
+pygments==2.21.0
+pyparsing==3.3.4
+requests==2.34.2
+scipy==1.17.1 ; python_full_version < '3.12'
+scipy==1.18.1 ; python_full_version >= '3.12'
+stack-data==0.6.3
+svgelements==1.9.6
+svgpathtools==1.8.0
+svgwrite==1.4.3
+threejs-materials==1.2.5
+traitlets==5.16.1
+trianglesolver==1.2
+typing-extensions==4.16.0
+typing-inspect==0.9.0
+urllib3==2.8.1
+wcwidth==0.9.6
+webcolors==24.8.0
+wrapt==2.5.2

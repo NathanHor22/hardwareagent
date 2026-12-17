@@ -226,7 +226,7 @@ class Records(unittest.TestCase):
         self.assertEqual([r["check"] for r in found], ["brief", "box_stl", "mesh_check", "readback-box"])
         for record in found:
             self.assertEqual(records.problems(record), [])
-            self.assertEqual(record["tools"]["sunday"], "0.32.0")
+            self.assertEqual(record["tools"]["sunday"], "0.33.0")
             self.assertIn("kicad", record["tools"])
         brief = found[0]
         self.assertEqual(sorted(r["key"] for r in brief["inputs"] if r["kind"] == "measurement"), sorted(READINGS))
@@ -269,7 +269,7 @@ class Records(unittest.TestCase):
         self.agent.readback(PROJECT)
         path = self.agent.records._dir(PROJECT) / "readback-box.json"
         record = json.loads(path.read_text(encoding="utf-8"))
-        record["tools"] = {"sunday": "0.32.0"}   # no kicad field
+        record["tools"] = {"sunday": "0.33.0"}   # no kicad field
         path.write_text(json.dumps(record), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "damaged"):
             self.agent.check_impact(PROJECT)
@@ -292,38 +292,27 @@ class Records(unittest.TestCase):
             self.assertTrue(panel["stale"])
             self.assertEqual(panel["why"], ["lid.stl changed since this check ran."])
 
-    def test_casing_gate_needs_a_passing_current_readback_at_the_casing_stage(self):
+    def test_casing_gate_is_not_passed_by_a_box_readback(self):
+        """The casing gate needs a custom casing drawn and read back by calculate/casing (tests/test_casing.py). A
+        readback of the plain box or of a given STL never passes it, even at the casing stage."""
         def pass_stage(test):
             self.agent.stages.record_guide(PROJECT, {"title": "t", "parts": [], "steps": [
                 {"title": "Try", "checks": [{"icon": "eye", "expect": "It works.", "test": test}]}]}, "RENDERED")
             self.agent.project_stage(PROJECT, test=test, result="pass", observed="It worked.")
         pass_stage("mic")
         self.agent.project_stage(PROJECT, stage="inside", user_said="yes")
-        self.agent.readback(PROJECT)   # the plain box, at the inside stage: it does not count for the casing
+        self.agent.readback(PROJECT)
         pass_stage("fits")
         self.agent.project_stage(PROJECT, stage="casing", user_said="yes")
         pass_stage("shell")
-        gate = self.agent.stage_gate(PROJECT)
-        self.assertEqual(gate["status"], "INCOMPLETE")
-        self.assertIn("while the project is at the casing stage", " ".join(gate["todo"]))
-        # A casing that fails readback holds the gate, with the reason.
         casing = Path(self.agent.state_dir) / "casing.stl"
-        good = Path(self.brief["print_files"]["box"]).read_bytes()
-        triangles = [tuple(r[i:i + 3] for i in (3, 6, 9)) for r in struct.iter_unpack("<12fH", good[84:])]
-        write_stl(casing, triangles + block((-20, -5, 2), (-17, 5, 5)))
-        self.assertEqual(self.agent.readback(PROJECT, file=str(casing))["status"], "FAIL")
-        self.assertIn("failed readback", " ".join(self.agent.stage_gate(PROJECT)["todo"]))
-        # A passing one lets it pass; changing the file afterwards makes it stale and holds it again.
         shutil.copyfile(self.brief["print_files"]["box"], casing)
-        self.assertEqual(self.agent.readback(PROJECT, file=str(casing), lid_file=self.brief["print_files"]["lid"])["status"], "PASS")
-        self.assertEqual(self.agent.stage_gate(PROJECT)["status"], "PASS")
-        data = bytearray(casing.read_bytes())
-        data[84 + 12] ^= 1
-        casing.write_bytes(bytes(data))
+        given = self.agent.readback(PROJECT, file=str(casing), lid_file=self.brief["print_files"]["lid"])
+        self.assertEqual((given["status"], given["stage"]), ("PASS", "casing"))
+        self.assertEqual(self.agent.readback(PROJECT)["status"], "PASS")
         gate = self.agent.stage_gate(PROJECT)
         self.assertEqual(gate["status"], "INCOMPLETE")
-        self.assertIn("out of date", " ".join(gate["todo"]))
-
+        self.assertIn("calculate, action casing", " ".join(gate["todo"]))
 
 if __name__ == "__main__":
     unittest.main()

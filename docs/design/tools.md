@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.32.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.33.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -106,6 +106,16 @@ Version 0.32.0 groups the build workflow into ten tools. `teach` / `step` reads 
 `check_build` / `readback` (CLI `readback`) measures a box against the saved design brief and saves the report. With only `project` it reads Sunday's own `box.stl` and `lid.stl`. `file` gives another box STL, printed floor down, and `lid_file` an optional lid STL. A `.kicad_pcb` file needs `part`, the brief part the board is. Every brief item comes back `PASS`, `FAIL` with how far it is off, or `NOT_MEASURED` with the reason. Gap rows give the clear space round each part where the brief places it. A drawn casing counts only after readback passes it.
 
 Every check and export on this path writes a change record: the brief, the STL export, the mesh check and each readback. `check_build` / `impact` (CLI `check_impact`) hashes their inputs and outputs again and lists each stale check with the reason. At the `casing` stage the stage gate needs a passing readback made at that stage, with nothing changed since. `show_steps` / `parts_panel` shows the box check on the parts page, marked out of date when it is stale. The [data contract](../../references/data-contract.md#readback-and-change-records) gives the formats.
+
+## Custom casing
+
+The design's tool table names no actions for the custom casing, so they sit on `calculate`, where the brief and the plain box already live. All three work only at the `casing` stage.
+
+- `calculate` / `cad_runtime` (CLI `cad_runtime`) says whether the optional CAD runtime (build123d) is set up, which versions, where it lives and how big the download is. It runs nothing.
+- `calculate` / `prepare_cad_runtime` (`prepare_cad_runtime`) sets it up. It refuses before the `casing` stage, and without `agree: true` it returns `NEEDS_AGREEMENT` with the download estimate and the question to ask. Send `agree: true` only after the user said yes. Setup runs in the background: uv when it is on PATH, else `python -m venv` and pip, with the pins in `requirements-cad.txt`. A failure is one plain sentence, a log file and a reminder that the plain box from `inside` still works.
+- `calculate` / `casing` (`custom_casing`) takes `script`, build123d code the model wrote, and runs it with the brief's numbers as the read-only object `sunday`. It exports STL and STEP into the project's print folder, runs readback on the STL and returns `fix`, one row per failure with the `sunday` number to use, until it passes. A passing run returns `guide` with print, test-fit and lid steps for `show_steps`. With no `script` it runs the saved one again.
+
+The script runs in the runtime's Python in isolated mode, in a scratch folder, with a clean environment, a time limit and output limits, after a static pass that refuses imports and calls that are not CAD. That is a guard against mistakes, not a security sandbox. The [data contract](../../references/data-contract.md#custom-casings) gives the formats.
 
 ## Pin contracts
 
