@@ -145,7 +145,7 @@ html, body { margin: 0; }
   });
 
   request("ui/initialize", {
-    protocolVersion: "2026-01-26", appInfo: {name: "Sunday", version: "0.26.0"},
+    protocolVersion: "2026-01-26", appInfo: {name: "Sunday", version: "0.27.0"},
     appCapabilities: {availableDisplayModes: ["inline", "fullscreen"]}
   }).then(host => {
     tellsModel = !!host?.hostCapabilities?.updateModelContext;

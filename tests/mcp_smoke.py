@@ -198,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.26.0"
+                assert stats["version"] == "0.27.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -238,6 +238,12 @@ async def run():
                 assert next(c for c in review['checks'] if c['id'] == 'diagram_first')['status'] == 'PASS', review
                 guide = payload(await client.call_tool('show_steps', {'action': 'final', **(args | {'allow_unchecked':True})}))
                 assert guide['status'] == 'RENDERED_UNCHECKED' and guide['path'].endswith('.html'), guide
+                held = payload(await client.call_tool('check_build', {'action': 'stage_gate', 'project': args['project']}))
+                assert held['stage'] == 'prove' and held['status'] == 'INCOMPLETE' and held['todo'], held
+                path = payload(await client.call_tool('my_parts', {'action': 'stage', 'args': {'project': args['project'], 'path': 'perfboard'}}))
+                assert path['path'] == 'perfboard', path
+                extra = (await client.call_tool('check_build', {'action': 'stage_gate', 'project': args['project'], 'spec': spec})).model_dump(mode='json', by_alias=True)
+                assert extra['isError'] and 'Allowed arguments: action, project' in extra['content'][0]['text'], extra
                 models = payload(await client.call_tool('find_part', {'action': 'models'}))
                 assert 'params' in models['families']['washer'], models['families']['washer']
                 washer = payload(await client.call_tool('find_part', {'action': 'describe_model', 'args': {'ref':{'family':'washer'}}}))

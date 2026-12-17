@@ -38,6 +38,7 @@ DEFAULT_INSTRUCTIONS = (
     'Call show_steps immediately when Sunday loads, using concept for a named request or sample when there is no build. '
     'The app displays the interactive WebGL steps inline in the chat; in T3 use html_preview then html_render on any '
     'returned path and say so in one sentence if the app cannot show 3D. Put only open checks underneath; during a build use teach with action step to follow the open step; '
+    'every project starts at the prove stage, so leave casings and custom boards until check_build/stage_gate passes and the user agrees; '
     'ask what to build after the sample.'
 )
 
@@ -84,6 +85,9 @@ class SundayServer(MCPServer):
             if name == "check_build" and action in ("lint", "simulate") and "description" in arguments:
                 raise ToolError(f"check_build/{action}: unknown argument: description. "
                                 "Allowed arguments: action, bom, project, spec, spec_file.")
+            if name == "check_build" and action == "stage_gate" and (extras := set(arguments) - {"action", "project"}):
+                raise ToolError(f"check_build/stage_gate: unknown arguments: {', '.join(sorted(extras))}. "
+                                "Allowed arguments: action, project.")
             if name == "show_steps" and action in ("sample", "calibration_coupon"):
                 allowed = {"action"} if action == "sample" else {"action", "project"}
                 if extras := set(arguments) - allowed:
@@ -279,6 +283,9 @@ def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: s
     below = ("Ask in one line what the user wants to build." if action == "sample" else
              "The steps, parts and checks are in the guide. Underneath, write only open checks and the next questions. "
              "When the user talks about a step or says next or back, call teach with action step.")
+    if later := (result.get("stage") or {}).get("leave_for_later"):
+        below = (f"This project is still proving the circuit works, so leave {', '.join(later)} for a later stage "
+                 f"unless that is the whole build. {below}")
     if result.get("needs"):
         below = f"{result['needs']} {below}"
     return _result({**result, "show_user": f"{instruction} {below}"})
@@ -358,7 +365,7 @@ def add_part(action: str, args: dict | None = None) -> CallToolResult:
 
 @server.tool()
 def my_parts(action: str, args: dict | None = None) -> dict:
-    """Keep a private record of parts, caliper measurements, printer calibration and project notes. Pass action-specific keyword arguments in args. Use observe (observation), confirm (observation_id, component_id, confirmation_note, quantity) after the user confirms identity, inventory (include_observations), measure (measurement, project), measurements (project), printer_profile (measured, project), save_note (project_id, project) or note (project_id)."""
+    """Keep a private record of parts, caliper measurements, printer calibration and project notes. Pass action-specific keyword arguments in args. Use observe (observation), confirm (observation_id, component_id, confirmation_note, quantity) after the user confirms identity, inventory (include_observations), measure (measurement, project), measurements (project), printer_profile (measured, project), save_note (project_id, project), note (project_id) or stage (project). Every project starts at stage prove, then inside, casing and pcb. Use stage with path (breadboard or perfboard), with test, result (pass or fail) and observed after the user tries a test, or with stage and user_said once the gate passes and the user agrees to move on."""
     return _dispatch(action, args, {
         "observe": "record_observation",
         "confirm": "confirm_inventory",
@@ -368,6 +375,7 @@ def my_parts(action: str, args: dict | None = None) -> dict:
         "printer_profile": "save_printer_profile",
         "save_note": "save_project",
         "note": "get_project",
+        "stage": "project_stage",
     })
 
 
@@ -420,8 +428,11 @@ def teach(action: str, args: dict | None = None) -> dict:
 @server.tool()
 def check_build(action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
                 bom: list | None = None, description: str = "") -> dict:
-    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, or simulate for the order of operations in a draft. Keep the same project as show_steps and include the counted BOM and user description."""
-    actions = {"review": agent.review_build, "lint": agent.lint_guide, "simulate": agent.simulate_build}
+    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, or stage_gate with only the project to see which tests still stand before the next stage. Keep the same project as show_steps and include the counted BOM and user description."""
+    actions = {"review": agent.review_build, "lint": agent.lint_guide, "simulate": agent.simulate_build,
+               "stage_gate": agent.stage_gate}
+    if action == "stage_gate":
+        return _dispatch(action, {"project": project}, actions)
     args = dict(spec=spec, spec_file=spec_file, project=project, bom=bom)
     if action == "review":
         args["description"] = description

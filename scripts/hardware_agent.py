@@ -36,6 +36,7 @@ import optics
 import part_models
 import physics_ledger
 import safety
+import stages
 import citations
 import explain
 from bench_camera import BenchCamera
@@ -43,7 +44,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.26.0"
+VERSION = "0.27.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -404,6 +405,7 @@ class HardwareAgent:
                 self.errors.append(f"part model {path.name}: id must match the file name")
             self.errors.extend(f"part model {path.name}: {e['path']}: {e['error']}" for e in part_models.validate(doc, self.sheets))
         self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
+        self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.explainer = explain.Explainer(self.root)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
@@ -754,6 +756,14 @@ class HardwareAgent:
             raise ValueError("Project not found")
         revisions = [read_json(path) for path in paths]
         return max(revisions,key=lambda item:(item.get("revision_sequence",0),item["saved_at"],item["revision"])) | {"revision_count": len(paths)}
+
+    def project_stage(self, project="", stage="", path="", user_said="", test="", result="", observed=""):
+        """Read a project's stage, or save one change: the stage, the build path or one test result."""
+        return self.stages.update(_build_project(project, None), stage, path, user_said, test, result, observed)
+
+    def stage_gate(self, project=""):
+        """Check whether every test in the project's open stage has passed."""
+        return self.stages.gate(_build_project(project, None))
 
     def import_catalog(self, path, name):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
@@ -3081,10 +3091,13 @@ class HardwareAgent:
             if bom is not None:
                 spec["bom"] = bom
             safety_report = self.check_safety(spec, bom, project, description)
-            inferred = self._infer_features(spec, bom, spec.get("features"))
             concept_file = self._build_path(project).with_suffix(".concept.json")
             brief_context = {"project": project, "spec_file": str(concept_file)}
-            parts_to_gate = _concept_parts_to_gate(bom, spec["parts"])
+            stage = self.stages.summary(self.stages.load(project))
+            later = [part for part in spec["parts"] if stages.for_later(part, stage["stage"])]
+            now = [part for part in spec["parts"] if part not in later]
+            inferred = self._infer_features({**spec, "parts": now}, bom, spec.get("features"))
+            parts_to_gate = _concept_parts_to_gate([row for row in bom or [] if not stages.for_later(row, stage["stage"])], now)
             models, missing, lod = self._load_build_models(spec, project, offline_ok=True)
             unplaced = _unplaced_parts(spec)
             self._stage_concept_parts(spec, models)
@@ -3108,7 +3121,9 @@ class HardwareAgent:
             resolved["safety_notice"] = (self._safety_text({"findings": stops}) + " " + waiting).strip()
             result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
             write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
-            return {**result, "status": "CONCEPT_RENDERED", "project": project, "problems": report["problems"],
+            if later:
+                stage["leave_for_later"] = [part["label"] for part in later]
+            return {**result, "status": "CONCEPT_RENDERED", "project": project, "stage": stage, "problems": report["problems"],
                     "safety": safety_report, "concept_note": concept_note, "draft_order": generated,
                     "needs": ("Call show_steps again with " + " and ".join(needs) + ".") if needs else "",
                     "missing_models": missing, "next": {
@@ -3118,7 +3133,7 @@ class HardwareAgent:
                                             "required_checks": inferred["required_checks"], "features": inferred["features"],
                                             "uncovered_candidates": inferred["uncovered_candidates"]},
                         "model-builder": {**brief_context, "brief": "Build detailed recipes, resolve mates and write plain steps.",
-                                          "models_below_lod_2": _main_models_below_lod(spec, models, lod),
+                                          "models_below_lod_2": _main_models_below_lod({**spec, "parts": now}, models, lod),
                                           "pending_part_models": [key for key in missing if models.get(key, {}).get("pending_part_model")],
                                           "pending_instruction": ("Each pending part model is drawn as a sized placeholder. Research the "
                                                                   "maker's mechanical drawing, use find_part/model with model_id=template, then call "
@@ -3220,6 +3235,7 @@ class HardwareAgent:
         result["status"] = ("RENDERED_UNCHECKED" if coverage["missing"] or pending else
                             "RENDERED_WITH_FAILURES" if coverage["failing"] else
                             "RENDERED_WITH_UNCHECKED" if coverage["uncovered"] else "RENDERED")
+        self.stages.record_guide(project, spec, result["status"])
         return {**result, "review": review}
 
     def _write_build_guide(self, spec, target, layout, height, open_in_browser, why_missing):
@@ -3409,7 +3425,7 @@ TOOL_NAMES = (
     "stats", "search_components", "get_component", "compare_components", "find_connection_patterns",
     "find_build_recipes", "find_sources", "research_component", "check_logic_connection", "check_i2c_pullups",
     "record_observation", "confirm_inventory", "list_inventory", "save_project", "get_project",
-    "list_board_profiles", "get_board_profile", "plan_gpio", "find_circuit_blocks", "get_circuit_block",
+    "project_stage", "stage_gate", "list_board_profiles", "get_board_profile", "plan_gpio", "find_circuit_blocks", "get_circuit_block",
     "instantiate_circuit_block", "calculate_design", "get_engineering_guide",
     "camera_status", "setup_camera_support", "list_cameras", "capture_bench", "crop_bench", "get_bench_capture",
     "begin_bench_session", "get_bench_session", "set_bench_mode", "inspect_bench_session",
@@ -3463,7 +3479,8 @@ def main():
         if args.command == "stats":
             result = agent.stats()
         elif args.command == "validate":
-            result = {"valid": not agent.errors, "errors": agent.errors, "components": len(agent.components)}
+            errors = agent.errors + agent.stages.errors()
+            result = {"valid": not errors, "errors": errors, "components": len(agent.components)}
         elif args.command == "search":
             result = agent.search_components(args.query, category=args.category, limit=args.limit)
         elif args.command == "component":
@@ -3474,7 +3491,7 @@ def main():
             arguments = read_json(args.args_file) if args.args_file else json.loads(args.args)
             result = agent.call(args.tool, arguments)
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-        return 1 if args.command == "validate" and agent.errors else 0
+        return 1 if args.command == "validate" and not result["valid"] else 0
     except (ValueError, TypeError, KeyError, OSError) as error:
         print(json.dumps({"error": str(error)}, ensure_ascii=False), file=sys.stderr)
         return 2

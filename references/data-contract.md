@@ -62,6 +62,22 @@ It returns an observation ID with `status: unconfirmed`. Caller-supplied confide
 
 Bench updates use an OS-released cross-process lock around the full read/modify/write transaction and atomic file replacement. Writers wait for a bounded interval and report a busy state rather than overwriting a concurrent update. Project revisions use separate unique files. Share an absolute state directory across local chats when desired; this is not a network or multi-user database.
 
+## Project stages
+
+`my_parts/stage` keeps one `sunday.project/v2` record per project at `<state>/projects/<name>-<hash>.stage.json`. It is separate from the notes saved by `my_parts/save_note`. The stages run in order: `prove`, `inside`, `casing`, `pcb`. A project without a record is at `prove`.
+
+| Field | Holds |
+|---|---|
+| `stage`, `path` | The open stage, and `breadboard`, `perfboard` or empty |
+| `guides.<stage>` | Status and tests of the last final guide shown in that stage, and the result of each test |
+| `history` | Each stage or path change with its time and the user's words |
+
+Pass `project` with one change at a time: `path`; `test`, `result` (`pass` or `fail`) and `observed`; or `stage` and `user_said`. With only `project` it reads the record. Every call returns the stage gate.
+
+The gate passes when the stage's final guide has no open checks and every test in it has passed. A result is kept with the test's wording, so changing the wording asks for the test again. Changing `path` clears the `prove` tests. Moving forward needs a passed gate and the user's words. Moving back is always allowed. The storage layer cannot tell whether the model reported the user truthfully.
+
+Two limits. The gate does not notice a wiring change that leaves the test wording alone. The `casing` gate never passes, because Sunday cannot yet measure a casing file against the design.
+
 ## Engineering layer in v0.2
 
 `circuit-blocks.json` stores complete logical topologies with required/conditional part quantities and roles, net endpoints, equations, worked assumptions, checks, failure modes and source records. `board-profiles.json` stores exact board revisions, physical header positions, capabilities, bus-function routes, resource reservations and PWM sharing. `engineering-checklists.json` stores scoped evidence requirements for project stages.

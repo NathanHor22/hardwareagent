@@ -1,8 +1,8 @@
 {
-  "release": "0.26.0",
+  "release": "0.27.0",
   "research_date": "2026-12-09",
   "stats": {
-    "version": "0.26.0",
+    "version": "0.27.0",
     "display_name": "Sunday",
     "components": 150,
     "connection_patterns": 24,
