@@ -1626,6 +1626,7 @@ function goKit(st) {
         `<li>${escape(f.feature)} for ${escape(f.mates_with)} · ${f.nominal_mm} → ${f.drawn_mm} mm (${escape(f.fit)})</li>`
       ).join("") + "</ul></details>").join("")).join("") + alsoNeeded();
   fillTools(document.getElementById("kitneeds"));
+  fillShopping(document.getElementById("kitbuy"));
   document.getElementById("kithint").hidden = !kit.some(g => g.info) || document.body.classList.contains("quiet");
   st.say ||= "Here is everything you need. " + kit.map(g => `${g.qty} ${g.label}`).join(", ") + ".";
   document.getElementById("stepno").textContent = "";
@@ -1692,6 +1693,22 @@ function fillTools(box) {
   if (!tools.length) return;
   box.querySelector("summary").textContent = `Tools you need (${tools.length})`;
   box.querySelector("ul").innerHTML = tools.map(t => `<li>${escape(t)}</li>`).join("");
+}
+// What the user owns, has in the cart and still needs, once the project has a buy list.
+function fillShopping(box) {
+  const shop = SPEC.shopping;
+  box.hidden = !shop?.rows?.length;
+  if (box.hidden) return;
+  const sum = key => shop.rows.reduce((total, row) => total + (row[key] || 0), 0);
+  const unknown = shop.rows.filter(row => row.to_buy == null).length;
+  box.querySelector("summary").textContent = `Shopping: ${sum("owned")} owned, ${sum("in_cart")} in cart ` +
+    `(RM ${Number(shop.total_rm || 0).toFixed(2)}), ${sum("to_buy") + unknown} to buy`;
+  document.getElementById("buylist").innerHTML = shop.rows.map(row => {
+    const state = row.to_buy == null ? "Choose a part" : [row.owned && `${row.owned} owned`, row.in_cart && `${row.in_cart} in cart`,
+      row.to_buy && `${row.to_buy} to buy`].filter(Boolean).join(", ");
+    return `<div class="buyrow"><span>${escape(row.label)}</span><b>${escape(state)}</b></div>`;
+  }).join("") + (shop.cart_status === "FAIL" ? '<p class="buynote">The cart does not match the list yet.</p>' : "") +
+    (shop.note ? `<p class="buynote">${escape(shop.note)}</p>` : "") + '<p class="buynote">Shipping is not included.</p>';
 }
 // BOM lines with no part on the parts page (cord, pads, jumpers): listed under the parts with their hints.
 function alsoNeeded() {

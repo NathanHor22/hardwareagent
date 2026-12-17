@@ -1,0 +1,44 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "jumper-wires-mm",
+  "label": "Jumper wires, male to male",
+  "aliases": [
+    "jumper wires",
+    "jumper wire",
+    "dupont wires"
+  ],
+  "component_ids": [],
+  "search_terms": {
+    "shopee": [
+      "jumper wire male to male 20cm 40pcs"
+    ],
+    "pinduoduo": [
+      "杜邦线 公对公 20cm 40根"
+    ],
+    "aliexpress": [
+      "dupont jumper wire male to male 20cm 40pcs"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "ends",
+      "need": "A pin at both ends (male to male)",
+      "why": "Both ends push into breadboard holes.",
+      "basis": "project"
+    },
+    {
+      "id": "length",
+      "need": "10 cm to 20 cm long",
+      "why": "Short wires are easier to follow and check.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "Female to female sets",
+    "Solid wire with no pins"
+  ],
+  "photo_clues": [
+    "A flat rainbow ribbon of wires with a pin at each end"
+  ],
+  "spares": 5
+}

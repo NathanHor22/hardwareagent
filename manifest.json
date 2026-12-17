@@ -1,10 +1,10 @@
 {
-  "release": "0.27.0",
+  "release": "0.28.0",
   "hashing": "working tree content, LF line endings for text",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "d4269c219559907181bab422365cb91d51bde3095404293e4f9b83e80e3e54ad",
+      "sha256": "c6819efe6e141b92fc338ea4487dcba6b0a885b6ebf5721fea85887b37bf43c7",
       "bytes": 327
     },
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "041e212abd88d7876ae57f05a4a97ba1d77554bddd6bff66e281d5e825c38c62",
+      "sha256": "a82f8f8b32b82983c714040666bbc04df014174b2c3166b7b755a8a2526447a8",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "1e731b103c5d4c70e2487a97f179605d32d90fb134722894c6e25ac54f1eacaa",
+      "sha256": "84896d5438376c3817f9126c21327772ed19c49b05b4098e3c9ed40b35c4dfbc",
       "bytes": 1078
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "9550a22e74e4f348e75573e265146e9b610a0cbf825aee3caed62fb9ba8bee50",
+      "sha256": "507b036ba71deb60fe6b980a67ba3d5be4a3fc040a261e078c79346bc0946826",
       "bytes": 2072
     },
     {
@@ -91,6 +91,41 @@
       "path": "data/build-recipes.json",
       "sha256": "474b7906e8ef80e5d040acc2be20aa012a491319a6c361bfa23ee4ceeddbe026",
       "bytes": 12553
+    },
+    {
+      "path": "data/buy-specs/breadboard-half.json",
+      "sha256": "fa9fc894ef1b137c43f1e7b9f696afd346c9351562752ca746c4c190eb8a6c39",
+      "bytes": 778
+    },
+    {
+      "path": "data/buy-specs/esp32-s3-board.json",
+      "sha256": "240cf1174ecb02cef61afb9d6381217de7519e152df065c2fc6792a4a5cb3cd3",
+      "bytes": 1546
+    },
+    {
+      "path": "data/buy-specs/inmp441-module.json",
+      "sha256": "4e8889328c539aa2117ded5711b3fd5e6a2c989a7a0acc4a7f47967f3aeeb09b",
+      "bytes": 1531
+    },
+    {
+      "path": "data/buy-specs/jumper-wires-mm.json",
+      "sha256": "e18440d45ecc43fbc2a29d2bbc502ba58fa61a8fd44aa913fbdcf09cbcd00c23",
+      "bytes": 958
+    },
+    {
+      "path": "data/buy-specs/max98357a-module.json",
+      "sha256": "a07c72f00069bbc699f017e86b0bd2132be3efb12a8b9de2376784040946aad2",
+      "bytes": 1533
+    },
+    {
+      "path": "data/buy-specs/push-button-6mm.json",
+      "sha256": "f2054806953f5f310bb291ea0a42a4051b5053c235a1d6eb09e4871b49af59d7",
+      "bytes": 999
+    },
+    {
+      "path": "data/buy-specs/speaker-4ohm-3w.json",
+      "sha256": "65d0e930fd9eb5880b15c0672d6bb325c702d7b892482d53e62b2be83d54bb6a",
+      "bytes": 1405
     },
     {
       "path": "data/catalog-audit.json",
@@ -399,7 +434,7 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "d651ef554c81b182cb8b8a27c0d5c834b76a1c711768832423e4cf594cb580c2",
+      "sha256": "1d548de9f488d0d3487e3770a349956575da8b24db4e95211505f1fed2a50fbe",
       "bytes": 40690
     },
     {
@@ -429,8 +464,8 @@
     },
     {
       "path": "docs/design/tools.md",
-      "sha256": "5b9545a5be498455d01729a98c4783caeb37e49ea31d6100c900233557e91e19",
-      "bytes": 5510
+      "sha256": "581806ca98bfb741d402d9dd3d58cfd2c43cf65ecc5ca9d9f1f0b89adda1cd03",
+      "bytes": 5813
     },
     {
       "path": "docs/design/visual-build-tutor.md",
@@ -469,7 +504,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "3b777616ca3e9885c4daa9b96151c976e9129204b0a770f574ea1f0fc4a89f85",
+      "sha256": "113eb348d8c7eb6dfea7364ab5a737681b2d64952f995cbf12e1f486eca7e0fd",
       "bytes": 909
     },
     {
@@ -514,8 +549,8 @@
     },
     {
       "path": "references/data-contract.md",
-      "sha256": "24a60a8feaa34dfa306f45c8a473c40f8733b7a924b027815f6a5df85b0ac053",
-      "bytes": 12985
+      "sha256": "bb89152b819e8b9906f1fe0ba2bce3bfe728650aae11af6a761405c274c33af2",
+      "bytes": 14039
     },
     {
       "path": "references/design-dossier.md",
@@ -529,7 +564,7 @@
     },
     {
       "path": "references/engineering-tools.md",
-      "sha256": "07557d3962f8153182e2c93c1ceeebcdb789a328a0d75fa99d22994ef1dbc987",
+      "sha256": "193c275b0f7944d91929e767431cefa65b276550ff871151700badd329e03a14",
       "bytes": 13450
     },
     {
@@ -628,6 +663,11 @@
       "bytes": 17157
     },
     {
+      "path": "references/shopping.md",
+      "sha256": "7c8bdb8907b76cf4345f0c110bbd506d899463888ed29dfede03c97f600ccc35",
+      "bytes": 2684
+    },
+    {
       "path": "references/specialty.md",
       "sha256": "8712e66a22493739f96aa97b8a1e5c7421738f1cc688fb26e98bcd3315358832",
       "bytes": 5424
@@ -639,7 +679,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "e013ee985895381437f6d5f3091b54435e83d7dadaaea60538fee9d65bb2e8fb",
+      "sha256": "4da280a69cb69da83730893c90e6b42b5b987b864d3166bc7f9eacca9d300222",
       "bytes": 7058
     },
     {
@@ -654,13 +694,13 @@
     },
     {
       "path": "scripts/app_shell.html",
-      "sha256": "47a3660e69a8313238bb67b7cd83e5258ac3d97c82842a429767b38ff217d965",
+      "sha256": "cd8f103f4857f0986cb0964c3f87d4b9338bb31a63ad794d7ee2075a8a1df3e4",
       "bytes": 6139
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "f3aea8cf9f010ca7b6696aae72095fe5ca6b851984a6da5e92c55624cd4a8c5c",
-      "bytes": 60256
+      "sha256": "c173fc46c773be8356a56f1bd7b5c895d8886d8f1da4b166e2e751aef82cf418",
+      "bytes": 60828
     },
     {
       "path": "scripts/bench_camera.py",
@@ -729,13 +769,13 @@
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "087e2dad8cea9e8bca532541b310c89aebe7d35b950fbbf35639e653f19faeea",
-      "bytes": 192818
+      "sha256": "d93ac6e4d320d2b6435bc8ec0304adb5d14ac61c00e2eb5a612189d35c78e5d6",
+      "bytes": 194047
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "fb06542e6896033cab7eaa1945456e47629246b467c161d34ee75f837c3af273",
-      "bytes": 219788
+      "sha256": "c458aded95c4ae1dabda21c35621701d5b84725d7afc67f1f8492daa7fe870b3",
+      "bytes": 221729
     },
     {
       "path": "scripts/mates.py",
@@ -744,8 +784,8 @@
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "7bd846b2a760e48decd341028999246063d75bfa730676f1e1624dc5e6a36b71",
-      "bytes": 35653
+      "sha256": "1d86e4960a54db0ece5c3f3d9d22d3d9bae1edc35091d512e34ea6f33ff102ef",
+      "bytes": 36922
     },
     {
       "path": "scripts/mechanics.py",
@@ -799,13 +839,18 @@
     },
     {
       "path": "scripts/server_instructions.txt",
-      "sha256": "89164080da6fce9c8cc41f951cc65a286282f04f07b2b9133e6af24d3842ef2c",
-      "bytes": 1504
+      "sha256": "48f57eef00744d5be3009f0d1a74c48e64348c0cffe48b39f6fe0c57a8f9c07e",
+      "bytes": 1714
     },
     {
       "path": "scripts/sheets.py",
       "sha256": "e44bd62cea7767c2fc67311b0abcc9efd3355d00b331701ae980abc0a7ecdcda",
       "bytes": 61321
+    },
+    {
+      "path": "scripts/sourcing.py",
+      "sha256": "75ab40172120258139ae3c9ec339a26c3eef43791f2a3eeaeafa933d26c80f3e",
+      "bytes": 20640
     },
     {
       "path": "scripts/stages.py",
@@ -834,8 +879,8 @@
     },
     {
       "path": "skills/sunday/SKILL.md",
-      "sha256": "8bb620d50717d9a2e2a8fc62be2c2cd863521b8acd16f87e7350994d6e6494f1",
-      "bytes": 3665
+      "sha256": "7bdf19a0910602488c5b67976e3b84e32b2149e3aa384d1a8801f196c98ebbd2",
+      "bytes": 3970
     },
     {
       "path": "skills/sunday/agents/openai.yaml",
@@ -914,8 +959,8 @@
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "13a8f045e97dcb98beb030664abe8a8968e7c7b8ce69f25d929413cde720e161",
-      "bytes": 26375
+      "sha256": "0d00ea4bcd76bf926189de4d9ea73bd69768bc23da1f66aa556b2677c4e0170d",
+      "bytes": 27293
     },
     {
       "path": "tests/safety_fixtures.py",
@@ -979,8 +1024,8 @@
     },
     {
       "path": "tests/test_concept_sketches.py",
-      "sha256": "5ccd1f65e03d1f3d233a85234fc218f10d46b53566293312f8220cf817b2544c",
-      "bytes": 1419
+      "sha256": "0416dad1f8806b50da57480529fad9b43018927364ea5eebb1b7ba05b38be090",
+      "bytes": 1627
     },
     {
       "path": "tests/test_core.py",
@@ -1096,6 +1141,11 @@
       "path": "tests/test_sheets.py",
       "sha256": "5c496015be111d77cf22b09e2fc78d62e138534f78407316ee16d2863812f6cc",
       "bytes": 8190
+    },
+    {
+      "path": "tests/test_sourcing.py",
+      "sha256": "7b26c7a51f6a7ae7c3485aef0dfdc47897162da5467e30e1d5e6a75f79ee23de",
+      "bytes": 9507
     },
     {
       "path": "tests/test_stages.py",

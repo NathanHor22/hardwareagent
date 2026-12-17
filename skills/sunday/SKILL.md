@@ -12,6 +12,8 @@ Keep the same project. A concept shows one part or set per draft step and return
 
 Every project starts at the `prove` stage, then `inside`, `casing` and `pcb`. At `prove`, build only the working circuit. Leave the casing, CAD and custom board out of the concept, parts and steps, unless a printed part is itself the thing being built. If the build has wiring, ask "Breadboard or solder?" once the concept is shown and save the answer with `my_parts`, `action: stage` and `path` (`breadboard` or `perfboard`). End each step the user can try with a check that has a `test` id, such as `{"icon": "eye", "expect": "The plot jumps when you clap.", "test": "mic"}`. When the user tries it, save `test`, `result` and what they `observed` with the same action. Never record a test the user has not reported. When they finish, call `check_build` with `action: stage_gate`. If it passes, ask its `ask` question. Only a yes opens the next stage: pass `stage` and their words in `user_said`.
 
+When the user is ready to buy, call `find_part` with `action: buy_list` and every part and quantity. Then follow [Shopping](../../references/shopping.md). It is the host's browser agent that browses, and it only ever adds to the cart. After each cart check, call `show_steps` with `action: parts_panel`.
+
 Use [Match this](../../references/match-this.md) for the amount of detail in each step. Use named ports and mates. Get exact manufacturer evidence with `find_part` and `add_part`. Keep the source page, test conditions, confidence label and unknowns. Store bounded caliper readings with `my_parts`. Use `plan_wiring` and `calculate` for the named project once its steps are shown.
 
 Camera access starts off. Only an explicit human `camera on` authorizes it. `Camera off` revokes it.

@@ -1,0 +1,56 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "max98357a-module",
+  "label": "MAX98357A amplifier board",
+  "aliases": [
+    "MAX98357A",
+    "MAX98357",
+    "I2S amplifier",
+    "I2S amp"
+  ],
+  "component_ids": [
+    "max98357a"
+  ],
+  "search_terms": {
+    "shopee": [
+      "MAX98357A I2S amplifier module"
+    ],
+    "pinduoduo": [
+      "MAX98357A I2S 功放 模块"
+    ],
+    "aliexpress": [
+      "MAX98357A I2S amplifier module"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "chip",
+      "need": "MAX98357A, not the B version",
+      "why": "The A version takes I2S data. The B version takes left-justified data.",
+      "basis": "sourced",
+      "source_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf"
+    },
+    {
+      "id": "supply",
+      "need": "Runs from 5 V",
+      "why": "The chip takes 2.5 V to 5.5 V and is louder from a higher supply.",
+      "basis": "sourced",
+      "source_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf"
+    },
+    {
+      "id": "pins",
+      "need": "Breakout board with labelled LRC, BCLK, DIN, GND and VIN pins and a speaker connection",
+      "why": "Each wire in the guide goes to a named pin.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "MAX98357B boards",
+    "PAM8403 and other amplifiers with an analog input"
+  ],
+  "photo_clues": [
+    "LRC, BCLK, DIN, GAIN and SD printed along one edge",
+    "Two speaker terminals or pads marked + and -"
+  ],
+  "spares": 0
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "inmp441-module",
+  "label": "INMP441 microphone board",
+  "aliases": [
+    "INMP441",
+    "I2S microphone",
+    "I2S mic"
+  ],
+  "component_ids": [
+    "inmp441"
+  ],
+  "search_terms": {
+    "shopee": [
+      "INMP441 I2S microphone module"
+    ],
+    "pinduoduo": [
+      "INMP441 I2S 麦克风 模块"
+    ],
+    "aliexpress": [
+      "INMP441 I2S microphone module"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "chip",
+      "need": "INMP441 with I2S digital output",
+      "why": "The wiring and code are for this chip's I2S output.",
+      "basis": "sourced",
+      "source_url": "https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf"
+    },
+    {
+      "id": "supply",
+      "need": "Runs from 3.3 V",
+      "why": "The chip takes 1.62 V to 3.63 V, so 5 V would damage it.",
+      "basis": "sourced",
+      "source_url": "https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf"
+    },
+    {
+      "id": "pins",
+      "need": "Breakout board with six labelled pins, SCK, WS, SD, L/R, VDD and GND",
+      "why": "The bare chip cannot be wired by hand.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "PDM microphones such as the MP34DT01",
+    "Analog boards such as the MAX9814 or KY-037",
+    "The bare INMP441 chip with no board"
+  ],
+  "photo_clues": [
+    "Small round or square board with a tiny metal can",
+    "SCK, WS, SD and L/R printed beside the pins"
+  ],
+  "spares": 0
+}
