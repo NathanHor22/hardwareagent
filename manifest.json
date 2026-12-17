@@ -814,8 +814,8 @@
     },
     {
       "path": "scripts/perfboard.py",
-      "sha256": "786a823cabd6f74aa231c2ba8d2063d102fb44402293e011fb873e0e3b167300",
-      "bytes": 32277
+      "sha256": "fa5582c508fd9f16010e1e3b650a769530bb146de85152c5cb6b737117824273",
+      "bytes": 32629
     },
     {
       "path": "scripts/physics_ledger.py",

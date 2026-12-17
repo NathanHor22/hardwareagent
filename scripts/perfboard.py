@@ -319,6 +319,7 @@ def _steps(fps, spots, links, order, columns, rows):
                      f"Count the holes along the front edge. This plan expects {columns}.",
                      f"Count the holes up the left edge. This plan expects {rows}.",
                      "Mark the front left hole with a pen. This is hole A1.",
+                     "Mark the same hole on the underside too. Seen from underneath, the letters run the other way.",
                      "Columns are letters from the left. Rows are numbers from the front."],
               "checks": [{"icon": "eye", "expect": f"You counted {columns} by {rows} holes.", "ask": "Did your count match?"}]}]
     for n, pid in enumerate(order):
@@ -347,6 +348,7 @@ def _steps(fps, spots, links, order, columns, rows):
                       "do": ["Turn the board over so the pads face up.", *[_describe(row, labels) for row in group]],
                       "connect": [{"from": f"board:{row['holes'][0]}", "to": f"board:{row['holes'][1]}", "color": "#c9ccd1",
                                    "label": "Solder bridge", "soldered": "both"} for row in group],
+                      "callouts": [{"at": f"board:{hole}", "text": hole} for row in group for hole in row["holes"]],
                       "checks": [{"icon": "eye", "expect": "Each bridge is one smooth line of solder joining exactly two pads."}],
                       "more": BRIDGE})
     wires = [link for link in links if link["kind"] == "wire"]
@@ -361,6 +363,7 @@ def _steps(fps, spots, links, order, columns, rows):
                       "warning": WARNING, "view": [0.35, -1, -0.5], "do": lines,
                       "connect": [{"from": f"board:{row['holes'][0]}", "to": f"board:{row['holes'][1]}", "color": row["color"],
                                    "label": f"{row['net']} wire", "soldered": "both"} for row in group],
+                      "callouts": [{"at": f"board:{hole}", "text": hole} for row in group for hole in row["holes"]],
                       "checks": [{"icon": "eye", "expect": "Each wire end is soldered in its own hole and bridged to its pin, touching nothing else."}],
                       "more": "Red is power, black is ground and yellow is a signal. Lengths are estimates, so leave a little slack. " + BRIDGE})
     power = [link for link in links if link["type"] == "power"]
