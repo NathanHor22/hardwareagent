@@ -135,3 +135,4 @@ Added 2026-12-18 with `find_part/pins`.
 - The guide inside a real Codex or Claude chat window has not been tested. The captures come from Chrome at 390 and 728 px. (2026-12-13)
 - `teach` / `step` and the picture follow each other in the stdio smoke test and a stand-in chat app. Nobody has tried it in a real Codex or Claude voice chat, and a voice mode that cannot call tools will not follow the steps. T3 shows the guide without that link, so there the user moves the picture. (2026-12-16)
 - The finished-build page names up to eight visible parts. Parts inside or behind another one are only in its parts list.
+- KiCad 9.0.8 in CI reports 0 errors on the chatbot board, with 22 ERC and 14 DRC warnings. All say the `Sunday` symbol and footprint library is not in KiCad's configuration, because Sunday writes them into the project. KiCad 10 was not run: the PPA had no package for the CI runner.

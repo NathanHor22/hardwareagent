@@ -534,8 +534,8 @@
     },
     {
       "path": "docs/known-issues.md",
-      "sha256": "d3662adc031090ef7b90dbfdbc5f06536b7125f86b0870d63c0171b7d9a5755a",
-      "bytes": 18639
+      "sha256": "71ee7d903e2a36e1107449ef9d21980140cbe2ee44ddc822fdf505af19172674",
+      "bytes": 18923
     },
     {
       "path": "examples/lessons/princeton-robotics-pilot.html",
@@ -1259,8 +1259,8 @@
     },
     {
       "path": "tests/test_kicad_cli.py",
-      "sha256": "52db70d37d0801aa9b77d8a46cbd7874b629a7e2104db4040813ec3e1a29849c",
-      "bytes": 3875
+      "sha256": "718fa1ca23eb1ef1dc40a96b7847d86705c2bb9d18e9c917b27c524de8fbd2f5",
+      "bytes": 3994
     },
     {
       "path": "tests/test_mates.py",

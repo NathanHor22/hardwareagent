@@ -82,8 +82,9 @@ class KiCadChecks(unittest.TestCase):
         result = pcb_checks.fab_files(self.folder, self.model["name"], CLI)
         job = json.loads(next((self.folder / "gerbers").glob("*.gbrjob")).read_text(encoding="utf-8"))
         size = job["GeneralSpecs"]["Size"]
-        self.assertAlmostEqual(size["X"], read["outline"]["width"], places=2)
-        self.assertAlmostEqual(size["Y"], read["outline"]["height"], places=2)
+        # KiCad's size includes the 0.05 mm width of the outline's line; Sunday reads the line's centre.
+        self.assertAlmostEqual(size["X"] - 0.05, read["outline"]["width"], places=2)
+        self.assertAlmostEqual(size["Y"] - 0.05, read["outline"]["height"], places=2)
         self.assertEqual(result["status"], "PASS")
 
 
