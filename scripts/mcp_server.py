@@ -336,7 +336,7 @@ def check_safety(spec: dict | None = None, bom: list | None = None, project: str
 
 @server.tool()
 def find_part(action: str, args: dict | None = None) -> dict:
-    """Find sourced parts and exact evidence. Pass action-specific keyword arguments in args. Use search (query), details (component_id), compare (component_ids), sources or research (query); sheets (category), sheet (sheet_id), require_sheet (part, category, purpose), value (sheet_id, path, condition, unit), operating_point (sheet_id, operating_point); boards or board (board_id); models, model (model_id, or template), describe_model (ref, project). Use buy_list (project, parts with part and quantity) for what to buy after confirmed inventory, the search terms and the facts each listing must show. Gate the exact part before using any published rating or dimension."""
+    """Find sourced parts and exact evidence. Pass action-specific keyword arguments in args. Use search (query), details (component_id), compare (component_ids), sources or research (query); sheets (category), sheet (sheet_id), require_sheet (part, category, purpose), value (sheet_id, path, condition, unit), operating_point (sheet_id, operating_point); boards or board (board_id); models, model (model_id, or template), describe_model (ref, project). Use buy_list (project, parts with part and quantity) for what to buy after confirmed inventory, the search terms and the facts each listing must show. Use pins (part, a part number or contract id) for each pin's number, name, type and pads, with what matched, differed or was not checked against the maker's pin table and the part sheet. Gate the exact part before using any published rating or dimension."""
     return _dispatch(action, args, {
         "search": "search_components",
         "details": "get_component",
@@ -354,18 +354,20 @@ def find_part(action: str, args: dict | None = None) -> dict:
         "sources": "find_sources",
         "research": "research_component",
         "buy_list": "buy_list",
+        "pins": "pin_contract",
     })
 
 
 @server.tool()
 def add_part(action: str, args: dict | None = None) -> CallToolResult:
-    """Add sourced evidence using action-specific keyword arguments in args. Use datasheet (source, pages, find) to fetch the official PDF, page (source, page, scale) for a page image, sheet (sheet, save, verify_citations, pdfs) to submit a sourced sheet, verify_citations (sheet_id or sheet, pdfs) to locate numbers on PDF pages, or model (model, save) for a part model from a mechanical drawing."""
+    """Add sourced evidence using action-specific keyword arguments in args. Use datasheet (source, pages, find) to fetch the official PDF, page (source, page, scale) for a page image, sheet (sheet, save, verify_citations, pdfs) to submit a sourced sheet, verify_citations (sheet_id or sheet, pdfs) to locate numbers on PDF pages, model (model, save) for a part model from a mechanical drawing, or pin_contract (contract, save) to save a sunday.pin-contract/v1 built from a CERN or KiCad library privately, marked unreviewed."""
     return _result(_dispatch(action, args, {
         "datasheet": "fetch_datasheet",
         "page": _render_datasheet_page,
         "sheet": "submit_part_sheet",
         "verify_citations": "verify_part_citations",
         "model": "submit_part_model",
+        "pin_contract": "submit_pin_contract",
     }))
 
 

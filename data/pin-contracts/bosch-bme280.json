@@ -1,0 +1,231 @@
+{
+ "schema": "sunday.pin-contract/v1",
+ "id": "bosch-bme280",
+ "part_number": "BME280",
+ "manufacturer": "BOSCH",
+ "package": "BOSCH_BME280",
+ "symbol": "BME280",
+ "footprint": "BOSCH_BME280",
+ "pins": [
+  {
+   "number": "1",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "2",
+   "name": "CSB",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "3",
+   "name": "SDI",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "4",
+   "name": "SCK",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "5",
+   "name": "SDO",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "6",
+   "name": "VDDIO",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "7",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "8",
+   "name": "VDD",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  }
+ ],
+ "pads": [
+  {
+   "number": "1",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.0125,
+    -0.975
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "2",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.0125,
+    -0.325
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "3",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.0125,
+    0.325
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "4",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.0125,
+    0.975
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "5",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.0125,
+    0.975
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "6",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.0125,
+    0.325
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "7",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.0125,
+    -0.325
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  },
+  {
+   "number": "8",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.0125,
+    -0.975
+   ],
+   "rotation": 0,
+   "size": [
+    0.475,
+    0.35
+   ]
+  }
+ ],
+ "coordinates": "Pad centre and size in mm, in the footprint's own frame, top view, y pointing down.",
+ "library_fields": {
+  "Manufacturer": "BOSCH",
+  "Manufacturer Part Number": "BME280",
+  "Part Description": "Digital Humidity, Pressure  and Temperature Sensor",
+  "Pin Count": "8",
+  "Status": "Not Recommended"
+ },
+ "notes": [],
+ "source": {
+  "library": "CERN KiCad Libraries",
+  "repository": "https://gitlab.com/ohwr/cern-kicad-libs",
+  "licence": "CERN-OHL-P-2.0",
+  "licence_file": "LICENSES/CERN-OHL-P-2.0.txt",
+  "commit": "586ee4280b33f1a7e98dfdae74f74d691005b3cf",
+  "files": {
+   "database": {
+    "path": "CERN.sqlite",
+    "table": "Sensors",
+    "key": "BME280",
+    "git_blob": "a190ea788692664c43b0987e03da79194ef54911"
+   },
+   "symbol": {
+    "path": "SchLib/Sensors.kicad_sym",
+    "name": "BME280",
+    "git_blob": "5f3f3ef620138a164d9e749d04e0c6750eb89fad"
+   },
+   "footprint": {
+    "path": "PcbLib/ICs And Semiconductors SMD.pretty/BOSCH_BME280.kicad_mod",
+    "name": "BOSCH_BME280",
+    "git_blob": "038e1d5d332312afe90634f7e1454646eb9bac66"
+   }
+  },
+  "imported_on": "2026-12-17",
+  "importer": "scripts/import_pin_contracts.py",
+  "notice": "Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0, provided as is with no warranty. Modified on 2026-12-17 by Sunday's importer: pins and pads read from SchLib/Sensors.kicad_sym (BME280) and PcbLib/ICs And Semiconductors SMD.pretty/BOSCH_BME280.kicad_mod and written as JSON. See THIRD_PARTY_NOTICES.md."
+ },
+ "review": {
+  "status": "imported",
+  "reviewed_by": null
+ },
+ "sheet": "bosch-bme280"
+}

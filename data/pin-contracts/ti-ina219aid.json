@@ -1,0 +1,231 @@
+{
+ "schema": "sunday.pin-contract/v1",
+ "id": "ti-ina219aid",
+ "part_number": "INA219AID",
+ "manufacturer": "TEXAS INSTRUMENTS",
+ "package": "SOIC8",
+ "symbol": "INA219AID",
+ "footprint": "SOIC127P600X175-8N",
+ "pins": [
+  {
+   "number": "1",
+   "name": "A1",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "2",
+   "name": "A0",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "3",
+   "name": "SDA",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "4",
+   "name": "SCL",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "5",
+   "name": "VS",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "6",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "7",
+   "name": "VIN-",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "8",
+   "name": "VIN+",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  }
+ ],
+ "pads": [
+  {
+   "number": "1",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.7,
+    -1.905
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "2",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.7,
+    -0.635
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "3",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.7,
+    0.635
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "4",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.7,
+    1.905
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "5",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.7,
+    1.905
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "6",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.7,
+    0.635
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "7",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.7,
+    -0.635
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  },
+  {
+   "number": "8",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.7,
+    -1.905
+   ],
+   "rotation": 90,
+   "size": [
+    0.6,
+    1.55
+   ]
+  }
+ ],
+ "coordinates": "Pad centre and size in mm, in the footprint's own frame, top view, y pointing down.",
+ "library_fields": {
+  "Manufacturer": "TEXAS INSTRUMENTS",
+  "Manufacturer Part Number": "INA219AID",
+  "Part Description": "Zero-Drift, Bi-Directional CURRENT/POWER MONITOR with I2C™ Interface",
+  "Case": "SOIC8",
+  "Pin Count": "8"
+ },
+ "notes": [],
+ "source": {
+  "library": "CERN KiCad Libraries",
+  "repository": "https://gitlab.com/ohwr/cern-kicad-libs",
+  "licence": "CERN-OHL-P-2.0",
+  "licence_file": "LICENSES/CERN-OHL-P-2.0.txt",
+  "commit": "586ee4280b33f1a7e98dfdae74f74d691005b3cf",
+  "files": {
+   "database": {
+    "path": "CERN.sqlite",
+    "table": "Analog & Interface",
+    "key": "INA219AID",
+    "git_blob": "a190ea788692664c43b0987e03da79194ef54911"
+   },
+   "symbol": {
+    "path": "SchLib/Analog & Interface.kicad_sym",
+    "name": "INA219AID",
+    "git_blob": "94baf48700af3bcb4cbe64b011e85f7585744190"
+   },
+   "footprint": {
+    "path": "PcbLib/ICs And Semiconductors SMD.pretty/SOIC127P600X175-8N.kicad_mod",
+    "name": "SOIC127P600X175-8N",
+    "git_blob": "3219f81ab42a162d22902d0925e1b7374dd6de0f"
+   }
+  },
+  "imported_on": "2026-12-17",
+  "importer": "scripts/import_pin_contracts.py",
+  "notice": "Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0, provided as is with no warranty. Modified on 2026-12-17 by Sunday's importer: pins and pads read from SchLib/Analog & Interface.kicad_sym (INA219AID) and PcbLib/ICs And Semiconductors SMD.pretty/SOIC127P600X175-8N.kicad_mod and written as JSON. See THIRD_PARTY_NOTICES.md."
+ },
+ "review": {
+  "status": "imported",
+  "reviewed_by": null
+ },
+ "sheet": "ti-ina219"
+}
