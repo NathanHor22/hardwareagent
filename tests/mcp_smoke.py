@@ -198,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.28.0"
+                assert stats["version"] == "0.29.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -242,6 +242,13 @@ async def run():
                 assert held['stage'] == 'prove' and held['status'] == 'INCOMPLETE' and held['todo'], held
                 path = payload(await client.call_tool('my_parts', {'action': 'stage', 'args': {'project': args['project'], 'path': 'perfboard'}}))
                 assert path['path'] == 'perfboard', path
+                board = payload(await client.call_tool('plan_wiring', {'action': 'perfboard', 'args': {'project': args['project'],
+                    'parts': [{'id': 'esp32', 'footprint': 'esp32-s3-devkitc-1'},
+                              {'id': 'mic', 'label': 'Mic board', 'rows': [['SD', 'VDD', 'GND']], 'source': {'basis': 'caller'}}],
+                    'nets': [['esp32:3V3', 'mic:VDD'], ['esp32:GND', 'mic:GND'], ['esp32:GPIO4', 'mic:SD']]}}))
+                assert board['status'] == 'PLANNED' and board['wires'] == 3 and board['guide']['steps'], board
+                drawn = payload(await client.call_tool('show_steps', {'action': 'concept', 'project': args['project'], 'spec': board['guide']}))
+                assert drawn['status'] == 'CONCEPT_RENDERED', drawn
                 shop = args['project']
                 buy = payload(await client.call_tool('find_part', {'action': 'buy_list', 'args': {'project': shop, 'parts': ['INMP441']}}))
                 assert buy['lines'][0]['to_buy'] == 1 and buy['lines'][0]['spec']['must_match'], buy

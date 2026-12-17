@@ -35,6 +35,7 @@ MAIN_KINDS = BOARD_KINDS | PRINTABLE | GENERATED | {
     # An approximate shape shows a step. It never counts as the detailed model of a main part.
     "schematic_board", "schematic_plate", "schematic_bracket", "schematic_post", "schematic_battery", "schematic_propeller",
     "schematic_capacitor", "schematic_power_plug", "schematic_camera", "schematic_antenna", "schematic_breadboard",
+    "schematic_perfboard",
 }
 AUXILIARY_KINDS = {"marker", "sight_marker", "cord", "retention_cord", "tape", "optics_edge_tape", "consumable"}
 

@@ -1,0 +1,52 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "perfboard-5x7",
+  "label": "Perfboard, 5 × 7 cm, double sided",
+  "aliases": [
+    "perfboard",
+    "protoboard",
+    "prototype PCB 5x7",
+    "5x7 perfboard"
+  ],
+  "component_ids": [],
+  "search_terms": {
+    "shopee": [
+      "5x7cm double sided prototype PCB"
+    ],
+    "pinduoduo": [
+      "5x7 双面 万能板 洞洞板"
+    ],
+    "aliexpress": [
+      "5x7cm double sided prototype PCB 2.54mm"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "sides",
+      "need": "Double sided, with a pad round every hole on both faces",
+      "why": "Sunday's steps solder wires and bridges on the underside of this kind of board.",
+      "basis": "project"
+    },
+    {
+      "id": "pitch",
+      "need": "2.54 mm (0.1 in) between holes",
+      "why": "Pin headers on the boards in this build use that spacing.",
+      "basis": "project"
+    },
+    {
+      "id": "size",
+      "need": "5 × 7 cm",
+      "why": "The plan is laid out for this size. Count its holes before soldering.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "Stripboard, with copper strips joining rows of holes",
+    "Single-sided boards with pads on one face only"
+  ],
+  "photo_clues": [
+    "Shiny round or square pads on both faces",
+    "No copper lines joining the holes"
+  ],
+  "spares": 1
+}
