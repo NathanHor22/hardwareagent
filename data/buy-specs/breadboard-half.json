@@ -1,0 +1,37 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "breadboard-half",
+  "label": "Breadboard, 400 holes",
+  "aliases": [
+    "breadboard",
+    "half breadboard",
+    "400 point breadboard"
+  ],
+  "component_ids": [],
+  "search_terms": {
+    "shopee": [
+      "breadboard 400 points"
+    ],
+    "pinduoduo": [
+      "400孔 面包板"
+    ],
+    "aliexpress": [
+      "breadboard 400 points"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "holes",
+      "need": "400 holes with power rails on both sides",
+      "why": "The power rails share 3.3 V, 5 V and ground between the boards.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "170-hole mini breadboards, which have no power rails"
+  ],
+  "photo_clues": [
+    "Red and blue lines along both long edges"
+  ],
+  "spares": 0
+}

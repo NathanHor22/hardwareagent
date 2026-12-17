@@ -78,6 +78,14 @@ The gate passes when the stage's final guide has no open checks and every test i
 
 Two limits. The gate does not notice a wiring change that leaves the test wording alone. The `casing` gate never passes, because Sunday cannot yet measure a casing file against the design.
 
+## Buying parts
+
+Buy specs ship in `data/buy-specs/<id>.json` as `sunday.buy-spec/v1`. Each has search terms per shop, `must_match` facts, things to `avoid`, `photo_clues` and `spares`. A fact is `sourced`, with a `source_url`, or a `project` choice. Nobody has bought from these specs yet. Confirmed inventory may use a buy-spec ID for plain parts such as a breadboard.
+
+Two records sit beside the project's stage record. `<name>-<hash>.buy-list.json` (`sunday.buy-list/v1`) holds each line with `needed`, `owned`, `to_buy` and its spec. `<name>-<hash>.cart-plan.json` (`sunday.cart-plan/v1`) holds the prices seen, chosen listings, the user's cap if they set one, and the last cart check. Any change to the list or plan clears the cart check.
+
+The estimate adds the middle price seen for each line. The cap is that estimate plus 20% unless the user names one. `check_build/cart_check` adds 10% import tax to rows marked `imported` without `tax_included`. It does not include shipping. It judges what the agent reports and cannot open the shop itself.
+
 ## Engineering layer in v0.2
 
 `circuit-blocks.json` stores complete logical topologies with required/conditional part quantities and roles, net endpoints, equations, worked assumptions, checks, failure modes and source records. `board-profiles.json` stores exact board revisions, physical header positions, capabilities, bus-function routes, resource reservations and PWM sharing. `engineering-checklists.json` stores scoped evidence requirements for project stages.

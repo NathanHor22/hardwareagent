@@ -1,0 +1,54 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "speaker-4ohm-3w",
+  "label": "Small speaker, 4 ohm 3 W",
+  "aliases": [
+    "speaker",
+    "4 ohm speaker",
+    "3W speaker"
+  ],
+  "component_ids": [],
+  "search_terms": {
+    "shopee": [
+      "speaker 4 ohm 3W",
+      "speaker 4R 3W wire"
+    ],
+    "pinduoduo": [
+      "4欧 3瓦 喇叭 带线"
+    ],
+    "aliexpress": [
+      "4 ohm 3W speaker with wire"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "impedance",
+      "need": "4 ohm or 8 ohm",
+      "why": "The amplifier needs a speaker of 4 ohm or more.",
+      "basis": "sourced",
+      "source_url": "https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts"
+    },
+    {
+      "id": "power",
+      "need": "Rated 3 W or more",
+      "why": "From 5 V the amplifier can put 3.2 W into 4 ohm, at 10% distortion. Keep the volume below full on a 3 W speaker.",
+      "basis": "sourced",
+      "source_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf"
+    },
+    {
+      "id": "wires",
+      "need": "Two wires or solder tabs",
+      "why": "It has to connect to the amplifier's two speaker terminals.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "Buzzers",
+    "Speakers with a Bluetooth or USB board inside",
+    "2 ohm speakers"
+  ],
+  "photo_clues": [
+    "4Ω 3W printed on the back of the magnet"
+  ],
+  "spares": 0
+}

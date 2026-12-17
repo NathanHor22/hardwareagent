@@ -36,6 +36,7 @@ import optics
 import part_models
 import physics_ledger
 import safety
+import sourcing
 import stages
 import citations
 import explain
@@ -44,7 +45,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.27.0"
+VERSION = "0.28.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -406,6 +407,8 @@ class HardwareAgent:
             self.errors.extend(f"part model {path.name}: {e['path']}: {e['error']}" for e in part_models.validate(doc, self.sheets))
         self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
         self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.sourcing = sourcing.Sourcing(self.root, self.state_dir, self._directory_lock, write_json, self._now)
+        self.errors.extend(self.sourcing.errors)
         self.explainer = explain.Explainer(self.root)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
@@ -701,7 +704,8 @@ class HardwareAgent:
         return item
 
     def confirm_inventory(self, observation_id, component_id, confirmation_note, quantity=1):
-        self.get_component(component_id)
+        if component_id not in self.sourcing.specs:   # a buy spec also names plain parts such as a breadboard
+            self.get_component(component_id)
         if not isinstance(confirmation_note, str) or len(confirmation_note.strip()) < 8:
             raise ValueError("Describe the user's confirmation or matching label/document evidence")
         if type(quantity) is not int or quantity < 1 or quantity > 1000000:
@@ -764,6 +768,28 @@ class HardwareAgent:
     def stage_gate(self, project=""):
         """Check whether every test in the project's open stage has passed."""
         return self.stages.gate(_build_project(project, None))
+
+    def buy_list(self, parts, project=""):
+        """List what to buy for a project, after confirmed inventory, with the facts each listing must show."""
+        return self.sourcing.buy_list(_build_project(project, None), parts, self._state()["inventory"])
+
+    def save_sourcing(self, project="", prices=None, listings=None, cap_rm=None):
+        """Save prices seen, chosen listings or the user's spending cap. With only a project, read the plan."""
+        return self.sourcing.save_plan(_build_project(project, None), prices, listings, cap_rm)
+
+    def cart_check(self, cart, project=""):
+        """Compare the cart read back from the shop with the buy list, chosen listings and cap."""
+        return self.sourcing.cart_check(_build_project(project, None), cart)
+
+    def parts_panel(self, project="", output_dir="", layout="page"):
+        """Draw the project's last draft again with what is owned, in the cart and still to buy on the parts page."""
+        project = _build_project(project, None)
+        saved = self._build_path(project).with_suffix(".concept.json")
+        if not saved.is_file():
+            raise ValueError("Show the concept for this project first.")
+        if self.sourcing.panel(project) is None:
+            raise ValueError("Make the buy list first with find_part/buy_list.")
+        return self.render_assembly_guide(read_json(saved), output_dir, layout, project=project, stage="concept")
 
     def import_catalog(self, path, name):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
@@ -3119,7 +3145,7 @@ class HardwareAgent:
             still = len({row["rule"] for row in safety_report["findings"] if row["level"] == "INCOMPLETE"})
             waiting = f"{still} safety question{'s' * (still != 1)} still to answer before you build." if still else ""
             resolved["safety_notice"] = (self._safety_text({"findings": stops}) + " " + waiting).strip()
-            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
+            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing, project)
             write_json(self._build_path(project), {"project": project, "concept_rendered_at": datetime.now(timezone.utc).isoformat()})
             if later:
                 stage["leave_for_later"] = [part["label"] for part in later]
@@ -3182,7 +3208,7 @@ class HardwareAgent:
             resolved["models"] = self._guide_models(resolved, models)
             resolved["checks"] = payload
             resolved["draft"] = {"text": "Inspection only · stop after measuring"}
-            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing)
+            result = self._write_build_guide(resolved, target, layout, height, open_in_browser, why_missing, project)
             return {**result, "status": "RENDERED_MEASUREMENT_STOP", "waiting_for": waiting, "review": review}
         if missing:
             return {"status": "BLOCKED_NEEDS_MODEL", "missing_models": missing, "review": review,
@@ -3230,7 +3256,7 @@ class HardwareAgent:
             checked["draft"] = {"text": "Draft: " + ", ".join(check["id"] for check in pending) + " need review"}
         elif coverage["missing"] or coverage["failing"]:
             checked["draft"] = {"text": "Draft: unresolved physics checks"}
-        result = self._write_build_guide(checked, target, layout, height, open_in_browser, why_missing)
+        result = self._write_build_guide(checked, target, layout, height, open_in_browser, why_missing, project)
         result["physics"] = {k: coverage[k] for k in ("project", "features", "required", "missing", "failing", "waived", "estimated_inputs", "uncovered")}
         result["status"] = ("RENDERED_UNCHECKED" if coverage["missing"] or pending else
                             "RENDERED_WITH_FAILURES" if coverage["failing"] else
@@ -3238,7 +3264,9 @@ class HardwareAgent:
         self.stages.record_guide(project, spec, result["status"])
         return {**result, "review": review}
 
-    def _write_build_guide(self, spec, target, layout, height, open_in_browser, why_missing):
+    def _write_build_guide(self, spec, target, layout, height, open_in_browser, why_missing, project=""):
+        if panel := self.sourcing.panel(project) if project else None:
+            spec = {**spec, "shopping": panel}
         if spec.get("bench_parts"):
             spec = {**spec, "models": {**self._bench_models(spec), **spec.get("models", {})}}
         result = assembly_guide.write_guide(spec, target, layout, height)
@@ -3425,7 +3453,8 @@ TOOL_NAMES = (
     "stats", "search_components", "get_component", "compare_components", "find_connection_patterns",
     "find_build_recipes", "find_sources", "research_component", "check_logic_connection", "check_i2c_pullups",
     "record_observation", "confirm_inventory", "list_inventory", "save_project", "get_project",
-    "project_stage", "stage_gate", "list_board_profiles", "get_board_profile", "plan_gpio", "find_circuit_blocks", "get_circuit_block",
+    "project_stage", "stage_gate", "buy_list", "save_sourcing", "cart_check", "parts_panel",
+    "list_board_profiles", "get_board_profile", "plan_gpio", "find_circuit_blocks", "get_circuit_block",
     "instantiate_circuit_block", "calculate_design", "get_engineering_guide",
     "camera_status", "setup_camera_support", "list_cameras", "capture_bench", "crop_bench", "get_bench_capture",
     "begin_bench_session", "get_bench_session", "set_bench_mode", "inspect_bench_session",

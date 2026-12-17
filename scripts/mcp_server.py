@@ -85,10 +85,13 @@ class SundayServer(MCPServer):
             if name == "check_build" and action in ("lint", "simulate") and "description" in arguments:
                 raise ToolError(f"check_build/{action}: unknown argument: description. "
                                 "Allowed arguments: action, bom, project, spec, spec_file.")
-            if name == "check_build" and action == "stage_gate" and (extras := set(arguments) - {"action", "project"}):
-                raise ToolError(f"check_build/stage_gate: unknown arguments: {', '.join(sorted(extras))}. "
-                                "Allowed arguments: action, project.")
-            if name == "show_steps" and action in ("sample", "calibration_coupon"):
+            if name == "check_build":
+                allowed = {"stage_gate": {"action", "project"}, "cart_check": {"action", "cart", "project"}}.get(
+                    action, {"action", "bom", "description", "project", "spec", "spec_file"})
+                if extras := set(arguments) - allowed:
+                    raise ToolError(f"check_build/{action}: unknown arguments: {', '.join(sorted(extras))}. "
+                                    f"Allowed arguments: {', '.join(sorted(allowed))}.")
+            if name == "show_steps" and action in ("sample", "calibration_coupon", "parts_panel"):
                 allowed = {"action"} if action == "sample" else {"action", "project"}
                 if extras := set(arguments) - allowed:
                     raise ToolError(f"show_steps/{action}: unknown arguments: {', '.join(sorted(extras))}. "
@@ -235,6 +238,8 @@ def _show_guide(action, spec, spec_file, project, bom, description, allow_unchec
     if action == "calibration_coupon":
         result = agent.get_calibration_coupon(project=project, output_dir=output_dir, render=True, layout="embed")
         return {**result["guide"], **result, "project": project or "default"}
+    if action == "parts_panel":
+        return agent.parts_panel(project=project, output_dir=output_dir, layout="embed")
     sample = agent.get_assembly_guide_example() if action == "sample" else None
     spec = sample["spec"] if sample else _guide_spec(spec, spec_file)
     project = _build_project(project, spec)
@@ -256,8 +261,8 @@ def _show_guide(action, spec, spec_file, project, bom, description, allow_unchec
            meta={"openai/outputTemplate": APP_URI, "openai/widgetAccessible": True, "ui/resourceUri": APP_URI})
 def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
                bom: list | None = None, description: str = "", allow_unchecked: bool = False) -> CallToolResult:
-    """Call this first whenever Sunday loads. Use concept with a title and parts, each with a label and ideally a position [x,y,z] in mm (Y up) so the build looks assembled, plus your own steps if you know the order. Use sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, or calibration_coupon to show the printable coupon. A blocked final still displays the draft."""
-    actions = ("concept", "final", "measurement_stop", "calibration_coupon", "sample")
+    """Call this first whenever Sunday loads. Use concept with a title and parts, each with a label and ideally a position [x,y,z] in mm (Y up) so the build looks assembled, plus your own steps if you know the order. Use sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, calibration_coupon to show the printable coupon, or parts_panel with only the project to show what is owned, in the cart and still to buy on the parts page. A blocked final still displays the draft."""
+    actions = ("concept", "final", "measurement_stop", "calibration_coupon", "sample", "parts_panel")
     if action not in actions:
         return _result({"error": f"Unknown action: {action}", "valid_actions": list(actions)})
     embedded = client_supports_apps(ctx)
@@ -331,7 +336,7 @@ def check_safety(spec: dict | None = None, bom: list | None = None, project: str
 
 @server.tool()
 def find_part(action: str, args: dict | None = None) -> dict:
-    """Find sourced parts and exact evidence. Pass action-specific keyword arguments in args. Use search (query), details (component_id), compare (component_ids), sources or research (query); sheets (category), sheet (sheet_id), require_sheet (part, category, purpose), value (sheet_id, path, condition, unit), operating_point (sheet_id, operating_point); boards or board (board_id); models, model (model_id, or template), describe_model (ref, project). Gate the exact part before using any published rating or dimension."""
+    """Find sourced parts and exact evidence. Pass action-specific keyword arguments in args. Use search (query), details (component_id), compare (component_ids), sources or research (query); sheets (category), sheet (sheet_id), require_sheet (part, category, purpose), value (sheet_id, path, condition, unit), operating_point (sheet_id, operating_point); boards or board (board_id); models, model (model_id, or template), describe_model (ref, project). Use buy_list (project, parts with part and quantity) for what to buy after confirmed inventory, the search terms and the facts each listing must show. Gate the exact part before using any published rating or dimension."""
     return _dispatch(action, args, {
         "search": "search_components",
         "details": "get_component",
@@ -348,6 +353,7 @@ def find_part(action: str, args: dict | None = None) -> dict:
         "describe_model": "describe_part",
         "sources": "find_sources",
         "research": "research_component",
+        "buy_list": "buy_list",
     })
 
 
@@ -365,7 +371,7 @@ def add_part(action: str, args: dict | None = None) -> CallToolResult:
 
 @server.tool()
 def my_parts(action: str, args: dict | None = None) -> dict:
-    """Keep a private record of parts, caliper measurements, printer calibration and project notes. Pass action-specific keyword arguments in args. Use observe (observation), confirm (observation_id, component_id, confirmation_note, quantity) after the user confirms identity, inventory (include_observations), measure (measurement, project), measurements (project), printer_profile (measured, project), save_note (project_id, project), note (project_id) or stage (project). Every project starts at stage prove, then inside, casing and pcb. Use stage with path (breadboard or perfboard), with test, result (pass or fail) and observed after the user tries a test, or with stage and user_said once the gate passes and the user agrees to move on."""
+    """Keep a private record of parts, caliper measurements, printer calibration and project notes. Pass action-specific keyword arguments in args. Use observe (observation), confirm (observation_id, component_id, confirmation_note, quantity) after the user confirms identity, inventory (include_observations), measure (measurement, project), measurements (project), printer_profile (measured, project), save_note (project_id, project), note (project_id) or stage (project). Every project starts at stage prove, then inside, casing and pcb. Use stage with path (breadboard or perfboard), with test, result (pass or fail) and observed after the user tries a test, or with stage and user_said once the gate passes and the user agrees to move on. Use sourcing (project) to save prices {line: [RM for one piece]}, listings (line, url, shop, seller_location, variant, quantity, pack_size, price_rm, sold, rating, matched {fact id: words from the listing}, imported, tax_included) or, only when the user names one, cap_rm."""
     return _dispatch(action, args, {
         "observe": "record_observation",
         "confirm": "confirm_inventory",
@@ -376,6 +382,7 @@ def my_parts(action: str, args: dict | None = None) -> dict:
         "save_note": "save_project",
         "note": "get_project",
         "stage": "project_stage",
+        "sourcing": "save_sourcing",
     })
 
 
@@ -427,10 +434,12 @@ def teach(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def check_build(action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
-                bom: list | None = None, description: str = "") -> dict:
-    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, or stage_gate with only the project to see which tests still stand before the next stage. Keep the same project as show_steps and include the counted BOM and user description."""
+                bom: list | None = None, description: str = "", cart: list | None = None) -> dict:
+    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, cart_check with project and cart (every row read back from the shop, with url, variant, quantity and price_rm) to compare it with the buy list and cap, or stage_gate with only the project to see which tests still stand before the next stage. Keep the same project as show_steps and include the counted BOM and user description."""
     actions = {"review": agent.review_build, "lint": agent.lint_guide, "simulate": agent.simulate_build,
-               "stage_gate": agent.stage_gate}
+               "stage_gate": agent.stage_gate, "cart_check": agent.cart_check}
+    if action == "cart_check":
+        return _dispatch(action, {"project": project, "cart": cart}, actions)
     if action == "stage_gate":
         return _dispatch(action, {"project": project}, actions)
     args = dict(spec=spec, spec_file=spec_file, project=project, bom=bom)

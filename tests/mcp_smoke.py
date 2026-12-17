@@ -198,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.27.0"
+                assert stats["version"] == "0.28.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -242,6 +242,15 @@ async def run():
                 assert held['stage'] == 'prove' and held['status'] == 'INCOMPLETE' and held['todo'], held
                 path = payload(await client.call_tool('my_parts', {'action': 'stage', 'args': {'project': args['project'], 'path': 'perfboard'}}))
                 assert path['path'] == 'perfboard', path
+                shop = args['project']
+                buy = payload(await client.call_tool('find_part', {'action': 'buy_list', 'args': {'project': shop, 'parts': ['INMP441']}}))
+                assert buy['lines'][0]['to_buy'] == 1 and buy['lines'][0]['spec']['must_match'], buy
+                plan = payload(await client.call_tool('my_parts', {'action': 'sourcing', 'args': {'project': shop, 'prices': {'inmp441-module': [10]}}}))
+                assert plan['cap_rm'] == 12, plan
+                cart = payload(await client.call_tool('check_build', {'action': 'cart_check', 'project': shop, 'cart': []}))
+                assert cart['status'] == 'FAIL' and 'Never check out' in cart['never'], cart
+                panel = payload(await client.call_tool('show_steps', {'action': 'parts_panel', 'project': shop}))
+                assert panel['status'] == 'CONCEPT_RENDERED' and Path(panel['path']).is_file(), panel
                 extra = (await client.call_tool('check_build', {'action': 'stage_gate', 'project': args['project'], 'spec': spec})).model_dump(mode='json', by_alias=True)
                 assert extra['isError'] and 'Allowed arguments: action, project' in extra['content'][0]['text'], extra
                 models = payload(await client.call_tool('find_part', {'action': 'models'}))

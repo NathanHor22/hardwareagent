@@ -1,4 +1,4 @@
-# Sunday build engine contract (0.27.0)
+# Sunday build engine contract (0.28.0)
 
 The build loop, Python entry points and viewer data use the contracts below.
 
@@ -230,7 +230,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 - `find_part/models` also lists families with their params and submitted part models; `find_part/model` returns `describe()` plus the part-model document, and `find_part/model("template")` returns the part-model template and rules. `find_part/describe_model(ref)` describes any model. `add_part/model(model, save=True)` validates a part model and saves it privately.
 - Server instructions are read from `scripts/server_instructions.txt` (short; diagram-first is the first sentence).
 - Dependencies: `requirements-mcp.txt` = `mcp`, `pypdf`, `pypdfium2`. `add_part/page` writes PNG with the standard library (zlib), no pillow. The plugin manifests launch without `requirements-camera.txt`. Camera support installs on demand: `camera/setup()` runs `uv pip install --target <state>/extras -r requirements-camera.txt`; `mcp_server.py` adds `<state>/extras` to `sys.path` at start when it exists; camera tools without it return a one-line instruction to call `camera/setup`.
-- Version 0.27.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
+- Version 0.28.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
 
 ## 5. Data — `data/part-families.json`, `data/models.json`
 

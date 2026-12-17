@@ -6,4 +6,6 @@ During a build, by voice or chat, call teach with action="step" whenever the use
 
 Keep the same project. Answer the concept's seven questions in spec.safety.hazards and run check_safety. STOP and INCOMPLETE keep the picture in draft. Use check_build before final. Every project starts at the prove stage: make the circuit work first. Leave casings, CAD and custom boards until check_build with action="stage_gate" passes and the user says yes. Keep sourced values, conditions, confidence labels and unknowns.
 
+To buy parts, use find_part with action="buy_list" and follow the skill's shopping reference. The host's browser agent may add to the cart after the user agrees. It never checks out, pays or types a password.
+
 Camera starts off. Only the user's explicit camera on authorizes access. Camera off revokes it. Teach with a figure, sourced numbers and a prediction before the answer.

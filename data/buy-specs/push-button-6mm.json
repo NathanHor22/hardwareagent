@@ -1,0 +1,45 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "push-button-6mm",
+  "label": "Push button, 6 mm",
+  "aliases": [
+    "push button",
+    "button",
+    "tactile button",
+    "tactile switch"
+  ],
+  "component_ids": [],
+  "search_terms": {
+    "shopee": [
+      "tactile push button 6x6mm 4 pin"
+    ],
+    "pinduoduo": [
+      "6x6 轻触开关 4脚 直插"
+    ],
+    "aliexpress": [
+      "6x6mm tactile push button 4 pin through hole"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "size",
+      "need": "6 x 6 mm with four through-hole legs",
+      "why": "It sits across the gap in a breadboard.",
+      "basis": "project"
+    },
+    {
+      "id": "action",
+      "need": "Momentary, so it springs back when released",
+      "why": "The bot listens while the button is held.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "Surface-mount buttons with flat legs",
+    "Latching switches that stay down"
+  ],
+  "photo_clues": [
+    "Square body, round cap, four bent legs"
+  ],
+  "spares": 1
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "sunday.buy-spec/v1",
+  "id": "esp32-s3-board",
+  "label": "ESP32-S3 development board",
+  "aliases": [
+    "ESP32-S3 board",
+    "ESP32-S3-DevKitC-1",
+    "ESP32-S3 dev board"
+  ],
+  "component_ids": [],
+  "search_terms": {
+    "shopee": [
+      "ESP32-S3 DevKitC-1 N16R8",
+      "ESP32-S3 N16R8 development board"
+    ],
+    "pinduoduo": [
+      "ESP32-S3 N16R8 开发板"
+    ],
+    "aliexpress": [
+      "ESP32-S3-DevKitC-1 N16R8"
+    ]
+  },
+  "must_match": [
+    {
+      "id": "chip",
+      "need": "ESP32-S3-WROOM-1 N16R8, with 16 MB flash and 8 MB PSRAM",
+      "why": "Espressif sells the DevKitC-1 in this version. The PSRAM holds audio while the bot listens and talks.",
+      "basis": "sourced",
+      "source_url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html"
+    },
+    {
+      "id": "headers",
+      "need": "Pin headers already soldered on",
+      "why": "The board pushes into a breadboard with no soldering.",
+      "basis": "project"
+    },
+    {
+      "id": "usb",
+      "need": "At least one USB port, with the plug type named",
+      "why": "The user needs a data cable that fits it.",
+      "basis": "project"
+    }
+  ],
+  "avoid": [
+    "Plain ESP32, ESP32-S2 or ESP32-C3 boards",
+    "A bare ESP32-S3 module with no USB port",
+    "Versions marked N8 with no R number, which have no PSRAM"
+  ],
+  "photo_clues": [
+    "The metal can on the module reads ESP32-S3-WROOM-1 and N16R8",
+    "Two rows of 22 pins on a DevKitC-1"
+  ],
+  "spares": 0
+}

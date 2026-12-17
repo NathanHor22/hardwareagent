@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.27.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.28.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -88,6 +88,10 @@ Version 0.27.0 groups the build workflow into ten tools. `teach` / `step` reads 
 ## Project stages
 
 `my_parts` / `stage` reads or changes a project's stage, build path and test results. `check_build` / `stage_gate` lists what still stands before the next stage. The CLI names are `project_stage` and `stage_gate`. The [data contract](../../references/data-contract.md) describes the saved record.
+
+## Buying parts
+
+`find_part` / `buy_list` (CLI `buy_list`), `my_parts` / `sourcing` (`save_sourcing`), `check_build` / `cart_check` (`cart_check`) and `show_steps` / `parts_panel` (`parts_panel`) carry a build from its parts to a checked cart. [Shopping](../../references/shopping.md) gives the order.
 
 ## Inline viewer
 

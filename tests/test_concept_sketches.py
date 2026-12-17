@@ -17,6 +17,8 @@ class ConceptSketches(unittest.TestCase):
         self.assertEqual(motor["shape"], "motor")
         self.assertEqual(battery["family"], "schematic_battery")
         self.assertEqual(xiao["model"], "xiao-esp32s3")
+        amp, speaker, wire = self.parts("I2S amplifier", "Speaker", "Speaker wire")
+        self.assertEqual((amp["family"], speaker["shape"], wire["family"]), ("schematic_board", "cylinder", "jumper_wire"))
 
     def test_unknown_names_and_given_shapes_are_left_alone(self):
         self.assertEqual(self.parts("Mystery thing")[0]["shape"], "box")
