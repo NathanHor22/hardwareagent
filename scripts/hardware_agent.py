@@ -33,11 +33,14 @@ import assembly_guide
 import mechanics
 import design_brief
 import fits
+import kicad_sexpr
 import optics
 import perfboard
 import pin_contracts
 import part_models
 import physics_ledger
+import readback as readbacks
+import records
 import safety
 import sourcing
 import stages
@@ -48,7 +51,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.31.0"
+VERSION = "0.32.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -409,8 +412,11 @@ class HardwareAgent:
                 self.errors.append(f"part model {path.name}: id must match the file name")
             self.errors.extend(f"part model {path.name}: {e['path']}: {e['error']}" for e in part_models.validate(doc, self.sheets))
         self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
-        self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now,
+                                        casing_check=self._casing_waits_on)
         self.briefs = design_brief.BriefStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.readbacks = readbacks.ReadbackStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.records = records.RecordStore(self.state_dir, self._directory_lock, write_json, self._now, VERSION)
         self.sourcing = sourcing.Sourcing(self.root, self.state_dir, self._directory_lock, write_json, self._now)
         self.errors.extend(self.sourcing.errors)
         self.pin_contracts = pin_contracts.PinContracts(self.root, self.state_dir)
@@ -788,13 +794,14 @@ class HardwareAgent:
         return self.sourcing.cart_check(_build_project(project, None), cart)
 
     def parts_panel(self, project="", output_dir="", layout="page"):
-        """Draw the project's last draft again with what is owned, in the cart and still to buy on the parts page."""
+        """Draw the project's last draft again with its parts-page panels: what is owned, in the cart and still to buy,
+        and the box's readback."""
         project = _build_project(project, None)
         saved = self._build_path(project).with_suffix(".concept.json")
         if not saved.is_file():
             raise ValueError("Show the concept for this project first.")
-        if self.sourcing.panel(project) is None:
-            raise ValueError("Make the buy list first with find_part/buy_list.")
+        if self.sourcing.panel(project) is None and self.readbacks.load(project, "box") is None:
+            raise ValueError("Make the buy list first with find_part/buy_list, or check the box with check_build/readback.")
         return self.render_assembly_guide(read_json(saved), output_dir, layout, project=project, stage="concept")
 
     def import_catalog(self, path, name):
@@ -1880,7 +1887,148 @@ class HardwareAgent:
         elif brief["needs"]:
             brief["next"] = "Ask the user to measure each key in needs and save it with my_parts, action measure. Then call again."
         self.briefs.save(project, brief)
+        self._record_brief(project, brief, profile_file=printers / "printer-profile.json")
         return brief
+
+    def _record_brief(self, project, brief, profile_file):
+        """Change records for the brief, its STL export and its mesh check."""
+        saved = self.briefs.load(project)
+        keys = sorted({(i["source"].get("measured") or {}).get("key") if isinstance(i["source"].get("measured"), dict)
+                       else i["source"].get("measured") for i in saved["items"] if i["source"].get("measured")} - {None})
+        by_key = {row["key"]: row for row in fits.load_measurements(self.state_dir, project)["measurements"]}
+        inputs = [records.entry(f"measurement {key}", "measurement", records.sha_json(by_key[key]) if key in by_key else None,
+                                key=key) for key in keys]
+        inputs.append(records.entry("printer profile", "printer_profile", records.sha_file(profile_file), path=str(profile_file)))
+        self.records.write(project, "brief", inputs, [records.entry("design brief", "brief", records.brief_digest(saved))])
+        if saved.get("print_files"):
+            files = [records.entry(f"{name}.stl", "file", records.sha_file(path), path=path, source="box_stl")
+                     for name, path in saved["print_files"].items()]
+            self.records.write(project, "box_stl", [records.entry("box drawing parameters", "brief_part",
+                                                                  records.sha_json(saved["enclosure"]), key="enclosure",
+                                                                  source="brief")],
+                               [{k: v for k, v in row.items() if k != "from"} for row in files])
+            self.records.write(project, "mesh_check",
+                               [*files, records.entry("brief items", "brief_part", records.sha_json(saved["items"]), key="items",
+                                                      source="brief")],
+                               [records.entry("mesh check result", "brief_part", records.sha_json(saved["mesh_check"]),
+                                              key="mesh_check")])
+
+    def _record_hash(self, project, row):
+        """The hash of a recorded input or output as it is now. None when it is gone."""
+        kind = row["kind"]
+        if kind == "file" or kind == "printer_profile":
+            return records.sha_file(row["path"])
+        if kind == "measurement":
+            found = next((m for m in fits.load_measurements(self.state_dir, project)["measurements"] if m["key"] == row["key"]), None)
+            return None if found is None else records.sha_json(found)
+        saved = self.briefs.load(project)
+        if saved is None:
+            return None
+        if kind == "brief":
+            return records.brief_digest(saved)
+        return records.sha_json(saved[row["key"]]) if row["key"] in saved else None
+
+    def check_impact(self, project=""):
+        """List the checks a change has made stale: every recorded input and output is hashed again and compared."""
+        project = _build_project(project, None)
+        return records.impact(project, self.records.load_all(project), lambda row: self._record_hash(project, row))
+
+    def readback(self, project="", file="", lid_file="", part=""):
+        """Measure a box STL (and lid STL) or a KiCad board file against the saved design brief.
+
+        With no file, read Sunday's own box.stl and lid.stl for the brief. A .kicad_pcb file needs part, the brief part
+        the board is. Saves the report and a change record."""
+        project = _build_project(project, None)
+        brief = self.briefs.load(project)
+        if brief is None or brief["status"] != "READY":
+            raise ValueError("Readback needs a READY design brief. Call calculate with action brief first"
+                             + ("." if brief is None else f"; the saved brief is {brief['status']}."))
+        for name, value in (("file", file), ("lid_file", lid_file), ("part", part)):
+            if not isinstance(value, str):
+                raise ValueError(f"{name} must be text")
+
+        def checked(path, suffixes):
+            path = Path(path).expanduser()
+            if path.suffix.lower() not in suffixes:
+                raise ValueError(f"{path.name} must be a {' or '.join(suffixes)} file")
+            if not path.is_file():
+                raise ValueError(f"No file at {path}")
+            if path.stat().st_size > 64 * 1024 * 1024:
+                raise ValueError(f"{path.name} is over 64 MiB")
+            return path.resolve()
+        sources = {"box_stl": {str(Path(v).resolve()) for v in (brief.get("print_files") or {}).values()}}
+        stage = self.stages.load(project)["stage"]
+        if file.lower().endswith(".kicad_pcb"):
+            if lid_file:
+                raise ValueError("A board file is read on its own; leave lid_file out.")
+            path = checked(file, (".kicad_pcb",))
+            pcb = kicad_sexpr.read_pcb(path)
+            report = readbacks.pcb_readback(brief, pcb, part)
+            target, kicad, files = f"pcb-{part}", pcb["kicad"], {"board": path}
+        else:
+            if part:
+                raise ValueError("part is only for a .kicad_pcb file.")
+            if file:
+                files = {"box": checked(file, (".stl",))}
+                if lid_file:
+                    files["lid"] = checked(lid_file, (".stl",))
+            elif lid_file:
+                raise ValueError("Give the box file as file, with the lid as lid_file.")
+            else:
+                saved = brief.get("print_files") or {}
+                files = {name: checked(saved[name], (".stl",)) for name in ("box", "lid") if name in saved}
+                if "box" not in files:
+                    raise ValueError("The brief has no box file. Call calculate with action brief again.")
+            report = readbacks.box_readback(brief, files["box"], files.get("lid"))
+            target, kicad = "box", None
+        hashed = {name: {"path": str(path), "sha256": records.sha_file(path),
+                         "made_by": "Sunday (calculate/brief)" if str(path) in sources["box_stl"] else "given"}
+                  for name, path in files.items()}
+        readbacks.finish(report, project=project, target=target, stage=stage, files=hashed,
+                         brief_saved_at=brief.get("saved_at", ""))
+        saved_at = self.readbacks.save(project, target, report)
+        inputs = [records.entry("design brief", "brief", records.brief_digest(brief), source="brief")]
+        inputs += [records.entry(Path(row["path"]).name, "file", row["sha256"], path=row["path"],
+                                 **({"source": "box_stl"} if row["made_by"].startswith("Sunday") else {}))
+                   for row in hashed.values()]
+        self.records.write(project, f"readback-{target}", inputs,
+                           [records.entry("readback report", "file", records.sha_file(saved_at), path=str(saved_at))],
+                           kicad=kicad, what=f"Readback of the {'box files' if target == 'box' else 'board file'} (check_build/readback)")
+        report["path"] = str(saved_at)
+        report["show_user"] = (f"Readback {report['status']}: {report['counts']['PASS']} pass, {report['counts']['FAIL']} fail, "
+                               f"{report['counts']['NOT_MEASURED']} not measured."
+                               + (" " + " ".join(report["failures"][:4]) if report["failures"] else ""))
+        report["next"] = ("Tell the user what failed and by how much, change the drawing and call readback again."
+                          if report["status"] == "FAIL" else
+                          "Call show_steps with action parts_panel and the project to show the result on the parts page."
+                          + (" At the casing stage a passing readback lets the stage gate pass." if stage == "casing" else ""))
+        return report
+
+    def _casing_waits_on(self, project):
+        """None when the casing's readback passed at the casing stage and nothing it read has changed; else the fix."""
+        report = self.readbacks.load(project, "box")
+        if report is None or report["stage"] != "casing":
+            return "Check the casing file with check_build, action readback, while the project is at the casing stage."
+        if report["status"] != "PASS":
+            return "The casing failed readback: " + " ".join(report["failures"][:3]) + " Fix it and call readback again."
+        row = next((r for r in self.check_impact(project)["checks"] if r["check"] == "readback-box"), None)
+        if row is None or row["status"] != "CURRENT":
+            return ("The casing readback is out of date: " + " ".join(row["why"] if row else ["no change record"])
+                    + " Call check_build, action readback, again.")
+        return None
+
+    def _readback_panel(self, project):
+        """The box readback for the parts page: each measured row, what was not measured, and whether it is stale."""
+        report = self.readbacks.load(project, "box")
+        if report is None:
+            return None
+        row = next((r for r in self.check_impact(project)["checks"] if r["check"] == "readback-box"), None)
+        stale = row is None or row["status"] != "CURRENT"
+        measured = sorted((r for r in report["items"] if r["status"] != "NOT_MEASURED"), key=lambda r: r["status"] != "FAIL")
+        return {"status": report["status"], "stale": stale, "why": (row["why"] if row else ["No change record was found."]) if stale else [],
+                "at": report.get("at", ""), "stage": report["stage"],
+                "rows": [{"id": r["id"], "what": r["what"], "status": r["status"], "text": r["reason"]} for r in measured],
+                "not_measured": [r["what"] for r in report["items"] if r["status"] == "NOT_MEASURED"]}
 
     def plan_perfboard(self, parts, nets, board="5x7", fixed=None, holes=None, keep_out=None):
         """Place parts on a perfboard hole grid, list the solder bridges and wires, and draft the soldering steps."""
@@ -3386,6 +3534,8 @@ class HardwareAgent:
     def _write_build_guide(self, spec, target, layout, height, open_in_browser, why_missing, project=""):
         if panel := self.sourcing.panel(project) if project else None:
             spec = {**spec, "shopping": panel}
+        if checked := self._readback_panel(project) if project else None:
+            spec = {**spec, "readback": checked}
         if spec.get("bench_parts"):
             spec = {**spec, "models": {**self._bench_models(spec), **spec.get("models", {})}}
         result = assembly_guide.write_guide(spec, target, layout, height)
@@ -3582,7 +3732,7 @@ TOOL_NAMES = (
     "start_camera_session", "inspect_camera_session", "buffered_camera_status",
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
-    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "design_brief", "pin_contract", "submit_pin_contract",
+    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "design_brief", "readback", "check_impact", "pin_contract", "submit_pin_contract",
     "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
@@ -3627,7 +3777,7 @@ def main():
         if args.command == "stats":
             result = agent.stats()
         elif args.command == "validate":
-            errors = agent.errors + agent.stages.errors() + agent.briefs.errors()
+            errors = agent.errors + agent.stages.errors() + agent.briefs.errors() + agent.readbacks.errors() + agent.records.errors()
             result = {"valid": not errors, "errors": errors, "components": len(agent.components)}
         elif args.command == "search":
             result = agent.search_components(args.query, category=args.category, limit=args.limit)

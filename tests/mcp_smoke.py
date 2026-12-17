@@ -198,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.31.0"
+                assert stats["version"] == "0.32.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -322,6 +322,16 @@ async def run():
                 assert brief['status'] == 'READY' and brief['mesh_check']['status'] == 'PASS' and brief['guide']['steps'] and brief['printer']['saved'], brief
                 boxed = payload(await client.call_tool('show_steps', {'action': 'concept', 'project': project, 'spec': brief['guide']}))
                 assert boxed['status'] == 'CONCEPT_RENDERED', boxed
+                measured = payload(await client.call_tool('check_build', {'action': 'readback', 'project': project}))
+                assert measured['status'] == 'PASS' and measured['counts']['FAIL'] == 0 and measured['counts']['NOT_MEASURED'], measured
+                assert next(r for r in measured['items'] if r['id'] == 'cavity.x')['status'] == 'PASS', measured['items']
+                stale = payload(await client.call_tool('check_build', {'action': 'impact', 'project': project}))
+                assert stale['status'] == 'CURRENT' and [c['check'] for c in stale['checks']][-1] == 'readback-box', stale
+                board = str(ROOT / 'tests' / 'data' / 'kicad' / 'board-kicad10.kicad_pcb')
+                pcb = payload(await client.call_tool('check_build', {'action': 'readback', 'project': project, 'file': board, 'part': 'block'}))
+                assert pcb['status'] == 'FAIL' and pcb['kicad']['major'] == 10 and pcb['failures'], pcb
+                odd = (await client.call_tool('check_build', {'action': 'impact', 'project': project, 'file': board})).model_dump(mode='json', by_alias=True)
+                assert odd['isError'] and 'Allowed arguments: action, project' in odd['content'][0]['text'], odd
                 engaged = payload(await client.call_tool('calculate', {'action': 'screw', 'args': {'project':project,
                     'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}}))
                 assert engaged['reaches_far_face'], engaged

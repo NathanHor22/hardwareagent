@@ -20,55 +20,16 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pin_contracts  # noqa: E402
+from kicad_sexpr import TOKEN as _TOKEN, Quoted, child, children, parse  # noqa: E402,F401  (shared S-expression reader)
 
 ROOT = Path(__file__).resolve().parents[1]
 CERN = {"library": "CERN KiCad Libraries", "repository": "https://gitlab.com/ohwr/cern-kicad-libs",
         "licence": "CERN-OHL-P-2.0", "licence_file": "LICENSES/CERN-OHL-P-2.0.txt", "database": "CERN.sqlite",
         "notices": ".reuse/dep5"}
-_TOKEN = re.compile(r'\s*(?:(\()|(\))|"((?:[^"\\]|\\.)*)"|([^\s()"]+))', re.S)
-_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
 
 
 class ImportRefused(ValueError):
     """The library data cannot be turned into a contract without guessing."""
-
-
-class Quoted(str):
-    """A quoted string, so ("hide") and (hide) stay different."""
-
-
-def parse(text, start=0):
-    """Read one S-expression from text at start. Returns (value, end). Lists are Python lists."""
-    stack, pos = [], start
-    while True:
-        match = _TOKEN.match(text, pos)
-        if not match:
-            raise ValueError(f"unreadable S-expression at character {pos}")
-        pos = match.end()
-        opened, closed, quoted, atom = match.groups()
-        if opened:
-            stack.append([])
-            continue
-        if closed:
-            if not stack:
-                raise ValueError(f"unexpected ) at character {match.start()}")
-            done = stack.pop()
-        elif quoted is not None:
-            done = Quoted(re.sub(r"\\(.)", lambda m: _ESCAPES.get(m.group(1), m.group(1)), quoted))
-        else:
-            done = atom
-        if not stack:
-            return done, pos
-        stack[-1].append(done)
-
-
-def children(node, head):
-    return [item for item in node[1:] if isinstance(item, list) and item and item[0] == head]
-
-
-def child(node, head):
-    found = children(node, head)
-    return found[0] if found else None
 
 
 def _number(value):

@@ -86,7 +86,9 @@ class SundayServer(MCPServer):
                 raise ToolError(f"check_build/{action}: unknown argument: description. "
                                 "Allowed arguments: action, bom, project, spec, spec_file.")
             if name == "check_build":
-                allowed = {"stage_gate": {"action", "project"}, "cart_check": {"action", "cart", "project"}}.get(
+                allowed = {"stage_gate": {"action", "project"}, "impact": {"action", "project"},
+                           "cart_check": {"action", "cart", "project"},
+                           "readback": {"action", "project", "file", "lid_file", "part"}}.get(
                     action, {"action", "bom", "description", "project", "spec", "spec_file"})
                 if extras := set(arguments) - allowed:
                     raise ToolError(f"check_build/{action}: unknown arguments: {', '.join(sorted(extras))}. "
@@ -261,7 +263,7 @@ def _show_guide(action, spec, spec_file, project, bom, description, allow_unchec
            meta={"openai/outputTemplate": APP_URI, "openai/widgetAccessible": True, "ui/resourceUri": APP_URI})
 def show_steps(ctx: Context, action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
                bom: list | None = None, description: str = "", allow_unchecked: bool = False) -> CallToolResult:
-    """Call this first whenever Sunday loads. Use concept with a title and parts, each with a label and ideally a position [x,y,z] in mm (Y up) so the build looks assembled, plus your own steps if you know the order. Use sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, calibration_coupon to show the printable coupon, or parts_panel with only the project to show what is owned, in the cart and still to buy on the parts page. A blocked final still displays the draft."""
+    """Call this first whenever Sunday loads. Use concept with a title and parts, each with a label and ideally a position [x,y,z] in mm (Y up) so the build looks assembled, plus your own steps if you know the order. Use sample when the user hasn't named a build. The chat app renders the interactive WebGL steps inline. Concepts return the safety questions. Use final after review, measurement_stop to show inspection, calibration_coupon to show the printable coupon, or parts_panel with only the project to show what is owned, in the cart and still to buy, and the box's readback, on the parts page. A blocked final still displays the draft."""
     actions = ("concept", "final", "measurement_stop", "calibration_coupon", "sample", "parts_panel")
     if action not in actions:
         return _result({"error": f"Unknown action: {action}", "valid_actions": list(actions)})
@@ -438,14 +440,18 @@ def teach(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def check_build(action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
-                bom: list | None = None, description: str = "", cart: list | None = None) -> dict:
-    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, cart_check with project and cart (every row read back from the shop, with url, variant, quantity and price_rm) to compare it with the buy list and cap, or stage_gate with only the project to see which tests still stand before the next stage. Keep the same project as show_steps and include the counted BOM and user description."""
+                bom: list | None = None, description: str = "", cart: list | None = None,
+                file: str = "", lid_file: str = "", part: str = "") -> dict:
+    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, cart_check with project and cart (every row read back from the shop, with url, variant, quantity and price_rm) to compare it with the buy list and cap, stage_gate with only the project to see which tests still stand before the next stage, readback with project to measure a box against the saved design brief (no file: Sunday's own box.stl and lid.stl; or file, a box STL printed floor down, with optional lid_file; or file, a .kicad_pcb, with part, the brief part the board is): each brief item comes back PASS, FAIL with how far off, or NOT_MEASURED with why, and a drawn casing counts only after it passes; or impact with only the project to list checks made stale by a changed measurement, brief or file. Keep the same project as show_steps and include the counted BOM and user description."""
     actions = {"review": agent.review_build, "lint": agent.lint_guide, "simulate": agent.simulate_build,
-               "stage_gate": agent.stage_gate, "cart_check": agent.cart_check}
+               "stage_gate": agent.stage_gate, "cart_check": agent.cart_check, "readback": agent.readback,
+               "impact": agent.check_impact}
     if action == "cart_check":
         return _dispatch(action, {"project": project, "cart": cart}, actions)
-    if action == "stage_gate":
+    if action in ("stage_gate", "impact"):
         return _dispatch(action, {"project": project}, actions)
+    if action == "readback":
+        return _dispatch(action, {"project": project, "file": file, "lid_file": lid_file, "part": part}, actions)
     args = dict(spec=spec, spec_file=spec_file, project=project, bom=bom)
     if action == "review":
         args["description"] = description

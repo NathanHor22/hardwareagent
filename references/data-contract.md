@@ -137,6 +137,36 @@ x runs left to right, y up from the inside floor and z front to back. The datums
 | `print_files`, `mesh_check` | The written STL files, and probe lines through them that confirm the cavity and each opening. `not_measured` lists what the check does not cover. |
 | `guide` | Draft `inside` steps: print, set each part in, push each side plug through its opening, slide the lid on. The tests are `box-inside`, `fit-<part>`, `opening-<id>` and `lid-closes`. |
 
+## Readback and change records
+
+`check_build/readback` saves `sunday.readback/v1` at `<state>/projects/<project>-<hash>.readback-<target>.json`. The target is `box` for STL files and `pcb-<part>` for a board file. Change records `sunday.record/v1` go to `<state>/records/<project>-<hash>/<check>.json`, one per check, newest only. All of it stays outside Git. `validate` reports damaged files, and reading one is refused.
+
+| Input | Holds |
+|---|---|
+| `project` | The project with a `READY` design brief. |
+| `file`, `lid_file` | Optional. A binary STL box as printed: floor on the bed, Z up, millimetres, x left to right. The lid STL is printed top face down. With neither, Sunday's own `box.stl` and `lid.stl` are read. |
+| `file`, `part` | A `.kicad_pcb` file and the brief part it is. KiCad x runs along the brief's x and KiCad y along z. |
+
+| Report field | Holds |
+|---|---|
+| `status` | `PASS` or `FAIL`. `FAIL` when any row fails or nothing could be measured. |
+| `items` | One row per brief item, in the brief's order, then the `gap.<part>.<side>` rows and `mesh.box` and `mesh.lid`. Each row has `id`, `what`, `value`, `min`, `max`, `unit`, `status` (`PASS`, `FAIL` or `NOT_MEASURED`), `reason`, `how`, `confidence` (`CALCULATED`: read from the drawn file, not a print) and `limit_confidence` (the brief item's label). A `NOT_MEASURED` row has no value. |
+| `failures` | Each failing row in words, with how far it is off. |
+| `not_measured`, `counts` | What the file cannot show. How many rows passed, failed or were not measured. |
+| `frame`, `files`, `stage`, `mesh` | How the file was placed, the inside size found, each file's path and SHA-256, the project's stage when it ran, and the mesh topology. |
+| `kicad`, `holes` | For a board file: its format version, `generator_version`, the KiCad major version and whether that version has been tried (9 and 10). Mounting holes from the outline's top-left corner. |
+
+Limits: a cavity size must lie between the brief item's `min` and `max`. A wall, floor, lid or groove may be thicker than the brief, never thinner. A port opening must be at least its drawn size's `min`; its centre may move only as far as it is wider than that. A grille's centre must lie where the part's centre can be, with the brief's slot count. A gap must be at least the keep-out depth on that side, or 0 elsewhere. Readings allow 0.02 mm for the file's 32-bit floats.
+
+| Record field | Holds |
+|---|---|
+| `check` | `brief`, `box_stl`, `mesh_check`, `readback-box` or `readback-pcb-<part>`. |
+| `inputs`, `outputs` | `{name, kind, sha256, from?}`. `kind` is `file` (with `path`), `brief`, `brief_part` (with `key`), `measurement` (with `key`) or `printer_profile`. `from` names the check that wrote it. A missing file or measurement has `sha256` null. |
+| `tools` | `sunday` version and `kicad`: the board file's version for a board readback, else null. |
+| `at` | When it ran. |
+
+`check_build/impact` returns each check as `CURRENT` or `STALE` with `why`, and `next`, the calls to make again. A check is stale when an input or output hash changed. When a check's own inputs changed, every check that used its outputs is stale too.
+
 ## Pin contracts
 
 Contracts ship in `data/pin-contracts/<id>.json` as `sunday.pin-contract/v1`. `scripts/import_pin_contracts.py` makes them offline from a git checkout of the [CERN KiCad Libraries](https://gitlab.com/ohwr/cern-kicad-libs). The plugin only reads the JSON.
