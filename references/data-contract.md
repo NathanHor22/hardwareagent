@@ -111,6 +111,32 @@ The estimate adds the middle price seen for each line. The cap is that estimate 
 
 Every soldering step carries a warning. The last steps test every connection with a meter, check for shorts, check polarity and apply power. They carry the tests `perfboard-connections`, `perfboard-no-short` and `perfboard-power`.
 
+## Design briefs
+
+`calculate/brief` saves `sunday.design-brief/v1` at `<state>/projects/<project>-<hash>.design-brief.json` and the box's STL files under `<state>/prints/<project>-<hash>/`. Both stay outside Git. `validate` reports a damaged saved brief, and reading one is refused.
+
+| Input | Holds |
+|---|---|
+| `parts` | `id`, `label`, `size` `{x, y, z}` and an optional `look` (a guide part drawing). Each size is `{measurement: key}`, `{sheet, path}` or `{caller: mm, why, tolerance?}`. A bare number is refused. `box` and `lid` are reserved ids. |
+| `arrange` | `{axis: x or z, order: [part ids]}`. Parts sit side by side along that axis, on the floor. There is no automatic packing. |
+| `keep_outs` | `{id, part, side: left, right, front, back or top, depth, why, no_metal}`. The depth is a size reference. |
+| `openings` | `{id, kind: port or grille, part, face: left, right, front, back or lid, label}`. A port has `u`, `v` (the centre on the part, in the face's axes), `width` and `height` of the plug. A grille has `diameter`. |
+| `box` | Optional `wall`, `floor`, `lid_thickness`, `fit` (`loose`, the default, or `close`), `play_limits` `{x, y, z}` and `material`. |
+
+x runs left to right, y up from the inside floor and z front to back. The datums are the inside faces of the walls, the floor top and the lid underside.
+
+| Output | Holds |
+|---|---|
+| `status` | `READY`, `NEEDS_MEASUREMENTS` or `BLOCKED`. It is never `READY` while `needs` or `problems` has a row. |
+| `items` | `id`, `kind` (`input`, `position`, `drawn`, `choice` or `derived`), `what`, `value`, `min`, `max`, `unit`, `source` and `confidence`. Drawn sizes also give `printed_min`, `printed_max` and `conditions`. Most items say in `measure` where to check them on the print. An unmeasured input has value null and is `UNKNOWN`. |
+| `needs` | `key`, `what` to measure, the `tool` and what it is `for`. Save each with `my_parts/measure`. |
+| `fits` | One fit-solver result per cavity axis and per port width and height, then the enclosure generator's own fit rows. |
+| `clearances`, `printer`, `before_printing` | Why each fit was chosen. Which printer profile was used. With no saved profile, the default is labelled `ESTIMATED` and the calibration coupon is listed first. |
+| `placements`, `datums`, `openings`, `keep_outs`, `open` | Where each part sits and how far it can slide. Each opening's drawn size and slots. Notes the user must act on. |
+| `enclosure`, `lid` | The generator parameters for the box and lid, and the slide-lid rail check. |
+| `print_files`, `mesh_check` | The written STL files, and probe lines through them that confirm the cavity and each opening. `not_measured` lists what the check does not cover. |
+| `guide` | Draft `inside` steps: print, set each part in, push each side plug through its opening, slide the lid on. The tests are `box-inside`, `fit-<part>`, `opening-<id>` and `lid-closes`. |
+
 ## Pin contracts
 
 Contracts ship in `data/pin-contracts/<id>.json` as `sunday.pin-contract/v1`. `scripts/import_pin_contracts.py` makes them offline from a git checkout of the [CERN KiCad Libraries](https://gitlab.com/ohwr/cern-kicad-libs). The plugin only reads the JSON.
