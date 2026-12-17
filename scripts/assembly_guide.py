@@ -184,6 +184,7 @@ def validate_spec(spec):
     names = ids | groups
     if not spec["steps"]:
         raise ValueError("spec needs at least one step")
+    tests = set()
     for i, step in enumerate(spec["steps"]):
         where = f"steps[{i}]"
         if not isinstance(step, dict):
@@ -257,6 +258,14 @@ def validate_spec(spec):
                 raise ValueError(f"{where}.checks[{j}] must be an object with an icon and an expect message")
             if chk.get("icon") not in CHECK_ICONS:
                 raise ValueError(f"{where}.checks[{j}].icon must be one of {sorted(CHECK_ICONS)}")
+            if "test" in chk:
+                if not isinstance(chk["test"], str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", chk["test"]):
+                    raise ValueError(f"{where}.checks[{j}].test must be a lowercase hyphenated id")
+                if chk["test"] in tests:
+                    raise ValueError(f"{where}.checks[{j}].test repeats {chk['test']!r}; each test needs its own id")
+                if not isinstance(chk.get("expect"), str) or not chk["expect"].strip() or chk.get("bad"):
+                    raise ValueError(f"{where}.checks[{j}].test needs an expect message that says what working looks like")
+                tests.add(chk["test"])
         for d in step.get("do", []):
             if not isinstance(d, str) and not (isinstance(d, dict) and isinstance(d.get("text"), str)):
                 raise ValueError(f"{where}.do items must be strings or {{text, color?}}")
@@ -558,7 +567,8 @@ def shown_pages(path):
                       "instructions": [do if isinstance(do, str) else do.get("text", "") for do in step.get("do", [])],
                       "connections": [f"{wire.get('label') or 'Wire'}: {wire.get('from')} to {wire.get('to')}"
                                       for wire in step.get("connect", [])],
-                      "done_right": [c["expect"] for c in checks if c.get("expect") and c.get("bad") is not True]})
+                      "done_right": [c["expect"] for c in checks if c.get("expect") and c.get("bad") is not True],
+                      "tests": [{"id": c["test"], "expect": c["expect"]} for c in checks if c.get("test")]})
     return {"title": spec["title"], "draft": (spec.get("draft") or {}).get("text", ""),
             "safety": spec.get("safety_notice") or "", "pages": pages}
 
@@ -741,6 +751,7 @@ TEMPLATE = r"""<!doctype html>
 #nav>button:disabled{opacity:.4;cursor:default}
 #nav>button.tool{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:15px;width:37px;height:37px}#nav>button.tool.on{background:var(--button);border-color:var(--button);color:#fff}
 body.quiet #do,body.quiet #more,body.quiet .check span:not(:last-child){display:none}
+.check .try{flex:none;color:var(--ask);font-weight:750}
 body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 #dots{display:flex;align-items:center;gap:6px;flex:none}
 .dot{width:15px;height:15px;border:0;padding:2px;border-radius:50%;background:var(--line);background-clip:content-box;cursor:pointer}.dot.on{background-color:var(--button)}.dot.done{background-color:var(--muted)}

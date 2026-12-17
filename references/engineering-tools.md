@@ -2,7 +2,7 @@
 
 The host model performs design synthesis. These tools retrieve evidence and check specific deterministic parts of the result. Complete circuitry, mechanical design and measured operation still require the project workflow.
 
-Sunday 0.26.0 has ten MCP tools. This reference describes their input and output contracts. A tool/action pair such as `plan_wiring/gpio` means call `plan_wiring` with `action: gpio` and put its named inputs in `args`. Camera `command` and `fps` are top-level inputs. See the [tool table](../docs/design/tools.md) for the CLI commands.
+Sunday 0.27.0 has ten MCP tools. This reference describes their input and output contracts. A tool/action pair such as `plan_wiring/gpio` means call `plan_wiring` with `action: gpio` and put its named inputs in `args`. Camera `command` and `fps` are top-level inputs. See the [tool table](../docs/design/tools.md) for the CLI commands.
 
 ## Completed-device guides and audit evidence
 
