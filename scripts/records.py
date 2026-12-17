@@ -15,8 +15,12 @@ from assembly_guide import slug
 SCHEMA = "sunday.record/v1"
 KINDS = ("file", "brief", "brief_part", "measurement", "printer_profile")
 # The order checks run in, so a stale check is found before the checks that use it.
-ORDER = ("brief", "box_stl", "mesh_check", "casing_export")
-WHAT = {"brief": "Design brief (calculate/brief)", "box_stl": "Box and lid STL files (written by calculate/brief)",
+ORDER = ("pcb_export", "pcb_checks", "kicad_checks", "fab_files", "brief", "box_stl", "mesh_check", "casing_export")
+WHAT = {"pcb_export": "KiCad project exported from the wiring plan (plan_wiring/schematic)",
+        "pcb_checks": "Sunday's own board checks on the exported board file (plan_wiring/schematic)",
+        "kicad_checks": "KiCad ERC and DRC through kicad-cli (plan_wiring/schematic)",
+        "fab_files": "Gerbers, drill files and the fab order (plan_wiring/schematic)",
+        "brief": "Design brief (calculate/brief)", "box_stl": "Box and lid STL files (written by calculate/brief)",
         "mesh_check": "Mesh check of the box against the brief (calculate/brief)",
         "casing_export": "Custom casing STL and STEP files from the casing script (calculate/casing)"}
 CHECK_ID = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")
@@ -119,6 +123,8 @@ class RecordStore:
 
 
 def _redo(check):
+    if check in ("pcb_export", "pcb_checks", "kicad_checks", "fab_files"):
+        return "Call plan_wiring with action schematic again, with the same wiring plan, so the board and its checks are redone."
     if check in ("casing_export", "readback-casing"):
         return ("Call calculate with action casing again. Leave script out to run the saved script with the brief's "
                 "numbers as they are now.")

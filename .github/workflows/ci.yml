@@ -61,3 +61,65 @@ jobs:
 
       - name: Unit tests
         run: python -m unittest discover -s tests
+
+  # KiCad's own ERC, DRC, Gerbers and drill files on the exported ESP32-S3 chatbot board. Sunday's core needs no KiCad;
+  # this job installs it from the KiCad PPA and runs tests/test_kicad_cli.py with SUNDAY_REQUIRE_KICAD=1, so the tests
+  # fail rather than skip if kicad-cli is missing. KiCad 10 runs only when the PPA has a package for it; otherwise the
+  # job summary says 10 was not tested.
+  kicad:
+    name: KiCad ${{ matrix.kicad }} ERC and DRC
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kicad: ["9.0", "10.0"]
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Add the KiCad ${{ matrix.kicad }} PPA
+        id: ppa
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q software-properties-common
+          if sudo add-apt-repository -y "ppa:kicad/kicad-${{ matrix.kicad }}-releases" && sudo apt-get update -q; then
+            candidate=$(apt-cache policy kicad | awk '/Candidate:/ {print $2}')
+          else
+            candidate=""
+          fi
+          echo "Candidate kicad package: ${candidate:-none}"
+          major="${{ matrix.kicad }}"; major="${major%%.*}"
+          case "$candidate" in
+            "$major".*|*:"$major".*) echo "available=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "available=false" >> "$GITHUB_OUTPUT"
+               echo "### KiCad ${{ matrix.kicad }}: not tested" >> "$GITHUB_STEP_SUMMARY"
+               echo "The KiCad PPA has no ${{ matrix.kicad }} package for this runner (candidate: ${candidate:-none})." >> "$GITHUB_STEP_SUMMARY" ;;
+          esac
+
+      - name: Install KiCad ${{ matrix.kicad }}
+        if: steps.ppa.outputs.available == 'true'
+        run: |
+          sudo apt-get install -y -q --no-install-recommends kicad
+          kicad-cli version
+
+      - name: ERC, DRC, Gerbers and drill files on the chatbot board
+        if: steps.ppa.outputs.available == 'true'
+        env:
+          SUNDAY_REQUIRE_KICAD: "1"
+        run: python -m unittest -v tests.test_kicad_cli
+
+      - name: Result to job summary
+        if: always() && steps.ppa.outputs.available == 'true'
+        run: |
+          {
+            echo "### KiCad $(kicad-cli version 2>/dev/null || echo 'not installed')"
+            echo
+            echo "tests/test_kicad_cli.py ran ERC and DRC (schematic parity, every severity) and the fab file export on the exported ESP32-S3 chatbot board."
+          } >> "$GITHUB_STEP_SUMMARY"

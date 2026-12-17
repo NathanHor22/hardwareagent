@@ -199,7 +199,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.33.0"
+                assert stats["version"] == "0.34.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -342,6 +342,14 @@ async def run():
                     'project': project, 'script': 'from build123d import *\nbox = Box(10, 10, 10)\n'}}))
                 assert shaped['status'] == 'REFUSED' and shaped['stage']['stage'] != 'casing', shaped
                 assert not os.path.exists(os.path.join(state, 'no-cad-runtime', 'env')), 'nothing may be downloaded'
+                # A custom board is the pcb stage; before it the export is refused and nothing is written.
+                early_board = payload(await client.call_tool('plan_wiring', {'action': 'schematic', 'args': {'project': project,
+                    'parts': [{'ref': 'U1', 'part': 'ESP32-S3-WROOM-1'}], 'nets': [{'name': 'GND', 'pins': ['U1:GND', 'U1:1']}]}}))
+                assert early_board['status'] == 'REFUSED' and 'pcb stage' in early_board['say'], early_board
+                no_order = (await client.call_tool('check_build', {'action': 'fab_check', 'project': project, 'order': {'layers': 2}})).model_dump(mode='json', by_alias=True)
+                assert no_order['isError'] and 'Export the board first' in no_order['content'][0]['text'], no_order
+                odd_order = (await client.call_tool('check_build', {'action': 'fab_check', 'project': project, 'file': board})).model_dump(mode='json', by_alias=True)
+                assert odd_order['isError'] and 'Allowed arguments: action, order, project' in odd_order['content'][0]['text'], odd_order
                 engaged = payload(await client.call_tool('calculate', {'action': 'screw', 'args': {'project':project,
                     'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}}))
                 assert engaged['reaches_far_face'], engaged

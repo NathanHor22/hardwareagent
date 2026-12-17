@@ -705,11 +705,39 @@ def pcb_readback(brief, pcb, part):
                      "how": f"Edge.Cuts outline, KiCad {'x' if axis == 'x' else 'y'} extent; the box was sized for at most this."})
         if rows[-1]["status"] == "FAIL":
             failures.append(f"{item['id']} ({item['what']}): {rows[-1]['reason']}")
+    # Connector positions: an opening on this part whose centre the brief takes from the board ({"pcb": "J1.z"}) is
+    # compared with that part's courtyard centre in this file, from the board's left (x) or front (z, KiCad's top) edge.
+    for hole in brief.get("openings", []):
+        if hole["part"] != part:
+            continue
+        for key in ("u", "v"):
+            item = items.get(f"opening.{hole['id']}.{key}.source")
+            spec = (item or {}).get("source", {}).get("pcb", "")
+            if item is None or "." not in spec:
+                continue
+            ref, axis = spec.split(".")
+            used.add(item["id"])
+            spot = pcb.get("footprints", {}).get(ref)
+            value = None
+            if outline is not None and spot and spot.get("courtyard"):
+                c = spot["courtyard"]
+                value = (c[0] + c[2]) / 2 - outline["min"][0] if axis == "x" else (c[1] + c[3]) / 2 - outline["min"][1]
+            status, reason = _verdict(value, item["min"], item["max"])
+            if value is None:
+                status, reason = "FAIL", f"{ref} is not in this board file, or has no courtyard."
+            rows.append({"id": item["id"], "what": item["what"], "value": _r(value), "min": _r(item["min"]),
+                         "max": _r(item["max"]), "unit": "mm", "status": status, "reason": reason,
+                         "confidence": "CALCULATED" if value is not None else "UNKNOWN",
+                         "limit_confidence": item["confidence"],
+                         "how": f"{ref}'s courtyard centre from the board's {'left' if axis == 'x' else 'front (top in KiCad)'} edge."})
+            if status == "FAIL":
+                failures.append(f"{item['id']} ({item['what']}): {reason}")
     for item in brief["items"]:
         if item["id"] in used:
             continue
         why = ("A board file has no part heights." if item["id"] == f"part.{part}.y" else
-               "Connector positions in the board file are not compared yet." if item["id"].startswith("opening.")
+               "Compared only when the brief takes this position from the board, such as {\"pcb\": \"J1.z\"}."
+               if item["id"].startswith("opening.")
                and any(h["part"] == part and item["id"].startswith(f"opening.{h['id']}.") for h in brief.get("openings", []))
                else "Not in a board file.")
         rows.append({"id": item["id"], "what": item["what"], "value": None, "min": item["min"], "max": item["max"],

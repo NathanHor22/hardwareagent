@@ -38,6 +38,7 @@ import design_brief
 import fits
 import kicad_sexpr
 import optics
+import pcb as pcb_boards
 import perfboard
 import pin_contracts
 import part_models
@@ -54,7 +55,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.33.0"
+VERSION = "0.34.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -416,11 +417,13 @@ class HardwareAgent:
             self.errors.extend(f"part model {path.name}: {e['path']}: {e['error']}" for e in part_models.validate(doc, self.sheets))
         self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
         self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now,
-                                        casing_check=self._casing_waits_on)
+                                        casing_check=self._casing_waits_on, pcb_check=self._pcb_waits_on)
         self.briefs = design_brief.BriefStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.readbacks = readbacks.ReadbackStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.records = records.RecordStore(self.state_dir, self._directory_lock, write_json, self._now, VERSION)
         self.casings = casings.CasingStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.pcbs = pcb_boards.PcbStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.errors.extend(pcb_boards.library_errors(self.root))
         # The optional CAD runtime lives beside private state, outside Git; nothing is downloaded until prepare.
         self.cad = cad_runtime.Runtime(requirements=self.root / "requirements-cad.txt")
         self._casing_recipes = {}
@@ -1201,6 +1204,8 @@ class HardwareAgent:
                 return {"value": result["nominal"], "minus": result["minus"], "plus": result["plus"],
                         "unit": "mm", "source": result["source"], "label": result["label"]}
             return {**result, **{k: value[k] for k in ("name", "coefficient") if k in value}}
+        if "pcb" in value:
+            return self._pcb_dimension(value, project, strict)
         if {"sheet", "path"} <= value.keys():
             sheet, path = value["sheet"], value["path"]
             condition = value.get("condition", "")
@@ -1907,6 +1912,9 @@ class HardwareAgent:
         inputs = [records.entry(f"measurement {key}", "measurement", records.sha_json(by_key[key]) if key in by_key else None,
                                 key=key) for key in keys]
         inputs.append(records.entry("printer profile", "printer_profile", records.sha_file(profile_file), path=str(profile_file)))
+        boards = sorted({i["source"]["file"] for i in saved["items"] if i["source"].get("pcb") and i["source"].get("file")})
+        inputs += [records.entry(Path(path).name, "file", records.sha_file(path), path=path, source="pcb_export")
+                   for path in boards]
         self.records.write(project, "brief", inputs, [records.entry("design brief", "brief", records.brief_digest(saved))])
         if saved.get("print_files"):
             files = [records.entry(f"{name}.stl", "file", records.sha_file(path), path=path, source="box_stl")
@@ -1990,6 +1998,9 @@ class HardwareAgent:
             report = readbacks.box_readback(brief, files["box"], files.get("lid"))
             target, kicad = "box", None
         made = {str(path): ("Sunday (calculate/brief)", "box_stl") for path in sources["box_stl"]}
+        exported = self.pcbs.load(project)
+        if exported and exported["status"] == "EXPORTED":
+            made[str(Path(exported["files"]["board"]).resolve())] = ("Sunday (plan_wiring/schematic)", "pcb_export")
         self._save_readback(project, brief, report, target, stage, files, made, kicad)
         report["next"] = ("Tell the user what failed and by how much, change the drawing and call readback again."
                           if report["status"] == "FAIL" else
@@ -2037,9 +2048,10 @@ class HardwareAgent:
         status = self.cad.status()
         stage = self.stages.summary(self.stages.load(project))
         size = status["download"]
-        if stage["stage"] != "casing":
+        if stage["stage"] not in ("casing", "pcb"):
             return {"status": "REFUSED", "stage": stage, "download": size, "runtime": status["status"],
-                    "say": (f"The CAD runtime is set up only at the casing stage. This project is at {stage['stage']}. "
+                    "say": (f"The CAD runtime is set up only at the casing stage, or at the pcb stage to refit the casing. "
+                            f"This project is at {stage['stage']}. "
                             + cad_runtime.FALLBACK),
                     "next": "Finish this stage with check_build, action stage_gate, and ask the user before moving on."}
         if status["status"] == "READY":
@@ -2068,9 +2080,10 @@ class HardwareAgent:
         if brief is None or brief["status"] != "READY":
             raise ValueError("A custom casing needs a READY design brief. Call calculate with action brief first.")
         stage = self.stages.summary(self.stages.load(project))
-        if stage["stage"] != "casing":
+        if stage["stage"] not in ("casing", "pcb"):
             return {"status": "REFUSED", "stage": stage,
-                    "say": f"Custom casings are the casing stage. This project is at {stage['stage']}.",
+                    "say": f"Custom casings are the casing stage (and its refit round the board at the pcb stage). "
+                           f"This project is at {stage['stage']}.",
                     "next": "Finish this stage and ask the user before moving on."}
         saved = self.casings.load(project)
         if not script:
@@ -2174,7 +2187,7 @@ class HardwareAgent:
         """None when the custom casing's readback passed at the casing stage and nothing it read has changed; else the
         fix. The plain box's readback never counts here: only a casing drawn and checked by calculate/casing does."""
         report = self.readbacks.load(project, "casing")
-        if report is None or report["stage"] != "casing":
+        if report is None or report["stage"] not in ("casing", "pcb"):
             return ("Draw the custom casing with calculate, action casing, while the project is at the casing stage. "
                     "Its readback must pass.")
         if report["status"] != "PASS":
@@ -2256,6 +2269,259 @@ class HardwareAgent:
                     "instruction": "Fix each field from the library files, then resubmit. Never guess a pin."}
         return {"status": "SAVED", "contract_id": contract["id"], "path": str(path), "review": "submitted_unreviewed",
                 "instruction": "find_part/pins now serves it. Say it is unreviewed and private to this computer."}
+
+    # ---- custom circuit board (pcb stage)
+
+    def export_schematic(self, project="", parts=None, nets=None, holes=None, openings=None, quantity=5, title=""):
+        """Export the wiring plan to a KiCad project, place and route the board, check it, and write the fab order.
+
+        Only at the pcb stage. With only project, read the saved export. Nothing is uploaded, ordered or paid for."""
+        import pcb
+        import pcb_checks
+
+        project = _build_project(project, None)
+        if parts is None and nets is None:
+            saved = self.pcbs.load(project)
+            if saved is None:
+                raise ValueError(f"No board is exported for {project}. Call plan_wiring with action schematic, the parts "
+                                 "and the nets.")
+            return saved
+        stage = self.stages.summary(self.stages.load(project))
+        if stage["stage"] != "pcb":
+            return {"status": "REFUSED", "stage": stage,
+                    "say": f"A custom circuit board is the pcb stage. This project is at {stage['stage']}.",
+                    "next": "Finish this stage with check_build, action stage_gate, and ask the user before moving on."}
+        if not isinstance(title, str):
+            raise ValueError("title must be text")
+        request = pcb.parse(parts, nets, holes, openings, quantity)
+        lib = pcb.load_library(self.root)
+        limits = lib["fab"]["limits"]
+        if request["holes"].get("count"):
+            drill = request["holes"]["drill"]
+            if "caller" in drill:
+                if isinstance(drill["caller"], bool) or not isinstance(drill["caller"], (int, float)) or not str(drill.get("why", "")).strip():
+                    raise ValueError("holes.drill.caller must be a number of mm with why, saying where it came from")
+                value = float(drill["caller"])
+                source = {"basis": "caller", "says": drill["why"].strip(), "confidence": "ESTIMATED"}
+            else:
+                found = self._dimension_inputs(drill, project, strict=True)
+                if not isinstance(found, dict) or found.get("nominal") is None:
+                    raise ValueError("holes.drill needs {caller: mm, why} or a sheet value with its size")
+                value, source = float(found["nominal"]), {**found["source"], "confidence": found["label"]}
+            if not limits["min_npth_drill_mm"]["value"] <= value <= 6.3:
+                raise ValueError(f"holes.drill must be {limits['min_npth_drill_mm']['value']} to 6.3 mm "
+                                 f"({lib['fab']['fab']}: {limits['min_npth_drill_mm']['says']})")
+            request["holes"]["drill"] = {"value": value, "source": source}
+
+        def find(part):
+            contract, _origin, match, _table, candidates = self.pin_contracts.find(part, self.sheets)
+            return (None, None) if candidates else (contract, match)
+        fps, plan_nets, blocking, not_covered, notes = pcb.resolve(request, find, self.sheets.sheets, lib)
+        for ref, target in request["openings"].items():
+            if target not in fps:
+                raise ValueError(f"openings.{ref} names {target}, which is not a board part")
+        folder = self.pcbs.dir(project)
+        folder.mkdir(parents=True, exist_ok=True)
+        plan_file = folder / "wiring-plan.json"
+        write_json(plan_file, {"parts": request["parts"], "nets": request["nets"], "holes": request["holes"],
+                               "openings": request["openings"], "quantity": request["quantity"]})
+        base = {"schema": pcb.EXPORT_SCHEMA, "project": project, "stage": stage["stage"], "at": self._now(),
+                "not_covered": not_covered, "notes": notes, "blocking": blocking}
+        if blocking:
+            record = {**base, "status": "BLOCKED", "files": {}, "checks": {}, "kicad": {}, "routing": {}}
+            self.pcbs.save(project, record)
+            return {**record, "say": "The board was not exported: " + "; ".join(f"{b['ref']} ({b['part']})" for b in blocking)
+                    + " has no source Sunday can draw it from.",
+                    "next": "Tell the user which parts block the board and why. Offer the fix in each why, then call again."}
+        model = pcb.build(project, request, fps, plan_nets, folder, title=title or project)
+        paths = pcb.write(model, folder, lib["fab"])
+        own = pcb_checks.own_checks(paths["board"], plan_nets, lib["fab"], pcb.RULES)
+        write_json(folder / "own-checks.json", own)
+        kicad = pcb_checks.run_kicad_checks(folder, model["name"])
+        write_json(folder / "kicad-checks.json", kicad)
+        if own["status"] == "PASS" and kicad["status"] == "PASS":
+            fab = pcb_checks.fab_files(folder, model["name"])
+        else:
+            fab = {"status": "NOT_RUN", "zip": None, "files": [],
+                   "reason": kicad["reason"] if kicad["status"] == "NOT_RUN" else "The board has not passed every check."}
+        order = pcb.fab_order(lib["fab"], model["outline"], request["quantity"], {"zip": fab["zip"], "files": fab["files"]},
+                              own["status"] == "PASS", kicad["status"] == "PASS")
+        write_json(folder / "fab-order.json", order)
+        board_entry = records.entry(paths["board"].name, "file", records.sha_file(paths["board"]), path=str(paths["board"]),
+                                    source="pcb_export")
+        sch_entry = records.entry(paths["schematic"].name, "file", records.sha_file(paths["schematic"]),
+                                  path=str(paths["schematic"]), source="pcb_export")
+        self.records.write(project, "pcb_export",
+                           [records.entry("wiring plan", "file", records.sha_file(plan_file), path=str(plan_file))],
+                           [records.entry(p.name, "file", records.sha_file(p), path=str(p)) for p in paths.values()])
+        self.records.write(project, "pcb_checks", [board_entry],
+                           [records.entry("own-checks.json", "file", records.sha_file(folder / "own-checks.json"),
+                                          path=str(folder / "own-checks.json"))])
+        self.records.write(project, "kicad_checks", [board_entry, sch_entry],
+                           [records.entry("kicad-checks.json", "file", records.sha_file(folder / "kicad-checks.json"),
+                                          path=str(folder / "kicad-checks.json"))],
+                           kicad=kicad["version"] if kicad["version"] else f"not run: {kicad['status']}",
+                           tools={"kicad_cli": kicad["status"]})
+        outputs = [records.entry("fab-order.json", "file", records.sha_file(folder / "fab-order.json"),
+                                 path=str(folder / "fab-order.json"))]
+        if fab.get("zip"):
+            outputs.append(records.entry(Path(fab["zip"]).name, "file", records.sha_file(fab["zip"]), path=fab["zip"]))
+        self.records.write(project, "fab_files", [board_entry], outputs, kicad=kicad["version"])
+        routing = {"routed": model["routed"]["routed"], "unrouted": model["routed"]["unrouted"],
+                   "passes": model["routed"]["passes"], "tracks": len(model["routed"]["segments"]),
+                   "vias": len(model["routed"]["vias"])}
+        components = pcb.components(fps, model["at"], model["outline"])
+        record = {**base, "status": "EXPORTED",
+                  "files": {**{k: str(v) for k, v in paths.items()}, "plan": str(plan_file),
+                            "own_checks": str(folder / "own-checks.json"), "kicad_checks": str(folder / "kicad-checks.json"),
+                            "fab_order": str(folder / "fab-order.json"), **({"fab_zip": fab["zip"]} if fab.get("zip") else {})},
+                  "checks": own, "kicad": kicad, "fab_files": fab, "routing": routing,
+                  "outline": {"width_mm": round(model["outline"][2] - model["outline"][0], 3),
+                              "depth_mm": round(model["outline"][3] - model["outline"][1], 3),
+                              "thickness_mm": pcb.RULES["thickness"]},
+                  "components": components, "openings": request["openings"], "keepouts": model["keepouts"],
+                  "power_flags": model["flags"], "rules": {**pcb.RULES, "source": pcb.RULES_SOURCE},
+                  "fab_limits": {"fab": lib["fab"]["fab"], **lib["fab"]["source"]}}
+        self.pcbs.save(project, record)
+        casing_part = self._pcb_casing_part(project)
+        guide = pcb.guide(project, fps, model["at"], model["outline"], plan_nets, model["routed"],
+                          title=title or project, casing=casing_part)
+        passed = own["status"] == "PASS" and kicad["status"] == "PASS"
+        waits = self._pcb_waits_on(project)
+        short = (f"Board {record['outline']['width_mm']} x {record['outline']['depth_mm']} mm, two layers. "
+                 f"Routed {len(routing['routed'])} of {len(routing['routed']) + len(routing['unrouted'])} nets"
+                 + (f"; not routed: {', '.join(routing['unrouted'])}" if routing["unrouted"] else "") + ". "
+                 f"Sunday's own checks {own['status']}. KiCad ERC and DRC {kicad['status']}"
+                 + (f" (KiCad {kicad['version']})" if kicad["version"] else "") + ".")
+        return {**record, "guide": guide, "fab_order": order, "gate_todo": waits, "show_user": short,
+                "never": pcb.NEVER,
+                "next": ("Show guide with show_steps, action concept; it stays a draft until check_build/stage_gate passes. "
+                         + ("Then point the brief's board part at the board ({\"pcb\": \"x\"} and {\"pcb\": \"z\"}), call "
+                            "calculate/brief, check_build/readback on the .kicad_pcb file, and calculate/casing again."
+                            if passed else "Fix what failed (see checks and kicad) before anything is ordered."))}
+
+    def fab_check(self, order=None, project=""):
+        """Compare what the browser agent read back from the fab's order page with the saved fab order.
+        Read-only: nothing is submitted, ordered or paid for."""
+        import pcb
+
+        project = _build_project(project, None)
+        saved = self.pcbs.load(project)
+        if saved is None or saved["status"] != "EXPORTED":
+            raise ValueError("Export the board first with plan_wiring, action schematic.")
+        order_record = read_json(Path(saved["files"]["fab_order"]))
+        result = pcb.fab_check(order_record, order)
+        result["project"] = project
+        result["next"] = ("Tell the user the order page matches. They review the price and pay themselves; Sunday stops here."
+                          if result["status"] == "PASS" else
+                          "Tell the user what differs. Correct the field on the page and read it back again. Do not order.")
+        return result
+
+    def _pcb_casing_part(self, project):
+        """The custom casing as a guide part with the board at its seat, when a casing has been drawn and read back."""
+        models = self._casing_models(project)
+        brief = self.briefs.load(project)
+        if not models or brief is None:
+            return None
+        board_part = self._pcb_brief_part(brief)
+        seat = models[casings.BOX_MODEL]["ports"].get(f"{board_part}_seat") if board_part else None
+        if seat is None:
+            return None
+        at = seat["at"]
+        return {"part": {"id": "casing-box", "label": "Printed casing", "qty": 1, "shape": "model", "model": casings.BOX_MODEL,
+                         "supply": "printed", "what": "Your custom casing, printed from casing-box.stl.",
+                         "recognise": "A plain printed box with openings cut in its walls, and a flat lid.",
+                         "position": [round(-at[0], 3), round(-at[1], 3), round(-at[2], 3)]}}
+
+    @staticmethod
+    def _pcb_brief_part(brief):
+        """The brief part whose size comes from the exported board, or None."""
+        items = {i["id"]: i for i in brief["items"]}
+        for part in brief["parts"]:
+            if all((items.get(f"part.{part['id']}.{a}") or {}).get("source", {}).get("pcb") == a for a in ("x", "z")):
+                return part["id"]
+        return None
+
+    def _pcb_dimension(self, value, project, strict):
+        """A size or position read back from the project's exported board file."""
+        import pcb
+
+        spec = value["pcb"]
+        saved = self.pcbs.load(project)
+        name = value.get("name", f"pcb {spec}")
+        if saved is None or saved["status"] != "EXPORTED" or not Path(saved["files"]["board"]).is_file():
+            return {"name": name, "source": {"pcb": spec}, "label": "UNKNOWN",
+                    "why": "No exported board to read it from. Export it with plan_wiring, action schematic, first."}
+        path = saved["files"]["board"]
+        read = kicad_sexpr.read_pcb(path)
+        outline = read["outline"]
+        nominal = None
+        if outline is not None and spec in ("x", "z"):
+            nominal = outline["width"] if spec == "x" else outline["height"]
+        elif outline is not None:
+            ref, axis = spec.split(".")
+            spot = read["footprints"].get(ref)
+            if spot and spot.get("courtyard"):
+                c = spot["courtyard"]
+                nominal = ((c[0] + c[2]) / 2 - outline["min"][0]) if axis == "x" else ((c[1] + c[3]) / 2 - outline["min"][1])
+        fab = pcb.load_library(self.root)["fab"]
+        tol = fab["limits"]["outline_tolerance_mm"]
+        source = {"pcb": spec, "file": path, "sha256": records.sha_file(path),
+                  "says": ("Read back from the exported board file's Edge.Cuts outline." if spec in ("x", "z") else
+                           f"Read back from the exported board file: {spec.split('.')[0]}'s courtyard centre from the "
+                           f"board's {'left' if spec.endswith('x') else 'front'} edge."),
+                  "tolerance": {"value": tol["value"], "says": tol["says"], "fab": fab["fab"], "url": fab["source"]["url"],
+                                "read_on": fab["source"]["read_on"]}}
+        if nominal is None:
+            return {"name": name, "source": source, "label": "UNKNOWN", "why": f"{spec} is not in the exported board file."}
+        nominal = round(nominal, 3)
+        if not strict:
+            return {"value": nominal, "minus": tol["value"], "plus": tol["value"], "unit": "mm", "source": source,
+                    "label": "CALCULATED"}
+        return {"name": name, "nominal": nominal, "minus": tol["value"], "plus": tol["value"], "min": nominal - tol["value"],
+                "max": nominal + tol["value"], "unit": "mm", "source": source, "label": "CALCULATED",
+                "coefficient": value.get("coefficient", 1)}
+
+    def _pcb_waits_on(self, project):
+        """What still stands before the pcb stage counts, as plain sentences. Empty once every part passed and is current."""
+        todo = []
+        saved = self.pcbs.load(project)
+        if saved is None or saved["status"] != "EXPORTED":
+            return ["Export the board with plan_wiring, action schematic" + (
+                ": " + "; ".join(f"{b['ref']} blocks it" for b in saved["blocking"]) if saved else "") + "."]
+        current = {r["check"]: r for r in self.check_impact(project)["checks"]}
+
+        def fresh(check):
+            row = current.get(check)
+            return row is not None and row["status"] == "CURRENT"
+        if saved["stage"] != "pcb":
+            todo.append("Export the board again now the project is at the pcb stage.")
+        if saved["checks"].get("status") != "PASS":
+            failed = [c["check"] for c in saved["checks"].get("checks", []) if c["status"] != "PASS"]
+            todo.append("Sunday's own board checks failed: " + ", ".join(failed) + ". Fix the wiring plan and export again.")
+        if saved["routing"].get("unrouted"):
+            todo.append("Nets not routed: " + ", ".join(saved["routing"]["unrouted"]) + ".")
+        kicad = saved["kicad"]
+        if kicad.get("status") != "PASS":
+            todo.append(("KiCad's ERC and DRC did not run: " + kicad.get("reason", "")) if kicad.get("status") == "NOT_RUN" else
+                        f"KiCad's ERC and DRC: {kicad.get('status')}. " + (kicad.get("reason") or "See kicad in the export."))
+        if not all(fresh(c) for c in ("pcb_export", "pcb_checks", "kicad_checks")):
+            todo.append("The board export is out of date. Call plan_wiring with action schematic again.")
+        brief = self.briefs.load(project)
+        part = self._pcb_brief_part(brief) if brief else None
+        if part is None:
+            todo.append("Point the brief's board part at the exported board: size x {\"pcb\": \"x\"} and z {\"pcb\": \"z\"}. "
+                        "Then call calculate with action brief again.")
+        else:
+            report = self.readbacks.load(project, f"pcb-{part}")
+            if report is None or report["stage"] != "pcb" or report["status"] != "PASS" or not fresh(f"readback-pcb-{part}"):
+                todo.append(f"Read the exported .kicad_pcb back against the brief with check_build, action readback, part "
+                            f"{part}. It must pass and be current.")
+        casing = self.readbacks.load(project, "casing")
+        if casing is None or casing["stage"] != "pcb" or casing["status"] != "PASS" or not fresh("readback-casing"):
+            todo.append("Refit the casing round the board: call calculate, action casing, at the pcb stage. Its readback "
+                        "must pass and be current.")
+        return todo
 
     def _build_path(self, project):
         key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
@@ -3000,6 +3266,12 @@ class HardwareAgent:
             waits = self._casing_waits_on(project)
             results.append(("casing_readback", "model-builder", ("TODO", waits) if waits else
                             ("PASS", "The custom casing passed readback at the casing stage, and nothing it read has changed.")))
+        if valid and any(str(c.get("test", "")).startswith("pcb-") for s in spec.get("steps", []) if isinstance(s, dict)
+                         for c in s.get("checks", []) if isinstance(c, dict)):
+            waits = self._pcb_waits_on(project)
+            results.append(("pcb_board", "model-builder", ("TODO", " ".join(waits)) if waits else
+                            ("PASS", "The board passed Sunday's checks and KiCad's ERC and DRC, its readback is current "
+                                     "and the casing was refitted round it.")))
         guide = {}
         shown = {**spec, "bom": bom} if valid and isinstance(bom, list) else spec   # the BOM the review gates is the one checked
         ports = self._ports_from_models(spec.get("parts", []), models, missing) if valid and models is not None else None
@@ -3911,6 +4183,7 @@ TOOL_NAMES = (
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
     "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "design_brief", "readback", "check_impact", "cad_runtime", "prepare_cad_runtime", "custom_casing", "pin_contract", "submit_pin_contract",
+    "export_schematic", "fab_check",
     "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
@@ -3956,7 +4229,7 @@ def main():
             result = agent.stats()
         elif args.command == "validate":
             errors = (agent.errors + agent.stages.errors() + agent.briefs.errors() + agent.readbacks.errors()
-                      + agent.records.errors() + agent.casings.errors())
+                      + agent.records.errors() + agent.casings.errors() + agent.pcbs.errors())
             result = {"valid": not errors, "errors": errors, "components": len(agent.components)}
         elif args.command == "search":
             result = agent.search_components(args.query, category=args.category, limit=args.limit)

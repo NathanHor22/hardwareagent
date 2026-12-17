@@ -68,12 +68,15 @@ def problems(record):
 
 
 class StageStore:
-    def __init__(self, state_dir, lock, write_json, now, casing_check=None):
+    def __init__(self, state_dir, lock, write_json, now, casing_check=None, pcb_check=None):
         self.folder = Path(state_dir) / "projects"
         self._lock, self._write, self._now = lock, write_json, now
         # casing_check(project) says what still stands before a casing counts: None once its readback passed and
         # nothing it read has changed since.
         self._casing_check = casing_check
+        # pcb_check(project) lists what still stands before a board counts: its own checks, KiCad's ERC and DRC, the
+        # board's readback and the casing refitted round it. An empty list once all of them passed and are current.
+        self._pcb_check = pcb_check
 
     def path(self, project):
         key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
@@ -141,6 +144,9 @@ class StageStore:
                           "Draw the custom casing with calculate, action casing; its readback must pass first.")
             if waiting_on:
                 todo.append(waiting_on)
+        if stage == "pcb":
+            todo += (self._pcb_check(record["project"]) if self._pcb_check else
+                     ["Export the board with plan_wiring, action schematic; its checks must pass first."])
         result = {**self.summary(record), "status": "FAIL" if failed else "INCOMPLETE" if todo else "PASS",
                   "tests": tests, "todo": todo}
         if not todo and stage in ASK:

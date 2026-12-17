@@ -1,0 +1,35 @@
+{
+  "schema": "sunday.fab-limits/v1",
+  "id": "jlcpcb-2layer",
+  "fab": "JLCPCB",
+  "process": "Standard 2-layer rigid FR-4 board, 1 oz copper",
+  "source": {
+    "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+    "title": "JLCPCB PCB Manufacturing & Assembly Capabilities",
+    "read_on": "2026-12-18",
+    "retrieval_status": "page_read",
+    "how_read": "Read through a web fetch tool that quoted the page text. Nobody compared the quotes with the page by eye.",
+    "page_date": "The page shows no date of its own.",
+    "confidence": "supplier_documented"
+  },
+  "limits": {
+    "min_track_mm": {"value": 0.10, "says": "0.10 / 0.10 mm (4 / 4 mil)", "condition": "Minimum trace width and spacing, 1 oz copper."},
+    "min_clearance_mm": {"value": 0.10, "says": "0.10 / 0.10 mm (4 / 4 mil)", "condition": "Minimum trace spacing, 1 oz copper. The page adds: Min. 0.1 mm (stay well above if possible)."},
+    "min_via_drill_mm": {"value": 0.15, "says": "0.15mm hole size", "condition": "Default. 0.1 mm only for boards 1 mm thick or less with ENIG or OSP."},
+    "min_via_diameter_mm": {"value": 0.25, "says": "0.25 mm via diameter", "condition": "Default."},
+    "min_pth_annular_ring_mm": {"value": 0.18, "says": "absolute minimum 0.18 mm (recommended 0.25 mm or above)", "condition": "Plated holes, 2 layers, 1 oz copper."},
+    "min_pth_drill_mm": {"value": 0.15, "says": "2-layer: 0.15 - 6.3 mm", "condition": "Plated hole drill diameter."},
+    "min_npth_drill_mm": {"value": 0.50, "says": "Min. Non-plated holes 0.50mm", "condition": "Unplated holes."},
+    "copper_to_edge_mm": {"value": 0.20, "says": "Copper clearance from routed board edges: ≧0.2 mm", "condition": "Routed edges. V-cut needs 0.4 mm."},
+    "smd_pad_to_pad_mm": {"value": 0.15, "says": "SMD pad to pad clearance (different nets) 0.15mm", "condition": "Different nets."},
+    "via_hole_to_hole_mm": {"value": 0.20, "says": "Via Hole-to-Hole Spacing 0.2mm", "condition": ""},
+    "pad_hole_to_hole_mm": {"value": 0.45, "says": "Pad Hole-to-Hole Spacing 0.45mm", "condition": ""},
+    "via_hole_to_track_mm": {"value": 0.20, "says": "Via hole to Track 0.2mm", "condition": ""},
+    "outline_tolerance_mm": {"value": 0.20, "says": "Dimension tolerance for routed board edges: ±0.2 mm (regular precision)", "condition": "Regular precision."},
+    "pth_drill_tolerance_mm": {"plus": 0.13, "minus": 0.08, "says": "Through-holes: +0.13 / -0.08 mm", "condition": ""},
+    "thickness_options_mm": {"value": [0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0], "says": "Thickness for FR4 are: 0.4/0.6/0.8/1.0/1.2/1.6/2.0 mm", "condition": "FR-4."},
+    "min_board_mm": {"value": [3, 3], "says": "3 × 3 mm", "condition": "FR-4, at least 0.6 mm thick."},
+    "max_board_mm": {"value": [670, 600], "says": "670 × 600 mm", "condition": "2-layer FR-4."}
+  },
+  "not_stated": ["A minimum order quantity", "A default board thickness"]
+}
