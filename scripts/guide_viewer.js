@@ -1627,6 +1627,7 @@ function goKit(st) {
       ).join("") + "</ul></details>").join("")).join("") + alsoNeeded();
   fillTools(document.getElementById("kitneeds"));
   fillShopping(document.getElementById("kitbuy"));
+  fillReadback(document.getElementById("kitread"));
   document.getElementById("kithint").hidden = !kit.some(g => g.info) || document.body.classList.contains("quiet");
   st.say ||= "Here is everything you need. " + kit.map(g => `${g.qty} ${g.label}`).join(", ") + ".";
   document.getElementById("stepno").textContent = "";
@@ -1709,6 +1710,23 @@ function fillShopping(box) {
     return `<div class="buyrow"><span>${escape(row.label)}</span><b>${escape(state)}</b></div>`;
   }).join("") + (shop.cart_status === "FAIL" ? '<p class="buynote">The cart does not match the list yet.</p>' : "") +
     (shop.note ? `<p class="buynote">${escape(shop.note)}</p>` : "") + '<p class="buynote">Shipping is not included.</p>';
+}
+// The box measured against the design brief (check_build/readback), and whether anything changed since.
+function fillReadback(box) {
+  const rb = SPEC.readback;
+  box.hidden = !rb?.rows?.length;
+  if (box.hidden) return;
+  const count = s => rb.rows.filter(r => r.status === s).length;
+  box.classList.toggle("stale", !!rb.stale);
+  box.classList.toggle("fail", !rb.stale && rb.status !== "PASS");
+  box.querySelector("summary").textContent = (rb.stale ? "Box check: out of date" :
+    `Box check: ${rb.status === "PASS" ? "passed" : "failed"}`) + ` (${count("PASS")} pass, ${count("FAIL")} fail)`;
+  document.getElementById("readlist").innerHTML =
+    (rb.stale ? `<p class="buynote readstale">${escape((rb.why || []).join(" "))} Check it again before you print.</p>` : "") +
+    rb.rows.map(r => `<div class="readrow"><span class="gate-${escape(r.status)}">${r.status === "PASS" ? "✓" : "✗"}</span> ` +
+      `${escape(r.what)}<b>${escape(r.text)}</b></div>`).join("") +
+    (rb.not_measured?.length ? `<p class="buynote">Not measured (${rb.not_measured.length}): ${escape(rb.not_measured.join("; "))}</p>` : "") +
+    '<p class="buynote">Read from the drawn file, not a print.</p>';
 }
 // BOM lines with no part on the parts page (cord, pads, jumpers): listed under the parts with their hints.
 function alsoNeeded() {

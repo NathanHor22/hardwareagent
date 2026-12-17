@@ -52,8 +52,26 @@ Added 2026-12-18 with `calculate/brief`.
 - Openings are drawn as the generator's vents. The review's fit check does not solve them again; the brief's fits do.
 - Only a slide-in lid. Parts rest loose on the floor; nothing clamps them. Parts go in one row along one axis.
 - Parts without a `look` are drawn from their label as an approximate shape.
-- The mesh check samples lines. It misses anything narrow between them and does not probe floor or lid thickness.
+- The mesh check samples lines. It misses anything narrow between them and does not probe floor or lid thickness. Readback now measures both.
 - The final guide, the review and the stage gate have not been tried with these steps.
+
+## Readback and change records
+
+Added 2026-12-18 with `check_build/readback` and `check_build/impact`.
+
+- Readback reads the drawn file, not a print. Nothing it passed has been printed.
+- Every size is read along a few straight lines along x, y or z: 15 across each inside span at three heights, 16 through the floor, 25 through the lid and 49 from each side of each part. A bump or slot narrow enough to fall between them is missed. Sloped or curved walls are read only where those lines cross them.
+- The box must be printed floor down with the front toward +Y, as Sunday's own files are. A box turned another way fails to read or reads wrongly. The lid is placed as Sunday's slide lid sits closed. A lid that closes another way is not judged.
+- The lid rest is found as the bottom of the side grooves, or the top of the walls when there are none. A lid on posts, clips or a lip is not understood.
+- Gap rows place each part at its reading where the brief draws it, not everywhere it can slide. A part that can slide into a bump may still pass. Parts are taken as boxes.
+- Whether the lid stays on (the rail bearing), print shrink and the parts' own sizes are not measured.
+- The deliberately wrong casings in the tests are the generator's box with one parameter changed, and the good box with a block added. No model-drawn casing has been read yet.
+- Board readback checks only the Edge.Cuts outline size against the brief part, and lists mounting holes. The brief has no hole positions or connector positions to compare yet, and board height is not read.
+- The KiCad 9 and 10 test files were written by hand for these tests. The KiCad 10 header (`version 20260101`, `generator_version "10.0"`) is a guess at the format. No file saved by KiCad 9 or 10 has been read. The major version comes from `generator_version`; older files without it are read and flagged.
+- Footprint rotation follows KiCad's convention as Sunday understands it (counter-clockwise on screen, y down). It is tested on one hand-written footprint only.
+- Change records keep only the newest record for each check. A stale check shows why, but not the history.
+- Records cover the brief, its box export, its mesh check and readback. Other checks, such as the physics ledger, review and cart check, do not write them yet.
+- The readback panel shows only on the parts page, and only after `show_steps` draws the project again (`parts_panel` or a new concept). It was viewed in six stills at 1000 × 600 (passed, out of date and failed, each closed and opened); the narrow layout was not looked at. When opened it covers part of the last part picture on the parts page.
 
 ## Pin contracts
 

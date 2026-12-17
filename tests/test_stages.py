@@ -77,7 +77,7 @@ class Stages(unittest.TestCase):
         self.passed(("fits", "The lid closes."))
         self.agent.project_stage("bot", stage="casing", user_said="yes")
         self.passed(("shell", "The shell closes."))
-        with self.assertRaisesRegex(ValueError, "cannot measure"):
+        with self.assertRaisesRegex(ValueError, "readback"):
             self.agent.project_stage("bot", stage="pcb", user_said="yes")
 
     def test_changing_path_clears_the_old_circuit_tests(self):

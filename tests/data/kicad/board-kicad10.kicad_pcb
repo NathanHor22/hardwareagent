@@ -1,0 +1,66 @@
+(kicad_pcb
+	(version 20260101)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(general
+		(thickness 1.6)
+		(legacy_teardrops no)
+	)
+	(paper "A4")
+	(layers
+		(0 "F.Cu" signal)
+		(2 "B.Cu" signal)
+		(25 "Edge.Cuts" user)
+	)
+	(setup
+		(pad_to_mask_clearance 0)
+	)
+	(net 0 "")
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
+		(layer "F.Cu")
+		(uuid "7a2e1b3c-0000-4000-8000-000000000001")
+		(at 103.5 53.5)
+		(property "Reference" "H1"
+			(at 0 -4.2 0)
+			(layer "F.SilkS")
+			(uuid "7a2e1b3c-0000-4000-8000-000000000002")
+		)
+		(attr exclude_from_pos_files exclude_from_bom)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 3.2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "7a2e1b3c-0000-4000-8000-000000000003")
+		)
+	)
+	(footprint "Sunday:Corner_Hole_Offset"
+		(layer "F.Cu")
+		(uuid "7a2e1b3c-0000-4000-8000-000000000004")
+		(at 166.5 92.5 270)
+		(property "Reference" "H2"
+			(at 0 -4.2 270)
+			(layer "F.SilkS")
+			(uuid "7a2e1b3c-0000-4000-8000-000000000005")
+		)
+		(attr exclude_from_pos_files exclude_from_bom)
+		(pad "" np_thru_hole circle
+			(at 4 0 90)
+			(size 3.2 3.2)
+			(drill 3.2)
+			(layers "*.Cu" "*.Mask")
+			(uuid "7a2e1b3c-0000-4000-8000-000000000006")
+		)
+	)
+	(gr_rect
+		(start 100 50)
+		(end 170 100)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "Edge.Cuts")
+		(uuid "7a2e1b3c-0000-4000-8000-000000000011")
+	)
+)

@@ -68,9 +68,12 @@ def problems(record):
 
 
 class StageStore:
-    def __init__(self, state_dir, lock, write_json, now):
+    def __init__(self, state_dir, lock, write_json, now, casing_check=None):
         self.folder = Path(state_dir) / "projects"
         self._lock, self._write, self._now = lock, write_json, now
+        # casing_check(project) says what still stands before a casing counts: None once its readback passed and
+        # nothing it read has changed since.
+        self._casing_check = casing_check
 
     def path(self, project):
         key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
@@ -134,7 +137,10 @@ class StageStore:
         if waiting:
             todo.append("Ask the user to try: " + ", ".join(waiting) + ". Save each answer with my_parts/stage.")
         if stage == "casing":
-            todo.append("Sunday cannot measure a casing file against the design yet, so this stage cannot pass.")
+            waiting_on = (self._casing_check(record["project"]) if self._casing_check else
+                          "Check the casing file with check_build, action readback, before this stage can pass.")
+            if waiting_on:
+                todo.append(waiting_on)
         result = {**self.summary(record), "status": "FAIL" if failed else "INCOMPLETE" if todo else "PASS",
                   "tests": tests, "todo": todo}
         if not todo and stage in ASK:

@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.31.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.32.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -100,6 +100,12 @@ Version 0.31.0 groups the build workflow into ten tools. `teach` / `step` reads 
 ## Design brief
 
 `calculate` / `brief` (CLI `design_brief`) turns the user's measurements, sheet values and the printer profile into a saved design brief for the `inside` stage: axes and datums, each size with its source, limits and confidence, the fits, the openings and keep-outs. Anything not measured comes back under `needs`. A `READY` brief draws a plain box with a slide-in lid with the existing enclosure generator, writes `box.stl` and `lid.stl`, checks them against the brief and returns `guide` for `show_steps`. With only `project` it reads the saved brief. The [data contract](../../references/data-contract.md#design-briefs) gives the format.
+
+## Readback and change records
+
+`check_build` / `readback` (CLI `readback`) measures a box against the saved design brief and saves the report. With only `project` it reads Sunday's own `box.stl` and `lid.stl`. `file` gives another box STL, printed floor down, and `lid_file` an optional lid STL. A `.kicad_pcb` file needs `part`, the brief part the board is. Every brief item comes back `PASS`, `FAIL` with how far it is off, or `NOT_MEASURED` with the reason. Gap rows give the clear space round each part where the brief places it. A drawn casing counts only after readback passes it.
+
+Every check and export on this path writes a change record: the brief, the STL export, the mesh check and each readback. `check_build` / `impact` (CLI `check_impact`) hashes their inputs and outputs again and lists each stale check with the reason. At the `casing` stage the stage gate needs a passing readback made at that stage, with nothing changed since. `show_steps` / `parts_panel` shows the box check on the parts page, marked out of date when it is stale. The [data contract](../../references/data-contract.md#readback-and-change-records) gives the formats.
 
 ## Pin contracts
 

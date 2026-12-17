@@ -575,6 +575,8 @@ def shown_pages(path):
                       "tests": [{"id": c["test"], "expect": c["expect"]} for c in checks if c.get("test")]})
     if spec.get("shopping") and pages and pages[0]["page"] == "Parts":
         pages[0]["shopping"] = spec["shopping"]
+    if spec.get("readback") and pages and pages[0]["page"] == "Parts":
+        pages[0]["readback"] = spec["readback"]
     return {"title": spec["title"], "draft": (spec.get("draft") or {}).get("text", ""),
             "safety": spec.get("safety_notice") or "", "pages": pages}
 
@@ -792,7 +794,9 @@ body.quiet #checks{justify-content:start}body.quiet .check{padding:5px}
 #kittools.print-only{top:var(--inset)}
 #kittools details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-bottom:4px}
 #kittools summary{font-weight:700;font-size:13px;cursor:pointer}
-#kitlist,#printlist,#buylist{max-height:230px;overflow:auto}
+#kitlist,#printlist,#buylist,#readlist{max-height:230px;overflow:auto}
+.readrow{font-size:12px;padding:3px 0;border-top:1px solid var(--line)}.readrow b{display:block;font-weight:650}
+#kitread.stale summary,.readstale{color:var(--ask)}#kitread.fail summary{color:var(--bad)}
 #kitlist .badge{flex:none}
 #kitlist .kitfits{margin:0 0 4px 0;padding:2px 5px;font-size:12px}
 #kitlist .kitfits ul{margin:4px 0;padding-left:16px}
@@ -880,7 +884,7 @@ __ALTERNATIVE__
 <header><h2 id="inspection-title">Checks</h2><button id="inspection-close" aria-label="Close checks">Close</button></header>
 <div id="inspection-tabs" role="group" aria-label="Check views"></div><div id="inspection-body"></div></section></aside>
 <nav id="kitpages" hidden aria-label="Parts pages"><button type="button">Previous parts</button><span aria-live="polite"></span><button type="button">More parts</button></nav>
-<div id="kittools" hidden><details id="kitbuy" hidden><summary></summary><div id="buylist"></div></details><details id="kitneeds" hidden><summary>Tools you need</summary><ul class="toollist"></ul></details><details id="kitparts"><summary>Parts list</summary><div id="kitlist"></div></details>
+<div id="kittools" hidden><details id="kitread" hidden><summary></summary><div id="readlist"></div></details><details id="kitbuy" hidden><summary></summary><div id="buylist"></div></details><details id="kitneeds" hidden><summary>Tools you need</summary><ul class="toollist"></ul></details><details id="kitparts"><summary>Parts list</summary><div id="kitlist"></div></details>
 <details id="printmenu"><summary>Print files</summary><div id="printlist"></div></details></div>
 <nav id="nav" aria-label="Guide steps"><button id="voice" class="tool" aria-label="Read the steps aloud" title="Read aloud">🔊</button><button id="prev" aria-label="Previous step">‹</button><div id="dots" hidden></div><span id="stepcounter" aria-live="polite"></span><button id="next" aria-label="Next step">›</button><button id="mic" class="tool" aria-label="Voice commands: next, back, repeat" title="Say next, back or repeat">🎙</button><button id="textbtn" class="tool" aria-label="Show written steps" title="Show text">Aa</button><button id="portbtn" class="tool" aria-pressed="false">Ports</button><button id="auditbtn" class="tool" aria-controls="inspection" aria-expanded="false" hidden>Checks</button><button id="glossbtn" class="tool" aria-controls="glossarypanel" aria-expanded="false" hidden>Glossary</button></nav>
 <section id="glossarypanel" aria-label="Glossary" hidden><header>Glossary<button type="button" id="glossclose">Close</button></header><dl></dl></section>
