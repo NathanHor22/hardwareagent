@@ -41,6 +41,20 @@ Added 2026-12-18 with `plan_wiring/perfboard`.
 - Modules are drawn as plain boards with their pins on the right holes. Their size comes from the footprint, and their height above the board is a drawing choice.
 - The meter, short and power steps check the board, not the firmware. Mic and speaker tests belong in the caller's own steps.
 
+## Design brief and plain box
+
+Added 2026-12-18 with `calculate/brief`.
+
+- Nothing has been printed from a brief. No box, lid or opening has been measured on a real print, so every printed size is the printer profile's prediction.
+- The chatbot test uses recorded fixture readings, not a real board or speaker. They are labelled `ESTIMATED`.
+- With the default printer profile, the slide lid needs a 5.1 mm groove and a 6.3 mm wall for the chatbot box, because the default allowances are wide. A measured profile makes them thinner. The lid has no play limit, so its looseness is not judged.
+- The concept picture and its STL menu use the default printer profile. The brief's own `box.stl` and `lid.stl` use the project's profile, so the two can differ when a profile is saved.
+- Openings are drawn as the generator's vents. The review's fit check does not solve them again; the brief's fits do.
+- Only a slide-in lid. Parts rest loose on the floor; nothing clamps them. Parts go in one row along one axis.
+- Parts without a `look` are drawn from their label as an approximate shape.
+- The mesh check samples lines. It misses anything narrow between them and does not probe floor or lid thickness.
+- The final guide, the review and the stage gate have not been tried with these steps.
+
 ## Pin contracts
 
 Added 2026-12-18 with `find_part/pins`.

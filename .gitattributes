@@ -1,1 +1,2 @@
 scripts/three-r160.min.js text eol=lf linguist-vendored
+tests/data/pin-contracts/* text eol=lf

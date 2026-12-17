@@ -31,6 +31,7 @@ from engineering import EngineeringLibrary, calculate_design
 import sheets as part_sheets
 import assembly_guide
 import mechanics
+import design_brief
 import fits
 import optics
 import perfboard
@@ -47,7 +48,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.30.0"
+VERSION = "0.31.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -409,6 +410,7 @@ class HardwareAgent:
             self.errors.extend(f"part model {path.name}: {e['path']}: {e['error']}" for e in part_models.validate(doc, self.sheets))
         self.physics = physics_ledger.PhysicsLedger(self.state_dir, self._directory_lock, write_json)
         self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now)
+        self.briefs = design_brief.BriefStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.sourcing = sourcing.Sourcing(self.root, self.state_dir, self._directory_lock, write_json, self._now)
         self.errors.extend(self.sourcing.errors)
         self.pin_contracts = pin_contracts.PinContracts(self.root, self.state_dir)
@@ -1821,6 +1823,64 @@ class HardwareAgent:
 
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
+
+    def design_brief(self, project="", parts=None, arrange=None, openings=None, keep_outs=None, box=None, title=""):
+        """Write the design brief for the inside stage from measurements, sheets and fits, and draw a plain box from it.
+
+        With only project, read the saved brief. Each part gives its size along x (left to right), y (up) and z (front
+        to back) as a measurement key, a sheet value or a labelled caller number."""
+        import parts3d
+
+        project = _build_project(project, None)
+        if parts is None:
+            if any(value is not None for value in (arrange, openings, keep_outs, box)):
+                raise ValueError("Pass parts with their sizes to work out a brief, or only project to read the saved one.")
+            saved = self.briefs.load(project)
+            if saved is None:
+                raise ValueError(f"No design brief is saved for {project}. Call calculate with action brief and the parts "
+                                 "that go inside, each with its size.")
+            return saved
+        request = design_brief.parse(parts, arrange, openings, keep_outs, box)
+        printers = self._printer_dir(project)
+        profile = fits.load_printer_profile(printers)
+
+        def resolve(ref, name):
+            return self._dimension_inputs(ref, project, strict=True)
+
+        def solve(mating, kind, play_limit):
+            return self._solve_fit(mating, kind, play_limit, None, project)
+
+        brief = design_brief.work_out(project, request, resolve=resolve, solve=solve, profile=profile,
+                                      profile_saved=(printers / "printer-profile.json").is_file(), title=title)
+        if brief["status"] == "READY":
+            state = self._fit_state(project)
+
+            def build(params):
+                return parts3d.build({"family": "enclosure", "params": params}, self.state_dir / "models", **state)
+
+            made = design_brief.make_box(brief, request, build=build, profile=profile,
+                                         lid_pair=lambda box, lid: part_sheets.slide_lid_pair(box, lid, profile))
+            if made:
+                files = design_brief.write_prints(self.briefs.prints / self.briefs.key(project), *made)
+                brief["print_files"] = {name: str(path) for name, path in files.items()}
+                brief["mesh_check"] = design_brief.mesh_check(brief, *made, files)
+                if brief["mesh_check"]["status"] != "PASS":
+                    wrong = [row["item"] for row in brief["mesh_check"]["checks"] if row["status"] != "PASS"]
+                    brief["problems"].append("The drawn box does not match the brief: " + (", ".join(wrong) or "mesh topology") + ".")
+                    brief["status"] = "BLOCKED"
+                else:
+                    brief["guide"] = design_brief.guide(brief, request)
+        brief.pop("_vents", None)
+        brief["stage"] = self.stages.summary(self.stages.load(project))
+        if brief["status"] == "READY":
+            brief["next"] = ("Pass guide to show_steps with action concept, then help the user print, test-fit and close the box. "
+                             "Save each test with my_parts, action stage." if brief["stage"]["stage"] == "inside" else
+                             f"The project is at the {brief['stage']['stage']} stage. Show the box steps as a draft; their tests "
+                             "count once the project reaches the inside stage.")
+        elif brief["needs"]:
+            brief["next"] = "Ask the user to measure each key in needs and save it with my_parts, action measure. Then call again."
+        self.briefs.save(project, brief)
+        return brief
 
     def plan_perfboard(self, parts, nets, board="5x7", fixed=None, holes=None, keep_out=None):
         """Place parts on a perfboard hole grid, list the solder bridges and wires, and draft the soldering steps."""
@@ -3522,7 +3582,7 @@ TOOL_NAMES = (
     "start_camera_session", "inspect_camera_session", "buffered_camera_status",
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
-    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "pin_contract", "submit_pin_contract",
+    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "design_brief", "pin_contract", "submit_pin_contract",
     "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
@@ -3567,7 +3627,7 @@ def main():
         if args.command == "stats":
             result = agent.stats()
         elif args.command == "validate":
-            errors = agent.errors + agent.stages.errors()
+            errors = agent.errors + agent.stages.errors() + agent.briefs.errors()
             result = {"valid": not errors, "errors": errors, "components": len(agent.components)}
         elif args.command == "search":
             result = agent.search_components(args.query, category=args.category, limit=args.limit)

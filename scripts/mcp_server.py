@@ -406,7 +406,7 @@ def plan_wiring(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def calculate(action: str, args: dict | None = None) -> dict:
-    """Work through sourced maths and keep checks with the project. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Quantities accept {min,max,unit,label} bounds or {value,unit,label}. Use list for physics checks and inputs, features (spec, bom, declared), plan (features), run (check, inputs, project, part, uncovered), design (calculation, parameters), bjt (sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma; optional drive_label, load_label, forced_beta, ambient_c_max, inductive_load, flyback_diode, resistor_tolerance, series), fit (mating, kind; optional play_limit, floor, project, part, feature), screw (screw_length, stack, nut_thickness; optional project, part, thread_start, thread_end, max_tip_mm), display (config, project, part), coverage (project, spec, bom, features), replay (checks_file, project), multirotor (mass, motor_positions_mm, max_thrust_per_motor, cg_mm, project), or waive (check, reason, project) for documented inapplicability."""
+    """Work through sourced maths and keep checks with the project. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Quantities accept {min,max,unit,label} bounds or {value,unit,label}. Use list for physics checks and inputs, features (spec, bom, declared), plan (features), run (check, inputs, project, part, uncovered), design (calculation, parameters), bjt (sheet_id, drive_v_min, drive_v_max, load_v, load_current_ma; optional drive_label, load_label, forced_beta, ambient_c_max, inductive_load, flyback_diode, resistor_tolerance, series), fit (mating, kind; optional play_limit, floor, project, part, feature), screw (screw_length, stack, nut_thickness; optional project, part, thread_start, thread_end, max_tip_mm), display (config, project, part), coverage (project, spec, bom, features), replay (checks_file, project), multirotor (mass, motor_positions_mm, max_thrust_per_motor, cg_mm, project), waive (check, reason, project) for documented inapplicability, or brief (project, parts; optional arrange, openings, keep_outs, box, title) for the inside stage: each part's size along x, y and z as {measurement: key}, {sheet, path} or {caller, why}, never a bare number. It returns the sourced design brief and needs for anything unmeasured; once READY it draws a plain box with a slide lid and returns guide for show_steps. With only project it reads the saved brief."""
     return _dispatch(action, args, {
         "list": "list_physics_checks",
         "plan": "plan_physics_checks",
@@ -421,6 +421,7 @@ def calculate(action: str, args: dict | None = None) -> dict:
         "coverage": "physics_coverage",
         "replay": "replay_physics",
         "waive": "waive_physics_check",
+        "brief": "design_brief",
     }, steps_project=True)
 
 

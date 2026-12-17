@@ -1,10 +1,10 @@
 {
-  "release": "0.30.0",
+  "release": "0.31.0",
   "hashing": "working tree content, LF line endings for text",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "51c84f268e7ed3d2c6a8668fbd1cc79686812cfbe5a8ab04cc14970df4f39127",
+      "sha256": "5625cfe0dbf6d032edc48853fc4dbe41cd8a04cadcda5cd2970b33a4b9de79ee",
       "bytes": 327
     },
     {
@@ -14,18 +14,18 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "ae82b9639d8eafd64c4ecf26a6e2dd3608c82c07d3842482998245f7676e9aa2",
+      "sha256": "8b8cfb6ffbd7447c6b079a0425e7e66b14ddc29c9635f368feb14841da00d670",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "e618697b2072015c9016331609f18909ef4bccae0283f6953efc03c4aceb4bf6",
+      "sha256": "2d7743be3e86b7c7be17093b0ac558dd97a8b1c4a82d863d8056bb6f608cdaab",
       "bytes": 1078
     },
     {
       "path": ".gitattributes",
-      "sha256": "a91d06adefdb36f01f40c5a27f5d1c183706fd1a996e8a513d446ae007b3035a",
-      "bytes": 56
+      "sha256": "6d9bef214e820ce707f467cdbd3d6bc2ab88581695174a5bcd6496fab5ec62c7",
+      "bytes": 95
     },
     {
       "path": ".github/workflows/ci.yml",
@@ -54,7 +54,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "7365deaee1329f2b5e72206557cb68a61ce7df7d561702c9be9473b8d4570ad7",
+      "sha256": "4e001572481930ae77488dec06984ab26e4d9544b23356d9bcf214bda12dae7e",
       "bytes": 2072
     },
     {
@@ -484,7 +484,7 @@
     },
     {
       "path": "docs/design/build-engine.md",
-      "sha256": "15ba2f7ffa4c39ff2ba664a71a778c1e7adf1600c002a63d87ed71881e887c9a",
+      "sha256": "be31a5f6c0ad9efb4b34d7a439fb1bcb8b2ef20d22a5f269dbe2e4a9b7ce99a2",
       "bytes": 40690
     },
     {
@@ -514,8 +514,8 @@
     },
     {
       "path": "docs/design/tools.md",
-      "sha256": "585b0c9b8baa27f376991344419a3113678da681dca5a0c4986427b650648626",
-      "bytes": 6554
+      "sha256": "e1818145af96d5a33de9105625fd245cd04869543ceb88acba6853dbf2bcfdcd",
+      "bytes": 7212
     },
     {
       "path": "docs/design/visual-build-tutor.md",
@@ -524,8 +524,8 @@
     },
     {
       "path": "docs/known-issues.md",
-      "sha256": "1b9f37b11367a36420d4b0df9dd097f693989b5e37f91d2ce9d2732375919bb0",
-      "bytes": 6933
+      "sha256": "2ea2f27db633aa264201632dd9dc7c334b067b723bb67d70ee6f66ac7b6c55a3",
+      "bytes": 8219
     },
     {
       "path": "examples/lessons/princeton-robotics-pilot.html",
@@ -554,7 +554,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "ab86b5b30f89156f0ed31a8ecdf3af17181755934bd1343f9b985519154a0080",
+      "sha256": "bdff8d4fd78dbbb805a07b086136ab93b850d2db428d9d380624679db435e7db",
       "bytes": 909
     },
     {
@@ -599,8 +599,8 @@
     },
     {
       "path": "references/data-contract.md",
-      "sha256": "02f4a147b498cbfd1780ed95a516abf5c5c33d5859627792478451d41a300233",
-      "bytes": 19456
+      "sha256": "d7e38d9b90ef17becafd47350f918aec655301f67a36aa63ed2b424fe89d5d08",
+      "bytes": 22364
     },
     {
       "path": "references/design-dossier.md",
@@ -614,7 +614,7 @@
     },
     {
       "path": "references/engineering-tools.md",
-      "sha256": "cb5f7b067cb69110cc879f3042cf97322f194acdc459b41aec9fccad1e899689",
+      "sha256": "6d0e27a117773454f80a891929010fbf2e03d618f9aaf1273b9a8ccae8b9f701",
       "bytes": 13450
     },
     {
@@ -729,7 +729,7 @@
     },
     {
       "path": "release.json",
-      "sha256": "355a41339b6c3f845fbc31d6f7b999668d9f81557b13de479d4b6a151f4edf7e",
+      "sha256": "134fd465c68abafdebbef72bb9ae3a06d8ca983a56d33327ab7cf1b2f00dc9d1",
       "bytes": 7058
     },
     {
@@ -744,7 +744,7 @@
     },
     {
       "path": "scripts/app_shell.html",
-      "sha256": "8c831f07bac4ef792232cebf6ec3641744a1fdaac67eb5f0ef5d996bea0fc211",
+      "sha256": "5e56896d0f63144ea5239506db8c13e966ad829900b8f6f52b7b1ba5a27579ae",
       "bytes": 6139
     },
     {
@@ -781,6 +781,11 @@
       "path": "scripts/csg.py",
       "sha256": "8c22433716c59c1ff59c3d4d8e49969a801161fb7d061eb115070a34396cd406",
       "bytes": 16894
+    },
+    {
+      "path": "scripts/design_brief.py",
+      "sha256": "993b4ce45ab8f5d6c8c31704bb26e48d8dbe465f74569ba46e75529708033b0a",
+      "bytes": 60812
     },
     {
       "path": "scripts/device_knowledge.py",
@@ -824,8 +829,8 @@
     },
     {
       "path": "scripts/hardware_agent.py",
-      "sha256": "a59556fb6391962c779993624514e4678b2aa85140e65145c4cce74525f49a87",
-      "bytes": 226196
+      "sha256": "c2d01a62b37563901d7f34d58325499f8f743daecb6c5dbf0e335397aa2f1ad4",
+      "bytes": 230042
     },
     {
       "path": "scripts/import_pin_contracts.py",
@@ -839,8 +844,8 @@
     },
     {
       "path": "scripts/mcp_server.py",
-      "sha256": "517c8b745fa0ad27d79767d214f9696ebffaac5e77493f1602717005f7335b23",
-      "bytes": 37820
+      "sha256": "d954f7474f4effc1a4e87802f073fafce63c444fcffbee0410ed50ea98c5154a",
+      "bytes": 38257
     },
     {
       "path": "scripts/mechanics.py",
@@ -944,8 +949,8 @@
     },
     {
       "path": "skills/sunday/SKILL.md",
-      "sha256": "bf3ef35ad18dce5ba7a1a79974e10b3e936b69c2f9642a3f9ad3f2f7e41d4633",
-      "bytes": 4434
+      "sha256": "4e21b60697eb468958e7ed0393ba25c928c65f9b01e762f843459bbada97f8d2",
+      "bytes": 5048
     },
     {
       "path": "skills/sunday/agents/openai.yaml",
@@ -1034,8 +1039,8 @@
     },
     {
       "path": "tests/mcp_smoke.py",
-      "sha256": "f3187e8e3221eec8c7c23174199a37c7dbde744cbc862e24f4fa003354cd6d42",
-      "bytes": 28872
+      "sha256": "a754c23d4a4f613a40e1799e2ef727d0fb89e42c529a086a7b99e10189501558",
+      "bytes": 30145
     },
     {
       "path": "tests/safety_fixtures.py",
@@ -1106,6 +1111,11 @@
       "path": "tests/test_core.py",
       "sha256": "d3f96b0146e300075b96c79378a6c54e96c236af2bb208d1768fb6736c8bf959",
       "bytes": 8781
+    },
+    {
+      "path": "tests/test_design_brief.py",
+      "sha256": "53b0810aeb03bac897742bc59c752dace08c2ca233801c64c18759e580791bca",
+      "bytes": 13103
     },
     {
       "path": "tests/test_device_knowledge_review.py",

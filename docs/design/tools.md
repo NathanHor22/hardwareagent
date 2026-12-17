@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.30.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.31.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -96,6 +96,10 @@ Version 0.30.0 groups the build workflow into ten tools. `teach` / `step` reads 
 ## Perfboard
 
 `plan_wiring` / `perfboard` (CLI `plan_perfboard`) places parts on a 5 × 7 or 7 × 9 cm perfboard, lists the solder bridges and wires, and drafts the soldering steps. Pass its `guide` to `show_steps` with `action: concept`. The [data contract](../../references/data-contract.md#perfboard-plans) gives the result.
+
+## Design brief
+
+`calculate` / `brief` (CLI `design_brief`) turns the user's measurements, sheet values and the printer profile into a saved design brief for the `inside` stage: axes and datums, each size with its source, limits and confidence, the fits, the openings and keep-outs. Anything not measured comes back under `needs`. A `READY` brief draws a plain box with a slide-in lid with the existing enclosure generator, writes `box.stl` and `lid.stl`, checks them against the brief and returns `guide` for `show_steps`. With only `project` it reads the saved brief. The [data contract](../../references/data-contract.md#design-briefs) gives the format.
 
 ## Pin contracts
 

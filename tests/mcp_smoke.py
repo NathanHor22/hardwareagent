@@ -198,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.30.0"
+                assert stats["version"] == "0.31.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -310,6 +310,18 @@ async def run():
                 fit = payload(await client.call_tool('calculate', {'action': 'fit', 'args': {'mating':{'measurement':key},'kind':'slot-for-plate',
                                                                  'play_limit':1,'project':project}}))
                 assert fit['verdict'] == 'PASS' and fit['printer_profile_label'] == 'MEASURED', fit
+                caller = {'caller': 20, 'why': 'Smoke test size'}
+                inside = {'project': project, 'parts': [{'id': 'block', 'label': 'Test block',
+                          'size': {'x': {'measurement': 'block:length'}, 'y': caller, 'z': caller}}]}
+                wants = payload(await client.call_tool('calculate', {'action': 'brief', 'args': inside}))
+                assert wants['status'] == 'NEEDS_MEASUREMENTS' and wants['needs'][0]['key'] == 'block:length', wants
+                payload(await client.call_tool('my_parts', {'action': 'measure', 'args': {'project': project, 'measurement': {
+                    'key': 'block:length', 'value_mm': 30, 'resolution_mm': 0.01, 'repeats': [30], 'date': '2026-12-18',
+                    'tool': 'digital calipers', 'fixture': True}}}))
+                brief = payload(await client.call_tool('calculate', {'action': 'brief', 'args': inside}))
+                assert brief['status'] == 'READY' and brief['mesh_check']['status'] == 'PASS' and brief['guide']['steps'] and brief['printer']['saved'], brief
+                boxed = payload(await client.call_tool('show_steps', {'action': 'concept', 'project': project, 'spec': brief['guide']}))
+                assert boxed['status'] == 'CONCEPT_RENDERED', boxed
                 engaged = payload(await client.call_tool('calculate', {'action': 'screw', 'args': {'project':project,
                     'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}}))
                 assert engaged['reaches_far_face'], engaged
