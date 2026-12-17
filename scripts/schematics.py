@@ -8,6 +8,7 @@ takes a size, a hole or a pad position from it. Positions are millimetres, Y up,
 from __future__ import annotations
 
 import math
+import re
 
 UP, DOWN = (0, 1, 0), (0, -1, 0)
 SIDES = {"front": (0, 0, -1), "back": (0, 0, 1), "left": (-1, 0, 0), "right": (1, 0, 0), "up": UP, "down": DOWN}
@@ -31,6 +32,7 @@ FAMILIES = {
     "schematic_antenna": {"length": 34.0, "color": "#3a4350"},
     "schematic_strap": {"width": 31.0, "height": 22.0, "depth": 12.0, "color": "#db2777"},
     "schematic_breadboard": {"size": [82, 9, 54], "columns": 30},
+    "schematic_perfboard": {"size": [50, 1.6, 70], "columns": 18, "rows": 24, "ports": [], "color": "#2e6b3a"},
     "schematic_screen_image": {"size": [22, 0.1, 12], "text": "HELLO"},
     "schematic_tie": {"width": 5.0, "height": 8.0, "depth": 2.6, "color": "#f2f4f7"},
     "schematic_bracket": {"beam": [], "legs": [], "clips": [], "ports": {}, "color": "#e5534b"},
@@ -405,6 +407,58 @@ def _breadboard(p):
     return pieces, ports
 
 
+def hole_name(column, row):
+    """Hole name from 0-based column and row: columns are letters from the left (A..Z, AA..), rows numbers from the front."""
+    letters, n = "", column + 1
+    while n:
+        n, rest = divmod(n - 1, 26)
+        letters = chr(65 + rest) + letters
+    return f"{letters}{row + 1}"
+
+
+def hole_index(name, columns, rows):
+    """0-based (column, row) of a hole name such as B12, or None when it is not on the grid."""
+    found = re.fullmatch(r"([A-Z]{1,2})([1-9][0-9]{0,2})", name) if isinstance(name, str) else None
+    if not found:
+        return None
+    column = 0
+    for letter in found[1]:
+        column = column * 26 + ord(letter) - 64
+    column, row = column - 1, int(found[2]) - 1
+    return (column, row) if column < columns and row < rows else None
+
+
+def _perfboard(p):
+    """A double-sided perfboard: a pad round every hole on both faces, no strips joining them.
+
+    Holes sit on a 2.54 mm grid centred on the board, A1 at the front left. Each hole named in
+    `ports` gets a port on the underside, where the wires and solder bridges are drawn.
+    """
+    w, t, d = p["size"]
+    pitch, columns, rows = 2.54, int(p["columns"]), int(p["rows"])
+    if columns != p["columns"] or rows != p["rows"] or columns < 1 or rows < 1:
+        raise ValueError("schematic_perfboard needs whole numbers of columns and rows")
+    if columns * pitch > w or rows * pitch > d:
+        raise ValueError("schematic_perfboard is too small for its holes")
+    x0, z0 = -(columns - 1) * pitch / 2, -(rows - 1) * pitch / 2
+    tin, hole = {"color": "#c9ccd1", "metal": .8, "rough": .35}, {"color": "#101214", "rough": 1}
+    pieces = [_box((w, t, d), (0, t / 2, 0), {"color": p["color"], "rough": .7})]
+    for r in range(rows):
+        z, step = z0 + r * pitch, {"linear": columns, "step": [pitch, 0, 0]}
+        pieces += [_box((1.8, .05, 1.8), (x0, t + .025, z), tin, repeat=step),
+                   _box((1.8, .05, 1.8), (x0, -.025, z), tin, repeat=step),
+                   _box((.9, t + .14, .9), (x0, t / 2, z), hole, repeat=step)]
+    pieces += [_cyl(.5, .02, (x0 - 1.6, t + .06, z0 - 1.6), {"color": "#1d4ed8"}),
+               _label("A1", 1.4, (x0 - 1.6, t + .08, z0 - 3.2), "#dbeafe")]
+    ports = {"top": _port((0, t, 0), UP, "seat", "Top face"), "bottom": _port((0, 0, 0), DOWN, "face", "Underside")}
+    for name in p["ports"]:
+        at = hole_index(name, columns, rows)
+        if at is None:
+            raise ValueError(f"schematic_perfboard has no hole {name!r}")
+        ports[name] = _port((x0 + at[0] * pitch, -.05, z0 + at[1] * pitch), DOWN, "hole", f"Hole {name}, underside")
+    return pieces, ports
+
+
 def _tie(p):
     """A closed cable tie loop round an arm, its head outside. The opening is width by height."""
     w, h, d = p["width"], p["height"], p["depth"]
@@ -427,6 +481,7 @@ def _bracket(p):
 _BUILD = {"schematic_battery": _battery, "schematic_propeller": _propeller, "schematic_board": _board, "schematic_post": _post, "schematic_plate": _plate, "schematic_capacitor": _capacitor,
           "schematic_power_plug": _power_plug, "schematic_current_limiter": _limiter, "schematic_camera": _camera,
           "schematic_antenna": _antenna, "schematic_strap": _strap, "schematic_breadboard": _breadboard,
+          "schematic_perfboard": _perfboard,
           "schematic_screen_image": _screen_image, "schematic_tie": _tie, "schematic_bracket": _bracket}
 
 

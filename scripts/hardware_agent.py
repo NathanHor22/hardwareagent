@@ -33,6 +33,7 @@ import assembly_guide
 import mechanics
 import fits
 import optics
+import perfboard
 import part_models
 import physics_ledger
 import safety
@@ -45,7 +46,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.28.0"
+VERSION = "0.29.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -1818,6 +1819,10 @@ class HardwareAgent:
     def plan_power_sequence(self, rails, signals=None, loads=None):
         return part_sheets.plan_power_sequence(rails, signals, loads)
 
+    def plan_perfboard(self, parts, nets, board="5x7", fixed=None, holes=None, keep_out=None):
+        """Place parts on a perfboard hole grid, list the solder bridges and wires, and draft the soldering steps."""
+        return perfboard.plan(board, parts, nets, fixed, holes, keep_out)
+
     def _build_path(self, project):
         key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
         return self.state_dir / "builds" / f"{assembly_guide.slug(project)[:60]}-{key}.json"
@@ -3463,7 +3468,7 @@ TOOL_NAMES = (
     "start_camera_session", "inspect_camera_session", "buffered_camera_status",
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
-    "design_bjt_switch", "plan_power_sequence",
+    "design_bjt_switch", "plan_power_sequence", "plan_perfboard",
     "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",

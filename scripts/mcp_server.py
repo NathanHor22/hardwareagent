@@ -388,7 +388,7 @@ def my_parts(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def plan_wiring(action: str, args: dict | None = None) -> dict:
-    """Plan how parts connect. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id) or power_sequence (rails, signals, loads). Confirm exact board and pinout before wiring."""
+    """Plan how parts connect. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id), power_sequence (rails, signals, loads) or perfboard (board 5x7 or 7x9, parts, nets; optional fixed, holes, keep_out). For perfboard, each part has id, label and either footprint esp32-s3-devkitc-1 or rows of pin names on the 2.54 mm grid with row_spacing and pin_spacing in holes, body [left, right, front, back] in holes, edge, height_mm and source. Each net is {name, pins: [part:pin, ...]}. It returns hole placements, bridges, wires, the soldering order and guide parts and steps to pass to show_steps. Confirm exact board and pinout before wiring."""
     return _dispatch(action, args, {
         "gpio": "plan_gpio",
         "logic": "check_logic_connection",
@@ -398,6 +398,7 @@ def plan_wiring(action: str, args: dict | None = None) -> dict:
         "instantiate": "instantiate_circuit_block",
         "patterns": "find_connection_patterns",
         "power_sequence": "plan_power_sequence",
+        "perfboard": "plan_perfboard",
     }, steps_project=True)
 
 

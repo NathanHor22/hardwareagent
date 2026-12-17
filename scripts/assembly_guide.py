@@ -424,6 +424,8 @@ SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
     (r"cameras?", {"family": "schematic_camera"}),
     (r"antennas?", {"family": "schematic_antenna"}),
     (r"breadboards?", {"family": "schematic_breadboard"}),
+    # A double-sided board with a pad round every hole. Stripboard has copper strips, so it is not drawn as this.
+    (r"perf ?boards?|proto ?boards?|prototyp(?:e|ing) (?:pcbs?|boards?)", {"family": "schematic_perfboard"}),
     (r"lens(?:es)?", {"family": "biconvex_lens"}),
     (r"usb(?:[- ]c)? (?:\w+ )?(?:cable|lead)s?", {"family": "usb_cable"}),
     (r"wires?|jumpers?|leads?", {"family": "jumper_wire"}),

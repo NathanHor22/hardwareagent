@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.28.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.29.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -92,6 +92,10 @@ Version 0.28.0 groups the build workflow into ten tools. `teach` / `step` reads 
 ## Buying parts
 
 `find_part` / `buy_list` (CLI `buy_list`), `my_parts` / `sourcing` (`save_sourcing`), `check_build` / `cart_check` (`cart_check`) and `show_steps` / `parts_panel` (`parts_panel`) carry a build from its parts to a checked cart. [Shopping](../../references/shopping.md) gives the order.
+
+## Perfboard
+
+`plan_wiring` / `perfboard` (CLI `plan_perfboard`) places parts on a 5 × 7 or 7 × 9 cm perfboard, lists the solder bridges and wires, and drafts the soldering steps. Pass its `guide` to `show_steps` with `action: concept`. The [data contract](../../references/data-contract.md#perfboard-plans) gives the result.
 
 ## Inline viewer
 

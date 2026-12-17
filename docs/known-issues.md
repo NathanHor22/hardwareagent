@@ -26,6 +26,21 @@ The guides in `tests/guides` are references with known gaps, not proven builds. 
 - `wire_blocked` checks the drawn path of a wire. A real wire is flexible and may lie elsewhere. It skips the first 4 mm at a wire's own joint, and parts whose recipe has only a size and no shape.
 - A wire with no `via` gets one simple arch. The check reports a hit. It does not find a way round by itself.
 
+## Perfboard plans
+
+Added 2026-12-18 with `plan_wiring/perfboard`.
+
+- Nobody has built the chatbot, or anything else, on perfboard from these steps yet.
+- Later wire steps show every wire soldered so far as loose arcs, so the picture is crowded. Each step names its own wire ends in the close-up. All 16 chatbot steps and the finished page were viewed once, as small stills.
+- The hole counts come from one listing each: Adafruit 4786 for 5 × 7 cm and ElectroPeak for 7 × 9 cm. That ElectroPeak page calls its board both double and single sided. Other boards of the same size can differ, so the first step asks the user to count.
+- Only the ESP32-S3-DevKitC-1 footprint is built in, from Espressif's drawing. The mic, amplifier and button footprints must come from the caller or the user's measurement. Pin rows must start in the same column.
+- The drawing marks the DevKitC-1 antenna past its pin 1 end. The plan names that in a note but does not keep copper away from it. Pads under the antenna may weaken Wi-Fi.
+- Parts are placed with one free hole round each and wires only name their two holes. Nothing routes wires round parts, checks wire crossings underneath or shortens long wires.
+- Pins that share a name on one part, such as the board's GND pins, are taken to be joined on that part.
+- Off-board parts such as the speaker are not in the plan. Their wiring stays in the caller's own steps.
+- Modules are drawn as plain boards with their pins on the right holes. Their size comes from the footprint, and their height above the board is a drawing choice.
+- The meter, short and power steps check the board, not the firmware. Mic and speaker tests belong in the caller's own steps.
+
 ## Pictures this viewer does not make yet
 
 - Animated sequences with several panels for one step.

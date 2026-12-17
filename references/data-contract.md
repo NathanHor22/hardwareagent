@@ -86,6 +86,31 @@ Two records sit beside the project's stage record. `<name>-<hash>.buy-list.json`
 
 The estimate adds the middle price seen for each line. The cap is that estimate plus 20% unless the user names one. `check_build/cart_check` adds 10% import tax to rows marked `imported` without `tax_included`. It does not include shipping. It judges what the agent reports and cannot open the shop itself.
 
+## Perfboard plans
+
+`plan_wiring/perfboard` returns `sunday.perfboard-plan/v1`. It saves nothing. The board is double sided with a pad round every hole and a 2.54 mm pitch, which is a project choice. Columns are letters from the left and rows are numbers from the front, so A1 is the front left hole.
+
+| Input | Holds |
+|---|---|
+| `board` | `5x7` (18 × 24 holes, from Adafruit 4786) or `7x9` (26 × 31 holes, from ElectroPeak). Each count is from one listing. |
+| `holes` | `[columns, rows]` the user counted. Replaces the listing's count. |
+| `parts` | `id`, `label` and either `footprint: esp32-s3-devkitc-1` (from Espressif's v1.1 drawing) or `rows` of pin names with `row_spacing`, `pin_spacing`, `body` `[left, right, front, back]` in holes, `edge`, `height_mm` and `source`. `null` in a row is a gap. |
+| `nets` | `{name, pins: ["part:pin", ...]}` or a plain list of pins. A pin may be in one net only. |
+| `fixed`, `keep_out` | `{part: {at: "B3", turn: 0/90/180/270}}` for the first pin, and hole ranges such as `A1:C4` that stay empty. |
+
+`status` is `PLANNED` or `DOES_NOT_FIT`. A plan that does not fit lists `unplaced` and names the bigger board in `try_board`. Bad input, such as an unknown pin or a fixed part off the board, is an error.
+
+| Output | Holds |
+|---|---|
+| `board` | Size, hole count, pitch, and the source and confidence of each |
+| `placements` | Each part's first pin, turn, covered holes (past the edge when a part hangs over it), pin holes and footprint source |
+| `connections` | Each link of each net. A `bridge` joins two next-door pins. A `wire` names its two holes. Each wire end sits beside its pin and is bridged to it, unless no pad is free. Wire `length_mm` is `ESTIMATED`. |
+| `order`, `order_rule` | Parts with a known height go first, shortest first. Then the rest, fewest pins first. Then bridges, wires and meter checks before power. |
+| `unknowns` | Each number the caller still has to confirm |
+| `guide` | `title`, `parts` in mm with the board as `schematic_perfboard`, draft `steps`, `tools` and `safety_refs` (`short_step`, `polarity_step`, `power_step`) |
+
+Every soldering step carries a warning. The last steps test every connection with a meter, check for shorts, check polarity and apply power. They carry the tests `perfboard-connections`, `perfboard-no-short` and `perfboard-power`.
+
 ## Engineering layer in v0.2
 
 `circuit-blocks.json` stores complete logical topologies with required/conditional part quantities and roles, net endpoints, equations, worked assumptions, checks, failure modes and source records. `board-profiles.json` stores exact board revisions, physical header positions, capabilities, bus-function routes, resource reservations and PWM sharing. `engineering-checklists.json` stores scoped evidence requirements for project stages.
