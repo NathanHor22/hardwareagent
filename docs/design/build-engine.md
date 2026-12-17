@@ -1,4 +1,4 @@
-# Sunday build engine contract (0.33.0)
+# Sunday build engine contract (0.34.0)
 
 The build loop, Python entry points and viewer data use the contracts below.
 
@@ -223,6 +223,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 | `screw_engagement` | Physics checker verifies reach, full-thread coverage and longest-tip intrusion for each screw joint. |
 | `optics` | Physics checker evaluates the declared path with passing focus and sampled clipping, and locates its rays in the assembly. Each required pupil ray, displaced by its largest movement over the tolerance sweep (nominal when the sweep is open), must clear every installed printed part by 0.1 mm beyond half the largest printed size gain. |
 | `safety` | Runs the safety rules. STOP and INCOMPLETE block final rendering even when an unchecked draft was requested. A waived required physics check without a passing result keeps the guide in draft. |
+| `pcb_board` | Only for a guide with `pcb-` tests. Model builder exports the board with `plan_wiring/schematic` until Sunday's own checks and KiCad's ERC and DRC pass, reads the board back against the brief and refits the casing; every one must be current. Without KiCad this stays `TODO`. |
 | `physics` | Physics checker logs inferred and declared checks, including any declared display path or `physics_needs` IDs. A genuine waiver needs an engineering reason. `calculate/run(..., uncovered=True)` records a named coverage gap. Review lists every such gap, even when the row is `TODO` or `FAIL` because other checks are outstanding. |
 
 - New tools are `calculate/fit`, `calculate/screw`, `show_steps/calibration_coupon`, `my_parts/printer_profile`, `my_parts/measure`, `my_parts/measurements` and `calculate/display`. Each is available via the Python library, CLI and MCP, and records to the private project ledger. Fit and screw contributors accept `{"sheet","path","condition"?}` with explicit production endpoints or `{"measurement":"part-id:dimension"}`. Optical quantities also accept recipe references and numeric estimates. Profiles are stored per project from coupon observations, with `MEASURED` as the profile label and with future-print uncertainty preserved. `show_steps/calibration_coupon` renders the printable guide and returns its measurement form.
@@ -230,7 +231,7 @@ Verdicts are `PASS`, `FAIL` or `UNKNOWN`. The confidence labels are `UNKNOWN`, `
 - `find_part/models` also lists families with their params and submitted part models; `find_part/model` returns `describe()` plus the part-model document, and `find_part/model("template")` returns the part-model template and rules. `find_part/describe_model(ref)` describes any model. `add_part/model(model, save=True)` validates a part model and saves it privately.
 - Server instructions are read from `scripts/server_instructions.txt` (short; diagram-first is the first sentence).
 - Dependencies: `requirements-mcp.txt` = `mcp`, `pypdf`, `pypdfium2`. `add_part/page` writes PNG with the standard library (zlib), no pillow. The plugin manifests launch without `requirements-camera.txt`. Camera support installs on demand: `camera/setup()` runs `uv pip install --target <state>/extras -r requirements-camera.txt`; `mcp_server.py` adds `<state>/extras` to `sys.path` at start when it exists; camera tools without it return a one-line instruction to call `camera/setup`.
-- Version 0.33.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
+- Version 0.34.0 is shared by the plugin manifests, MCP server, stats, release and file manifest.
 
 ## 5. Data — `data/part-families.json`, `data/models.json`
 

@@ -57,6 +57,7 @@ def _source_present(source):
     return isinstance(source, dict) and (
         ("sheet" in source and "path" in source)
         or any(key in source for key in ("measured", "printer", "assumed"))
+        or ("pcb" in source and "file" in source)   # read back from an exported board file
     )
 
 

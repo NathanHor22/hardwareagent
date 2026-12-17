@@ -10,6 +10,7 @@ caller states the order along one axis.
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import tempfile
 
@@ -35,7 +36,10 @@ SLOT_WIDTH, SLOT_PITCH = 2.0, 5.0
 GROOVE_START, GROOVE_STEP, GROOVE_TRIES = 1.0, .1, 40
 PROBE_OPEN, PROBE_SHUT = .01, .05
 ROUND = 0.01
-REF_KEYS = ({"measurement"}, {"sheet", "path"}, {"caller"})
+REF_KEYS = ({"measurement"}, {"sheet", "path"}, {"caller"}, {"pcb"})
+# A size or position read from the project's exported circuit board (plan_wiring/schematic): its outline width (x) or
+# depth (z), or a board part's centre from the board's left (REF.x) or front (REF.z) edge.
+PCB_REF = re.compile(r"(?:[A-Z]{1,3}[0-9]{1,3}\.)?[xz]")
 ITEM_KINDS = ("input", "position", "drawn", "choice", "derived")
 ITEM_FIELDS = ("id", "kind", "what", "value", "min", "max", "unit", "source", "confidence")
 DEFAULT_PROFILE_NOTE = ("No measured printer profile is saved for this project, so every allowance is the default estimate "
@@ -74,8 +78,11 @@ def _mm(value, name, low=0.0):
 def _check_ref(ref, name):
     """A dimension comes from a caliper reading, a sheet or a labelled caller number. Never a bare number."""
     if not isinstance(ref, dict) or not any(keys <= ref.keys() for keys in REF_KEYS):
-        raise ValueError(f"{name} needs a source: {{\"measurement\": \"part:dimension\"}}, {{\"sheet\": id, \"path\": ...}} "
-                         "or {\"caller\": mm, \"why\": \"...\"} for a number you were told")
+        raise ValueError(f"{name} needs a source: {{\"measurement\": \"part:dimension\"}}, {{\"sheet\": id, \"path\": ...}}, "
+                         "{\"pcb\": \"x\"} for the exported board, or {\"caller\": mm, \"why\": \"...\"} for a number you were told")
+    if "pcb" in ref and (not isinstance(ref["pcb"], str) or not PCB_REF.fullmatch(ref["pcb"])):
+        raise ValueError(f"{name}: pcb is x or z (the exported board's width or depth), or REF.x or REF.z (a board part's "
+                         "centre from the board's left or front edge), such as J1.z")
     if "measurement" in ref:
         key = ref["measurement"]
         if not isinstance(key, str) or not all(piece.strip() for piece in key.partition(":")):
@@ -191,7 +198,7 @@ class _Brief:
             source = {"basis": "caller", "says": ref["why"].strip(),
                       "note": "A number the caller supplied, not measured or sourced, so it is ESTIMATED."}
         else:
-            contributor = self.resolve({k: ref[k] for k in ("measurement", "sheet", "path", "condition") if k in ref}, name)
+            contributor = self.resolve({k: ref[k] for k in ("measurement", "sheet", "path", "condition", "pcb") if k in ref}, name)
             source = dict(contributor.get("source") or {})
         if contributor.get("label", "UNKNOWN") == "UNKNOWN" or contributor.get("nominal") is None:
             if "measurement" in ref:
@@ -199,6 +206,9 @@ class _Brief:
                 if not any(n["key"] == key for n in self.needs):
                     self.needs.append({"key": key, "what": ref.get("what") or what, "tool": ref.get("tool") or "calipers",
                                        "for": ident, "save_with": "my_parts, action measure"})
+            elif "pcb" in ref:
+                self.problems.append(f"{ident}: no exported board to read {ref['pcb']} from. Export it with plan_wiring, "
+                                     "action schematic, first." if not contributor.get("why") else f"{ident}: {contributor['why']}")
             else:
                 self.problems.append(f"{ident}: {ref.get('sheet')} {ref.get('path')} has no min and max. "
                                      "Give a measurement instead.")

@@ -88,7 +88,8 @@ class SundayServer(MCPServer):
             if name == "check_build":
                 allowed = {"stage_gate": {"action", "project"}, "impact": {"action", "project"},
                            "cart_check": {"action", "cart", "project"},
-                           "readback": {"action", "project", "file", "lid_file", "part"}}.get(
+                           "readback": {"action", "project", "file", "lid_file", "part"},
+                           "fab_check": {"action", "order", "project"}}.get(
                     action, {"action", "bom", "description", "project", "spec", "spec_file"})
                 if extras := set(arguments) - allowed:
                     raise ToolError(f"check_build/{action}: unknown arguments: {', '.join(sorted(extras))}. "
@@ -392,7 +393,7 @@ def my_parts(action: str, args: dict | None = None) -> dict:
 
 @server.tool()
 def plan_wiring(action: str, args: dict | None = None) -> dict:
-    """Plan how parts connect. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id), power_sequence (rails, signals, loads) or perfboard (board 5x7 or 7x9, parts, nets; optional fixed, holes, keep_out). For perfboard, each part has id, label and either footprint esp32-s3-devkitc-1 or rows of pin names on the 2.54 mm grid with row_spacing and pin_spacing in holes, body [left, right, front, back] in holes, edge, height_mm and source. Each net is {name, pins: [part:pin, ...]}. It returns hole placements, bridges, wires, the soldering order and guide parts and steps to pass to show_steps. Confirm exact board and pinout before wiring."""
+    """Plan how parts connect. Pass action-specific keyword arguments in args. Use args.project to select which project's steps must be shown. Use gpio (board_id, signals, reserved_gpios, preserve_resources, allow_special_pins). Each signal has name and function, with gpio or preferred_gpios, bus_group for shared buses, and frequency_hz for PWM. Use logic (driver, receiver, common_ground_confirmed), i2c (pullup_voltage_v, vol_max_v, sink_current_ma, bus_capacitance_pf, rise_time_ns, resistor_ohms), blocks (query), block (block_id), instantiate (block_id, instance_id, channels, include_conditional_refs), patterns (query, component_id), power_sequence (rails, signals, loads) or perfboard (board 5x7 or 7x9, parts, nets; optional fixed, holes, keep_out). For perfboard, each part has id, label and either footprint esp32-s3-devkitc-1 or rows of pin names on the 2.54 mm grid with row_spacing and pin_spacing in holes, body [left, right, front, back] in holes, edge, height_mm and source. Each net is {name, pins: [part:pin, ...]}. It returns hole placements, bridges, wires, the soldering order and guide parts and steps to pass to show_steps. At the pcb stage only, use schematic (project, parts, nets; optional holes, openings, quantity, title) to export a KiCad 9 project (.kicad_pro, .kicad_sch, .kicad_pcb), placed and routed on two layers: each part is {ref, part} for a chip with a pin contract, {ref, kind capacitor or resistor, package 0805, value, why}, or {ref, sheet wuerth-61300711121 or wuerth-61300811121, label, edge bottom, left or right} for a pin header; each net is {name, pins: [REF:pin]} where pin is a number or a pin name (IO19 and GPIO19 are the same). Batteries and mains parts stay off the board; a part with no source is BLOCKING and nothing is invented. holes is {count 0, 2 or 4, drill {caller mm, why}}. It returns Sunday's own checks, KiCad ERC and DRC (NOT_RUN without kicad-cli), the routed and unrouted nets, Gerbers when KiCad ran, a fab order that stops before payment, and draft guide steps. With only project it reads the saved export. Nothing uploads, orders, pays or stores a password. Confirm exact board and pinout before wiring."""
     return _dispatch(action, args, {
         "gpio": "plan_gpio",
         "logic": "check_logic_connection",
@@ -403,6 +404,7 @@ def plan_wiring(action: str, args: dict | None = None) -> dict:
         "patterns": "find_connection_patterns",
         "power_sequence": "plan_power_sequence",
         "perfboard": "plan_perfboard",
+        "schematic": "export_schematic",
     }, steps_project=True)
 
 
@@ -444,17 +446,19 @@ def teach(action: str, args: dict | None = None) -> dict:
 @server.tool()
 def check_build(action: str, spec: dict | None = None, spec_file: str = "", project: str = "",
                 bom: list | None = None, description: str = "", cart: list | None = None,
-                file: str = "", lid_file: str = "", part: str = "") -> dict:
-    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, cart_check with project and cart (every row read back from the shop, with url, variant, quantity and price_rm) to compare it with the buy list and cap, stage_gate with only the project to see which tests still stand before the next stage, readback with project to measure a box against the saved design brief (no file: Sunday's own box.stl and lid.stl; or file, a box STL printed floor down, with optional lid_file; or file, a .kicad_pcb, with part, the brief part the board is): each brief item comes back PASS, FAIL with how far off, or NOT_MEASURED with why, and a drawn casing counts only after it passes; or impact with only the project to list checks made stale by a changed measurement, brief or file. Keep the same project as show_steps and include the counted BOM and user description."""
+                file: str = "", lid_file: str = "", part: str = "", order: dict | None = None) -> dict:
+    """Review readiness or inspect a draft. Use review for the required safety, parts, fits, assembly, physics and beginner checks, lint for wording and picture coverage, simulate for the order of operations in a draft, cart_check with project and cart (every row read back from the shop, with url, variant, quantity and price_rm) to compare it with the buy list and cap, stage_gate with only the project to see which tests still stand before the next stage, readback with project to measure a box against the saved design brief (no file: Sunday's own box.stl and lid.stl; or file, a box STL printed floor down, with optional lid_file; or file, a .kicad_pcb, with part, the brief part the board is): each brief item comes back PASS, FAIL with how far off, or NOT_MEASURED with why, and a drawn casing counts only after it passes; impact with only the project to list checks made stale by a changed measurement, brief or file, or fab_check with project and order (what the fab's order page shows, read back by the browser: layers, width_mm, height_mm, quantity, thickness_mm, file_name) to compare it with the saved fab order. The agent may fill the fab's order form and read it back; it never presses order, checkout or pay, never enters payment details and never types a password, and if the user is not signed in it asks them to sign in themselves. Keep the same project as show_steps and include the counted BOM and user description."""
     actions = {"review": agent.review_build, "lint": agent.lint_guide, "simulate": agent.simulate_build,
                "stage_gate": agent.stage_gate, "cart_check": agent.cart_check, "readback": agent.readback,
-               "impact": agent.check_impact}
+               "impact": agent.check_impact, "fab_check": agent.fab_check}
     if action == "cart_check":
         return _dispatch(action, {"project": project, "cart": cart}, actions)
     if action in ("stage_gate", "impact"):
         return _dispatch(action, {"project": project}, actions)
     if action == "readback":
         return _dispatch(action, {"project": project, "file": file, "lid_file": lid_file, "part": part}, actions)
+    if action == "fab_check":
+        return _dispatch(action, {"project": project, "order": order}, actions)
     args = dict(spec=spec, spec_file=spec_file, project=project, bom=bom)
     if action == "review":
         args["description"] = description

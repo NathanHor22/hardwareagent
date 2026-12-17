@@ -1,5 +1,6 @@
 """Read KiCad S-expression files with the standard library: the parser the pin-contract importer uses, and the
-board outline, mounting holes and file version of a .kicad_pcb file for readback against a design brief.
+board outline, mounting holes, footprint positions and file version of a .kicad_pcb file for readback against a design
+brief.
 
 KiCad writes millimetres, with x to the right and y down the page. Only what readback needs is read.
 """
@@ -116,7 +117,7 @@ def read_pcb(path):
     major = None
     if gen_version is not None and re.match(r"\d+", gen_version[1]):
         major = int(re.match(r"\d+", gen_version[1]).group())
-    points, shapes, holes = [], 0, []
+    points, shapes, holes, parts = [], 0, [], {}
     for node in tree[1:]:
         if isinstance(node, list) and node and str(node[0]).startswith("gr_") and _on_outline(node):
             points += _shape_points(node, node[0][3:])
@@ -129,6 +130,14 @@ def read_pcb(path):
             if isinstance(node, list) and node and str(node[0]).startswith("fp_") and _on_outline(node):
                 points += [_place(place, p) for p in _shape_points(node, node[0][3:])]
                 shapes += 1
+        court = [_place(place, p) for node in fp[1:] if isinstance(node, list) and node and str(node[0]).startswith("fp_")
+                 and (child(node, "layer") or [None, None])[1] == "F.CrtYd" for p in _shape_points(node, node[0][3:])]
+        if ref:
+            spot = {"x": place[0], "y": place[1], "turn": place[2], "footprint": str(fp[1]), "courtyard": None}
+            if court:
+                spot["courtyard"] = [min(p[0] for p in court), min(p[1] for p in court),
+                                     max(p[0] for p in court), max(p[1] for p in court)]
+            parts[str(ref)] = spot
         mounting = "mountinghole" in str(fp[1]).lower()
         for pad in children(fp, "pad"):
             if mounting or (len(pad) > 2 and pad[2] == "np_thru_hole"):
@@ -145,4 +154,4 @@ def read_pcb(path):
                       "generator": str(generator[1]) if generator is not None else None,
                       "generator_version": str(gen_version[1]) if gen_version is not None else None,
                       "major": major, "tried": major in TRIED_MAJORS},
-            "outline": outline, "holes": holes}
+            "outline": outline, "holes": holes, "footprints": parts}

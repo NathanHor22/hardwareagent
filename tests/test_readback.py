@@ -226,7 +226,7 @@ class Records(unittest.TestCase):
         self.assertEqual([r["check"] for r in found], ["brief", "box_stl", "mesh_check", "readback-box"])
         for record in found:
             self.assertEqual(records.problems(record), [])
-            self.assertEqual(record["tools"]["sunday"], "0.33.0")
+            self.assertEqual(record["tools"]["sunday"], "0.34.0")
             self.assertIn("kicad", record["tools"])
         brief = found[0]
         self.assertEqual(sorted(r["key"] for r in brief["inputs"] if r["kind"] == "measurement"), sorted(READINGS))
@@ -269,7 +269,7 @@ class Records(unittest.TestCase):
         self.agent.readback(PROJECT)
         path = self.agent.records._dir(PROJECT) / "readback-box.json"
         record = json.loads(path.read_text(encoding="utf-8"))
-        record["tools"] = {"sunday": "0.33.0"}   # no kicad field
+        record["tools"] = {"sunday": "0.34.0"}   # no kicad field
         path.write_text(json.dumps(record), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "damaged"):
             self.agent.check_impact(PROJECT)

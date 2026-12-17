@@ -76,7 +76,7 @@ Pass `project` with one change at a time: `path`; `test`, `result` (`pass` or `f
 
 The gate passes when the stage's final guide has no open checks and every test in it has passed. A result is kept with the test's wording, so changing the wording asks for the test again. Changing `path` clears the `prove` tests. Moving forward needs a passed gate and the user's words. Moving back is always allowed. The storage layer cannot tell whether the model reported the user truthfully.
 
-Two limits. The gate does not notice a wiring change that leaves the test wording alone. The `casing` gate never passes, because Sunday cannot yet measure a casing file against the design.
+One limit: the gate does not notice a wiring change that leaves the test wording alone. The `casing` gate also needs a passing, current casing readback, and the `pcb` gate needs the board's checks, KiCad's ERC and DRC, the board readback and the refitted casing (see [Custom circuit boards](#custom-circuit-boards)).
 
 ## Buying parts
 
@@ -154,15 +154,15 @@ x runs left to right, y up from the inside floor and z front to back. The datums
 | `failures` | Each failing row in words, with how far it is off. |
 | `not_measured`, `counts` | What the file cannot show. How many rows passed, failed or were not measured. |
 | `frame`, `files`, `stage`, `mesh` | How the file was placed, the inside size found, each file's path and SHA-256, the project's stage when it ran, and the mesh topology. |
-| `kicad`, `holes` | For a board file: its format version, `generator_version`, the KiCad major version and whether that version has been tried (9 and 10). Mounting holes from the outline's top-left corner. |
+| `kicad`, `holes` | For a board file: its format version, `generator_version`, the KiCad major version and whether that version has been tried (9 and 10). Mounting holes from the outline's top-left corner. An opening whose position the brief takes from the board (`{"pcb": "J1.x"}`) is compared with that part's courtyard centre. |
 
 Limits: a cavity size must lie between the brief item's `min` and `max`. A wall, floor, lid or groove may be thicker than the brief, never thinner. A port opening must be at least its drawn size's `min`; its centre may move only as far as it is wider than that. A grille's centre must lie where the part's centre can be, with the brief's slot count. A gap must be at least the keep-out depth on that side, or 0 elsewhere. Readings allow 0.02 mm for the file's 32-bit floats.
 
 | Record field | Holds |
 |---|---|
-| `check` | `brief`, `box_stl`, `mesh_check`, `casing_export`, `readback-box`, `readback-casing` or `readback-pcb-<part>`. |
+| `check` | `pcb_export`, `pcb_checks`, `kicad_checks`, `fab_files`, `brief`, `box_stl`, `mesh_check`, `casing_export`, `readback-box`, `readback-casing` or `readback-pcb-<part>`. |
 | `inputs`, `outputs` | `{name, kind, sha256, from?}`. `kind` is `file` (with `path`), `brief`, `brief_part` (with `key`), `measurement` (with `key`) or `printer_profile`. `from` names the check that wrote it. A missing file or measurement has `sha256` null. |
-| `tools` | `sunday` version and `kicad`: the board file's version for a board readback, else null. A casing export adds `build123d`, `ocp` and `python`. |
+| `tools` | `sunday` version and `kicad`: the board file's version for a board readback, KiCad's version (or `not run: NOT_RUN`) for `kicad_checks`, else null. A casing export adds `build123d`, `ocp` and `python`. |
 | `at` | When it ran. |
 
 `check_build/impact` returns each check as `CURRENT` or `STALE` with `why`, and `next`, the calls to make again. A check is stale when an input or output hash changed. When a check's own inputs changed, every check that used its outputs is stale too.
@@ -184,6 +184,31 @@ The script gets one read-only object, `sunday` (`sunday.casing-params/v1`), buil
 The script sets `box` and may set `lid`. Sunday turns them as it turns its own box (floor down) and lid (top face down), rests each on Z = 0 and writes `casing-box.stl`, `casing-lid.stl`, `casing-box.step` and `casing-lid.step`, with the script as `casing.py`, in `<state>/prints/<project>-<hash>/casing/`. `sunday.casing/v1` at `<state>/projects/<project>-<hash>.casing.json` keeps the run: `status`, `script_sha256`, `files`, `lifts` (how far each print was raised to rest on the bed, used to put the lid back where it was drawn), `versions` and `warnings`.
 
 The readback target is `casing`, saved as `.readback-casing.json`. Sunday's slide-lid rows (`box.wall`, `box.floor`, `box.lid_thickness`, `box.groove_depth`, `lid.rail_bearing`) are `NOT_MEASURED` there. Extra rows: `casing.wall`, `casing.floor`, `casing.lid` and `casing.corners` (45 degree lines out from the inside corners) against the `walls` minimum; `casing.lid_clash` (the closed lid may not run into the box) and `casing.lid_rest` (it must rest on it); and `casing.lid_hold`, `casing.outside`, always `NOT_MEASURED`. `cavity.y` is the drawn lid's underside. The `casing_export` change record lists the script and brief as inputs and the four files as outputs, with `tools.build123d`, `tools.ocp` and `tools.python`. The casing stage gate needs `readback-casing` passed at the `casing` stage and current; a `box` readback never counts.
+
+## Custom circuit boards
+
+`plan_wiring/schematic` saves `sunday.pcb-export/v1` at `<state>/boards/<project>-<hash>/export.json`, beside the files it writes there: `wiring-plan.json`, `sunday-board.kicad_pro`, `.kicad_sch` and `.kicad_pcb`, `own-checks.json`, `kicad-checks.json`, `fab-order.json`, and with KiCad `gerbers/`, `drill/` and `sunday-board-fab.zip`. All of it stays outside Git. The same plan writes the same files: identifiers are UUIDs made from the project name and each item.
+
+| Field | Holds |
+|---|---|
+| `status` | `EXPORTED`, or `BLOCKED` when a part has no source (then `files` is empty). |
+| `blocking`, `not_covered`, `notes` | Parts with no contract, land pattern or sheet, and why. Batteries and mains parts left off the board. Pin notes, such as the exposed pad and pin 17. |
+| `routing` | `routed` (net names), `unrouted` (net name to the pads not reached), `passes`, `tracks`, `vias`. |
+| `checks` | Sunday's own checks, each `PASS` or `FAIL` with what it found: `nets_present`, `pads_connected`, `no_shorts`, `fab_limits` (with each limit's words, URL and read date), `outline_closed`, `parts_inside` (courtyards inside the outline, none overlapping), `keepouts`. `measured` gives the narrowest track, closest copper, closest copper to the edge and thinnest ring. |
+| `kicad` | `status` `PASS`, `FAIL`, `NOT_RUN` or `ERROR`, the KiCad `version`, `erc` and `drc` (errors, warnings, exit code, report path and up to 40 findings) and `reason`. `PASS` means no error-severity item, no unconnected item and no schematic difference. |
+| `fab_files` | `status`, the zip and its files, or why not. |
+| `outline`, `components` | Board width and depth in mm, and each part's position from the board's left and front edges with its source. KiCad x is the brief's x; KiCad y runs from the front (the module's antenna end) to the back. |
+| `rules`, `fab_limits` | Sunday's board rules and the fab page they were checked against. |
+
+A part is `{ref, part}` (a pin contract; the module's outline and antenna keep-out are Sunday's readings, `ESTIMATED`), `{ref, kind, package, value, why}` (0805 land pattern from Würth's data sheet, page 1) or `{ref, sheet, edge}` (a Würth header: pitch and hole from its sheet, pads 0.3 mm ring each side). A net needs two pins on the board. A pin name shared by several pins means all of them, so `U1:GND` joins pins 1, 40 and 41 to 49. On the ESP32-S3-WROOM-1 contract pins 41 to 49 are CERN's nine squares of the datasheet's exposed ground pad and must be on one net. `ADC1_CH2` is refused because CERN names both pin 15 and pin 17 with it; pin 17 is IO9, whose datasheet function is ADC1_CH8.
+
+Sunday's board rules: 0.25 mm signal and 0.4 mm power tracks, 0.2 mm clearance, 0.6/0.3 mm vias, 0.5 mm from the edge, 1.6 mm FR-4. The KiCad project's minimum rules are JLCPCB's stated limits from `data/pcb/jlcpcb-2layer.json` (`sunday.fab-limits/v1`: each limit with the page's words, the URL and the date read).
+
+`sunday.fab-order/v1` (`fab-order.json`) has `status` (`READY` only when Sunday's checks and KiCad's passed and the zip exists), `why_not`, `board`, `quantity`, `files`, `limits_used` with their source, `enter` (what to type on the order page), and `stop`: the agent never orders or pays. `check_build/fab_check` returns `status`, one row per field (`expected`, `read_back`, `PASS`, `FAIL` or `MISSING`), `problems` and `never`. It fails if the page says anything was submitted or paid.
+
+A brief size or position may be `{"pcb": "x"}`, `{"pcb": "z"}`, `{"pcb": "REF.x"}` or `{"pcb": "REF.z"}`: read back from the exported board file, `CALCULATED`, ±0.2 mm (the fab's outline tolerance, with its source). The brief's change record then lists the board file, `from` `pcb_export`. A board readback compares the outline with the brief part and each opening whose position comes from the board with that part's courtyard centre.
+
+Change records: `pcb_export` (the wiring plan in, the three KiCad files out), `pcb_checks`, `kicad_checks` (`tools.kicad` is the KiCad version, or `not run: NOT_RUN`) and `fab_files`. The `pcb` stage gate needs the export at the `pcb` stage, Sunday's checks passed, no unrouted net, KiCad's ERC and DRC passed, those records current, a brief part sized from the board, `readback-pcb-<part>` passed at the `pcb` stage and current, and `readback-casing` passed at the `pcb` stage and current.
 
 ## Pin contracts
 

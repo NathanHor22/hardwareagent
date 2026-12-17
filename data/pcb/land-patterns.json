@@ -1,0 +1,26 @@
+{
+  "schema": "sunday.land-patterns/v1",
+  "patterns": {
+    "0805": {
+      "label": "0805 chip (2.0 x 1.25 mm)",
+      "pads": [
+        {"number": "1", "at": [-0.95, 0], "size": [0.9, 1.3]},
+        {"number": "2", "at": [0.95, 0], "size": [0.9, 1.3]}
+      ],
+      "body": {"length": {"typ": 2.0, "tol": 0.15}, "width": {"typ": 1.25, "tol": 0.1}, "height": {"typ": 0.8, "tol": 0.1}},
+      "reading": "Reflow land pattern: 2.8 mm over both pads, 1.0 mm between them, 1.3 mm high. So each pad is 0.9 x 1.3 mm with its centre 0.95 mm from the middle.",
+      "source": {
+        "title": "Würth Elektronik WCAP-CSGP ceramic capacitor 885012207098 (0805, 100 nF, 50 V, X7R) data sheet",
+        "url": "https://www.we-online.com/components/products/datasheet/885012207098.pdf",
+        "sha256": "27d57f2a68ca19bb2e3a7dd5283bbfb4bf01959efd4fb328d56bfd60e163b4cb",
+        "page": 1,
+        "figure": "Recommended Land Pattern: [mm], Reflow; Dimensions: [mm]",
+        "document_revision": "002.000, 2021-01-03",
+        "retrieved": "2026-12-18",
+        "how_read": "Page 1 rendered at 3x and read by eye; sizes also in the PDF text layer.",
+        "confidence": "manufacturer_documented"
+      },
+      "applies_to": "That Würth 0805 capacitor. Sunday uses the same land for other 0805 capacitors and 0805 resistors as a project choice; check the part you buy names 0805 (2012 metric)."
+    }
+  }
+}

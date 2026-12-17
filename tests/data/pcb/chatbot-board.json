@@ -1,0 +1,35 @@
+{
+  "about": "Wiring plan for the ESP32-S3 chatbot board used by Sunday's tests and its KiCad CI job. The microphone, amplifier, speaker and button are separate boards wired to the headers. The board takes 5 V from USB through J1.",
+  "parts": [
+    {"ref": "U1", "part": "ESP32-S3-WROOM-1", "label": "ESP32-S3-WROOM-1"},
+    {"ref": "U2", "part": "AP2112K-3.3", "label": "3.3 V regulator"},
+    {"ref": "C1", "kind": "capacitor", "package": "0805", "value": "1uF", "why": "AP2112K input capacitor: the datasheet's test circuit uses CIN = 1 uF."},
+    {"ref": "C2", "kind": "capacitor", "package": "0805", "value": "1uF", "why": "AP2112K output capacitor: the datasheet's test circuit uses COUT = 1 uF."},
+    {"ref": "C3", "kind": "capacitor", "package": "0805", "value": "100nF", "why": "Decoupling at the module's 3V3 pin, as in the module datasheet's peripheral schematic."},
+    {"ref": "C4", "kind": "capacitor", "package": "0805", "value": "1uF", "why": "EN delay: with R1 it holds the module in reset until 3.3 V is steady (module datasheet, peripheral schematic)."},
+    {"ref": "R1", "kind": "resistor", "package": "0805", "value": "10k", "why": "EN pull-up to 3.3 V (module datasheet, peripheral schematic)."},
+    {"ref": "J1", "sheet": "wuerth-61300811121", "label": "Power and serial header", "edge": "bottom"},
+    {"ref": "J2", "sheet": "wuerth-61300711121", "label": "Microphone header", "edge": "left"},
+    {"ref": "J3", "sheet": "wuerth-61300711121", "label": "Amplifier header", "edge": "right"}
+  ],
+  "nets": [
+    {"name": "GND", "pins": ["U1:GND", "U2:GND", "C1:2", "C2:2", "C3:2", "C4:2", "J1:2", "J2:2", "J2:7", "J3:2", "J3:6"]},
+    {"name": "5V", "pins": ["J1:1", "U2:VIN", "U2:EN", "C1:1", "J3:1"]},
+    {"name": "3V3", "pins": ["U2:VOUT", "C2:1", "U1:3V3", "C3:1", "R1:1", "J2:1"]},
+    {"name": "EN", "pins": ["U1:EN", "R1:2", "C4:1", "J1:7"]},
+    {"name": "BOOT", "pins": ["U1:IO0", "J1:8"]},
+    {"name": "USB_DN", "pins": ["U1:IO19", "J1:3"]},
+    {"name": "USB_DP", "pins": ["U1:IO20", "J1:4"]},
+    {"name": "TXD0", "pins": ["U1:TXD0", "J1:5"]},
+    {"name": "RXD0", "pins": ["U1:RXD0", "J1:6"]},
+    {"name": "MIC_SCK", "pins": ["U1:IO4", "J2:3"]},
+    {"name": "MIC_WS", "pins": ["U1:IO5", "J2:4"]},
+    {"name": "MIC_SD", "pins": ["U1:IO6", "J2:5"]},
+    {"name": "BUTTON", "pins": ["U1:IO7", "J2:6"]},
+    {"name": "AMP_BCLK", "pins": ["U1:IO15", "J3:3"]},
+    {"name": "AMP_LRC", "pins": ["U1:IO16", "J3:4"]},
+    {"name": "AMP_DIN", "pins": ["U1:IO17", "J3:5"]}
+  ],
+  "holes": {"count": 4, "drill": {"caller": 3.2, "why": "Clearance hole for an M3 screw into the casing's standoffs."}},
+  "quantity": 5
+}

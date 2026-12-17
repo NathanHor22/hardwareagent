@@ -21,7 +21,8 @@ Before showing a final guide, Sunday reviews the parts, wiring, measurements and
 - Find parts, read an official datasheet and explain what its numbers mean.
 - Map pins, check which devices can connect and work out the order to turn them on.
 - Check clearances, loads and printed fits with sourced numbers or your measurements.
+- Turn a proven circuit into a two-layer circuit board: KiCad files, Sunday's own checks, KiCad's checks when KiCad is installed, and a fab order you review and pay for yourself.
 - Walk through a lesson from a picture, then ask you to predict what changes.
 - Look at a part on your bench if you explicitly say `camera on`. Say `camera off` to revoke access. A picture can help identify marks and connectors.
 
-Sunday 0.33.0 opens the 3D steps when the skill loads. The model sees ten tools. Two more serve the viewer only. Each guide opens with the parts, shows instructions and checks beside every 3D step, and ends with the finished build. In a voice chat, say “next”, “go back” or ask about the step, and the picture follows. [Tool migration and CLI access](docs/design/tools.md) covers the previous names. [Match this](references/match-this.md) describes the guide format. The guide files in `tests/guides` are test fixtures. See [known issues](docs/known-issues.md) for their open defects.
+Sunday 0.34.0 opens the 3D steps when the skill loads. The model sees ten tools. Two more serve the viewer only. Each guide opens with the parts, shows instructions and checks beside every 3D step, and ends with the finished build. In a voice chat, say “next”, “go back” or ask about the step, and the picture follows. [Tool migration and CLI access](docs/design/tools.md) covers the previous names. [Match this](references/match-this.md) describes the guide format. The guide files in `tests/guides` are test fixtures. See [known issues](docs/known-issues.md) for their open defects.

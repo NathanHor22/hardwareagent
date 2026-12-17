@@ -66,7 +66,7 @@ Added 2026-12-18 with `check_build/readback` and `check_build/impact`.
 - Gap rows place each part at its reading where the brief draws it, not everywhere it can slide. A part that can slide into a bump may still pass. Parts are taken as boxes.
 - Whether the lid stays on (the rail bearing), print shrink and the parts' own sizes are not measured.
 - The deliberately wrong boxes in these tests are the generator's box with one parameter changed, and the good box with a block added. Model-drawn casings are read by `calculate/casing`; see below.
-- Board readback checks only the Edge.Cuts outline size against the brief part, and lists mounting holes. The brief has no hole positions or connector positions to compare yet, and board height is not read.
+- Board readback checks the Edge.Cuts outline size against the brief part, lists mounting holes, and compares a connector's courtyard centre with an opening only when the brief takes that position from the exported board (`{"pcb": "J1.x"}`). The brief has no hole positions to compare, and board height is not read.
 - The KiCad 9 and 10 test files were written by hand for these tests. The KiCad 10 header (`version 20260101`, `generator_version "10.0"`) is a guess at the format. No file saved by KiCad 9 or 10 has been read. The major version comes from `generator_version`; older files without it are read and flagged.
 - Footprint rotation follows KiCad's convention as Sunday understands it (counter-clockwise on screen, y down). It is tested on one hand-written footprint only.
 - Change records keep only the newest record for each check. A stale check shows why, but not the history.
@@ -87,6 +87,26 @@ Added 2026-12-18 with `calculate/cad_runtime`, `calculate/prepare_cad_runtime` a
 - The cavity must still be a box-shaped space with the brief's openings; readback finds the inside floor and walls the same way as for the plain box. A casing that is not open at the top, or whose lid is not a separate part, has not been tried.
 - `casing.lid_rest` only checks that the lid touches the box somewhere on the sampled upright lines, and `casing.lid_clash` that they do not overlap there. A lid that would tip or slide is not caught.
 - The guide's casing steps are drafts: the final guide, its review and the stage gate were tried in tests, not with a user. The casing picture is the STL itself, so it shows the drawn file exactly, with 3D picture sizes of about 1 MB per guide. Seven pages of the chatbot casing guide were viewed once at 1000 × 600.
+
+## Custom circuit boards
+
+Added 2026-12-18 with `plan_wiring/schematic` and `check_build/fab_check`.
+
+- **KiCad has never opened these files.** KiCad is not installed on the computer where this was written, so the exported `.kicad_sch` and `.kicad_pcb` files have been read only by Sunday's own reader. Real ERC and DRC, Gerbers and drill files run only in the `kicad` CI job, which is untested until it runs on GitHub. If KiCad's checks fail there, the exporter must be fixed; the job is not allowed to fail.
+- The KiCad 10 leg of that job runs only if `ppa:kicad/kicad-10.0-releases` has a package for the runner; otherwise its summary says KiCad 10 was not tested. Whether that PPA exists was not checked.
+- Nobody has built a board from these files, ordered one or soldered one. The chatbot board is a test plan, not a reviewed design.
+- The router is a plain grid router (0.25 mm cells, two layers, no ground pour, no diagonal tracks). It routed all 16 chatbot nets, on its second pass, with 110 track pieces and 30 vias. It knows nothing about signal speed: USB D+ and D− are not routed as a 90 ohm pair, and nothing controls lengths, return paths or decoupling distance beyond placing parts next to the pins they join.
+- Placement is fixed and simple: the module at the top, small parts in columns beside it, headers on the edges, corner holes. It does not try other placements. The board it makes is larger than it needs to be (50.2 × 50.6 mm for the chatbot).
+- The WROOM-1 outline (18 × 25.5 mm, antenna area 6.3 mm) is Sunday's reading from the datasheet sizes and the WROOM-1U pads, `ESTIMATED`. Copper is kept out of the antenna area on both layers, but not out of the wider area Espressif's layout guide recommends, and the antenna end is not at the board edge when there are mounting holes. Wi-Fi range on this board is unknown.
+- The router may put vias inside the exposed ground pad's squares. The guide asks for solder paste and hot air or a hot plate for that pad; without them it stays unsoldered.
+- Only parts with a pin contract, 0805 capacitors and resistors (one Würth land pattern used for all of them) and the two Würth pin headers can go on a board. Header pads are the sheet's 1.1 mm hole plus a 0.3 mm ring, Sunday's choice.
+- The schematic is a box per part with a label on each used pin, not a drawn circuit. It is for KiCad's checks and the netlist, not for reading. Pin names are CERN's, including pin 17's `ADC1_CH2/IO9`.
+- Power flags are added to every net that has a power input pin and no power output pin, because CERN types the AP2112K's VOUT as an input. That hides a real "nothing drives this rail" mistake on those nets.
+- The AP2112K drops 5 V to 3.3 V as heat. Its sheet warns that about 1 W in the SOT25 package is far too hot. Sunday does not check the regulator's heat on the board; the ESP32-S3's Wi-Fi peaks may need a different regulator. Run `calculate` before ordering.
+- Sunday's own checks measure pads as rectangles and circles, tracks as lines with round ends, and vias as circles. They do not check solder mask, silkscreen, drill to copper for plated holes, or thermal relief. KiCad's DRC does.
+- JLCPCB's limits were read through a fetch tool that quoted the page, not checked by eye on the page. The page shows no date. Other fabs' limits are not in Sunday.
+- `fab_check` compares values the browser agent read off the page. Field names differ between fabs; Sunday cannot see the page itself, and price and delivery are not checked.
+- The guide draws the board's pads but not its tracks, and draws modules and chips as plain blocks. Six pages of the chatbot board guide (refit version, 14 steps) were viewed once at 1000 × 600: the parts page, the casing reprint, the first small parts, the module, the continuity test and the board in the refitted casing. The other eight steps were rendered but not looked at. In the fit step the board sits in the casing's seat and looks small beside the casing, because the same casing also holds the speaker from the brief (the speaker is not drawn in this guide).
 
 ## Pin contracts
 
@@ -115,3 +135,4 @@ Added 2026-12-18 with `find_part/pins`.
 - The guide inside a real Codex or Claude chat window has not been tested. The captures come from Chrome at 390 and 728 px. (2026-12-13)
 - `teach` / `step` and the picture follow each other in the stdio smoke test and a stand-in chat app. Nobody has tried it in a real Codex or Claude voice chat, and a voice mode that cannot call tools will not follow the steps. T3 shows the guide without that link, so there the user moves the picture. (2026-12-16)
 - The finished-build page names up to eight visible parts. Parts inside or behind another one are only in its parts list.
+- KiCad 9.0.8 in CI reports 0 errors on the chatbot board, with 22 ERC and 14 DRC warnings. All say the `Sunday` symbol and footprint library is not in KiCad's configuration, because Sunday writes them into the project. KiCad 10 was not run: the PPA had no package for the CI runner.
