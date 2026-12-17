@@ -65,13 +65,28 @@ Added 2026-12-18 with `check_build/readback` and `check_build/impact`.
 - The lid rest is found as the bottom of the side grooves, or the top of the walls when there are none. A lid on posts, clips or a lip is not understood.
 - Gap rows place each part at its reading where the brief draws it, not everywhere it can slide. A part that can slide into a bump may still pass. Parts are taken as boxes.
 - Whether the lid stays on (the rail bearing), print shrink and the parts' own sizes are not measured.
-- The deliberately wrong casings in the tests are the generator's box with one parameter changed, and the good box with a block added. No model-drawn casing has been read yet.
+- The deliberately wrong boxes in these tests are the generator's box with one parameter changed, and the good box with a block added. Model-drawn casings are read by `calculate/casing`; see below.
 - Board readback checks only the Edge.Cuts outline size against the brief part, and lists mounting holes. The brief has no hole positions or connector positions to compare yet, and board height is not read.
 - The KiCad 9 and 10 test files were written by hand for these tests. The KiCad 10 header (`version 20260101`, `generator_version "10.0"`) is a guess at the format. No file saved by KiCad 9 or 10 has been read. The major version comes from `generator_version`; older files without it are read and flagged.
 - Footprint rotation follows KiCad's convention as Sunday understands it (counter-clockwise on screen, y down). It is tested on one hand-written footprint only.
 - Change records keep only the newest record for each check. A stale check shows why, but not the history.
 - Records cover the brief, its box export, its mesh check and readback. Other checks, such as the physics ledger, review and cart check, do not write them yet.
 - The readback panel shows only on the parts page, and only after `show_steps` draws the project again (`parts_panel` or a new concept). It was viewed in six stills at 1000 × 600 (passed, out of date and failed, each closed and opened); the narrow layout was not looked at. When opened it covers part of the last part picture on the parts page.
+
+## Custom casing and the CAD runtime
+
+Added 2026-12-18 with `calculate/cad_runtime`, `calculate/prepare_cad_runtime` and `calculate/casing`.
+
+- **The script guard is not a security sandbox.** The model's script runs on the user's computer. Sunday refuses imports outside build123d and plain maths, names such as `open`, `exec`, `getattr`, `os`, `subprocess`, `socket` and `ctypes`, double-underscore attributes and any `export*`, `import_*`, `save`, `write`, `read` or `load` name. It then runs the script with the runtime's Python in isolated mode (`-I`), in a scratch folder, with a clean environment (no tokens or proxies), a time limit (120 s, at most 600), a 1 MB output limit and a 200 MiB file limit, and an audit hook that stops file writes outside the output folder, deletion, new programs and the network while the script runs. OpenCascade's own C++ readers and writers are below that hook; only the static pass keeps the script away from them. A determined script could still get round all of this. It guards against a model's mistakes, not against a hostile script.
+- Setup was tried once, on Windows 11 x86-64 with uv 0.9.29 and Python 3.12.12 already installed: 37 s with an empty uv cache, 212 MB of wheels (the 50 pinned packages' sizes on PyPI) and 524 MB in the env folder. uv hard-links the env from its cache on the same drive, so the cache holds the same files. The fallback without uv (`python -m venv` and pip) has not been run. Linux and macOS have not been tried. The download estimate shown to the user is that one Windows measurement.
+- The pins cover Python 3.11 and 3.12. uv makes the runtime with Python 3.12 and may download it. Without uv, Sunday's own Python must be 3.11 or 3.12.
+- `requirements-cad.txt` pins every package by version, not by hash. build123d brings ipython, scipy and other packages a casing does not need; they come with its pinned dependencies.
+- Setup runs as a background process. Sunday cannot tell whether it is still alive; a setup that has not finished after 30 minutes is reported as stopped. There is no remove action: delete the runtime folder by hand.
+- One model-shaped casing has passed: `tests/data/casing/chatbot_rounded.py`, written for these tests, not by a model in a chat. Its box and lid STL files are 15 kB and 21 kB, the STEP files 64 kB and 158 kB, and a run takes about 3 s. Nothing has been printed.
+- Readback still reads along straight lines. On a shaped casing it adds 45 degree lines out from the four inside corners, which find a rounded outside's thinnest point when the inside corner is square. A corner thinnest elsewhere, a curved inside, a sloped wall and anything between the lines are missed. The casing's outside shape, extra openings and whatever holds the lid shut are listed as not measured.
+- The cavity must still be a box-shaped space with the brief's openings; readback finds the inside floor and walls the same way as for the plain box. A casing that is not open at the top, or whose lid is not a separate part, has not been tried.
+- `casing.lid_rest` only checks that the lid touches the box somewhere on the sampled upright lines, and `casing.lid_clash` that they do not overlap there. A lid that would tip or slide is not caught.
+- The guide's casing steps are drafts: the final guide, its review and the stage gate were tried in tests, not with a user. The casing picture is the STL itself, so it shows the drawn file exactly, with 3D picture sizes of about 1 MB per guide. Seven pages of the chatbot casing guide were viewed once at 1000 × 600.
 
 ## Pin contracts
 

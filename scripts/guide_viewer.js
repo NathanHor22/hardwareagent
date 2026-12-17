@@ -1719,8 +1719,9 @@ function fillReadback(box) {
   const count = s => rb.rows.filter(r => r.status === s).length;
   box.classList.toggle("stale", !!rb.stale);
   box.classList.toggle("fail", !rb.stale && rb.status !== "PASS");
-  box.querySelector("summary").textContent = (rb.stale ? "Box check: out of date" :
-    `Box check: ${rb.status === "PASS" ? "passed" : "failed"}`) + ` (${count("PASS")} pass, ${count("FAIL")} fail)`;
+  const what = rb.target === "casing" ? "Casing check" : "Box check";
+  box.querySelector("summary").textContent = (rb.stale ? `${what}: out of date` :
+    `${what}: ${rb.status === "PASS" ? "passed" : "failed"}`) + ` (${count("PASS")} pass, ${count("FAIL")} fail)`;
   document.getElementById("readlist").innerHTML =
     (rb.stale ? `<p class="buynote readstale">${escape((rb.why || []).join(" "))} Check it again before you print.</p>` : "") +
     rb.rows.map(r => `<div class="readrow"><span class="gate-${escape(r.status)}">${r.status === "PASS" ? "✓" : "✗"}</span> ` +

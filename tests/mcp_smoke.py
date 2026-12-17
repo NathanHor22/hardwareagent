@@ -167,7 +167,8 @@ async def run():
     with tempfile.TemporaryDirectory(prefix="mcp-", dir=scratch) as state:
         server_params = StdioServerParameters(command=sys.executable,
             args=[str(ROOT/"scripts/mcp_server.py")],
-            env=dict(os.environ,HARDWARE_AGENT_STATE=state,HARDWARE_AGENT_CAMERA_ENABLED='0'))
+            env=dict(os.environ,HARDWARE_AGENT_STATE=state,HARDWARE_AGENT_CAMERA_ENABLED='0',
+                     SUNDAY_CAD_RUNTIME=os.path.join(state, 'no-cad-runtime')))
         async with Client(server_params, mode="2026-07-28", read_timeout_seconds=25,
                           extensions=[advertise("io.modelcontextprotocol/ui", {"mimeTypes": ["text/html;profile=mcp-app"]})]) as client:
             await app_roundtrip(client)
@@ -198,7 +199,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.32.0"
+                assert stats["version"] == "0.33.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -332,6 +333,15 @@ async def run():
                 assert pcb['status'] == 'FAIL' and pcb['kicad']['major'] == 10 and pcb['failures'], pcb
                 odd = (await client.call_tool('check_build', {'action': 'impact', 'project': project, 'file': board})).model_dump(mode='json', by_alias=True)
                 assert odd['isError'] and 'Allowed arguments: action, project' in odd['content'][0]['text'], odd
+                # The CAD runtime is optional and never downloads here: wrong stage, and no agreement.
+                cad = payload(await client.call_tool('calculate', {'action': 'cad_runtime', 'args': {'project': project}}))
+                assert cad['status'] == 'NOT_PREPARED' and cad['download']['label'] == 'ESTIMATED' and cad['download']['download_mb'] > 0, cad
+                early = payload(await client.call_tool('calculate', {'action': 'prepare_cad_runtime', 'args': {'project': project, 'agree': True}}))
+                assert early['status'] == 'REFUSED' and 'casing stage' in early['say'] and 'plain box' in early['say'], early
+                shaped = payload(await client.call_tool('calculate', {'action': 'casing', 'args': {
+                    'project': project, 'script': 'from build123d import *\nbox = Box(10, 10, 10)\n'}}))
+                assert shaped['status'] == 'REFUSED' and shaped['stage']['stage'] != 'casing', shaped
+                assert not os.path.exists(os.path.join(state, 'no-cad-runtime', 'env')), 'nothing may be downloaded'
                 engaged = payload(await client.call_tool('calculate', {'action': 'screw', 'args': {'project':project,
                     'screw_length':{'min':10,'max':10.3},'stack':{'min':5,'max':5.2},'nut_thickness':{'min':2,'max':2.2}}}))
                 assert engaged['reaches_far_face'], engaged

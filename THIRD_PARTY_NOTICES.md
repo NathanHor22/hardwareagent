@@ -16,6 +16,10 @@ The pin contracts in `data/pin-contracts/*.json` are derived from the CERN KiCad
 - Modified on 2026-12-17 by `scripts/import_pin_contracts.py`. It read each part's row in `CERN.sqlite`, its symbol in `SchLib` and its footprint in `PcbLib`, kept the pin numbers, names and electrical types and the pad numbers, types, shapes, positions and sizes, and wrote them as JSON. Each contract names its files, their git blob ids and this notice in `source`.
 - The library is provided "as is" with no express or implied warranties of any kind. See section 5 of the licence. CERN does not endorse Sunday.
 
+## build123d (downloaded, not shipped)
+
+Sunday's optional CAD runtime downloads build123d 0.14.0 (https://github.com/gumyr/build123d, Apache License 2.0) and its dependencies, pinned in `requirements-cad.txt`, among them cadquery-ocp-novtk 8.0.1.1.0 (OCP, Python bindings for OpenCascade; Apache License 2.0 for the bindings, LGPL-2.1 with the OpenCascade exception for OpenCascade itself). They are installed from PyPI into a separate environment outside the plugin folder, only at the casing stage and only after the user agrees. None of their files are in this repository. Each package keeps its own licence in its installed metadata.
+
 ## Not shipped
 
 The official KiCad libraries (https://gitlab.com/kicad/libraries) and Espressif's KiCad library (https://github.com/espressif/kicad-libraries) are under CC-BY-SA 4.0, by their `LICENSE.md` files. GitHub lists Seeed's OPL KiCad library as CC-BY-SA 4.0 too. The KiCad and Espressif exception covers designs made with the libraries, not passing on the library data itself, which must stay CC-BY-SA. Sunday ships no pin contract made from them. A user may import one for their own use with `add_part` / `pin_contract`. It stays in their private state.

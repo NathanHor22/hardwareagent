@@ -71,6 +71,8 @@ See [buffered-camera.md](buffered-camera.md), [voice-workbench.md](voice-workben
 
 See the [tool table](../docs/design/tools.md) for MCP actions and CLI names. Use the same project for measurements, printer calibration, calculations and review. The private state directory holds those records.
 
+The custom casing at the `casing` stage needs an optional CAD runtime with build123d. It is set up only after the user agrees, into `SUNDAY_CAD_RUNTIME` if set, else `<plugin data>/cad-runtime`, else `~/.sunday/cad-runtime`, never a Git checkout. It is about 212 MB to download and 525 MB on disk, measured once on Windows. To test it, set `SUNDAY_CAD_RUNTIME` to a private folder, run `python scripts/hardware_agent.py call prepare_cad_runtime --args '{"project": "...", "agree": true, "wait": true}'` on a project at the `casing` stage, then `python -m unittest tests.test_casing`. Without it those runtime tests skip. Delete the folder to remove it.
+
 ## Verification
 
 ```text

@@ -138,7 +138,7 @@ class StageStore:
             todo.append("Ask the user to try: " + ", ".join(waiting) + ". Save each answer with my_parts/stage.")
         if stage == "casing":
             waiting_on = (self._casing_check(record["project"]) if self._casing_check else
-                          "Check the casing file with check_build, action readback, before this stage can pass.")
+                          "Draw the custom casing with calculate, action casing; its readback must pass first.")
             if waiting_on:
                 todo.append(waiting_on)
         result = {**self.summary(record), "status": "FAIL" if failed else "INCOMPLETE" if todo else "PASS",

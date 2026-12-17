@@ -19,6 +19,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +32,8 @@ from engineering import EngineeringLibrary, calculate_design
 import sheets as part_sheets
 import assembly_guide
 import mechanics
+import cad_runtime
+import casing as casings
 import design_brief
 import fits
 import kicad_sexpr
@@ -51,7 +54,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.32.0"
+VERSION = "0.33.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -417,6 +420,10 @@ class HardwareAgent:
         self.briefs = design_brief.BriefStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.readbacks = readbacks.ReadbackStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.records = records.RecordStore(self.state_dir, self._directory_lock, write_json, self._now, VERSION)
+        self.casings = casings.CasingStore(self.state_dir, self._directory_lock, write_json, self._now)
+        # The optional CAD runtime lives beside private state, outside Git; nothing is downloaded until prepare.
+        self.cad = cad_runtime.Runtime(requirements=self.root / "requirements-cad.txt")
+        self._casing_recipes = {}
         self.sourcing = sourcing.Sourcing(self.root, self.state_dir, self._directory_lock, write_json, self._now)
         self.errors.extend(self.sourcing.errors)
         self.pin_contracts = pin_contracts.PinContracts(self.root, self.state_dir)
@@ -800,7 +807,8 @@ class HardwareAgent:
         saved = self._build_path(project).with_suffix(".concept.json")
         if not saved.is_file():
             raise ValueError("Show the concept for this project first.")
-        if self.sourcing.panel(project) is None and self.readbacks.load(project, "box") is None:
+        if (self.sourcing.panel(project) is None and self.readbacks.load(project, "box") is None
+                and self.readbacks.load(project, "casing") is None):
             raise ValueError("Make the buy list first with find_part/buy_list, or check the box with check_build/readback.")
         return self.render_assembly_guide(read_json(saved), output_dir, layout, project=project, stage="concept")
 
@@ -1981,51 +1989,215 @@ class HardwareAgent:
                     raise ValueError("The brief has no box file. Call calculate with action brief again.")
             report = readbacks.box_readback(brief, files["box"], files.get("lid"))
             target, kicad = "box", None
-        hashed = {name: {"path": str(path), "sha256": records.sha_file(path),
-                         "made_by": "Sunday (calculate/brief)" if str(path) in sources["box_stl"] else "given"}
+        made = {str(path): ("Sunday (calculate/brief)", "box_stl") for path in sources["box_stl"]}
+        self._save_readback(project, brief, report, target, stage, files, made, kicad)
+        report["next"] = ("Tell the user what failed and by how much, change the drawing and call readback again."
+                          if report["status"] == "FAIL" else
+                          "Call show_steps with action parts_panel and the project to show the result on the parts page."
+                          + (" A custom casing counts for the casing stage only when calculate, action casing, drew and "
+                             "checked it." if stage == "casing" else ""))
+        return report
+
+    def _save_readback(self, project, brief, report, target, stage, files, made, kicad=None):
+        """Finish, save and record a readback. made maps a file path to (who made it, the check that wrote it)."""
+        hashed = {name: {"path": str(path), "sha256": records.sha_file(path), "made_by": made.get(str(path), ("given",))[0]}
                   for name, path in files.items()}
         readbacks.finish(report, project=project, target=target, stage=stage, files=hashed,
                          brief_saved_at=brief.get("saved_at", ""))
         saved_at = self.readbacks.save(project, target, report)
         inputs = [records.entry("design brief", "brief", records.brief_digest(brief), source="brief")]
         inputs += [records.entry(Path(row["path"]).name, "file", row["sha256"], path=row["path"],
-                                 **({"source": "box_stl"} if row["made_by"].startswith("Sunday") else {}))
+                                 **({"source": made[row["path"]][1]} if row["path"] in made else {}))
                    for row in hashed.values()]
+        words = {"box": "box files", "casing": "custom casing files"}.get(target, "board file")
         self.records.write(project, f"readback-{target}", inputs,
                            [records.entry("readback report", "file", records.sha_file(saved_at), path=str(saved_at))],
-                           kicad=kicad, what=f"Readback of the {'box files' if target == 'box' else 'board file'} (check_build/readback)")
+                           kicad=kicad, what=f"Readback of the {words} (check_build/readback)")
         report["path"] = str(saved_at)
         report["show_user"] = (f"Readback {report['status']}: {report['counts']['PASS']} pass, {report['counts']['FAIL']} fail, "
                                f"{report['counts']['NOT_MEASURED']} not measured."
                                + (" " + " ".join(report["failures"][:4]) if report["failures"] else ""))
-        report["next"] = ("Tell the user what failed and by how much, change the drawing and call readback again."
-                          if report["status"] == "FAIL" else
-                          "Call show_steps with action parts_panel and the project to show the result on the parts page."
-                          + (" At the casing stage a passing readback lets the stage gate pass." if stage == "casing" else ""))
         return report
 
+    # ---- custom casing with the optional CAD runtime
+
+    def cad_runtime(self, project=""):
+        """Whether the optional CAD runtime (build123d) is set up, which versions, and the download it needs."""
+        status = self.cad.status()
+        if project:
+            status["stage"] = self.stages.summary(self.stages.load(_build_project(project, None)))
+        return status
+
+    def prepare_cad_runtime(self, project="", agree=False, wait=False):
+        """Set up the CAD runtime. Only at the casing stage, and only with agree true after the user said yes to the
+        download. Without agree it returns the download estimate and the question to ask."""
+        project = _build_project(project, None)
+        if not isinstance(agree, bool) or not isinstance(wait, bool):
+            raise ValueError("agree and wait must be true or false")
+        status = self.cad.status()
+        stage = self.stages.summary(self.stages.load(project))
+        size = status["download"]
+        if stage["stage"] != "casing":
+            return {"status": "REFUSED", "stage": stage, "download": size, "runtime": status["status"],
+                    "say": (f"The CAD runtime is set up only at the casing stage. This project is at {stage['stage']}. "
+                            + cad_runtime.FALLBACK),
+                    "next": "Finish this stage with check_build, action stage_gate, and ask the user before moving on."}
+        if status["status"] == "READY":
+            return {**status, "stage": stage}
+        if agree is not True:
+            return {"status": "NEEDS_AGREEMENT", "stage": stage, "download": size, "path": status["path"],
+                    "ask": (f"A custom casing needs a separate CAD toolkit, build123d {cad_runtime.PINS['build123d']}. It is "
+                            f"about {size['download_mb']} MB to download and {size['disk_mb']} MB on disk (an estimate from "
+                            f"one Windows setup), kept at {status['path']}, outside your project. Download it now?"),
+                    "next": "Ask the user the question in ask. Only after they say yes, call again with agree true."}
+        result = self.cad.prepare(wait=wait)
+        result["stage"] = stage
+        if result["status"] == "FAILED":
+            result["next"] = "Tell the user the plain box from the inside stage still works. Offer to try again later."
+        return result
+
+    def custom_casing(self, project="", script="", timeout_s=casings.TIMEOUT_S):
+        """Run a model-written build123d casing script with the brief's numbers as the read-only `sunday` object,
+        export STL and STEP, and measure them with readback. With no script, run the last saved one again."""
+        project = _build_project(project, None)
+        if not isinstance(script, str):
+            raise ValueError("script must be build123d code as text")
+        if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)) or not 5 <= timeout_s <= casings.TIMEOUT_MAX_S:
+            raise ValueError(f"timeout_s must be 5 to {casings.TIMEOUT_MAX_S} seconds")
+        brief = self.briefs.load(project)
+        if brief is None or brief["status"] != "READY":
+            raise ValueError("A custom casing needs a READY design brief. Call calculate with action brief first.")
+        stage = self.stages.summary(self.stages.load(project))
+        if stage["stage"] != "casing":
+            return {"status": "REFUSED", "stage": stage,
+                    "say": f"Custom casings are the casing stage. This project is at {stage['stage']}.",
+                    "next": "Finish this stage and ask the user before moving on."}
+        saved = self.casings.load(project)
+        if not script:
+            if saved is None or not Path(saved["files"].get("script", "")).is_file():
+                raise ValueError("Pass script, the build123d code for the casing. No earlier script is saved.")
+            script = Path(saved["files"]["script"]).read_text(encoding="utf-8")
+        found = casings.static_check(script)
+        if found:
+            return {"status": "REFUSED", "problems": found, "stage": stage,
+                    "say": "The casing script was not run: it uses something that is not CAD.",
+                    "next": "Remove each problem listed and call again. Use only build123d and the numbers in sunday."}
+        runtime = self.cad.status()
+        if runtime["status"] != "READY":
+            return {"status": "NO_RUNTIME", "runtime": runtime, "stage": stage,
+                    "say": runtime["say"] if runtime["status"] != "NOT_PREPARED" else
+                    "The CAD runtime is not set up. " + cad_runtime.FALLBACK,
+                    "next": "Call calculate with action prepare_cad_runtime and the project. It asks before downloading."}
+        profile = fits.load_printer_profile(self._printer_dir(project))
+        values = casings.params(brief, profile)
+        result, scratch = casings.run_job(self.cad.python, Path(__file__).with_name("cad_runner.py"), script, values, timeout_s)
+        try:
+            if result.get("status") != "OK":
+                where = f" Line {result['line']}: {result.get('text', '')}" if result.get("line") else ""
+                return {"status": "SCRIPT_ERROR" if result.get("status") == "SCRIPT_ERROR" else result.get("status", "ERROR"),
+                        "error": result.get("error", ""), "line": result.get("line"), "text": result.get("text", ""),
+                        "seconds": result.get("seconds"), "log": result.get("log", "")[-1500:], "stage": stage,
+                        "say": "The casing script did not finish." + where,
+                        "next": "Fix the script from error and line, then call again. Nothing was saved."}
+            files = self.casings.keep(project, result["out"], script)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+        versions = result["versions"]
+        lifts = {name: row["lift"] for name, row in result["parts"].items()}
+        outputs = [records.entry(Path(path).name, "file", records.sha_file(path), path=path)
+                   for key, path in files.items() if key != "script"]
+        self.records.write(project, "casing_export",
+                           [records.entry("casing.py", "file", records.sha_file(files["script"]), path=files["script"]),
+                            records.entry("design brief", "brief", records.brief_digest(brief), source="brief")],
+                           outputs, tools={k: versions.get(k) for k in ("build123d", "ocp", "python")},
+                           what="Custom casing STL and STEP files from the casing script (calculate/casing)")
+        stl = {"box": Path(files["box_stl"]), **({"lid": Path(files["lid_stl"])} if "lid_stl" in files else {})}
+        try:
+            report = readbacks.box_readback(brief, stl["box"], stl.get("lid"),
+                                            casing={"lifts": lifts, "walls": values["walls"]})
+        except ValueError as exc:
+            report = {"items": [], "failures": [f"Readback could not read the casing: {exc}"], "mesh": {}, "frame": {}}
+        made = {str(path): ("Sunday (calculate/casing)", "casing_export") for path in stl.values()}
+        self._save_readback(project, brief, report, "casing", stage["stage"], stl, made)
+        record = {"schema": casings.SCHEMA, "project": project, "status": report["status"],
+                  "script_sha256": casings.sha_text(script), "files": files, "lifts": lifts, "versions": versions,
+                  "readback": report["path"], "stage": stage["stage"], "warnings": result.get("warnings", []),
+                  "seconds": result.get("seconds"), "parts": result.get("parts", {})}
+        self.casings.save(project, record)
+        passed = report["status"] == "PASS"
+        out = {"status": report["status"], "stage": stage, "versions": versions, "seconds": result.get("seconds"),
+               "warnings": result.get("warnings", []),
+               "files": {key: {"path": path, "bytes": Path(path).stat().st_size} for key, path in files.items()},
+               "readback": {k: report[k] for k in ("status", "counts", "failures", "not_measured", "path")},
+               "fix": casings.fixes(report), "show_user": report["show_user"]}
+        if report["frame"].get("box_shift"):
+            out["guide"] = casings.guide(brief, report, stl, brief.get("title") or project, passed)
+        out["next"] = ("Show guide with show_steps, action concept. Tell the user the casing passed readback on the drawn "
+                       "file, not a print. Then the user prints and tries each test." if passed else
+                       "Change the script to fix each row in fix (use the sunday numbers it names) and call again. "
+                       "The guide stays a draft until readback passes.")
+        return out
+
+    def _casing_models(self, project):
+        """Guide models made from the saved casing's STL files, in readback's measured frame."""
+        saved = self.casings.load(project)
+        report = self.readbacks.load(project, "casing")
+        if saved is None or report is None or not report["frame"].get("box_shift"):
+            return {}
+        brief = self.briefs.load(project)
+        box_path, lid_path = saved["files"]["box_stl"], saved["files"].get("lid_stl")
+        key = (project, records.sha_file(box_path), records.sha_file(lid_path) if lid_path else None, report.get("at"))
+        if key not in self._casing_recipes:
+            shift = report["frame"]["box_shift"]
+            lid_shift = casings.lid_shift(shift, saved["lifts"]) if lid_path else None
+            box_ports, lid_ports = casings.ports(brief, report)
+            provenance = {"type": "drawn", "generator": None, "url": None, "licence": "The user's own design",
+                          "attribution": (f"Drawn by the host model with build123d {saved['versions'].get('build123d')}; "
+                                          "measured by Sunday's readback"), "approximate": [], "sources": []}
+            fit_rows = casings.fits(brief, report)
+            box = casings.recipe(box_path, "box", shift, box_ports, "Printed casing",
+                                 {**provenance, "sha256": records.sha_file(box_path)}, fit_rows["box"])
+            for name, port in box["ports"].items():   # openings sit on the outside of their wall
+                if name.startswith("opening_"):
+                    k = next(i for i, d in enumerate(port["dir"]) if d)
+                    port["at"][k] = box["bbox"]["max" if port["dir"][k] > 0 else "min"][k]
+            models = {casings.BOX_MODEL: box}
+            if lid_path:
+                lid = casings.recipe(lid_path, "lid", lid_shift, lid_ports, "Printed casing lid",
+                                     {**provenance, "sha256": records.sha_file(lid_path)}, fit_rows["lid"])
+                lid["ports"]["lid_top"]["at"][1] = lid["bbox"]["max"][1]
+                models[casings.LID_MODEL] = lid
+            self._casing_recipes = {key: models}
+        return self._casing_recipes[key]
+
     def _casing_waits_on(self, project):
-        """None when the casing's readback passed at the casing stage and nothing it read has changed; else the fix."""
-        report = self.readbacks.load(project, "box")
+        """None when the custom casing's readback passed at the casing stage and nothing it read has changed; else the
+        fix. The plain box's readback never counts here: only a casing drawn and checked by calculate/casing does."""
+        report = self.readbacks.load(project, "casing")
         if report is None or report["stage"] != "casing":
-            return "Check the casing file with check_build, action readback, while the project is at the casing stage."
+            return ("Draw the custom casing with calculate, action casing, while the project is at the casing stage. "
+                    "Its readback must pass.")
         if report["status"] != "PASS":
-            return "The casing failed readback: " + " ".join(report["failures"][:3]) + " Fix it and call readback again."
-        row = next((r for r in self.check_impact(project)["checks"] if r["check"] == "readback-box"), None)
+            return ("The casing failed readback: " + " ".join(report["failures"][:3])
+                    + " Fix the script and call calculate, action casing, again.")
+        row = next((r for r in self.check_impact(project)["checks"] if r["check"] == "readback-casing"), None)
         if row is None or row["status"] != "CURRENT":
             return ("The casing readback is out of date: " + " ".join(row["why"] if row else ["no change record"])
-                    + " Call check_build, action readback, again.")
+                    + " Call calculate, action casing, again.")
         return None
 
     def _readback_panel(self, project):
-        """The box readback for the parts page: each measured row, what was not measured, and whether it is stale."""
-        report = self.readbacks.load(project, "box")
+        """The box readback for the parts page: each measured row, what was not measured, and whether it is stale.
+        A custom casing's readback is shown instead of the plain box's when there is one."""
+        target = "casing" if self.readbacks.load(project, "casing") is not None else "box"
+        report = self.readbacks.load(project, target)
         if report is None:
             return None
-        row = next((r for r in self.check_impact(project)["checks"] if r["check"] == "readback-box"), None)
+        row = next((r for r in self.check_impact(project)["checks"] if r["check"] == f"readback-{target}"), None)
         stale = row is None or row["status"] != "CURRENT"
         measured = sorted((r for r in report["items"] if r["status"] != "NOT_MEASURED"), key=lambda r: r["status"] != "FAIL")
-        return {"status": report["status"], "stale": stale, "why": (row["why"] if row else ["No change record was found."]) if stale else [],
+        return {"status": report["status"], "target": target, "stale": stale,
+                "why": (row["why"] if row else ["No change record was found."]) if stale else [],
                 "at": report.get("at", ""), "stage": report["stage"],
                 "rows": [{"id": r["id"], "what": r["what"], "status": r["status"], "text": r["reason"]} for r in measured],
                 "not_measured": [r["what"] for r in report["items"] if r["status"] == "NOT_MEASURED"]}
@@ -2824,6 +2996,10 @@ class HardwareAgent:
             ("optics", "physics-checker", findings.get("optics", pending_spec)),
             ("physics", "physics-checker", physics if valid else pending_spec),
         ]
+        if valid and any(str(p.get("model", "")).startswith(casings.MODEL_PREFIX) for p in spec.get("parts", [])):
+            waits = self._casing_waits_on(project)
+            results.append(("casing_readback", "model-builder", ("TODO", waits) if waits else
+                            ("PASS", "The custom casing passed readback at the casing stage, and nothing it read has changed.")))
         guide = {}
         shown = {**spec, "bom": bom} if valid and isinstance(bom, list) else spec   # the BOM the review gates is the one checked
         ports = self._ports_from_models(spec.get("parts", []), models, missing) if valid and models is not None else None
@@ -2859,6 +3035,8 @@ class HardwareAgent:
         import parts3d
 
         state = {} if offline_ok else self._fit_state(project)
+        if project and any(str(p.get("model", "")).startswith(casings.MODEL_PREFIX) for p in spec.get("parts", [])):
+            spec = {**spec, "models": {**self._casing_models(project), **spec.get("models", {})}}
         models, missing = parts3d.load_for_spec(spec, self.state_dir / "models", offline_ok=offline_ok, **state)
         lod = {}
         for part in spec["parts"]:
@@ -3732,7 +3910,7 @@ TOOL_NAMES = (
     "start_camera_session", "inspect_camera_session", "buffered_camera_status",
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
-    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "design_brief", "readback", "check_impact", "pin_contract", "submit_pin_contract",
+    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "design_brief", "readback", "check_impact", "cad_runtime", "prepare_cad_runtime", "custom_casing", "pin_contract", "submit_pin_contract",
     "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",
@@ -3777,7 +3955,8 @@ def main():
         if args.command == "stats":
             result = agent.stats()
         elif args.command == "validate":
-            errors = agent.errors + agent.stages.errors() + agent.briefs.errors() + agent.readbacks.errors() + agent.records.errors()
+            errors = (agent.errors + agent.stages.errors() + agent.briefs.errors() + agent.readbacks.errors()
+                      + agent.records.errors() + agent.casings.errors())
             result = {"valid": not errors, "errors": errors, "components": len(agent.components)}
         elif args.command == "search":
             result = agent.search_components(args.query, category=args.category, limit=args.limit)

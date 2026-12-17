@@ -2,7 +2,7 @@
 
 Every check and export on the brief-to-readback path writes one `sunday.record/v1` per check id: the hashes of its
 inputs and outputs, the tool versions (with the KiCad file version when a board file was read, else null) and the
-time. check_build/impact hashes the same things again and lists each check whose inputs or outputs no longer match,
+time; a custom casing's export also names the build123d, OCP and Python versions it ran with. check_build/impact hashes the same things again and lists each check whose inputs or outputs no longer match,
 and each check that used the output of a stale one.
 """
 import hashlib
@@ -15,9 +15,10 @@ from assembly_guide import slug
 SCHEMA = "sunday.record/v1"
 KINDS = ("file", "brief", "brief_part", "measurement", "printer_profile")
 # The order checks run in, so a stale check is found before the checks that use it.
-ORDER = ("brief", "box_stl", "mesh_check")
+ORDER = ("brief", "box_stl", "mesh_check", "casing_export")
 WHAT = {"brief": "Design brief (calculate/brief)", "box_stl": "Box and lid STL files (written by calculate/brief)",
-        "mesh_check": "Mesh check of the box against the brief (calculate/brief)"}
+        "mesh_check": "Mesh check of the box against the brief (calculate/brief)",
+        "casing_export": "Custom casing STL and STEP files from the casing script (calculate/casing)"}
 CHECK_ID = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")
 
 
@@ -79,9 +80,11 @@ class RecordStore:
     def _dir(self, project):
         return self.folder / f"{slug(project)[:60]}-{hashlib.sha256(project.encode('utf-8')).hexdigest()[:16]}"
 
-    def write(self, project, check, inputs, outputs, kicad=None, what=""):
+    def write(self, project, check, inputs, outputs, kicad=None, what="", tools=None):
+        """tools adds versions beside Sunday's and KiCad's, such as build123d and OCP for a casing export."""
         record = {"schema": SCHEMA, "project": project, "check": check, "what": what or WHAT.get(check, check),
-                  "at": self._now(), "tools": {"sunday": self.version, "kicad": kicad}, "inputs": inputs, "outputs": outputs}
+                  "at": self._now(), "tools": {**(tools or {}), "sunday": self.version, "kicad": kicad},
+                  "inputs": inputs, "outputs": outputs}
         if found := problems(record):
             raise ValueError("Change record not saved: " + "; ".join(found))
         with self._lock(".records.lock"):
@@ -116,6 +119,9 @@ class RecordStore:
 
 
 def _redo(check):
+    if check in ("casing_export", "readback-casing"):
+        return ("Call calculate with action casing again. Leave script out to run the saved script with the brief's "
+                "numbers as they are now.")
     if check.startswith("readback"):
         return "Call check_build with action readback again" + (f" for the {check[9:]} file." if check != "readback-box" else ".")
     return "Call calculate with action brief again, with the same parts, so the brief, the box files and the mesh check are redone."
