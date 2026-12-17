@@ -41,6 +41,18 @@ Added 2026-12-18 with `plan_wiring/perfboard`.
 - Modules are drawn as plain boards with their pins on the right holes. Their size comes from the footprint, and their height above the board is a drawing choice.
 - The meter, short and power steps check the board, not the firmware. Mic and speaker tests belong in the caller's own steps.
 
+## Pin contracts
+
+Added 2026-12-18 with `find_part/pins`.
+
+- CERN's library has no ESP32-S3-WROOM-1, only the WROOM-1U. The WROOM-1 is served from the WROOM-1U contract because the datasheet's page 10 says both share the pin diagram. Its pads are the WROOM-1U footprint's, checked against page 46. Page 45 draws the same pad dimensions for the WROOM-1, but the contract has no module outline or antenna keep-out.
+- CERN's symbol names WROOM-1U pin 17 `ADC1_CH2/IO9`. Table 3-1 on page 11 gives IO9 the function ADC1_CH8. The check lists it. The shipped contract keeps CERN's name.
+- CERN numbers the nine squares of the exposed GND pad 41 to 49. The datasheet calls the group pin 41 (EPAD). The check lists pins 41 to 49.
+- Only the ESP32-S3-WROOM-1 has a maker pin table. The BME280, INA219, DRV8833 and AP2112K contracts are checked only against Sunday's sheets, and only the AP2112K sheet has a pin table. Their pins are CERN's word, unchecked against the maker's datasheet.
+- The importer reads only CERN's layout (`CERN.sqlite`, `SchLib`, `PcbLib`). The official KiCad, Espressif and Seeed libraries are CC-BY-SA and are not imported.
+- Electrical types are CERN's choices. Some read oddly, such as the AP2112K's VOUT as `power_in` and the DRV8833's VM as `passive`.
+- CERN's database marks the BME280 `Not Recommended`. The contract keeps that in `library_fields`.
+
 ## Pictures this viewer does not make yet
 
 - Animated sequences with several panels for one step.

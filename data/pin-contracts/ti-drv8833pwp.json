@@ -1,0 +1,429 @@
+{
+ "schema": "sunday.pin-contract/v1",
+ "id": "ti-drv8833pwp",
+ "part_number": "DRV8833PWP",
+ "manufacturer": "TEXAS INSTRUMENTS",
+ "package": "TSSOP16",
+ "symbol": "DRV8833PWP",
+ "footprint": "SOP65P640X120-17N-R246X277",
+ "pins": [
+  {
+   "number": "1",
+   "name": "nSLEEP",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "2",
+   "name": "AOUT1",
+   "electrical_type": "output",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "3",
+   "name": "AISEN",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "4",
+   "name": "AOUT2",
+   "electrical_type": "output",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "5",
+   "name": "BOUT2",
+   "electrical_type": "output",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "6",
+   "name": "BISEN",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "7",
+   "name": "BOUT1",
+   "electrical_type": "output",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "8",
+   "name": "nFAULT",
+   "electrical_type": "output",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "9",
+   "name": "BIN1",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "10",
+   "name": "BIN2",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "11",
+   "name": "VCP",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "12",
+   "name": "VM",
+   "electrical_type": "passive",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "13",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "14",
+   "name": "VINT",
+   "electrical_type": "passive",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "15",
+   "name": "AIN2",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "16",
+   "name": "AIN1",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "17",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  }
+ ],
+ "pads": [
+  {
+   "number": "1",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    -2.275
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "2",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    -1.625
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "3",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    -0.975
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "4",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    -0.325
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "5",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    0.325
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "6",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    0.975
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "7",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    1.625
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "8",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    2.275
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "9",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    2.275
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "10",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    1.625
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "11",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    0.975
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "12",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    0.325
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "13",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    -0.325
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "14",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    -0.975
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "15",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    -1.625
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "16",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    2.9,
+    -2.275
+   ],
+   "rotation": 0,
+   "size": [
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "number": "17",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    0,
+    0
+   ],
+   "rotation": 90,
+   "size": [
+    2.77,
+    2.46
+   ]
+  }
+ ],
+ "coordinates": "Pad centre and size in mm, in the footprint's own frame, top view, y pointing down.",
+ "library_fields": {
+  "Manufacturer": "TEXAS INSTRUMENTS",
+  "Manufacturer Part Number": "DRV8833PWP",
+  "Part Description": "Dual H-Bridge Motor Driver",
+  "Case": "TSSOP16",
+  "Pin Count": "17"
+ },
+ "notes": [],
+ "source": {
+  "library": "CERN KiCad Libraries",
+  "repository": "https://gitlab.com/ohwr/cern-kicad-libs",
+  "licence": "CERN-OHL-P-2.0",
+  "licence_file": "LICENSES/CERN-OHL-P-2.0.txt",
+  "commit": "586ee4280b33f1a7e98dfdae74f74d691005b3cf",
+  "files": {
+   "database": {
+    "path": "CERN.sqlite",
+    "table": "Analog & Interface",
+    "key": "DRV8833PWP",
+    "git_blob": "a190ea788692664c43b0987e03da79194ef54911"
+   },
+   "symbol": {
+    "path": "SchLib/Analog & Interface.kicad_sym",
+    "name": "DRV8833PWP",
+    "git_blob": "94baf48700af3bcb4cbe64b011e85f7585744190"
+   },
+   "footprint": {
+    "path": "PcbLib/ICs And Semiconductors SMD.pretty/SOP65P640X120-17N-R246X277.kicad_mod",
+    "name": "SOP65P640X120-17N-R246X277",
+    "git_blob": "6da4c8d5dacebf05029aad6319bfe0b02f019ab0"
+   }
+  },
+  "imported_on": "2026-12-17",
+  "importer": "scripts/import_pin_contracts.py",
+  "notice": "Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0, provided as is with no warranty. Modified on 2026-12-17 by Sunday's importer: pins and pads read from SchLib/Analog & Interface.kicad_sym (DRV8833PWP) and PcbLib/ICs And Semiconductors SMD.pretty/SOP65P640X120-17N-R246X277.kicad_mod and written as JSON. See THIRD_PARTY_NOTICES.md."
+ },
+ "review": {
+  "status": "imported",
+  "reviewed_by": null
+ },
+ "sheet": "ti-drv8833"
+}

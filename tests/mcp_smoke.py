@@ -198,7 +198,7 @@ async def run():
                 assert any(s.get("mates") for s in installed["spec"]["steps"]), installed
                 assert any(s.get("action") == "power" for s in installed["spec"]["steps"]), installed
                 stats = cli("stats", state)
-                assert stats["version"] == "0.29.0"
+                assert stats["version"] == "0.30.0"
                 assert stats["components"] >= 100
                 assert stats["validation_errors"] == []
                 devices = cli('search_finished_devices', state, {'query':'Cardputer'})
@@ -264,6 +264,13 @@ async def run():
                 assert 'params' in models['families']['washer'], models['families']['washer']
                 washer = payload(await client.call_tool('find_part', {'action': 'describe_model', 'args': {'ref':{'family':'washer'}}}))
                 assert washer['lod'] == 2 and 'top' in washer['ports'], washer
+                pins = payload(await client.call_tool('find_part', {'action': 'pins', 'args': {'part': 'ESP32-S3-WROOM-1'}}))
+                assert pins['match'] == 'same_pinout' and len(pins['datasheet_check']['matched']) == 39, pins['datasheet_check']
+                mine = dict(pins['contract'], id='smoke-wroom', part_number='SMOKE-WROOM', symbol='SMOKE-WROOM')
+                saved = payload(await client.call_tool('add_part', {'action': 'pin_contract', 'args': {'contract': mine}}))
+                assert saved['status'] == 'SAVED' and saved['review'] == 'submitted_unreviewed', saved
+                served = payload(await client.call_tool('find_part', {'action': 'pins', 'args': {'part': 'smoke-wroom'}}))
+                assert served['origin'] == 'user' and served['warnings'], served
                 statics = cli('analyze_multirotor', state, {'mass': {'value': 200, 'unit': 'g'},
                     'motor_positions_mm': [[50, 50], [50, -50], [-50, 50], [-50, -50]],
                     'max_thrust_per_motor': {'value': 5, 'unit': 'N'}})

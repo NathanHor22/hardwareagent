@@ -1,0 +1,1133 @@
+{
+ "schema": "sunday.pin-contract/v1",
+ "id": "espressif-esp32-s3-wroom-1u",
+ "part_number": "ESP32-S3-WROOM-1U-N4",
+ "manufacturer": "ESPRESSIF",
+ "package": "LGA49",
+ "symbol": "ESP32-S3-WROOM-1U",
+ "footprint": "ESPRESSIF_ESP32-S3-WROOM-1U",
+ "pins": [
+  {
+   "number": "1",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "2",
+   "name": "3V3",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "3",
+   "name": "EN",
+   "electrical_type": "input",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "4",
+   "name": "ADC1_CH3/IO4",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "5",
+   "name": "ADC1_CH4/IO5",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "6",
+   "name": "ADC1_CH5/IO6",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "7",
+   "name": "ADC1_CH6/IO7",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "8",
+   "name": "XTAL_32K_P/ADC2_CH4/IO15",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "9",
+   "name": "XTAL_32K_N/ADC2_CH5/IO16",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "10",
+   "name": "ADC2_CH6/IO17",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "11",
+   "name": "ADC2_CH7/IO18",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "12",
+   "name": "ADC1_CH7/IO8",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "13",
+   "name": "ADC2_CH8/USB_D-/IO19",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "14",
+   "name": "ADC2_CH9/USB_D+/IO20",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "15",
+   "name": "ADC1_CH2/IO3",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "16",
+   "name": "IO46",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "17",
+   "name": "ADC1_CH2/IO9",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "18",
+   "name": "ADC1_CH9/IO10",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "19",
+   "name": "ADC2_CH0/IO11",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "20",
+   "name": "ADC2_CH1/IO12",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "21",
+   "name": "ADC2_CH2/IO13",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "22",
+   "name": "ADC2_CH3/IO14",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "23",
+   "name": "IO21",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "24",
+   "name": "IO47",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "25",
+   "name": "IO48",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "26",
+   "name": "IO45",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "27",
+   "name": "IO0",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "28",
+   "name": "IO35",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "29",
+   "name": "IO36",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "30",
+   "name": "IO37",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "31",
+   "name": "IO38",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "32",
+   "name": "MTCK/IO39",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "33",
+   "name": "MTDO/IO40",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "34",
+   "name": "MTDI/IO41",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "35",
+   "name": "MTMS/IO42",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "36",
+   "name": "RXD0/GPIO44",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "37",
+   "name": "TXD0/GPIO43",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "38",
+   "name": "IO2",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "39",
+   "name": "IO1",
+   "electrical_type": "bidirectional",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "40",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "41",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "42",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "43",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "44",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "45",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "46",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "47",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "48",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "49",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 2,
+   "hidden": false,
+   "pads": 1
+  }
+ ],
+ "pads": [
+  {
+   "number": "1",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -8.41
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "2",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -7.14
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "3",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -5.87
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "4",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -4.6
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "5",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -3.33
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "6",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -2.06
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "7",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    -0.79
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "8",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    0.48
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "9",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    1.75
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "10",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    3.02
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "11",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    4.29
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "12",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    5.56
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "13",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    6.83
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "14",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -8.75,
+    8.1
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "15",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -6.985,
+    9.35
+   ],
+   "rotation": 180,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "16",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -5.715,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "17",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -4.445,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "18",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -3.175,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "19",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.905,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "20",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -0.635,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "21",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    0.635,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "22",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.905,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "23",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    3.175,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "24",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    4.445,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "25",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    5.715,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "26",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    6.985,
+    9.35
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "27",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    8.1
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "28",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    6.83
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "29",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    5.56
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "30",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    4.29
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "31",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    3.02
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "32",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    1.75
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "33",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    0.48
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "34",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -0.79
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "35",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -2.06
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "36",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -3.33
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "37",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -4.6
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "38",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -5.87
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "39",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -7.14
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "40",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    8.75,
+    -8.41
+   ],
+   "rotation": 90,
+   "size": [
+    0.9,
+    1.5
+   ]
+  },
+  {
+   "number": "41",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.5,
+    -0.69
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "42",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    -2.09
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "43",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.5,
+    -2.09
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "44",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -0.1,
+    -2.09
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "45",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    -0.69
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "46",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -0.1,
+    -0.69
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "47",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -2.9,
+    0.71
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "48",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.5,
+    0.71
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "number": "49",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -0.1,
+    0.71
+   ],
+   "rotation": 0,
+   "size": [
+    0.9,
+    0.9
+   ]
+  }
+ ],
+ "coordinates": "Pad centre and size in mm, in the footprint's own frame, top view, y pointing down.",
+ "library_fields": {
+  "Manufacturer": "ESPRESSIF",
+  "Manufacturer Part Number": "ESP32-S3-WROOM-1U-N4",
+  "Part Description": "ESP32 Bluetooth, WiFi 802.11b/g/n, Bluetooth v5.0 Transceiver Module 2.4GHz, 4MB FLASH, External Antenna",
+  "Case": "LGA49",
+  "Pin Count": "49"
+ },
+ "notes": [],
+ "source": {
+  "library": "CERN KiCad Libraries",
+  "repository": "https://gitlab.com/ohwr/cern-kicad-libs",
+  "licence": "CERN-OHL-P-2.0",
+  "licence_file": "LICENSES/CERN-OHL-P-2.0.txt",
+  "commit": "586ee4280b33f1a7e98dfdae74f74d691005b3cf",
+  "files": {
+   "database": {
+    "path": "CERN.sqlite",
+    "table": "Analog & Interface",
+    "key": "ESP32-S3-WROOM-1U-N4",
+    "git_blob": "a190ea788692664c43b0987e03da79194ef54911"
+   },
+   "symbol": {
+    "path": "SchLib/Analog & Interface.kicad_sym",
+    "name": "ESP32-S3-WROOM-1U",
+    "git_blob": "94baf48700af3bcb4cbe64b011e85f7585744190"
+   },
+   "footprint": {
+    "path": "PcbLib/ICs And Semiconductors SMD.pretty/ESPRESSIF_ESP32-S3-WROOM-1U.kicad_mod",
+    "name": "ESPRESSIF_ESP32-S3-WROOM-1U",
+    "git_blob": "0a36892412d5d82e6d7d79b48ffdc67a16fc3bf2"
+   }
+  },
+  "imported_on": "2026-12-17",
+  "importer": "scripts/import_pin_contracts.py",
+  "notice": "Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0, provided as is with no warranty. Modified on 2026-12-17 by Sunday's importer: pins and pads read from SchLib/Analog & Interface.kicad_sym (ESP32-S3-WROOM-1U) and PcbLib/ICs And Semiconductors SMD.pretty/ESPRESSIF_ESP32-S3-WROOM-1U.kicad_mod and written as JSON. See THIRD_PARTY_NOTICES.md."
+ },
+ "review": {
+  "status": "imported",
+  "reviewed_by": null
+ },
+ "sheet": "espressif-esp32-s3-wroom-1"
+}

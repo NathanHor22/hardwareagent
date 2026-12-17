@@ -111,6 +111,37 @@ The estimate adds the middle price seen for each line. The cap is that estimate 
 
 Every soldering step carries a warning. The last steps test every connection with a meter, check for shorts, check polarity and apply power. They carry the tests `perfboard-connections`, `perfboard-no-short` and `perfboard-power`.
 
+## Pin contracts
+
+Contracts ship in `data/pin-contracts/<id>.json` as `sunday.pin-contract/v1`. `scripts/import_pin_contracts.py` makes them offline from a git checkout of the [CERN KiCad Libraries](https://gitlab.com/ohwr/cern-kicad-libs). The plugin only reads the JSON.
+
+```text
+git clone https://gitlab.com/ohwr/cern-kicad-libs.git <checkout>
+git -C <checkout> checkout <hash>
+python scripts/import_pin_contracts.py <checkout> --commit <hash> --part "ESP32-S3-WROOM-1U-N4=espressif-esp32-s3-wroom-1u@espressif-esp32-s3-wroom-1"
+python scripts/hardware_agent.py validate
+```
+
+`--part` takes a `Part Number Nocolon` from `CERN.sqlite`, the contract id and, after `@`, Sunday's sheet id. The importer refuses a part when the checkout is not at the commit, a file differs from the commit, a symbol pin has no pad, a numbered pad has no pin, or one pin number has two names.
+
+| Field | Holds |
+|---|---|
+| `part_number`, `manufacturer`, `package` | From the database row. `package` is its `Case` column. |
+| `symbol`, `footprint`, `sheet` | Library names, and Sunday's sheet id if there is one |
+| `pins` | `number`, `name`, `electrical_type` (KiCad's), `unit`, `hidden`, `pads` (how many pads carry it), `stacked_symbol_pins` |
+| `pads` | `number` (empty for a pad with no pin), `type`, `shape`, `at` [x, y], `rotation`, `size` [w, h], `drill`. Millimetres in the footprint's own frame, top view, y down. |
+| `library_fields`, `notes` | Database columns kept as written, and shared or unnumbered pads |
+| `source` | Library, repository, `commit`, `licence`, `licence_file`, each file's `path`, `name` and `git_blob`, `imported_on`, `importer` and the licence `notice` |
+| `review.status` | `imported` for shipped contracts, `submitted_unreviewed` for private ones |
+
+Shipped contracts must carry a licence Sunday can pass on under MIT. Today that is only `CERN-OHL-P-2.0`. CC-BY-SA library data is not shipped. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+`data/pin-contracts/maker-tables/<id>.json` (`sunday.maker-pin-table/v1`) holds a maker's pin table transcribed from the datasheet, with the PDF's SHA-256 and a page for every row. It says which part numbers it covers, the pin count, the exposed pad drawing and the land pattern dimensions. It is only used to check contracts.
+
+`find_part/pins` returns `status` (`FOUND`, `CHOOSE` or `NOT_FOUND`), `match` (`exact`, `same_pinout` when the maker's table covers both parts, or `sheet`), the contract, `datasheet_check`, `sheet_check` and `warnings`. Each check lists `matched`, `differed` and what was `not_compared`. A contract name agrees with the maker's when it is the maker's name, alone or joined by `/` to functions the maker lists for that pin. Pin types are compared as P = `power_in` or `power_out`, I = `input`, I/O/T = `bidirectional` or `tri_state`. That pairing is Sunday's reading.
+
+`add_part/pin_contract` validates a contract and saves it to `<state>/pin-contracts/<id>.json`. It never writes to `data/`. It cannot reuse a shipped id.
+
 ## Engineering layer in v0.2
 
 `circuit-blocks.json` stores complete logical topologies with required/conditional part quantities and roles, net endpoints, equations, worked assumptions, checks, failure modes and source records. `board-profiles.json` stores exact board revisions, physical header positions, capabilities, bus-function routes, resource reservations and PWM sharing. `engineering-checklists.json` stores scoped evidence requirements for project stages.
@@ -121,7 +152,7 @@ Project revisions now include a locked monotonic `revision_sequence`, so equal-r
 
 ## Exact component wiring contracts still to add
 
-Add physical pin mappings only as a separate evidence-bearing contract for the exact ordering code, package, module/board revision and drawing view. It should identify supply pins, pin direction/type, voltage domains, pin multiplexing, support networks and the applicable document page/figure. A future EasyEDA adapter can convert that contract into symbols, nets and pad mappings, then read the result back for comparison. The current board profiles provide specific dev-board header mappings; exact component-pad/CAD mappings and EasyEDA control are not implemented.
+Pin contracts above give pin-to-pad mappings for a few exact parts. Add the rest only as a separate evidence-bearing contract for the exact ordering code, package, module/board revision and drawing view. It should identify supply pins, pin direction/type, voltage domains, pin multiplexing, support networks and the applicable document page/figure. A future EasyEDA adapter can convert that contract into symbols, nets and pad mappings, then read the result back for comparison. The current board profiles provide specific dev-board header mappings; exact component-pad/CAD mappings and EasyEDA control are not implemented.
 
 ## Camera evidence in v0.3
 

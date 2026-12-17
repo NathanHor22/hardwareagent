@@ -34,6 +34,7 @@ import mechanics
 import fits
 import optics
 import perfboard
+import pin_contracts
 import part_models
 import physics_ledger
 import safety
@@ -46,7 +47,7 @@ from bench_session import BenchSession
 from device_knowledge import RETRIEVAL_STATES, evidence_summary, validate_finished_device, device_guide
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.29.0"
+VERSION = "0.30.0"
 ENTITY_TYPES = {"exact_part", "family", "module", "development_board"}
 EVIDENCE_LEVELS = {"manufacturer_documented", "supplier_documented"}
 
@@ -410,6 +411,8 @@ class HardwareAgent:
         self.stages = stages.StageStore(self.state_dir, self._directory_lock, write_json, self._now)
         self.sourcing = sourcing.Sourcing(self.root, self.state_dir, self._directory_lock, write_json, self._now)
         self.errors.extend(self.sourcing.errors)
+        self.pin_contracts = pin_contracts.PinContracts(self.root, self.state_dir)
+        self.errors.extend(self.pin_contracts.errors)
         self.explainer = explain.Explainer(self.root)
         self.camera = BenchCamera(self.state_dir)
         self.bench_sessions = BenchSession(self.state_dir, lock_factory=self._directory_lock)
@@ -1822,6 +1825,57 @@ class HardwareAgent:
     def plan_perfboard(self, parts, nets, board="5x7", fixed=None, holes=None, keep_out=None):
         """Place parts on a perfboard hole grid, list the solder bridges and wires, and draft the soldering steps."""
         return perfboard.plan(board, parts, nets, fixed, holes, keep_out)
+
+    def pin_contract(self, part=""):
+        """A part's pin contract: pin numbers, names, types and pads, checked against the maker's table and Sunday's sheet."""
+        if not str(part).strip():
+            return {"contracts": self.pin_contracts.list(),
+                    "instruction": "Pass part as a part number or contract id."}
+        contract, origin, match, table, candidates = self.pin_contracts.find(part, self.sheets)
+        if candidates:
+            return {"status": "CHOOSE", "part": part, "candidates": candidates,
+                    "instruction": "More than one contract fits. Ask which exact part and package the user has."}
+        if contract is None:
+            return {"status": "NOT_FOUND", "part": part, "contracts": self.pin_contracts.list(),
+                    "instruction": ("No pin contract for this part. Its pins stay unknown. Read them from the maker's "
+                                    "datasheet with add_part/datasheet, or add a contract with add_part/pin_contract.")}
+        warnings = []
+        if origin == "user":
+            warnings.append("This contract was added privately and nobody has reviewed it.")
+        if match == "same_pinout":
+            warnings.append(f"No contract for {part} itself. The maker's datasheet says on page {table['covers']['page']}: "
+                            f"\"{table['covers']['text']}\" Pins come from the {contract['part_number']} contract. Its pads "
+                            f"are the {contract['footprint']} footprint and do not include {part}'s outline or antenna keep-out.")
+        elif match == "sheet":
+            warnings.append(f"Matched through the part sheet {contract['sheet']}. Check the package is {contract['package']}.")
+        sheet_id = (table or {}).get("sheet") if match == "same_pinout" else contract.get("sheet") or (table or {}).get("sheet")
+        sheet = self.sheets.sheets.get(sheet_id) if sheet_id else None
+        return {"status": "FOUND", "part": part, "match": match, "origin": origin,
+                "review": contract["review"]["status"], "contract": contract,
+                "datasheet_check": (pin_contracts.compare_table(contract, table) if table else
+                                    {"status": "not_compared", "reason": "Sunday has no maker pin table for this part."}),
+                "sheet_check": (pin_contracts.compare_sheet(contract, sheet, table) if sheet else
+                                {"status": "not_compared", "reason": "Sunday has no part sheet linked to this contract."}),
+                "warnings": warnings,
+                "instruction": ("Use these pin numbers and names exactly. Say what differed and what was not compared. "
+                                "Pad positions are in the footprint's own frame.")}
+
+    def submit_pin_contract(self, contract, save=True):
+        """Validate a pin contract (sunday.pin-contract/v1) built from a CERN or KiCad library; save it privately if it passes."""
+        if not isinstance(contract, dict):
+            raise ValueError("contract must be an object (sunday.pin-contract/v1)")
+        contract = deepcopy(contract)
+        contract.setdefault("schema", pin_contracts.SCHEMA)
+        contract.setdefault("review", {}).setdefault("status", "submitted_unreviewed")
+        if not save:
+            problems = pin_contracts.validate(contract)
+            return {"status": "REJECTED" if problems else "VALID", "errors": problems}
+        path, problems = self.pin_contracts.save(contract, write_json)
+        if problems:
+            return {"status": "REJECTED", "errors": problems,
+                    "instruction": "Fix each field from the library files, then resubmit. Never guess a pin."}
+        return {"status": "SAVED", "contract_id": contract["id"], "path": str(path), "review": "submitted_unreviewed",
+                "instruction": "find_part/pins now serves it. Say it is unreviewed and private to this computer."}
 
     def _build_path(self, project):
         key = hashlib.sha256(project.encode("utf-8")).hexdigest()[:16]
@@ -3468,7 +3522,7 @@ TOOL_NAMES = (
     "start_camera_session", "inspect_camera_session", "buffered_camera_status",
     "stop_camera_session",
     "list_part_sheets", "get_part_sheet", "query_part_value", "check_operating_point",
-    "design_bjt_switch", "plan_power_sequence", "plan_perfboard",
+    "design_bjt_switch", "plan_power_sequence", "plan_perfboard", "pin_contract", "submit_pin_contract",
     "render_assembly_guide", "check_safety", "review_build", "get_assembly_guide_example", "lint_guide", "simulate_build",
     "analyze_multirotor", "beam_bending", "gyroscopic_bearing_check",
     "require_part_sheet", "submit_part_sheet",

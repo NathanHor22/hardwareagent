@@ -1,6 +1,6 @@
 # Sunday MCP tools
 
-Version 0.29.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
+Version 0.30.0 groups the build workflow into ten tools. `teach` / `step` reads the step open in the 3D guide and moves it, for guiding by voice or chat. Pass the listed action and its arguments. `check_safety` is new. Library commands remain available through `python scripts/hardware_agent.py call`.
 
 | Previous MCP tool | New tool and action |
 | --- | --- |
@@ -96,6 +96,10 @@ Version 0.29.0 groups the build workflow into ten tools. `teach` / `step` reads 
 ## Perfboard
 
 `plan_wiring` / `perfboard` (CLI `plan_perfboard`) places parts on a 5 × 7 or 7 × 9 cm perfboard, lists the solder bridges and wires, and drafts the soldering steps. Pass its `guide` to `show_steps` with `action: concept`. The [data contract](../../references/data-contract.md#perfboard-plans) gives the result.
+
+## Pin contracts
+
+`find_part` / `pins` (CLI `pin_contract`) gives a part's pin numbers, names, electrical types and pads, and checks them against the maker's pin table and Sunday's part sheet. `add_part` / `pin_contract` (`submit_pin_contract`) saves a contract to private state, marked unreviewed. The [data contract](../../references/data-contract.md#pin-contracts) gives the format and the importer command.
 
 ## Inline viewer
 

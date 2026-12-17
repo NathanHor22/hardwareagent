@@ -16,7 +16,7 @@ When the path is `perfboard`, call `plan_wiring` with `action: perfboard`, the b
 
 When the user is ready to buy, call `find_part` with `action: buy_list` and every part and quantity. Then follow [Shopping](../../references/shopping.md). It is the host's browser agent that browses, and it only ever adds to the cart. After each cart check, call `show_steps` with `action: parts_panel`.
 
-Use [Match this](../../references/match-this.md) for the amount of detail in each step. Use named ports and mates. Get exact manufacturer evidence with `find_part` and `add_part`. Keep the source page, test conditions, confidence label and unknowns. Store bounded caliper readings with `my_parts`. Use `plan_wiring` and `calculate` for the named project once its steps are shown.
+Use [Match this](../../references/match-this.md) for the amount of detail in each step. Use named ports and mates. Get exact manufacturer evidence with `find_part` and `add_part`. Before naming a pin number, call `find_part` with `action: pins` and say what it lists as differed or not compared. Keep the source page, test conditions, confidence label and unknowns. Store bounded caliper readings with `my_parts`. Use `plan_wiring` and `calculate` for the named project once its steps are shown.
 
 Camera access starts off. Only an explicit human `camera on` authorizes it. `Camera off` revokes it.
 

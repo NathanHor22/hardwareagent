@@ -1,0 +1,12 @@
+(footprint "TINY-4"
+	(version 20241229)
+	(generator "sunday-test")
+	(layer "F.Cu")
+	(descr "A made-up 4 pin footprint; pad 4 is split in two")
+	(pad "1" smd rect (at -1.5 -0.5) (size 1 0.6) (layers "F.Cu" "F.Paste" "F.Mask"))
+	(pad "2" smd roundrect (at -1.5 0.5 90) (size 1 0.6) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25))
+	(pad "3" thru_hole circle (at 1.5 0) (size 1.2 1.2) (drill 0.7) (layers "*.Cu" "*.Mask"))
+	(pad "4" smd rect (at 0 -1) (size 0.5 0.5) (layers "F.Cu" "F.Paste" "F.Mask"))
+	(pad "4" smd rect (at 0 1) (size 0.5 0.5) (layers "F.Cu" "F.Paste" "F.Mask"))
+	(pad "" np_thru_hole circle (at 0 0) (size 0.8 0.8) (drill 0.8) (layers "*.Cu" "*.Mask"))
+)

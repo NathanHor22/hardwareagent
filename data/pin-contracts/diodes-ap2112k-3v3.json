@@ -1,0 +1,165 @@
+{
+ "schema": "sunday.pin-contract/v1",
+ "id": "diodes-ap2112k-3v3",
+ "part_number": "AP2112K-3.3TRG1",
+ "manufacturer": "DIODES INCORPORATED",
+ "package": "SOT25",
+ "symbol": "AP2112K",
+ "footprint": "SOT95P285X140-5N",
+ "pins": [
+  {
+   "number": "1",
+   "name": "VIN",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "2",
+   "name": "GND",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "3",
+   "name": "EN",
+   "electrical_type": "input",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "4",
+   "name": "NC",
+   "electrical_type": "passive",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  },
+  {
+   "number": "5",
+   "name": "VOUT",
+   "electrical_type": "power_in",
+   "unit": 1,
+   "hidden": false,
+   "pads": 1
+  }
+ ],
+ "pads": [
+  {
+   "number": "1",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.30008,
+    -0.94992
+   ],
+   "rotation": 0,
+   "size": [
+    1.1,
+    0.6
+   ]
+  },
+  {
+   "number": "2",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.30008,
+    8e-05
+   ],
+   "rotation": 0,
+   "size": [
+    1.1,
+    0.6
+   ]
+  },
+  {
+   "number": "3",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    -1.30008,
+    0.95008
+   ],
+   "rotation": 0,
+   "size": [
+    1.1,
+    0.6
+   ]
+  },
+  {
+   "number": "4",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.29992,
+    0.95008
+   ],
+   "rotation": 0,
+   "size": [
+    1.1,
+    0.6
+   ]
+  },
+  {
+   "number": "5",
+   "type": "smd",
+   "shape": "rect",
+   "at": [
+    1.29992,
+    -0.94992
+   ],
+   "rotation": 0,
+   "size": [
+    1.1,
+    0.6
+   ]
+  }
+ ],
+ "coordinates": "Pad centre and size in mm, in the footprint's own frame, top view, y pointing down.",
+ "library_fields": {
+  "Manufacturer": "DIODES INCORPORATED",
+  "Manufacturer Part Number": "AP2112K-3.3",
+  "Part Description": "3.3V 600mA CMOS Low Dropout Linear Regulator with Enable",
+  "Case": "SOT25",
+  "Pin Count": "5"
+ },
+ "notes": [],
+ "source": {
+  "library": "CERN KiCad Libraries",
+  "repository": "https://gitlab.com/ohwr/cern-kicad-libs",
+  "licence": "CERN-OHL-P-2.0",
+  "licence_file": "LICENSES/CERN-OHL-P-2.0.txt",
+  "commit": "586ee4280b33f1a7e98dfdae74f74d691005b3cf",
+  "files": {
+   "database": {
+    "path": "CERN.sqlite",
+    "table": "Regulators",
+    "key": "AP2112K-3.3TRG1",
+    "git_blob": "a190ea788692664c43b0987e03da79194ef54911"
+   },
+   "symbol": {
+    "path": "SchLib/Regulators.kicad_sym",
+    "name": "AP2112K",
+    "git_blob": "84e4bb78f7f6dc014e780e5209ec8069813d3230"
+   },
+   "footprint": {
+    "path": "PcbLib/ICs And Semiconductors SMD.pretty/SOT95P285X140-5N.kicad_mod",
+    "name": "SOT95P285X140-5N",
+    "git_blob": "59bfcc859638f4f2ba7cdf7e388048b5a2da2df2"
+   }
+  },
+  "imported_on": "2026-12-17",
+  "importer": "scripts/import_pin_contracts.py",
+  "notice": "Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0, provided as is with no warranty. Modified on 2026-12-17 by Sunday's importer: pins and pads read from SchLib/Regulators.kicad_sym (AP2112K) and PcbLib/ICs And Semiconductors SMD.pretty/SOT95P285X140-5N.kicad_mod and written as JSON. See THIRD_PARTY_NOTICES.md."
+ },
+ "review": {
+  "status": "imported",
+  "reviewed_by": null
+ },
+ "sheet": "diodes-ap2112k-3v3"
+}
