@@ -479,8 +479,8 @@
     },
     {
       "path": "docs/known-issues.md",
-      "sha256": "d86adefa5ade5475d644de153a352a9af8ae5cc111c90356d880b31f88d1a354",
-      "bytes": 5339
+      "sha256": "b3ee6dcf3a5a87020a9725039d35168937f8d4313faff29d4dc38ae7a821672d",
+      "bytes": 5561
     },
     {
       "path": "examples/lessons/princeton-robotics-pilot.html",
