@@ -432,7 +432,7 @@ SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
     (r"(?:voltage |sense )?dividers?|resistors?", _board(18, 22, "#c9a66b", "R")),
     (r"antennas?", {"family": "schematic_antenna"}),
     (r"modems?|a76\w+|sim7\d+\w*|sim800\w*|gsm|lte modules?", _board(32, 40, "#2a2f36", "4G")),
-    (r"(?:nano |micro )?sim(?: cards?)?", {"shape": "box", "size": [12, 0.8, 9], "color": "#d4a72c"}),
+    (r"(?:nano |micro )?sim(?: cards?)?(?! (?:slots?|trays?|sockets?|holders?)\b)", {"shape": "box", "size": [12, 0.8, 9], "color": "#d4a72c"}),
     (r"motor drivers?|h[- ]bridge|esc|driver boards?|l298n?|drv\w+|tb6612\w*", _board(30, 30, "#8f1d2c", "DRIVER")),
     (r"charg(?:er|ing)(?: \w+)?|tp4056", _board(18, 28, "#1d3f8f", "CHARGER", usb="front")),
     (r"relays?(?: \w+)?", _board(26, 50, "#1d3f8f", "RELAY", chips=[{"size": [15, 15, 19], "at": [0, -6], "mat": {"color": "#2f6fd0", "rough": .5}}])),
@@ -522,7 +522,10 @@ def _draft_wires(spec):
 
     def side(text):   # "SD breakout MOSI": SD names the part, MOSI is the pin
         pid = (named_in(text, shown) or [None])[0]
-        rest = re.sub(r"[A-Za-z0-9]+", lambda m: " " if m[0].lower() in words[pid] else m[0], text, count=1) if pid else text
+        rest = text
+        if pid:
+            hit = next(m for m in re.finditer(r"[A-Za-z0-9]+", text) if m[0].lower() in words[pid])
+            rest = text[:hit.start()] + " " + text[hit.end():]
         return pid, pin_re.findall(rest)
 
     plans, pins, shown = [], {}, []
@@ -531,6 +534,7 @@ def _draft_wires(spec):
             plans.append(None)
             continue
         shown += [pid for pid in st.get("add", []) if isinstance(pid, str) and pid not in shown]
+        shown = [pid for pid in shown if pid not in st.get("remove", [])]
         texts = [d if isinstance(d, str) else str(d.get("text", "")) for d in st.get("do", [])]
         wiring = st.get("action") == "wire" or re.search(r"\b(?:wire|connect|jumper)", str(st.get("title", "")), re.I)
         if not wiring or st.get("wires") or st.get("connect"):
@@ -558,7 +562,8 @@ def _draft_wires(spec):
                 if not b_pins or not (a_pins or a_pid):
                     continue
                 # "GPIO18 to modem TX": the bare end is the controller's
-                a_part = a_pid or (ctrl if b_pid and b_pid != ctrl else default)
+                bare_gpio = a_pins and re.fullmatch(r"GPIO ?\d+|GP\d+|IO\d+|D\d+|A\d+", a_pins[-1], re.I)
+                a_part = a_pid or (ctrl if bare_gpio and b_pid and b_pid != ctrl else default)
                 if a_part != ctrl:
                     default = a_part   # "Modem TX to GPIO18, PWRKEY to GPIO11": the modem carries on
                 b_part = b_pid if b_pid and b_pid != a_part else ctrl if ctrl != a_part else None

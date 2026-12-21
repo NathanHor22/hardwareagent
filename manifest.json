@@ -764,8 +764,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "c85595de7338d9dd925fd75b49faa23eb19adbfc5f23324d09830ee2383be2c1",
-      "bytes": 71184
+      "sha256": "6ff842e9c0ee6631a394f639b659b6ebda5d09295b58ec0e089c6e44775faf6d",
+      "bytes": 71493
     },
     {
       "path": "scripts/bench_camera.py",
