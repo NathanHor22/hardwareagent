@@ -30,5 +30,19 @@ class ConceptSketches(unittest.TestCase):
         self.assertTrue(generated and all(step["whole"] and step["callouts"] for step in spec["steps"]))
 
 
+
+class StepSlips(unittest.TestCase):
+    def test_plain_text_step_and_loose_checks_still_render(self):
+        spec = {"title": "t", "parts": [{"id": "a", "label": "Breadboard"}],
+                "steps": [{"title": "Seat", "add": "a", "do": "Press it in.",
+                           "checks": [{"icon": "sparkle", "expect": "ok", "test": "Pins In"}, "Nothing bent."]}]}
+        spec = assembly_guide.concept_spec(spec)[0]
+        assembly_guide.validate_spec(spec)
+        step = spec["steps"][0]
+        self.assertEqual((step["do"], step["add"]), (["Press it in."], ["a"]))
+        self.assertEqual([c["icon"] for c in step["checks"]], ["eye", "eye"])
+        self.assertEqual(step["checks"][0]["test"], "pins-in")
+
+
 if __name__ == "__main__":
     unittest.main()

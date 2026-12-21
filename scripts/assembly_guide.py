@@ -144,6 +144,23 @@ def _picture_keys(step, where, ids, every):
                 raise ValueError(f"{where}.insets.callouts need a place and text")
 
 
+def _tidy_step(step, draft=False):
+    """Turn a lone string into a list so it never draws one letter per line. Drafts also get safe icons and ids."""
+    for key in ("do", "add", "highlight", "remove", "leads", "bench", "checks"):
+        if isinstance(step.get(key), (str, dict)):
+            step[key] = [step[key]]
+    if not draft:
+        return
+    for j, chk in enumerate(step.get("checks", [])):
+        if isinstance(chk, str):
+            chk = step["checks"][j] = {"icon": "eye", "expect": chk}
+        if isinstance(chk, dict):
+            if chk.get("icon") not in CHECK_ICONS:
+                chk["icon"] = "eye"
+            if isinstance(chk.get("test"), str):
+                chk["test"] = re.sub(r"[^a-z0-9]+", "-", chk["test"].lower()).strip("-") or f"check-{j + 1}"
+
+
 def validate_spec(spec):
     if not isinstance(spec, dict):
         raise ValueError("spec must be an object")
@@ -189,6 +206,7 @@ def validate_spec(spec):
         where = f"steps[{i}]"
         if not isinstance(step, dict):
             raise ValueError(f"{where} must be an object")
+        _tidy_step(step)
         bench = step.get("bench", [])
         if not isinstance(bench, list) or any(not isinstance(ref, str) or
                 ref not in names | bench_ids | {"printer-calibration-coupon"} for ref in bench):
@@ -501,6 +519,11 @@ def concept_spec(spec):
         parts = [{"id": "concept-placeholder", "label": "Parts to identify", "shape": "box", "size": [26, 12, 20]}]
     spec["parts"] = parts
     generated = parts_missing or not isinstance(spec.get("steps"), list) or not spec["steps"]
+    if not generated:
+        spec["steps"] = [dict(st) for st in spec["steps"]]
+        for st in spec["steps"]:
+            if isinstance(st, dict):
+                _tidy_step(st, draft=True)
     if generated:
         spec.pop("start", None)
         spec["steps"] = [{

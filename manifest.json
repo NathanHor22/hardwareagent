@@ -4,7 +4,7 @@
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "21f2c3f2eb307dd558bad866691c22e1042a9fa7994b5b25f15a0ee53038a275",
+      "sha256": "a6919356facb1b601282cb18295104d877b6f8df03f52cd4cee5755afcea14a4",
       "bytes": 327
     },
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "cf0802e27b4464985c6e20718a9f26a132f7d05c9a9c24b5dda5bf0328af8eb8",
+      "sha256": "a13ca1d652cd70e761bdd907740f84c6256a53b558d2589f5821006dd17c3b1b",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "0ff0018a0637c890b3032002fa55faa98cfcb805a93c88848ff989ec7b232d75",
+      "sha256": "e00e7b8836ba46a01229d85cf0a2ba5888e02d829dc0707a22c621c2b8edbafc",
       "bytes": 1078
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "453b9c0cd0ee0ec2c1fc1b1f72f7799c7bded350333c037441b5e1f994cd4612",
+      "sha256": "a6dff501473e27b3cbfd4b639d1ae65c5d150534eb99201a2e7bccadd8d251eb",
       "bytes": 2251
     },
     {
@@ -564,7 +564,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "d9032f1943e064f4040f12b1295a2dfbf2040d914fd91e2b7d2b281c71a0ad59",
+      "sha256": "230cf6a9a90fffcb5aee782ce443378b756228bf54e0b95bd1575d252cb31dfe",
       "bytes": 909
     },
     {
@@ -764,8 +764,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "f4b3bd9e7cbb42f659d62b2282720f87391d6c092624656a21090750b9ee5192",
-      "bytes": 61468
+      "sha256": "00f4ad28e40b37cd054542cd9003135db66151a76dd58f2ef7d72779570218ce",
+      "bytes": 62475
     },
     {
       "path": "scripts/bench_camera.py",
@@ -854,8 +854,8 @@
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "23dfbf06f497004c06f11c818da2208986ffe53af6885106f8f4928cff1165c7",
-      "bytes": 195358
+      "sha256": "415ac9690b31d0116e7762206fa17b004111522076d21d3f1e61adcb552987e3",
+      "bytes": 195389
     },
     {
       "path": "scripts/hardware_agent.py",
@@ -1199,8 +1199,8 @@
     },
     {
       "path": "tests/test_concept_sketches.py",
-      "sha256": "0416dad1f8806b50da57480529fad9b43018927364ea5eebb1b7ba05b38be090",
-      "bytes": 1627
+      "sha256": "1fa1e9c1d8e29786d7bce6a2e71e11dbaad6c9c9cb0bf216b11dd56d1e1babd2",
+      "bytes": 2348
     },
     {
       "path": "tests/test_core.py",
