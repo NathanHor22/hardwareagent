@@ -3,7 +3,7 @@
   "plugins": [
     {
       "name": "sunday",
-      "version": "0.34.2",
+      "version": "0.34.3",
       "source": {
         "source": "local",
         "path": "./"
