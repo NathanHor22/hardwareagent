@@ -49,3 +49,7 @@ desktop.ini
 
 # Agent worktrees
 /.claude/worktrees/
+
+# Node tooling for the browser checks
+node_modules/
+/test-results/

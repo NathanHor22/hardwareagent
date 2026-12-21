@@ -1,0 +1,391 @@
+[
+ {
+  "title": "Line-following robot",
+  "parts": [
+   {
+    "id": "nano",
+    "label": "Arduino Nano",
+    "position": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "drv",
+    "label": "L298N motor driver",
+    "position": [
+     60,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "ml",
+    "label": "Left gear motor",
+    "position": [
+     60,
+     10,
+     -50
+    ]
+   },
+   {
+    "id": "mr",
+    "label": "Right gear motor",
+    "position": [
+     60,
+     10,
+     50
+    ]
+   },
+   {
+    "id": "ir",
+    "label": "IR line sensor module",
+    "position": [
+     -50,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "bat",
+    "label": "2x AA battery pack",
+    "position": [
+     0,
+     10,
+     60
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "title": "Place the boards",
+    "add": [
+     "nano",
+     "drv"
+    ],
+    "do": "Put the Nano and the driver on the chassis."
+   },
+   {
+    "title": "Wire the driver",
+    "action": "wire",
+    "add": [
+     "ml",
+     "mr"
+    ],
+    "do": "Driver IN1 to D5, IN2 to D6, IN3 to D9, IN4 to D10, GND to GND. Motors to OUT1/OUT2 and OUT3/OUT4."
+   },
+   {
+    "title": "Wire the sensor",
+    "action": "wire",
+    "add": [
+     "ir"
+    ],
+    "do": [
+     "IR sensor OUT to D2",
+     "VCC to 5V",
+     "GND to GND"
+    ]
+   },
+   {
+    "title": "Add the battery",
+    "add": [
+     "bat"
+    ],
+    "do": "Battery red to driver 12V, black to GND.",
+    "checks": [
+     "Motors spin forward."
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Weather station",
+  "parts": [
+   {
+    "id": "esp",
+    "label": "ESP32 dev board",
+    "position": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "bme",
+    "label": "BME280 sensor",
+    "position": [
+     50,
+     10,
+     -20
+    ]
+   },
+   {
+    "id": "oled",
+    "label": "0.96 inch OLED display",
+    "position": [
+     50,
+     10,
+     25
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "title": "Seat the ESP32",
+    "add": [
+     "esp"
+    ],
+    "do": [
+     "Press it into the breadboard."
+    ],
+    "checks": [
+     {
+      "icon": "eye",
+      "expect": "Pins all in."
+     }
+    ]
+   },
+   {
+    "title": "Wire the BME280",
+    "action": "wire",
+    "add": [
+     "bme"
+    ],
+    "do": [
+     "BME280 SDA to GPIO21, SCL to GPIO22, VCC to 3.3 V, GND to GND."
+    ],
+    "checks": [
+     {
+      "icon": "thermometer",
+      "expect": "Reads room temperature",
+      "test": "BME Reads"
+     }
+    ]
+   },
+   {
+    "title": "Wire the OLED",
+    "action": "wire",
+    "add": [
+     "oled"
+    ],
+    "do": "OLED SDA to GPIO21. OLED SCL to GPIO22. VCC to 3.3 V. GND to GND."
+   }
+  ]
+ },
+ {
+  "title": "Plant waterer",
+  "parts": [
+   {
+    "id": "esp",
+    "label": "ESP32-C3 board",
+    "position": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "soil",
+    "label": "Capacitive soil moisture sensor",
+    "position": [
+     -50,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "relay",
+    "label": "5V relay module",
+    "position": [
+     50,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "pump",
+    "label": "Mini water pump",
+    "position": [
+     100,
+     10,
+     0
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "title": "Wire the soil sensor",
+    "action": "wire",
+    "add": [
+     "esp",
+     "soil"
+    ],
+    "do": "Sensor AOUT to GPIO2, VCC to 3.3 V, GND to GND."
+   },
+   {
+    "title": "Wire the relay",
+    "action": "wire",
+    "add": [
+     "relay"
+    ],
+    "do": "Relay IN to GPIO4, VCC to 5V, GND to GND.",
+    "checks": [
+     "Relay clicks when GPIO4 goes high."
+    ]
+   },
+   {
+    "title": "Connect the pump",
+    "action": "wire",
+    "add": [
+     "pump"
+    ],
+    "do": "Pump red wire to relay NO, black wire to GND."
+   }
+  ]
+ },
+ {
+  "title": "Pico clock",
+  "parts": [
+   {
+    "id": "pico",
+    "label": "Raspberry Pi Pico",
+    "position": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "rtc",
+    "label": "DS3231 RTC module",
+    "position": [
+     50,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "btn",
+    "label": "Set button",
+    "position": [
+     -40,
+     10,
+     20
+    ]
+   },
+   {
+    "id": "disp",
+    "label": "TM1637 4 digit display",
+    "position": [
+     0,
+     10,
+     50
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "title": "Wire the clock chip",
+    "action": "wire",
+    "add": [
+     "pico",
+     "rtc"
+    ],
+    "do": "RTC SDA to GP4, SCL to GP5, VCC to 3V3, GND to GND."
+   },
+   {
+    "title": "Wire the display",
+    "action": "wire",
+    "add": [
+     "disp"
+    ],
+    "do": "Display CLK to GP2, DIO to GP3, VCC to 3V3, GND to GND."
+   },
+   {
+    "title": "Add the button",
+    "action": "wire",
+    "add": [
+     "btn"
+    ],
+    "do": "Button between GP15 and GND."
+   }
+  ]
+ },
+ {
+  "title": "Desk fan",
+  "parts": [
+   "Arduino Uno",
+   "Small DC motor",
+   "Motor driver",
+   "Propeller",
+   "9V battery"
+  ]
+ },
+ {
+  "title": "Pan-tilt camera",
+  "parts": [
+   {
+    "id": "cam",
+    "label": "ESP32-CAM board",
+    "position": [
+     0,
+     30,
+     0
+    ]
+   },
+   {
+    "id": "pan",
+    "label": "SG90 pan servo",
+    "position": [
+     0,
+     10,
+     0
+    ]
+   },
+   {
+    "id": "tilt",
+    "label": "SG90 tilt servo",
+    "position": [
+     0,
+     22,
+     0
+    ]
+   },
+   {
+    "id": "pwr",
+    "label": "5V USB power module",
+    "position": [
+     50,
+     10,
+     0
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "title": "Stack the servos",
+    "add": [
+     "pan",
+     "tilt"
+    ],
+    "do": "Screw the tilt servo onto the pan horn."
+   },
+   {
+    "title": "Mount the camera",
+    "add": [
+     "cam"
+    ],
+    "do": "Clip the ESP32-CAM onto the tilt bracket."
+   },
+   {
+    "title": "Wire the servos",
+    "action": "wire",
+    "add": [
+     "pwr"
+    ],
+    "do": "Pan servo signal to GPIO12, tilt servo signal to GPIO13, servo red to 5V, brown to GND."
+   }
+  ]
+ }
+]

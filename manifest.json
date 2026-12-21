@@ -4,7 +4,7 @@
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "a2ff573a527a9afb90243368b22bef9bbd38abf68c970cde52d1e1da1111cd20",
+      "sha256": "c00b785299e0d22b58a43dce5f5fcffb3f7c71de4e11303ffc982ba11b7de908",
       "bytes": 327
     },
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "5c84f264c5673589f1c9cffb7215affb8ecaa4d2093d44be6882a46e15c44644",
+      "sha256": "f7bff6a9c40f0f07ce7adfccadf53bba2748e2758deb227bb6d692b61252103a",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "a20c5c16489ff4904310f06cd537cb029c425c7a1a8e7891cfa23d6ebaa1ba58",
+      "sha256": "fdd962bd87e793d356104ced661bf21b2e32b43ba8df9d265ab4ae66f9ec55c6",
       "bytes": 1078
     },
     {
@@ -29,18 +29,18 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "0cbf08967ab912a6839dac889d60fa9d8ebe7e21e498af283bfcc1fbf9e1ae6f",
-      "bytes": 4618
+      "sha256": "ed9249810d7d1615c28031023cdda8f7bf5138f4e04bdfe66685eabdeb71c719",
+      "bytes": 5767
     },
     {
       "path": ".gitignore",
-      "sha256": "7192d1a424d20fc56e93351bc0aa6064e146765598daa13bffba16a72724a3a7",
-      "bytes": 663
+      "sha256": "082040e2b3f74d81e9ba4a57ed9dffe753d86ae4297c1fdccf6ff7c50af69d0b",
+      "bytes": 731
     },
     {
       "path": "AGENTS.md",
-      "sha256": "7aa66b7aa8f98060f8095eec85732ff60f09a261f80fb588190f424924f8b284",
-      "bytes": 873
+      "sha256": "86a238ff1aefcb21274f371189a831938bf3d3131b7a2f25a9720b50eafb45f4",
+      "bytes": 910
     },
     {
       "path": "CLAUDE.md",
@@ -54,7 +54,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0b4850e86c0b7a175981c09b2cc09b65733898862b4fae7409b6538a007f1fb1",
+      "sha256": "444c190e4a694e52083d5572f06f782682900bc34fab6c7c79c8e4938ad7bbd7",
       "bytes": 2251
     },
     {
@@ -538,6 +538,11 @@
       "bytes": 18923
     },
     {
+      "path": "eslint.config.js",
+      "sha256": "9ed4215c420806fa14ff93778bd75cb226230e661861f51cdd203be1f3d0127c",
+      "bytes": 559
+    },
+    {
       "path": "examples/lessons/princeton-robotics-pilot.html",
       "sha256": "0a251d0d644754d4619938035cd687de5b2d8fb02d600976eab17b4eee7fdd67",
       "bytes": 16810
@@ -563,8 +568,18 @@
       "bytes": 509
     },
     {
+      "path": "package-lock.json",
+      "sha256": "0dcabf1142bc5b289af0adb41624211b93a7e29b58cf3d727a5384b7674eb942",
+      "bytes": 44311
+    },
+    {
+      "path": "package.json",
+      "sha256": "bddb33ff65338ce0e06d2dc33ee4b2f06f731c6cffc8291981f57e6844e83b51",
+      "bytes": 500
+    },
+    {
       "path": "plugin.json",
-      "sha256": "2fdc534d5436b93b19a5268f4235e250b3057c8534e6a8d4f1a066d96d728dce",
+      "sha256": "2a9f9dfc523bf44d76a3c72947fb401367cb97848595ae6c400db954e007a336",
       "bytes": 909
     },
     {
@@ -854,8 +869,8 @@
     },
     {
       "path": "scripts/guide_viewer.js",
-      "sha256": "415ac9690b31d0116e7762206fa17b004111522076d21d3f1e61adcb552987e3",
-      "bytes": 195389
+      "sha256": "b10a6c3775bad6477d4c216845d6eb46f46d027246d57c8c5798a557d2c2079b",
+      "bytes": 195431
     },
     {
       "path": "scripts/hardware_agent.py",
@@ -1026,6 +1041,16 @@
       "path": "skills/sunday/agents/openai.yaml",
       "sha256": "1414eb2f2d1a13580311bb294e9557a964b86839119404f346b9f060b12050b4",
       "bytes": 195
+    },
+    {
+      "path": "tests/browser/builds.json",
+      "sha256": "efedac176c91673cb6a21cae3243aef07db473075dbd40ee3d37459c40af46fe",
+      "bytes": 5739
+    },
+    {
+      "path": "tests/browser/host_check.mjs",
+      "sha256": "d5a645b3ae09dbfd6af1706f9b49f7a138d60be5f75ed6e872c83218430d64eb",
+      "bytes": 7568
     },
     {
       "path": "tests/data/casing/chatbot_rounded.py",
@@ -1371,6 +1396,11 @@
       "path": "tests/test_unseen_build.py",
       "sha256": "7fc73eea14b0999fa761d573269d6cf444eca07907e343aa1307c83e0b3edc0f",
       "bytes": 12294
+    },
+    {
+      "path": "tests/test_versions.py",
+      "sha256": "8a7dd695a9e04ff6ba0593495a6a091b1943b40b7c620d75443a22702b0691b9",
+      "bytes": 1049
     },
     {
       "path": "tests/test_wiring.py",
