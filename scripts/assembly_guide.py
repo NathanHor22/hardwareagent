@@ -428,11 +428,16 @@ SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
     (r"xiao", {"model": "xiao-esp32s3"}),
     (r"pico", {"model": "raspberrypi-pico"}),
     (r"propellers?|props?", {"family": "schematic_propeller"}),
+    (r"(?:nano |micro )?sim(?: cards?)?", {"shape": "box", "size": [12, 0.8, 9], "color": "#d4a72c"}),
+    (r"micro ?sd|sd cards?|sd (?:modules?|breakouts?|readers?)", _board(20, 24, "#1d3f8f", "SD")),
+    (r"(?:voltage |sense )?dividers?|resistors?", _board(18, 22, "#c9a66b", "R")),
+    (r"antennas?", {"family": "schematic_antenna"}),
+    (r"modems?|a76\w+|sim7\d+\w*|sim800\w*|gsm|lte modules?", _board(32, 40, "#2a2f36", "4G")),
     (r"motor drivers?|h[- ]bridge|esc|driver boards?|l298n?|drv\w+|tb6612\w*", _board(30, 30, "#8f1d2c", "DRIVER")),
     (r"charg(?:er|ing)(?: \w+)?|tp4056", _board(18, 28, "#1d3f8f", "CHARGER", usb="front")),
     (r"relays?(?: \w+)?", _board(26, 50, "#1d3f8f", "RELAY", chips=[{"size": [15, 15, 19], "at": [0, -6], "mat": {"color": "#2f6fd0", "rough": .5}}])),
     (r"power ?banks?", {"family": "power_bank"}),
-    (r"lipo|li-?ion|18650s?|batter(?:y|ies)(?: \w+)?", {"family": "schematic_battery", "params": {"text": "BATTERY"}}),
+    (r"lipo|li-?ion|18650s?|\d{5} cells?|(?:li-?ion|lipo|battery) cells?|batter(?:y|ies)(?: \w+)?", {"family": "schematic_battery", "params": {"text": "BATTERY"}}),
     (r"brushless \w*|bldc \w*", {"family": "motor_bldc"}),
     (r"servos?(?: \w+)?", {"shape": "box", "size": [23, 23, 12], "color": "#2456b8"}),
     (r"(?:\w+ )?motors?", {"shape": "motor", "size": [10, 22, 10], "color": "#c7ccd1"}),
@@ -458,7 +463,7 @@ SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
     (r"lamps?|bulbs?|leds?", {"shape": "sphere", "size": [9, 9, 9], "color": "#ffd76a"}),
     (r"phones?", {"shape": "phone", "size": [70, 8, 145]}),
     (r"arduino|esp32\S*|esp8266|nano|micro ?controllers?|teensy|flight controllers?|raspberry pi", _board(52, 26, "#12606b", "BOARD", usb="left")),
-    (r"sensors?|imu|gyros?|accelerometers?|microphones?|mic|modules?|boards?|pcb|receivers?|transmitters?|regulators?|converters?",
+    (r"sensors?|imu|gyros?|accelerometers?|microphones?|mic|modules?|breakouts?|boards?|pcb|receivers?|transmitters?|regulators?|converters?",
      _board(22, 18, "#4b2d83", "MODULE")),
     (r"amp(?:lifier)?s?|max98357a?", _board(18, 19, "#1d3f8f", "AMP")),
     (r"(?:loud)?speakers?", {"shape": "cylinder", "size": [28, 9, 28], "color": "#3a3f46"}),
@@ -478,48 +483,138 @@ _COMMON = {"board", "module", "breakout", "with", "half", "breadboard", "wire", 
 _WIRE_COLOURS = ["#d1242f", "#1f6feb", "#e3b341", "#2da44e", "#8250df"]
 
 
+_PIN = (r"GPIO ?\d+|GP\d{1,2}|IO\d+|D\d{1,2}|A\d{1,2}|GND|3\.3 ?V|3V3|5 ?V|VBAT|VIN|VDD|VCC|TXD?|RXD?|SCK|SCL|SDA|WS|SD|LRC|BCLK|DIN|DOUT|MOSI|MISO|CS"
+        r"|PWRKEY|STATUS|EN|RST|L/R|OUT[+-]|IN[+-]|B[+-]")
+_RAIL = re.compile(r"GND|3V3|5V|VBAT|VIN|VDD|VCC")
+
+
+def _pin_name(text):
+    name = re.sub(r"\s+", "", text.upper()).replace("3.3V", "3V3").replace("GPIO", "GPIO")
+    return {"TXD": "TX", "RXD": "RX"}.get(name, name)
+
+
+def _wire_colour(pin, i):
+    if pin == "GND":
+        return "#242424"
+    if pin and _RAIL.fullmatch(pin):
+        return "#d1242f"
+    return _WIRE_COLOURS[1:][i % (len(_WIRE_COLOURS) - 1)]
+
+
 def _draft_wires(spec):
-    """A draft wiring step with no wires gets simple jumpers between the parts its text names."""
-    where = {p["id"]: p["position"] for p in spec["parts"] if isinstance(p.get("position"), list) and len(p["position"]) == 3
+    """A draft wiring step with no wires gets jumpers. "Modem TX to GPIO18" lands on labelled pads named TX and GPIO18."""
+    parts = {p["id"]: p for p in spec["parts"]}
+    where = {pid: p["position"] for pid, p in parts.items() if isinstance(p.get("position"), list) and len(p["position"]) == 3
              and p.get("family") != "schematic_breadboard" and "breadboard" not in str(p.get("label", "")).lower()}
-    words = {pid: {pid.lower()} for pid in where}
-    for p in spec["parts"]:
-        if p["id"] in words:
-            words[p["id"]] |= {w.lower() for w in re.findall(r"[A-Za-z0-9]+", p.get("label", ""))
-                               if w.lower() not in _COMMON and (len(w) >= 4 or re.search(r"\d", w))}
-    brain = next((pid for pid in where for p in spec["parts"] if p["id"] == pid and
-                  re.search(r"esp32|pico|arduino|xiao|microcontroller|\bmcu\b", p.get("label", ""), re.I)), None)
-    shown = []
+    words = {pid: {pid.lower()} | {w.lower() for w in re.findall(r"[A-Za-z0-9]+", parts[pid].get("label", ""))
+                                   if w.lower() not in _COMMON and (len(w) >= 4 or re.search(r"\d", w))} for pid in where}
+    brain = next((pid for pid in where if re.search(r"esp32|pico|arduino|xiao|microcontroller|\bmcu\b",
+                                                    parts[pid].get("label", ""), re.I)), None)
+    pin_re = re.compile(rf"(?<![\w.])(?:{_PIN})(?![\w])", re.I)
+
+    def named_in(text, shown):
+        found = []
+        for m in re.finditer(r"[A-Za-z0-9]+", text):
+            pid = next((pid for pid in shown if m[0].lower() in words.get(pid, ())), None)
+            if pid and pid not in found:
+                found.append(pid)
+        return found
+
+    def unnamed(text):   # "SD breakout MOSI": SD names the part, MOSI is the pin
+        names = set().union(*(words[pid] for pid in shown if pid in words))
+        return re.sub(r"[A-Za-z0-9]+", lambda m: " " if m[0].lower() in names else m[0], text)
+
+    plans, pins, shown = [], {}, []
     for st in spec["steps"]:
         if not isinstance(st, dict):
+            plans.append(None)
             continue
         shown += [pid for pid in st.get("add", []) if isinstance(pid, str) and pid not in shown]
-        text = " ".join([str(st.get("title", ""))] + [d if isinstance(d, str) else str(d.get("text", "")) for d in st.get("do", [])])
+        texts = [d if isinstance(d, str) else str(d.get("text", "")) for d in st.get("do", [])]
         wiring = st.get("action") == "wire" or re.search(r"\b(?:wire|connect|jumper)", str(st.get("title", "")), re.I)
         if not wiring or st.get("wires") or st.get("connect"):
+            plans.append(None)
             continue
-        named = []
-        for m in re.finditer(r"[A-Za-z0-9]+", text):
-            pid = next((pid for pid in shown if pid in where and m[0].lower() in words[pid]), None)
-            if pid and pid not in named:
-                named.append(pid)
-        for pid in st.get("add", []):
-            if pid in where and pid not in named:
-                named.append(pid)
-        if brain in shown and brain not in named and re.search(r"\bGPIO\d", text):
-            named.append(brain)
-        if len(named) < 2:
+        subject = next((pid for pid in named_in(str(st.get("title", "")), shown) + list(st.get("add", []))
+                        if pid in where and pid != brain), None)
+        links, default = [], subject
+        for sentence in re.split(r"\.(?=\s|$)|;", ". ".join(texts)):
+            if ":" in sentence:
+                head, sentence = sentence.split(":", 1)
+                default = (named_in(head, shown) or [default])[0]
+            for clause in re.split(r",", sentence):
+                between = re.search(r"\bbetween\b(.*)\band\b(.*)", clause, re.I)
+                sides = between.groups() if between else re.split(r"\bto\b", clause, maxsplit=1, flags=re.I)
+                if len(sides) != 2:
+                    continue
+                left, right = sides
+                a_pins, b_pins = pin_re.findall(unnamed(left)), pin_re.findall(unnamed(right))
+                if between:
+                    owner = (named_in(clause[:between.start()], shown) or [default])[0]
+                    for pin in a_pins[-1:] + b_pins[:1]:
+                        links.append((owner, None, brain, _pin_name(pin)))
+                    continue
+                a_named = named_in(left, shown)
+                if not b_pins or not (a_pins or a_named):
+                    continue
+                a_part = (a_named or [default])[0]
+                default = a_part   # "Modem TX to GPIO18, PWRKEY to GPIO11": the modem carries on
+                b_named = [pid for pid in named_in(right, shown) if pid != a_part]
+                b_part = b_named[0] if b_named else brain if brain != a_part else None
+                if a_part and b_part:
+                    links.append((a_part, _pin_name(a_pins[-1]) if a_pins else None, b_part, _pin_name(b_pins[0])))
+        linked = {pid for a, _, b, _ in links for pid in (a, b)}
+        hub = links[0][0] if links else None
+        extra = [pid for pid in named_in(" ".join([str(st.get("title", ""))] + texts), shown) + list(st.get("add", []))
+                 if pid in where and pid not in linked]
+        if brain in shown and not links and re.search(r"\bGPIO\d", " ".join(texts)):
+            extra.append(brain)
+        extra = list(dict.fromkeys(extra))
+        if not hub and extra:
+            hub, extra = extra[0], extra[1:]
+        links += [(pid, None, hub, None) for pid in extra if hub and pid != hub]
+        links = [link for link in links if link[0] in where and link[2] in where]
+        for a, pa, b, pb in links:
+            for pid, pin in ((a, pa), (b, pb)):
+                if pin and parts[pid].get("family") == "schematic_board" and isinstance(parts[pid].get("params", {}), dict):
+                    pins.setdefault(pid, []).append(pin)
+        plans.append(links)
+
+    for pid, names in pins.items():
+        params = parts[pid]["params"] = dict(parts[pid].get("params", {}))
+        w, _, d = params.get("size", [30, 1.6, 30])
+        names = list(dict.fromkeys(names))
+        per_edge = max(1, -(-len(names) // 2))
+        step_x = min(5.0, (w - 8) / max(per_edge, 1))
+        pads = dict(params.get("pads", {}))
+        names = [name for name in names if name not in pads]
+        per_edge = max(1, -(-len(names) // 2))
+        step_x = min(5.0, (w - 8) / max(per_edge, 1))
+        for i, name in enumerate(names):
+            edge, k = divmod(i, per_edge)
+            z = (d / 2 - 2.2) * (1 if edge else -1)
+            x = (k - (per_edge - 1) / 2) * step_x
+            pads[name] = {"at": [round(x, 2), round(z, 2)], "size": [1.8, 1.8], "text": name, "text_size": 1.6,
+                          "text_at": [round(x, 2), round(z - 2.6 * (1 if edge else -1), 2)]}
+        params["pads"] = pads
+        params["text"] = params.get("text", "") if len(names) < 6 else ""
+
+    def end(pid, pin):
+        x, y, z = where[pid]
+        if pin and pin in parts[pid].get("params", {}).get("pads", {}):
+            return f"{pid}:{pin}", y
+        return [x, y + 8, z], y
+
+    for st, links in zip(spec["steps"], plans):
+        if not links:
             continue
-        hub, wires = named[0], []
-        for i, other in enumerate(named[1:]):
-            colours = [_WIRE_COLOURS[i % len(_WIRE_COLOURS)]] + (["#242424"] if re.search(r"\bGND\b", text) else [])
-            for k, colour in enumerate(colours):
-                a, b = where[hub], where[other]
-                lift = max(a[1], b[1]) + 22 + 6 * k
-                off = 3 * k
-                wires.append({"color": colour, "radius": 0.8, "points": [
-                    [a[0] + off, a[1] + 8, a[2]], [(a[0] + b[0]) / 2 + off, lift, (a[2] + b[2]) / 2], [b[0] + off, b[1] + 8, b[2]]]})
+        wires = []
+        for i, (a, pa, b, pb) in enumerate(links):
+            (start, ya), (finish, yb) = end(a, pa), end(b, pb)
+            mid = [(where[a][0] + where[b][0]) / 2 + 2 * (i % 3), max(ya, yb) + 20 + 3 * (i % 4), (where[a][2] + where[b][2]) / 2]
+            wires.append({"color": _wire_colour(pa or pb, i), "radius": 0.6, "points": [start, mid, finish]})
         st["wires"] = wires
+        named = list(dict.fromkeys(pid for a, _, b, _ in links for pid in (a, b)))
         st["highlight"] = [pid for pid in dict.fromkeys(list(st.get("highlight", [])) + named) if pid not in st.get("add", [])]
 
 

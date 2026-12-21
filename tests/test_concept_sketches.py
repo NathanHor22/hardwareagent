@@ -54,8 +54,26 @@ class StepSlips(unittest.TestCase):
         assembly_guide.validate_spec(spec)
         seat, mic = spec["steps"]
         self.assertNotIn("wires", seat)
-        self.assertEqual(len(mic["wires"]), 2)
+        self.assertEqual([(w["points"][0], w["points"][-1]) for w in mic["wires"]],
+                         [("mic:SCK", "s3:GPIO21"), ("mic:GND", "s3:GND")])
+        pads = {p["id"]: set(p["params"].get("pads", {})) for p in spec["parts"] if "params" in p}
+        self.assertEqual((pads["mic"], pads["s3"]), ({"SCK", "GND"}, {"GPIO21", "GND"}))
         self.assertEqual(mic["highlight"], ["s3"])
+
+    def test_pins_split_across_lines_and_part_names_are_not_pins(self):
+        given = {"size": [30, 1.6, 40], "pads": {"TX": {"at": [1, 2]}}}
+        parts = [{"id": "s3", "label": "ESP32-S3 board", "position": [0, 10, 0]},
+                 {"id": "modem", "label": "A7670E modem", "position": [60, 10, 0], "family": "schematic_board", "params": given},
+                 {"id": "sd", "label": "microSD SPI breakout", "position": [0, 10, 60]}]
+        steps = [{"title": "Seat", "add": ["s3", "modem", "sd"], "do": ["Seat them."]},
+                 {"title": "Wire modem", "action": "wire", "do": ["Modem TX to GPIO18", "PWRKEY to GPIO11"]},
+                 {"title": "Wire card", "action": "wire", "do": ["ESP32 GPIO11 to SD breakout MOSI"]}]
+        spec = assembly_guide.concept_spec({"title": "t", "parts": parts, "steps": steps})[0]
+        ends = [[(w["points"][0], w["points"][-1]) for w in st["wires"]] for st in spec["steps"][1:]]
+        self.assertEqual(ends, [[("modem:TX", "s3:GPIO18"), ("modem:PWRKEY", "s3:GPIO11")], [("s3:GPIO11", "sd:MOSI")]])
+        modem = next(p for p in spec["parts"] if p["id"] == "modem")
+        self.assertEqual(modem["params"]["pads"]["TX"], {"at": [1, 2]})
+        self.assertEqual(given["pads"], {"TX": {"at": [1, 2]}})
 
 
 if __name__ == "__main__":

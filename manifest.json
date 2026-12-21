@@ -4,7 +4,7 @@
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "189b81d7ceb42e7d25f8063f122a45ae2018c6be28a59121eb2a4aa01cffb084",
+      "sha256": "a2ff573a527a9afb90243368b22bef9bbd38abf68c970cde52d1e1da1111cd20",
       "bytes": 327
     },
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "e7cfef8f1c2d8c21473cf2d544672194bc2bf42d7a9e19e70232e12aea064fdd",
+      "sha256": "5c84f264c5673589f1c9cffb7215affb8ecaa4d2093d44be6882a46e15c44644",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "761af58bdffc076adb7964568f511f00de4c82756a3bdfadbd12e0369806c0de",
+      "sha256": "a20c5c16489ff4904310f06cd537cb029c425c7a1a8e7891cfa23d6ebaa1ba58",
       "bytes": 1078
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "3ca79ea5df7d6bc4f0067d859c07af8e1b1b07007efc6b0b0b321a9c2972b010",
+      "sha256": "0b4850e86c0b7a175981c09b2cc09b65733898862b4fae7409b6538a007f1fb1",
       "bytes": 2251
     },
     {
@@ -564,7 +564,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "2461350b8d69b3093cfa7f4d767820260c3b3607ddb1dd64560c70fdea13f475",
+      "sha256": "2fdc534d5436b93b19a5268f4235e250b3057c8534e6a8d4f1a066d96d728dce",
       "bytes": 909
     },
     {
@@ -764,8 +764,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "82ec08f4e507b08ef543b14f7fe7cd7678f0ef5a992dfb09ea9762613c14f066",
-      "bytes": 65899
+      "sha256": "2d823596bb1b3439d4319cb5436e4c53d835876939291e6220ff8fc6ea375a6a",
+      "bytes": 71043
     },
     {
       "path": "scripts/bench_camera.py",
@@ -1199,8 +1199,8 @@
     },
     {
       "path": "tests/test_concept_sketches.py",
-      "sha256": "6e72b507c78e74644a0e5d11220f8f251b0ea7c35886a56fbd748db218b9f97f",
-      "bytes": 3170
+      "sha256": "c265357e640b3ef7aa3a873410f1f445a44d0eb3070214b851de28301ddbce2e",
+      "bytes": 4740
     },
     {
       "path": "tests/test_core.py",
