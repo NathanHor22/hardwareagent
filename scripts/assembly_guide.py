@@ -428,11 +428,11 @@ SKETCHES = [(re.compile(rf"\b(?:{words})\b", re.I), shape) for words, shape in (
     (r"xiao", {"model": "xiao-esp32s3"}),
     (r"pico", {"model": "raspberrypi-pico"}),
     (r"propellers?|props?", {"family": "schematic_propeller"}),
-    (r"(?:nano |micro )?sim(?: cards?)?", {"shape": "box", "size": [12, 0.8, 9], "color": "#d4a72c"}),
     (r"micro ?sd|sd cards?|sd (?:modules?|breakouts?|readers?)", _board(20, 24, "#1d3f8f", "SD")),
     (r"(?:voltage |sense )?dividers?|resistors?", _board(18, 22, "#c9a66b", "R")),
     (r"antennas?", {"family": "schematic_antenna"}),
     (r"modems?|a76\w+|sim7\d+\w*|sim800\w*|gsm|lte modules?", _board(32, 40, "#2a2f36", "4G")),
+    (r"(?:nano |micro )?sim(?: cards?)?", {"shape": "box", "size": [12, 0.8, 9], "color": "#d4a72c"}),
     (r"motor drivers?|h[- ]bridge|esc|driver boards?|l298n?|drv\w+|tb6612\w*", _board(30, 30, "#8f1d2c", "DRIVER")),
     (r"charg(?:er|ing)(?: \w+)?|tp4056", _board(18, 28, "#1d3f8f", "CHARGER", usb="front")),
     (r"relays?(?: \w+)?", _board(26, 50, "#1d3f8f", "RELAY", chips=[{"size": [15, 15, 19], "at": [0, -6], "mat": {"color": "#2f6fd0", "rough": .5}}])),
@@ -520,9 +520,10 @@ def _draft_wires(spec):
                 found.append(pid)
         return found
 
-    def unnamed(text):   # "SD breakout MOSI": SD names the part, MOSI is the pin
-        names = set().union(*(words[pid] for pid in shown if pid in words))
-        return re.sub(r"[A-Za-z0-9]+", lambda m: " " if m[0].lower() in names else m[0], text)
+    def side(text):   # "SD breakout MOSI": SD names the part, MOSI is the pin
+        pid = (named_in(text, shown) or [None])[0]
+        rest = re.sub(r"[A-Za-z0-9]+", lambda m: " " if m[0].lower() in words[pid] else m[0], text, count=1) if pid else text
+        return pid, pin_re.findall(rest)
 
     plans, pins, shown = [], {}, []
     for st in spec["steps"]:
@@ -537,7 +538,7 @@ def _draft_wires(spec):
             continue
         subject = next((pid for pid in named_in(str(st.get("title", "")), shown) + list(st.get("add", []))
                         if pid in where and pid != brain), None)
-        links, default = [], subject
+        links, default, ctrl = [], subject, brain if brain in shown else None
         for sentence in re.split(r"\.(?=\s|$)|;", ". ".join(texts)):
             if ":" in sentence:
                 head, sentence = sentence.split(":", 1)
@@ -548,19 +549,19 @@ def _draft_wires(spec):
                 if len(sides) != 2:
                     continue
                 left, right = sides
-                a_pins, b_pins = pin_re.findall(unnamed(left)), pin_re.findall(unnamed(right))
+                (a_pid, a_pins), (b_pid, b_pins) = side(left), side(right)
                 if between:
                     owner = (named_in(clause[:between.start()], shown) or [default])[0]
                     for pin in a_pins[-1:] + b_pins[:1]:
-                        links.append((owner, None, brain, _pin_name(pin)))
+                        links.append((owner, None, ctrl, _pin_name(pin)))
                     continue
-                a_named = named_in(left, shown)
-                if not b_pins or not (a_pins or a_named):
+                if not b_pins or not (a_pins or a_pid):
                     continue
-                a_part = (a_named or [default])[0]
-                default = a_part   # "Modem TX to GPIO18, PWRKEY to GPIO11": the modem carries on
-                b_named = [pid for pid in named_in(right, shown) if pid != a_part]
-                b_part = b_named[0] if b_named else brain if brain != a_part else None
+                # "GPIO18 to modem TX": the bare end is the controller's
+                a_part = a_pid or (ctrl if b_pid and b_pid != ctrl else default)
+                if a_part != ctrl:
+                    default = a_part   # "Modem TX to GPIO18, PWRKEY to GPIO11": the modem carries on
+                b_part = b_pid if b_pid and b_pid != a_part else ctrl if ctrl != a_part else None
                 if a_part and b_part:
                     links.append((a_part, _pin_name(a_pins[-1]) if a_pins else None, b_part, _pin_name(b_pins[0])))
         linked = {pid for a, _, b, _ in links for pid in (a, b)}
@@ -601,7 +602,7 @@ def _draft_wires(spec):
 
     def end(pid, pin):
         x, y, z = where[pid]
-        if pin and pin in parts[pid].get("params", {}).get("pads", {}):
+        if pin and (pin in parts[pid].get("params", {}).get("pads", {}) or parts[pid].get("model")):   # model ports and aliases
             return f"{pid}:{pin}", y
         return [x, y + 8, z], y
 

@@ -764,8 +764,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "2d823596bb1b3439d4319cb5436e4c53d835876939291e6220ff8fc6ea375a6a",
-      "bytes": 71043
+      "sha256": "c85595de7338d9dd925fd75b49faa23eb19adbfc5f23324d09830ee2383be2c1",
+      "bytes": 71184
     },
     {
       "path": "scripts/bench_camera.py",
@@ -1199,8 +1199,8 @@
     },
     {
       "path": "tests/test_concept_sketches.py",
-      "sha256": "c265357e640b3ef7aa3a873410f1f445a44d0eb3070214b851de28301ddbce2e",
-      "bytes": 4740
+      "sha256": "377881298cc04aabebd45ab961092ff3fde83c9187f6d687e57dda1ae758a34a",
+      "bytes": 4899
     },
     {
       "path": "tests/test_core.py",

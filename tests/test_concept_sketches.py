@@ -67,10 +67,12 @@ class StepSlips(unittest.TestCase):
                  {"id": "sd", "label": "microSD SPI breakout", "position": [0, 10, 60]}]
         steps = [{"title": "Seat", "add": ["s3", "modem", "sd"], "do": ["Seat them."]},
                  {"title": "Wire modem", "action": "wire", "do": ["Modem TX to GPIO18", "PWRKEY to GPIO11"]},
-                 {"title": "Wire card", "action": "wire", "do": ["ESP32 GPIO11 to SD breakout MOSI"]}]
+                 {"title": "Wire card", "action": "wire", "do": ["ESP32 GPIO11 to SD breakout MOSI"]},
+                 {"title": "Wire modem", "action": "wire", "do": ["Connect GPIO19 to modem RX"]}]
         spec = assembly_guide.concept_spec({"title": "t", "parts": parts, "steps": steps})[0]
         ends = [[(w["points"][0], w["points"][-1]) for w in st["wires"]] for st in spec["steps"][1:]]
-        self.assertEqual(ends, [[("modem:TX", "s3:GPIO18"), ("modem:PWRKEY", "s3:GPIO11")], [("s3:GPIO11", "sd:MOSI")]])
+        self.assertEqual(ends, [[("modem:TX", "s3:GPIO18"), ("modem:PWRKEY", "s3:GPIO11")], [("s3:GPIO11", "sd:MOSI")],
+                                [("s3:GPIO19", "modem:RX")]])
         modem = next(p for p in spec["parts"] if p["id"] == "modem")
         self.assertEqual(modem["params"]["pads"]["TX"], {"at": [1, 2]})
         self.assertEqual(given["pads"], {"TX": {"at": [1, 2]}})
