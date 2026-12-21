@@ -1364,7 +1364,7 @@ function stepWarnings(st) {
   const warnings = [];
   if (st.stop) warnings.push("Stop: " + st.stop);
   if (st.warning) warnings.push("Warning: " + st.warning);
-  for (const item of st.do || []) {
+  for (const item of [].concat(st.do || [])) {
     const line = (typeof item === "string" ? item : item.text).replace(/\*\*/g, "").trim();
     if (/^stop\b|^if\b.*\b(?:unplug|disconnect power|stop)\b/i.test(line)) warnings.push(line);
   }
@@ -1387,7 +1387,7 @@ function showStepWarnings(st) {
 function spoken(st) {
   const warnings = stepWarnings(st);
   if (st.say) return [...warnings, st.say].join(" ");
-  const lines = (st.do || []).map(d => (typeof d === "string" ? d : d.text).replace(/\*\*/g, "").replace(/→/g, " to "));
+  const lines = [].concat(st.do || []).map(d => (typeof d === "string" ? d : d.text).replace(/\*\*/g, "").replace(/→/g, " to "));
   return [`${st.finish ? "" : `Step ${step + 1 - (SPEC.steps[0].kit ? 1 : 0)}. `}${st.title || ""}.`, ...warnings, ...lines].join(" ");
 }
 function speak() {
@@ -1549,7 +1549,7 @@ function go(i) {
   // "do": the numbered how-to for this step. **bold** marks pad/part names; {#color} puts a wire-colour dot.
   const dol = document.getElementById("do"); dol.innerHTML = "";
   const glossed = new Set();      // each glossary term is marked at its first use in the step
-  for (const item of st.do || []) {
+  for (const item of [].concat(st.do || [])) {
     const li = document.createElement("li"), text = typeof item === "string" ? item : item.text;
     if (item.color) { const w = document.createElement("span"); w.className = "wire"; w.style.background = item.color; li.appendChild(w); }
     text.split(/(\*\*[^*]+\*\*)/).forEach(part => { if (!part) return;
