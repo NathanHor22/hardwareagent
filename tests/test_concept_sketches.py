@@ -43,6 +43,20 @@ class StepSlips(unittest.TestCase):
         self.assertEqual([c["icon"] for c in step["checks"]], ["eye", "eye"])
         self.assertEqual(step["checks"][0]["test"], "pins-in")
 
+    def test_draft_wiring_step_gets_wires_between_named_parts(self):
+        spec = {"title": "t", "parts": [
+            {"id": "bb", "label": "Half breadboard", "position": [0, 0, 0]},
+            {"id": "s3", "label": "ESP32-S3 board", "position": [0, 10, 0]},
+            {"id": "mic", "label": "INMP441 mic", "position": [60, 10, 0]}],
+            "steps": [{"title": "Seat", "add": ["bb", "s3"], "do": ["Press it in."]},
+                      {"title": "Add the mic", "action": "wire", "add": ["mic"], "do": "INMP441 SCK to GPIO21, GND to GND."}]}
+        spec = assembly_guide.concept_spec(spec)[0]
+        assembly_guide.validate_spec(spec)
+        seat, mic = spec["steps"]
+        self.assertNotIn("wires", seat)
+        self.assertEqual(len(mic["wires"]), 2)
+        self.assertEqual(mic["highlight"], ["s3"])
+
 
 if __name__ == "__main__":
     unittest.main()
