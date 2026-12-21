@@ -1487,7 +1487,7 @@ function go(i) {
     }
   }
   for (const id of visible) {
-    const {obj, spec} = parts[id], mesh = obj.userData.cableEnd && obj.userData.cableMeshes?.get(obj.userData.cableEnd)?.mesh;
+    const {obj} = parts[id], mesh = obj.userData.cableEnd && obj.userData.cableMeshes?.get(obj.userData.cableEnd)?.mesh;
     if (!mesh?.userData?.cut) continue;
     const at = obj.localToWorld(new THREE.Vector3(...mesh.userData.cut));
     breakMark(at, 1.5);
@@ -1583,7 +1583,7 @@ function go(i) {
   document.getElementById("instructions").scrollTop = 0;
   updateNavigation();
   insets = stepInsets(st, visible);
-  focus = stepFocus(st, picture);
+  viewFocus = stepFocus(st, picture);
   refreshInspection(st, false);
   resize(true, go.started);
   for (const a of anim) { a.obj.position.copy(a.from); a.obj.quaternion.copy(a.qFrom); }
@@ -2594,7 +2594,7 @@ camera.position.set(...(SPEC.camera || [150, 140, 190])); controls.target.set(..
 const view = document.getElementById("view"), sidebar = document.getElementById("sidebar");
 const gizmo = document.getElementById("gizmo"), compass = gizmo.getContext("2d");
 const clamp = THREE.MathUtils.clamp, ease = t => 1 - Math.pow(1 - t, 3);
-let frameWidth, frameHeight, area, focus, callouts = [], insets = [], labelsDirty = true;
+let frameWidth, frameHeight, area, viewFocus, callouts = [], insets = [], labelsDirty = true;
 function corners({min, max}) {
   return [min.x, max.x].flatMap(x => [min.y, max.y].flatMap(y => [min.z, max.z].map(z => new THREE.Vector3(x, y, z))));
 }
@@ -2657,7 +2657,7 @@ function insetCamera(inset) {
     new THREE.Box3().setFromPoints(all).getCenter(center);
     let row = new THREE.Vector3(1, 0, 0), far = 0;
     for (const p of at) for (const q of at) if (p.distanceTo(q) > far) { far = p.distanceTo(q); row = q.clone().sub(p).normalize(); }
-    const out = inset.joints[0].out, side = row.clone().cross(out).normalize(), blocks = focus.shapes.map(id => parts[id].obj);
+    const out = inset.joints[0].out, side = row.clone().cross(out).normalize(), blocks = viewFocus.shapes.map(id => parts[id].obj);
     const ray = new THREE.Raycaster(), main = new THREE.Vector3(0, 0, 1).applyQuaternion(mainView);
     let best = Infinity;
     // Look along the joints from the side with the fewest things in the way.
@@ -2808,14 +2808,14 @@ function bestDirection(st, {normals, moves, shapes, emphasis}) {
 }
 
 function chooseView(st) {
-  const points = [...focus.points, ...inspectionPoints], {direction} = focus, {side, up} = viewAxes(direction);
+  const points = [...viewFocus.points, ...inspectionPoints], {direction} = viewFocus, {side, up} = viewAxes(direction);
   const threaded = new Set(activeMates().filter(m => modelFor(parts[m.part].spec)?.family === "retention_cord" &&
     parts[m.part].obj.visible).map(m => refId(m.to)));
   for (const o of extras) if (o.userData.turn) faceTurn(o, direction);
-  for (const id of focus.shapes) {
+  for (const id of viewFocus.shapes) {
     const part = parts[id];
-    part.seeThrough = !focus.occluders.includes(id) || threaded.has(id) ? 0 : modelFor(part.spec)?.family === "glasses" ? .75 :
-      st._visual.context.includes(id) || focus.primary.has(id) ? .38 : .2;
+    part.seeThrough = !viewFocus.occluders.includes(id) || threaded.has(id) ? 0 : modelFor(part.spec)?.family === "glasses" ? .75 :
+      st._visual.context.includes(id) || viewFocus.primary.has(id) ? .38 : .2;
     setFinish(part);
     if (!anim.some(a => a.obj === part.obj && a.reveal)) setOpacity(part.obj, restOpacity(part));
   }
@@ -2888,7 +2888,7 @@ function resize(force=false, animate=false) {
   app.style.setProperty("--view-bottom", `${h - sidebar.offsetTop + 9}px`);
   const left = view.offsetLeft, top = view.offsetTop;
   const right = left + view.clientWidth, bottom = top + view.clientHeight;
-  if (!focus || right <= left || bottom <= top) return;
+  if (!viewFocus || right <= left || bottom <= top) return;
   const whole = [left, top, right, bottom].join();
   if (!force && !changed && area && area.whole === whole) return;
   area = {...layoutInsets(left, top, right, bottom), whole};
@@ -2974,14 +2974,14 @@ function nearLine({from, to}, p) {
 function placeCallouts() {
   if (!callouts.length || !area) return;
   const obstacles = [widgetBounds(gizmo), widgetBounds(document.getElementById("kittools"))].filter(Boolean);
-  const meshes = focus.shapes.map(id => {
+  const meshes = viewFocus.shapes.map(id => {
     const obj = parts[id].obj;
     const bounds = screenBounds(partCorners(obj).map(p => p.clone().applyMatrix4(obj.matrixWorld)));
-    return bounds && {...bounds, weight:focus.primary.has(id) ? 1.3 : .48};
+    return bounds && {...bounds, weight:viewFocus.primary.has(id) ? 1.3 : .48};
   }).filter(Boolean);
   // Only the red label belongs on a wrong-way ghost.
   const wrongWay = extras.filter(o => o.userData.ghost?.base).map(o => screenBounds(corners(new THREE.Box3().setFromObject(o)))).filter(Boolean);
-  const views = [{area, obstacles, meshes, wrongWay, project:screenPoint, model:screenBounds(focus.points) || area, own:callouts.filter(({c}) => !c.inset)},
+  const views = [{area, obstacles, meshes, wrongWay, project:screenPoint, model:screenBounds(viewFocus.points) || area, own:callouts.filter(({c}) => !c.inset)},
     ...insets.map(inset => {
       const {left, top, right, bottom} = inset.area;
       const project = point => {
