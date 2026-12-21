@@ -4,7 +4,7 @@
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
-      "sha256": "a6919356facb1b601282cb18295104d877b6f8df03f52cd4cee5755afcea14a4",
+      "sha256": "189b81d7ceb42e7d25f8063f122a45ae2018c6be28a59121eb2a4aa01cffb084",
       "bytes": 327
     },
     {
@@ -14,12 +14,12 @@
     },
     {
       "path": ".claude-plugin/marketplace.json",
-      "sha256": "a13ca1d652cd70e761bdd907740f84c6256a53b558d2589f5821006dd17c3b1b",
+      "sha256": "e7cfef8f1c2d8c21473cf2d544672194bc2bf42d7a9e19e70232e12aea064fdd",
       "bytes": 482
     },
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "e00e7b8836ba46a01229d85cf0a2ba5888e02d829dc0707a22c621c2b8edbafc",
+      "sha256": "761af58bdffc076adb7964568f511f00de4c82756a3bdfadbd12e0369806c0de",
       "bytes": 1078
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "a6dff501473e27b3cbfd4b639d1ae65c5d150534eb99201a2e7bccadd8d251eb",
+      "sha256": "3ca79ea5df7d6bc4f0067d859c07af8e1b1b07007efc6b0b0b321a9c2972b010",
       "bytes": 2251
     },
     {
@@ -564,7 +564,7 @@
     },
     {
       "path": "plugin.json",
-      "sha256": "230cf6a9a90fffcb5aee782ce443378b756228bf54e0b95bd1575d252cb31dfe",
+      "sha256": "2461350b8d69b3093cfa7f4d767820260c3b3607ddb1dd64560c70fdea13f475",
       "bytes": 909
     },
     {
@@ -764,8 +764,8 @@
     },
     {
       "path": "scripts/assembly_guide.py",
-      "sha256": "00f4ad28e40b37cd054542cd9003135db66151a76dd58f2ef7d72779570218ce",
-      "bytes": 62475
+      "sha256": "82ec08f4e507b08ef543b14f7fe7cd7678f0ef5a992dfb09ea9762613c14f066",
+      "bytes": 65899
     },
     {
       "path": "scripts/bench_camera.py",
@@ -1199,8 +1199,8 @@
     },
     {
       "path": "tests/test_concept_sketches.py",
-      "sha256": "1fa1e9c1d8e29786d7bce6a2e71e11dbaad6c9c9cb0bf216b11dd56d1e1babd2",
-      "bytes": 2348
+      "sha256": "6e72b507c78e74644a0e5d11220f8f251b0ea7c35886a56fbd748db218b9f97f",
+      "bytes": 3170
     },
     {
       "path": "tests/test_core.py",
@@ -1329,8 +1329,8 @@
     },
     {
       "path": "tests/test_safety.py",
-      "sha256": "61a9d70062cdf02af0eb0f4be9dacf85fda782c5b67fb502e695ae41e99b8a62",
-      "bytes": 19347
+      "sha256": "bd2cfd31cc25b45d195fd84d64622e4a5f7e9fae0a178dc1fa020010045ed7b1",
+      "bytes": 19353
     },
     {
       "path": "tests/test_session_camera.py",

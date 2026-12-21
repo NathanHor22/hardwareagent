@@ -250,7 +250,8 @@ class GuideSafety(unittest.TestCase):
                 self.assertEqual(7,len(result["safety"]["questions"]))
                 page=Path(result["path"]).read_text(encoding="utf-8")
                 notice="STOP:" if expected=="STOP" else "7 safety questions still to answer"
-                self.assertIn(f'<p class="safety-alert" role="alert">{notice}',page)
+                self.assertIn('<details class="safety-alert" role="alert">',page)
+                self.assertIn(notice,page)
                 review=self.agent.review_build(spec,project=project)
                 self.assertFalse(review["ready"])
                 self.assertEqual(expected,next(c["status"] for c in review["checks"] if c["id"]=="safety"))
@@ -268,7 +269,7 @@ class GuideSafety(unittest.TestCase):
         draft=self.agent.render_assembly_guide(spec,allow_unchecked=True,layout="embed")
         self.assertEqual("RENDERED_UNCHECKED",draft["status"])
         page=Path(draft["path"]).read_text(encoding="utf-8")
-        self.assertIn('<p class="safety-alert" role="alert">FIX: Required check',page)
+        self.assertIn('<p>FIX: Required check',page)
         self.assertIn("Draft: safety need review",page)
 
     def test_step_warning_is_visible_in_embed_and_outside_scroll_area(self):

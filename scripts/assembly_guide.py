@@ -473,6 +473,56 @@ def _sketch(label):
     return json.loads(json.dumps(found))
 
 
+_COMMON = {"board", "module", "breakout", "with", "half", "breadboard", "wire", "wires", "cable", "the", "and",
+           "dev", "kit", "mini", "small", "large", "left", "right", "front", "back", "power", "pins", "pin"}
+_WIRE_COLOURS = ["#d1242f", "#1f6feb", "#e3b341", "#2da44e", "#8250df"]
+
+
+def _draft_wires(spec):
+    """A draft wiring step with no wires gets simple jumpers between the parts its text names."""
+    where = {p["id"]: p["position"] for p in spec["parts"] if isinstance(p.get("position"), list) and len(p["position"]) == 3
+             and p.get("family") != "schematic_breadboard" and "breadboard" not in str(p.get("label", "")).lower()}
+    words = {pid: {pid.lower()} for pid in where}
+    for p in spec["parts"]:
+        if p["id"] in words:
+            words[p["id"]] |= {w.lower() for w in re.findall(r"[A-Za-z0-9]+", p.get("label", ""))
+                               if w.lower() not in _COMMON and (len(w) >= 4 or re.search(r"\d", w))}
+    brain = next((pid for pid in where for p in spec["parts"] if p["id"] == pid and
+                  re.search(r"esp32|pico|arduino|xiao|microcontroller|\bmcu\b", p.get("label", ""), re.I)), None)
+    shown = []
+    for st in spec["steps"]:
+        if not isinstance(st, dict):
+            continue
+        shown += [pid for pid in st.get("add", []) if isinstance(pid, str) and pid not in shown]
+        text = " ".join([str(st.get("title", ""))] + [d if isinstance(d, str) else str(d.get("text", "")) for d in st.get("do", [])])
+        wiring = st.get("action") == "wire" or re.search(r"\b(?:wire|connect|jumper)", str(st.get("title", "")), re.I)
+        if not wiring or st.get("wires") or st.get("connect"):
+            continue
+        named = []
+        for m in re.finditer(r"[A-Za-z0-9]+", text):
+            pid = next((pid for pid in shown if pid in where and m[0].lower() in words[pid]), None)
+            if pid and pid not in named:
+                named.append(pid)
+        for pid in st.get("add", []):
+            if pid in where and pid not in named:
+                named.append(pid)
+        if brain in shown and brain not in named and re.search(r"\bGPIO\d", text):
+            named.append(brain)
+        if len(named) < 2:
+            continue
+        hub, wires = named[0], []
+        for i, other in enumerate(named[1:]):
+            colours = [_WIRE_COLOURS[i % len(_WIRE_COLOURS)]] + (["#242424"] if re.search(r"\bGND\b", text) else [])
+            for k, colour in enumerate(colours):
+                a, b = where[hub], where[other]
+                lift = max(a[1], b[1]) + 22 + 6 * k
+                off = 3 * k
+                wires.append({"color": colour, "radius": 0.8, "points": [
+                    [a[0] + off, a[1] + 8, a[2]], [(a[0] + b[0]) / 2 + off, lift, (a[2] + b[2]) / 2], [b[0] + off, b[1] + 8, b[2]]]})
+        st["wires"] = wires
+        st["highlight"] = [pid for pid in dict.fromkeys(list(st.get("highlight", [])) + named) if pid not in st.get("add", [])]
+
+
 def concept_spec(spec):
     """Accept title-and-label input and make the first pass visibly provisional."""
     spec = dict(spec) if isinstance(spec, dict) else {}
@@ -524,6 +574,7 @@ def concept_spec(spec):
         for st in spec["steps"]:
             if isinstance(st, dict):
                 _tidy_step(st, draft=True)
+        _draft_wires(spec)
     if generated:
         spec.pop("start", None)
         spec["steps"] = [{
@@ -680,7 +731,13 @@ def render_html(spec, layout="page", height=560):
     checks = spec["checks"]
     uncovered = checks.get("unchecked_physics") if isinstance(checks, dict) else None
     notice = spec.get("safety_notice")
-    safety_alert = f'<p class="safety-alert" role="alert">{escape(notice)}</p>' if notice else ""
+    safety_alert = ""
+    if notice:
+        stops = notice.count("STOP:")
+        head = (f"{stops} safety stop{'s' if stops > 1 else ''} to fix before you power it. Tap to read."
+                if stops else escape(notice) if len(notice) <= 90 else "Safety notes. Tap to read.")
+        safety_alert = (f'<details class="safety-alert" role="alert"><summary>{head}</summary>'
+                        f'<p>{escape(notice)}</p></details>')
     alert = ""
     if layout == "embed":
         if spec.get("measurement_stop"):
@@ -756,7 +813,7 @@ TEMPLATE = r"""<!doctype html>
 .inset span{position:absolute;left:0;top:0;max-width:100%;box-sizing:border-box;padding:2px 8px;border-radius:9px 0 8px 0;background:var(--panel);font-size:11px;font-weight:700}
 .callout.red{border-color:#f06062}.callout.green{border-color:#34a865}.callout.black{border-color:var(--muted)}.callout.blue{border-color:#5698fc}.callout.yellow{border-color:#c99925}
 #sidebar{position:absolute;top:var(--inset);left:var(--inset);bottom:var(--nav-space);width:var(--sidebar-width);display:flex;flex-direction:column;gap:8px;z-index:2}
-.safety-alert{margin:0;padding:5px 8px;border:1px solid var(--bad);border-radius:7px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:700;overflow:auto;max-height:6em;pointer-events:auto}
+.safety-alert summary{cursor:pointer}.safety-alert p{margin:4px 0 0;font-weight:400}.safety-alert{margin:0;padding:5px 8px;border:1px solid var(--bad);border-radius:7px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:700;overflow:auto;max-height:6em;pointer-events:auto}
 #instructions{min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:8px}
 .alternative-guide{color:var(--accent);justify-self:start}
 #head{display:grid;justify-items:start;gap:6px}
